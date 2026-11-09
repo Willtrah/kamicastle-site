@@ -1744,6 +1744,10 @@ if ($action === 'commenter') {
 if ($action === 'chambre') {
     chambre();
 }
+if ($action === 'coaching') {
+    require __DIR__ . '/coaching.php';
+    coaching_atelier();
+}
 
 // Tout ce qui suit : seulement avec la clé de la chambre.
 if (!in_array($action, ['reglages', 'regler', 'memoire', 'oublier', 'github', 'github_regler', 'evoluer', 'evolutions', 'annuler_evolution', 'images', 'images_regler', 'image_creer', 'comptes', 'comptes_regler', 'robot_jeton'], true)) {

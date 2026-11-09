@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { ErreurApplication } from './components/ErrorBoundary';
 import { StudioProvider } from './studio/Studio';
+import { SessionPSDProvider } from './studio/SessionPSD';
 import './studio/studio.css';
 import './index.css';
 import './light.css';
@@ -18,7 +19,7 @@ document.documentElement.dataset.presentation=lirePresentation();
 demarrerSobriete();
 // Préférence avant le premier rendu : identique à App, aucun flash de thème.
 try{document.documentElement.dataset.theme=localStorage.getItem('kami-cosmos-v5')==='light'?'light':'dark';}catch{document.documentElement.dataset.theme='dark';}
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><ErreurApplication><StudioProvider><App/></StudioProvider></ErreurApplication></React.StrictMode>);
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><ErreurApplication><StudioProvider><SessionPSDProvider><App/></SessionPSDProvider></StudioProvider></ErreurApplication></React.StrictMode>);
 
 // Mode hors-ligne : le site s'installe sur le téléphone et reste consultable sans réseau
 // (dernières annonces reçues comprises). La chambre et les envois restent en ligne uniquement.

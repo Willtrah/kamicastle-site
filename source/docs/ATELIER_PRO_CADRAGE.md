@@ -48,3 +48,9 @@ Pour chaque outil : fournisseur/source/date, version, usage de production prouv�
 Étudier notamment animation 2D/cut-out, dessin, compositing et révision de plans. Une liste de marques n'est pas une preuve d'usage actuel par un studio.
 Comparer navigateur autonome, workstation cloud GPU et PC distant. Inclure latence réelle, qualité d'image, stockage/sauvegardes, licences autorisant l'hébergement, maintenance et budget.
 Aucun choix matériel ni fournisseur arrêté ; les ressources manquantes deviennent des besoins chiffrés, pas une raison d'abandonner l'ambition.
+
+## Réinventaire et réalisation — 9 novembre 2026, code courant
+La précédente analyse d'octobre n'était plus suffisante. Lecture actualisée : Atelier.tsx propose mur, table, Pose clé, commissions et présentation ; Chambre.tsx comporte Super Kami, courrier/candidatures et outils auxiliaires. Les mécanismes de candidature ne sont pas modifiés par ce lot.
+La table garde le format 960×600 et 48 dessins maximum ; elle contient déjà une démonstration de six poses. Les fichiers natifs des grands logiciels de production ne sont pas gérés par son modèle.
+Nouveau lot M07 sur branche : temps d'exposition et sauvegarde transférable JSON v2 (v1 migrée), feuille CSV de timing, Photopea à la demande dans un tiroir privé. Retouche PSD ne signifie pas coaching IA ; génération/analyse multimodale restent M06.
+Voir ENQUETE_OUTILS_ATELIER.md, INFRASTRUCTURE_ATELIER.md et ARCHITECTURE_COACHING_ATELIER.md pour les décisions, sources et limites. Contrôles navigateur détaillés reportés à M09 dans le plan partagé.

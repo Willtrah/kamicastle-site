@@ -6,14 +6,35 @@ export const MAX_TRAITS = 120;
 export const MAX_POINTS = 1800;
 export const STOCKAGE_TABLE = 'kami-table-lumineuse-v1';
 export const TAILLE_SAUVEGARDE = 1_800_000;
+export const MAX_EXPOSITION = 240;
 
 export interface Point { x: number; y: number; p: number }
 export interface Trait { outil: 'stylo' | 'gomme'; couleur: string; taille: number; points: Point[] }
-export interface ImageTable { id: string; traits: Trait[] }
-export interface ProjetTable { v: 1; titre: string; ips: number; images: ImageTable[]; date: string }
+export interface ImageTable { id: string; traits: Trait[]; exposition: number }
+export interface ProjetTable { v: 2; titre: string; ips: number; images: ImageTable[]; date: string }
 export const borner = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
-export const creerImage = (traits: Trait[] = []): ImageTable => ({ id: crypto.randomUUID(), traits });
+export const creerImage = (traits: Trait[] = [], exposition = 1): ImageTable => ({ id: crypto.randomUUID(), traits, exposition });
 export const copierTraits = (traits: Trait[]): Trait[] => traits.map(t => ({ ...t, points: t.points.map(p => ({ ...p })) }));
+
+/** Les dessins et les images de lecture sont distincts : une pose peut être tenue. */
+export const dureeFilm = (images: readonly ImageTable[]) => images.reduce((total, image) => total + image.exposition, 0);
+export const debutDessin = (images: readonly ImageTable[], index: number) => dureeFilm(images.slice(0, index));
+export function dessinAuTemps(images: readonly ImageTable[], temps: number): number {
+  let fin = 0;
+  for (let i = 0; i < images.length; i++) { fin += images[i]!.exposition; if (temps < fin) return i; }
+  return Math.max(0, images.length - 1);
+}
+
+/** Tableau de timing lisible, pas un fichier natif Harmony ou TVPaint. */
+export function exporterExposition(images: readonly ImageTable[], ips: number): string {
+  let debut = 1;
+  const lignes = images.map((image, index) => {
+    const fin = debut + image.exposition - 1;
+    const ligne = `${index + 1};${debut};${fin};${image.exposition};${ips}`;
+    debut = fin + 1; return ligne;
+  });
+  return '\uFEFF' + ['Dessin;Première image;Dernière image;Durée en images;Images par seconde', ...lignes].join('\r\n');
+}
 
 /** On vérifie le contenu du navigateur avant de le dessiner : ni HTML, ni dimension arbitraire. */
 export function lireProjet(texte: string): ProjetTable | null {
@@ -22,7 +43,7 @@ export function lireProjet(texte: string): ProjetTable | null {
     const brut: unknown = JSON.parse(texte);
     if (!brut || typeof brut !== 'object') return null;
     const p = brut as Record<string, unknown>;
-    if (p.v !== 1 || !Array.isArray(p.images) || p.images.length < 1 || p.images.length > MAX_IMAGES) return null;
+    if ((p.v !== 1 && p.v !== 2) || !Array.isArray(p.images) || p.images.length < 1 || p.images.length > MAX_IMAGES) return null;
     let total = 0;
     const ids = new Set<string>();
     const images: ImageTable[] = [];
@@ -30,6 +51,8 @@ export function lireProjet(texte: string): ProjetTable | null {
       if (!entree || typeof entree !== 'object') return null;
       const image = entree as Record<string, unknown>;
       if (typeof image.id !== 'string' || image.id.length > 80 || ids.has(image.id) || !Array.isArray(image.traits) || image.traits.length > MAX_TRAITS) return null;
+      const exposition = p.v === 1 ? 1 : image.exposition;
+      if (typeof exposition !== 'number' || !Number.isInteger(exposition) || exposition < 1 || exposition > MAX_EXPOSITION) return null;
       ids.add(image.id);
       const traits: Trait[] = [];
       for (const entreeTrait of image.traits) {
@@ -47,9 +70,9 @@ export function lireProjet(texte: string): ProjetTable | null {
         if (total > 45_000) return null;
         traits.push({ outil: t.outil, couleur: t.couleur, taille: t.taille, points });
       }
-      images.push({ id: image.id, traits });
+      images.push({ id: image.id, traits, exposition });
     }
-    return { v: 1, titre: typeof p.titre === 'string' ? p.titre.slice(0, 80) : 'Mon petit film', ips: [6, 12, 24].includes(Number(p.ips)) ? Number(p.ips) : 24, images, date: typeof p.date === 'string' ? p.date.slice(0, 40) : '' };
+    return { v: 2, titre: typeof p.titre === 'string' ? p.titre.slice(0, 80) : 'Mon petit film', ips: [6, 12, 24].includes(Number(p.ips)) ? Number(p.ips) : 24, images, date: typeof p.date === 'string' ? p.date.slice(0, 40) : '' };
   } catch { return null; }
 }
 

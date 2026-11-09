@@ -366,3 +366,13 @@ export function lecteurDepuisLien(url: string): { fournisseur: 'youtube' | 'vime
   } catch { /* lien invalide */ }
   return null;
 }
+
+// Coaching privé : aucun pouvoir de modification du site.
+export async function demanderCoaching(cle: string, demande: import('./coachingModel').DemandeCoaching, signal?: AbortSignal) {
+  const r = await appelerPlanete<{ analyse: import('./coachingModel').AnalyseTravail; modele: string; cout: number }>('coaching', cle, demande, signal);
+  if (r.ok) {
+    const { analyseValide } = await import('./coachingModel');
+    if (!analyseValide(r.analyse) || typeof r.modele !== 'string' || !Number.isFinite(r.cout)) return { ok: false, err: 'reponse' } as Echec;
+  }
+  return r;
+}

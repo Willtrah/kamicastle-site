@@ -347,3 +347,24 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 ## M01 — 9 novembre 2026
 - `client/src/App.tsx`, `main.tsx`, `tableau-prioritaire.css` : tableau prioritaire, titre et recherche mobiles.
 - `../AGENTS.md`, `../PLAN_PARTAGE.md`, `../CARNET_PROJET.md`, `docs/ATELIER_PRO_CADRAGE.md`, `AGENTS.md`, `docs/JOURNAL.md` : continuité des missions et preuves de recette.
+
+## Atelier professionnel — 9 novembre 2026
+| Fichier | Intervention |
+|---|---|
+| docs/ENQUETE_OUTILS_ATELIER.md | Sélection sourcée de logiciels et formats, coûts observés, preuve Ankama délimitée |
+| docs/INFRASTRUCTURE_ATELIER.md | Navigateur/cloud/PC distant, limites stylet et budget/pilote |
+| docs/ARCHITECTURE_COACHING_ATELIER.md | Coaching image+texte sans pouvoirs d'évolution du site, génération séparée |
+| docs/ATELIER_PRO_CADRAGE.md | Réinventaire du code courant et limites de ce lot |
+| client/src/studio/RetouchePSD.tsx, retouche-psd.css, RetouchePSD.test.tsx | Photopea à la demande, tiroir privé, styles et test d'activation/fermeture |
+| client/src/studio/Chambre.tsx | Entrée Retouche PSD dans les outils auxiliaires |
+| client/src/studio/tableModel.ts, tableModel.test.ts | Expositions, timeline/CSV, projet v2 et migration v1 ; quatre tests ciblés |
+| client/src/studio/TableLumineuse.tsx, table-lumineuse.css | Timing, lecture/export, transfert JSON et confirmation |
+| ../PLAN_PARTAGE.md, docs/JOURNAL.md | États des missions, preuves et contrôles reportés |
+
+## Poursuite atelier — 9 novembre 2026
+- client/src/studio/SessionPSD.tsx, RetouchePSD.tsx, retouche-psd.css, main.tsx : éditeur persistant au-dessus des routes, réduction, reprise et fermeture.
+- client/src/studio/MonTravail.tsx, mon-travail.css, coachingModel.ts, api.ts, Chambre.tsx : premier coaching de travail et export du dossier, tiroir privé.
+- client/public/planete/coaching.php, planete/api.php : analyse multimodale sans outils, auth/quotas/coût et absence de stockage du dossier.
+- client/src/studio/RetouchePSD.test.tsx, MonTravail.test.tsx, tests/coaching.php : cinq scénarios ciblés hors service payant.
+- ../.github/workflows/verifier-pr.yml : lint et scénarios PHP de coaching ajoutés aux contrôles existants.
+- ../PLAN_PARTAGE.md, docs/ARCHITECTURE_COACHING_ATELIER.md, docs/JOURNAL.md : état, limites et reprise.
