@@ -379,3 +379,11 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 
 - `docs/PASSATION_FABLE_NEXUS_BLENDER_2026-11-11.md` : message unique, référence ASCII examinée, direction Nexus à explorer, état Blender MCP et limites matérielles réelles.
 - `../CARNET_PROJET.md`, `../PLAN_PARTAGE.md`, `docs/JOURNAL.md` : demande du propriétaire, installation locale, vérification en lecture seule et point de reprise ; aucun changement du code du site.
+
+## Production média BETA — 12 novembre 2026
+
+| Fichier | Rôle |
+|---|---|
+| `docs/BETA_MEDIAS.md` | Registre humain : médias existants, nouveaux résultats, usages, qualité et limites. |
+| `docs/medias/production-20261112.json` | File de production persistante, prompts, paramètres, références, vrais IDs, liens et verrou de reprise. |
+| `docs/medias/construire_catalogue.mjs` | Génère le catalogue HTML local depuis le registre JSON, sans dépendance externe. |

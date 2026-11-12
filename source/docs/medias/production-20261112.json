@@ -1,0 +1,3082 @@
+{
+  "schema_version": 1,
+  "project": "Kami BETA — Château de papier",
+  "updated_at": "2026-11-12T19:44:07.915Z",
+  "repository": "Willtrah/kamicastle-site",
+  "branch": "codex/beta-medias-20261112",
+  "trial_expires_at": "2026-11-13T12:24:32Z",
+  "credits_before": 10,
+  "credits_after_first_submission": 10,
+  "policy": {
+    "only_unlimited": true,
+    "one_generation_at_a_time": true,
+    "images": "2k maximum couvert",
+    "videos": "Seedance 2.0 std 1080p, sans son",
+    "no_new_puppet": true,
+    "bureau_still_only": true,
+    "no_production_deployment": true
+  },
+  "sources": [
+    "MISSION_BETA.md@codex/reprise-pc-beta",
+    "source/docs/BETA_DIRECTION.md@claude/beta-fable",
+    "source/docs/PASSATION_FABLE_NEXUS_BLENDER_2026-11-11.md@claude/beta-fable",
+    "BETA_DIRECTION.md et PASSATION_OPUS_CHATEAU.md locaux lus le 12 novembre 2026"
+  ],
+  "local_state": "Le dépôt local claude/beta-fable contient du travail non committé d'un autre agent. Aucun de ces fichiers n'a été modifié. La direction locale du 12 novembre remplace Nacre par Bureau et ajoute les dix fusions.",
+  "existing": [
+    {
+      "job_id": "4e62b50c-4fdf-48e1-8d79-0433274b32c7",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "One complete smooth 360-degree camera orbit around the reference paper pop-up castle over the full 15 seconds. Slow and perfectly uniform angular velocity, 24 degrees per second. Quarter turn at 3.75s, half turn at 7.5s, three-quarter turn at 11.25s, exact return to initial angle at 15s. Constant radius and elevation, full castle centred and visible, no acceleration or cuts, castle geometry and light unchanged. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 15,
+        "medias": [
+          {
+            "role": "start_image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_094931_4e62b50c-4fdf-48e1-8d79-0433274b32c7.mp4"
+      },
+      "created_at": "2026-11-12T09:49:31.772Z",
+      "qa": "Planche de 12 images regardée ; rotation apparente avec retour vers face. FFprobe : 1920×1080, 24 i/s, 15,042 s, 10368724 octets, aucun flux audio. Vitesse exacte et géométrie continue non validées.",
+      "key": "chateau-360-v2",
+      "local_file": "../generations/20261112_4e62b50c-4fdf-48e1-8d79-0433274b32c7.mp4"
+    },
+    {
+      "job_id": "1db13298-ee7e-413a-bb51-35442856776c",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Top-down view, fixed locked camera. punched animation sheets fly in from the edges and stack neatly in the centre. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_085225_1db13298-ee7e-413a-bb51-35442856776c.mp4"
+      },
+      "created_at": "2026-11-12T08:52:25.717Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "feuilles-volent",
+      "local_file": "../generations/20261112_1db13298-ee7e-413a-bb51-35442856776c.mp4"
+    },
+    {
+      "job_id": "cb7b0f47-9bcd-4323-b209-98f65ac9ade4",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Top-down view, fixed locked camera. translucent animation sheets stacked on a light table are flipped back and forth so simple shapes underneath show through. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_083340_cb7b0f47-9bcd-4323-b209-98f65ac9ade4.mp4"
+      },
+      "created_at": "2026-11-12T08:33:40.023Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "pelure-oignon",
+      "local_file": "../generations/20261112_cb7b0f47-9bcd-4323-b209-98f65ac9ade4.mp4"
+    },
+    {
+      "job_id": "025beb21-629c-428f-b694-5353e784bf6d",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Top-down view, fixed locked camera. a round animation light table disc with its peg bar; the light switches on, a sheet of animation paper is placed on the pegs. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_081653_025beb21-629c-428f-b694-5353e784bf6d.mp4"
+      },
+      "created_at": "2026-11-12T08:16:53.371Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "table-allumage",
+      "local_file": "../generations/20261112_025beb21-629c-428f-b694-5353e784bf6d.mp4"
+    },
+    {
+      "job_id": "e924e7df-02ae-4d17-8b9a-caebcb8323fe",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Cut-paper sakura valley backdrop, seamless loop: pink and plum paper hills, cherry blossom branches entering from both edges barely move, small paper petals drift down slowly, low warm sun. Horizon at about 58% of the height; lower third and centre calm, dark and almost empty; no castle, no building, no character. Locked camera. Layered cut-paper diorama, handmade paper craft, soft contact shadows, visible paper grain, matte gouache colours, stop-motion feel, no text, no letters, no watermark. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_080125_e924e7df-02ae-4d17-8b9a-caebcb8323fe.mp4"
+      },
+      "created_at": "2026-11-12T08:01:25.916Z",
+      "qa": "Planche de 6 images regardée : décor papier stable, branches aux coins et pétales visibles, soleil très lumineux, bas sombre calme. 1920×1080, 8,042 s, 3970224 octets, aucun flux audio. Raccord exact non vérifié.",
+      "key": "ciel-sakura-1080p",
+      "local_file": "../generations/20261112_e924e7df-02ae-4d17-8b9a-caebcb8323fe.mp4"
+    },
+    {
+      "job_id": "50bd6364-4381-4755-8ef2-81847e489d9e",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Cut-paper ice landscape backdrop, seamless loop: mountains of blue and white paper, an aurora made of translucent turquoise tracing-paper ribbons ripples slowly, a few paper snowflakes fall, paper ice crystals on the left and right edges. Horizon at about 58% of the height; lower third and centre calm, dark and almost empty; no castle, no building, no character. Locked camera. Layered cut-paper diorama, handmade paper craft, soft contact shadows, visible paper grain, matte gouache colours, stop-motion feel, no text, no letters, no watermark. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_074759_50bd6364-4381-4755-8ef2-81847e489d9e.mp4"
+      },
+      "created_at": "2026-11-12T07:47:59.680Z",
+      "qa": "Planche de 6 images regardée : aurore et fibres nettes, grands flocons mobiles présents jusque vers le centre et montagnes dans le bas. 1920×1080, 8,042 s, 4068904 octets, aucun flux audio. Raccord exact non vérifié.",
+      "key": "ciel-glace-1080p",
+      "local_file": "../generations/20261112_50bd6364-4381-4755-8ef2-81847e489d9e.mp4"
+    },
+    {
+      "job_id": "3bc6238a-7bf0-448e-9cae-1559afe84c5c",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Calm animator's studio at early morning. Dust motes float in the window light, a sheet of paper lifts slightly then settles back exactly into its initial position, seamless loop. Fixed locked camera; lower third calm and empty; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [
+          {
+            "role": "start_image",
+            "data": {
+              "id": "b958d72e-85e4-4759-9bde-b732944e61d4",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_072909_b958d72e-85e4-4759-9bde-b732944e61d4.png"
+            }
+          },
+          {
+            "role": "end_image",
+            "data": {
+              "id": "b958d72e-85e4-4759-9bde-b732944e61d4",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_072909_b958d72e-85e4-4759-9bde-b732944e61d4.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_073536_3bc6238a-7bf0-448e-9cae-1559afe84c5c.mp4"
+      },
+      "created_at": "2026-11-12T07:35:36.357Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "ciel-bureau-boucle-historique",
+      "local_file": "../generations/20261112_3bc6238a-7bf0-448e-9cae-1559afe84c5c.mp4"
+    },
+    {
+      "job_id": "6d8d6872-9dbe-43e1-b54c-86f4f8d1cdaf",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Close-up of this part of the reference paper castle: the paper drawbridge of the castle gate lowers slowly. Fixed locked camera throughout; very dark aubergine background. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [
+          {
+            "role": "image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_071638_6d8d6872-9dbe-43e1-b54c-86f4f8d1cdaf.mp4"
+      },
+      "created_at": "2026-11-12T07:16:38.797Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "porte-pont",
+      "local_file": "../generations/20261112_6d8d6872-9dbe-43e1-b54c-86f4f8d1cdaf.mp4"
+    },
+    {
+      "job_id": "fec2685d-e2e2-4276-a9c9-636359a35bc7",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Close-up of this part of the reference paper castle: a golden paper key turns in the keyhole of a small turret door, the door opens a crack, soft light. Fixed locked camera throughout; very dark aubergine background. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [
+          {
+            "role": "image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_070640_fec2685d-e2e2-4276-a9c9-636359a35bc7.mp4"
+      },
+      "created_at": "2026-11-12T07:06:40.507Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "porte-chambre",
+      "local_file": "../generations/20261112_fec2685d-e2e2-4276-a9c9-636359a35bc7.mp4"
+    },
+    {
+      "job_id": "d7573b51-9f56-4aa0-b025-7388d2cae4e9",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Close-up of this part of the reference paper castle: a small paper observatory dome opens its slit; a ringed paper planet on a wire rises above it. Fixed locked camera throughout; very dark aubergine background. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [
+          {
+            "role": "image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_065819_d7573b51-9f56-4aa0-b025-7388d2cae4e9.mp4"
+      },
+      "created_at": "2026-11-12T06:58:19.570Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "porte-observatoire",
+      "local_file": "../generations/20261112_d7573b51-9f56-4aa0-b025-7388d2cae4e9.mp4"
+    },
+    {
+      "job_id": "d53b599e-5470-4228-bbb9-b6525c63da0c",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Close-up of this part of the reference paper castle: a small paper projector on a tripod switches on and throws a beam onto a blank ivory paper wall. Fixed locked camera throughout; very dark aubergine background. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [
+          {
+            "role": "image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_065003_d53b599e-5470-4228-bbb9-b6525c63da0c.mp4"
+      },
+      "created_at": "2026-11-12T06:50:03.020Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "porte-mur",
+      "local_file": "../generations/20261112_d53b599e-5470-4228-bbb9-b6525c63da0c.mp4"
+    },
+    {
+      "job_id": "b8bddf0f-502f-4d36-ae1e-b4e2f1e1831e",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Close-up of this part of the reference paper castle: a paper workshop wing with a large lit window; its blue door opens, warm light pours out. Fixed locked camera throughout; very dark aubergine background. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [
+          {
+            "role": "image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_063633_b8bddf0f-502f-4d36-ae1e-b4e2f1e1831e.mp4"
+      },
+      "created_at": "2026-11-12T06:36:33.568Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "porte-atelier",
+      "local_file": "../generations/20261112_b8bddf0f-502f-4d36-ae1e-b4e2f1e1831e.mp4"
+    },
+    {
+      "job_id": "2f0a6849-41a7-48b2-90ca-29fcd27874d8",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Close-up of the watchtower wing of the reference paper castle, a paper watchtower with a glowing lantern; its small red door opens, warm light pours out. Locked fixed camera from the very first frame, very dark aubergine background. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [
+          {
+            "role": "image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_062851_2f0a6849-41a7-48b2-90ca-29fcd27874d8.mp4"
+      },
+      "created_at": "2026-11-12T06:28:51.903Z",
+      "qa": "Planche regardée : porte éclairée, matière stable, cadrage trop large, lanterne absente. FFprobe : 1920×1080, 24 i/s, 8,042 s, aucun flux audio.",
+      "key": "porte-vigie",
+      "local_file": "../generations/20261112_2f0a6849-41a7-48b2-90ca-29fcd27874d8.mp4"
+    },
+    {
+      "job_id": "9c280f95-4da1-4f2e-b6fd-3568571c196f",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "The pop-up paper castle folds back flat into a single sheet of ivory paper on the glowing light-table disc, pieces lying down one by one, roofs first then towers then walls, locked camera. Layered cut-paper diorama, handmade paper craft, soft contact shadows, visible paper grain, matte gouache colours, stop-motion feel, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "medias": [
+          {
+            "role": "start_image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_153904_9c280f95-4da1-4f2e-b6fd-3568571c196f.mp4"
+      },
+      "created_at": "2026-11-11T15:39:04.705Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "chateau-replie",
+      "local_file": "../generations/20261111_9c280f95-4da1-4f2e-b6fd-3568571c196f.mp4"
+    },
+    {
+      "job_id": "51b409c4-c964-424b-baba-ca589a76ce01",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Top-down view of a glowing round animation light table: the separate cut-paper pieces of a simple articulated puppet (head, torso, two arms, two legs) slide together from the edges and are joined by small brass paper fasteners at the joints, ending as a complete puppet lying flat. Locked camera. Handmade paper craft, visible paper grain, matte gouache colours, stop-motion feel, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "medias": [],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_151350_51b409c4-c964-424b-baba-ca589a76ce01.mp4"
+      },
+      "created_at": "2026-11-11T15:13:50.250Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "pantin-pieces-etude",
+      "local_file": "../generations/20261111_51b409c4-c964-424b-baba-ca589a76ce01.mp4"
+    },
+    {
+      "job_id": "24aff9a1-aa89-4942-aeae-49ac667f147a",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Side view on a plain dark aubergine background: a simple cut-paper articulated puppet with small brass paper fasteners at shoulders, elbows, hips and knees walks in place, stop-motion animated on twos, full body visible and centred, seamless walk cycle loop, locked camera. Handmade paper craft, visible paper grain, matte gouache colours, soft shadow, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_143624_24aff9a1-aa89-4942-aeae-49ac667f147a.mp4"
+      },
+      "created_at": "2026-11-11T14:36:24.263Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "pantin-marche-etude",
+      "local_file": "../generations/20261111_24aff9a1-aa89-4942-aeae-49ac667f147a.mp4"
+    },
+    {
+      "job_id": "9d48f8e3-fe5c-4d48-b618-0834273f7016",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "The camera glides slowly forward toward the main gate of the paper castle, passes through the gate, and ends in pure warm white light filling the frame. Layered cut-paper diorama, handmade paper craft, soft contact shadows, visible paper grain, matte gouache colours, stop-motion feel, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "medias": [
+          {
+            "role": "start_image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_140959_9d48f8e3-fe5c-4d48-b618-0834273f7016.mp4"
+      },
+      "created_at": "2026-11-11T14:09:59.980Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "chateau-entree",
+      "local_file": "../generations/20261111_9d48f8e3-fe5c-4d48-b618-0834273f7016.mp4"
+    },
+    {
+      "job_id": "a9258ba1-b035-4b6f-aedb-a233fdf0fb26",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Idle seamless loop: tiny paper flags flutter slightly, paper stars sway gently on their wires, a lantern glow flickers softly, locked camera, the castle itself does not move. Layered cut-paper diorama, handmade paper craft, visible paper grain, matte gouache colours, stop-motion feel, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [
+          {
+            "role": "start_image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          },
+          {
+            "role": "end_image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_134931_a9258ba1-b035-4b6f-aedb-a233fdf0fb26.mp4"
+      },
+      "created_at": "2026-11-11T13:49:31.121Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "chateau-nuit-vivante",
+      "local_file": "../generations/20261111_a9258ba1-b035-4b6f-aedb-a233fdf0fb26.mp4"
+    },
+    {
+      "job_id": "ef015aba-7195-4d07-9bd0-e17b7d0a3791",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Seamless loop: the slender vertical columns of tiny cold-white luminous abstract marks fall steadily like rain, the thin perspective grid pulses faintly, locked camera, lower third stays calm and dark. No text, no letters, no readable characters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [
+          {
+            "role": "start_image",
+            "data": {
+              "id": "26db0ba4-ae79-4248-a3dc-6ea872bae4b8",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_125458_26db0ba4-ae79-4248-a3dc-6ea872bae4b8.png"
+            }
+          },
+          {
+            "role": "end_image",
+            "data": {
+              "id": "26db0ba4-ae79-4248-a3dc-6ea872bae4b8",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_125458_26db0ba4-ae79-4248-a3dc-6ea872bae4b8.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_133948_ef015aba-7195-4d07-9bd0-e17b7d0a3791.mp4"
+      },
+      "created_at": "2026-11-11T13:39:48.220Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "ciel-nexus-boucle",
+      "local_file": "../generations/20261111_ef015aba-7195-4d07-9bd0-e17b7d0a3791.mp4"
+    },
+    {
+      "job_id": "de3a42d0-8de9-4edb-bb8d-13855eab36a9",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Cut-paper sakura valley backdrop, seamless loop: pink and plum paper hills, cherry blossom branches entering from both edges barely move, small paper petals drift down slowly, low warm sun. Horizon at about 58% of the height; lower third and centre calm, dark and almost empty; no castle, no building, no character. Locked camera. Layered cut-paper diorama, handmade paper craft, soft contact shadows, visible paper grain, matte gouache colours, stop-motion feel, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [],
+        "width": 1280,
+        "height": 720,
+        "genre": "auto",
+        "resolution": "720p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "fast",
+        "model": "seedance_2_0_fast",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_133013_de3a42d0-8de9-4edb-bb8d-13855eab36a9.mp4"
+      },
+      "created_at": "2026-11-11T13:30:13.331Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "ciel-sakura-720p",
+      "local_file": "../generations/20261111_de3a42d0-8de9-4edb-bb8d-13855eab36a9.mp4"
+    },
+    {
+      "job_id": "db14d61f-cbaa-4f30-9ad0-8962328509c9",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Cut-paper ice landscape backdrop, seamless loop: mountains of blue and white paper, an aurora made of translucent turquoise tracing-paper ribbons ripples slowly, a few paper snowflakes fall, paper ice crystals on the left and right edges. Horizon at about 58% of the height; lower third and centre calm, dark and almost empty; no castle, no building, no character. Locked camera. Layered cut-paper diorama, handmade paper craft, soft contact shadows, visible paper grain, matte gouache colours, stop-motion feel, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [],
+        "width": 1280,
+        "height": 720,
+        "genre": "auto",
+        "resolution": "720p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "fast",
+        "model": "seedance_2_0_fast",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_132055_db14d61f-cbaa-4f30-9ad0-8962328509c9.mp4"
+      },
+      "created_at": "2026-11-11T13:20:55.752Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "ciel-glace-720p",
+      "local_file": "../generations/20261111_db14d61f-cbaa-4f30-9ad0-8962328509c9.mp4"
+    },
+    {
+      "job_id": "1a661ac7-192d-4ac7-9d5b-40d3896c604d",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Cut-paper night sky backdrop, seamless loop: overlapping hills of indigo and violet paper, pale paper moon upper right, cut-out paper stars sway gently on thin threads, one small paper shooting star crosses the sky, faint amber glow on the horizon. Horizon at about 58% of the height; lower third and centre calm, dark and almost empty; no castle, no building, no character. Locked camera. Layered cut-paper diorama, handmade paper craft, soft contact shadows, visible paper grain, matte gouache colours, stop-motion feel, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "medias": [],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_130931_1a661ac7-192d-4ac7-9d5b-40d3896c604d.mp4"
+      },
+      "created_at": "2026-11-11T13:09:31.288Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "ciel-nuit-boucle",
+      "local_file": "../generations/20261111_1a661ac7-192d-4ac7-9d5b-40d3896c604d.mp4"
+    },
+    {
+      "job_id": "1c65c57e-6807-4de6-abe6-112a1850eab0",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "The six small paper doors of the castle swing open one after another, warm light pours out of each, locked camera, nothing else changes. Layered cut-paper diorama, handmade paper craft, soft contact shadows, visible paper grain, matte gouache colours, light glowing from below like an animation light table, stop-motion feel, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "medias": [
+          {
+            "role": "start_image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_125613_1c65c57e-6807-4de6-abe6-112a1850eab0.mp4"
+      },
+      "created_at": "2026-11-11T12:56:13.904Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "chateau-six-portes",
+      "local_file": "../generations/20261111_1c65c57e-6807-4de6-abe6-112a1850eab0.mp4"
+    },
+    {
+      "job_id": "26db0ba4-ae79-4248-a3dc-6ea872bae4b8",
+      "type": "image",
+      "status": "completed",
+      "model": "nano_banana_2",
+      "params": {
+        "prompt": "Cut-paper digital void backdrop: very dark void, thin perspective grid receding to the horizon, slender vertical columns of tiny cold-white luminous abstract marks falling like rain. Horizon at about 58% of the height; lower third and centre calm, dark and almost empty; no castle, no building, no character. Handmade paper craft, visible paper grain, matte colours, no text, no letters, no readable characters, no watermark",
+        "aspect_ratio": "16:9",
+        "input_images": [],
+        "width": 2752,
+        "height": 1536,
+        "resolution": "2k",
+        "batch_size": 1,
+        "input_image": null,
+        "application": null,
+        "surface": null
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_125458_26db0ba4-ae79-4248-a3dc-6ea872bae4b8.png",
+        "minUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_125458_26db0ba4-ae79-4248-a3dc-6ea872bae4b8_min.webp"
+      },
+      "created_at": "2026-11-11T12:54:58.474Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "ciel-nexus-affiche",
+      "local_file": "../generations/20261111_26db0ba4-ae79-4248-a3dc-6ea872bae4b8.png"
+    },
+    {
+      "job_id": "5ae8a80e-4dc7-4573-97f7-74928b63ceb5",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Slow continuous camera move starting from a straight top-down view of the paper pop-up castle on its round glowing light-table disc, descending smoothly to a low three-quarter view. The castle does not change. Layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "medias": [
+          {
+            "role": "end_image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_125001_5ae8a80e-4dc7-4573-97f7-74928b63ceb5.mp4"
+      },
+      "created_at": "2026-11-11T12:50:01.578Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "chateau-dessus",
+      "local_file": "../generations/20261111_5ae8a80e-4dc7-4573-97f7-74928b63ceb5.mp4"
+    },
+    {
+      "job_id": "df852fc4-c389-4183-bd9f-2aec360bbdbf",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "Slow smooth 360-degree turntable orbit around the paper pop-up castle on its glowing light-table disc, constant speed, full rotation, the castle stays perfectly centred and unchanged, same lighting throughout. Layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 15,
+        "medias": [
+          {
+            "role": "start_image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_124209_df852fc4-c389-4183-bd9f-2aec360bbdbf.mp4"
+      },
+      "created_at": "2026-11-11T12:42:09.127Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "chateau-360-v1",
+      "local_file": "../generations/20261111_df852fc4-c389-4183-bd9f-2aec360bbdbf.mp4"
+    },
+    {
+      "job_id": "89b601b9-8346-4f07-bf05-80912e95d47a",
+      "type": "video",
+      "status": "completed",
+      "model": "seedance_2_0",
+      "params": {
+        "prompt": "A flat sheet of ivory paper lies on the round glowing disc of an animation light table. The sheet unfolds into a storybook pop-up castle: paper pieces rise one by one and lock upright, walls first, then towers and conical roofs, then stars on thin wires. Locked camera, no camera movement. Layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "medias": [
+          {
+            "role": "end_image",
+            "data": {
+              "id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+              "type": "image_job",
+              "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+            }
+          }
+        ],
+        "width": 1920,
+        "height": 1080,
+        "genre": "auto",
+        "resolution": "1080p",
+        "generate_audio": false,
+        "multi_shots": false,
+        "multi_shot_mode": "custom",
+        "multi_prompt": [],
+        "speedramp": "auto",
+        "reference_elements": [],
+        "prompt_language": "en",
+        "mode": "std",
+        "model": "seedance_2_0",
+        "bitrate_mode": "standard"
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123814_89b601b9-8346-4f07-bf05-80912e95d47a.mp4"
+      },
+      "created_at": "2026-11-11T12:38:14.784Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "chateau-depliage",
+      "local_file": "../generations/20261111_89b601b9-8346-4f07-bf05-80912e95d47a.mp4"
+    },
+    {
+      "job_id": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "type": "image",
+      "status": "completed",
+      "model": "nano_banana_2",
+      "params": {
+        "prompt": "A storybook pop-up castle made of cut paper, standing on the round glowing disc of an animator's light table with a registration peg bar at the front edge (one round peg between two rectangular pegs), dark animation studio at night. Ivory and kraft paper walls with crenellations, conical roofs in vermilion red and midnight blue, six small doors each in a different colour, paper stars and a pale paper moon on thin wires, warm amber halo under the castle, three-quarter view from slightly above, deep aubergine-black background, no people. Layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "aspect_ratio": "16:9",
+        "input_images": [],
+        "width": 2752,
+        "height": 1536,
+        "resolution": "2k",
+        "batch_size": 1,
+        "input_image": null,
+        "application": null,
+        "surface": null
+      },
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png",
+        "minUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261111_123713_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11_min.webp"
+      },
+      "created_at": "2026-11-11T12:37:13.981Z",
+      "qa": "Non revalidé visuellement pendant cette session.",
+      "key": "chateau-nuit-affiche",
+      "local_file": "../generations/20261111_bf4b1123-9ef7-49ee-bfb7-b3542a78fc11.png"
+    },
+    {
+      "key": "ciel-bureau-affiche",
+      "job_id": "b958d72e-85e4-4759-9bde-b732944e61d4",
+      "type": "image",
+      "status": "completed",
+      "model": "non confirmé — inventaire local",
+      "results": {
+        "rawUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_072909_b958d72e-85e4-4759-9bde-b732944e61d4.png"
+      },
+      "local_file": "../generations/20261112_b958d72e-85e4-4759-9bde-b732944e61d4.png",
+      "qa": "Présent dans le relevé local ACTIFS_HIGGSFIELD_SOL.md, pas renvoyé par cette page d'historique."
+    }
+  ],
+  "queue": [
+    {
+      "key": "ciel-nuit-mobile-poster",
+      "type": "image",
+      "use": "Poster statique du ciel Nuit sur téléphone et référence de boucle.",
+      "status": "completed",
+      "job_id": "7678a63a-7d6f-4794-9a0f-e85959449949",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "prompt": "Create a portrait mobile background plate for an animator's paper-cut world at night. Wide calm indigo and deep aubergine sky occupying the central 65 percent of the tall composition, a delicate ivory crescent moon in the upper right, sparse small ivory paper stars suspended on barely visible fine threads, three layers of violet and indigo paper hills restricted to the bottom 18 percent. The central 60 percent width from 20 to 75 percent height is quiet and nearly empty for real interface text to be placed later. No castle, no building, no person, no printed symbols. Precise tactile fibres and hand-cut paper edges at high resolution, restrained amber rim light from below, beautiful miniature theatre photography, sophisticated and serene composition. Match the material and craft of the reference, not its architecture. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "qa": "Image regardée : matière papier nette, centre dégagé pour l'interface, lune en haut à droite et collines limitées au bas. Dimensions mesurées 1536×2752 ; ratio légèrement différent du 9:16 exact, cadrage CSS à prévoir.",
+      "actual_model": "nano_banana_2",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_131851_7678a63a-7d6f-4794-9a0f-e85959449949.png",
+      "width": 1536,
+      "height": 2752,
+      "local_file": "ciel-nuit-mobile-poster.png",
+      "web_file": "ciel-nuit-mobile-poster.webp",
+      "web_size_bytes": 60872
+    },
+    {
+      "key": "ciel-nuit-mobile",
+      "type": "video",
+      "use": "Fond téléphone Nuit.",
+      "status": "completed",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "duration": 8,
+        "prompt": "A calm closed 8-second cycle of this exact paper night backdrop. Locked camera, absolutely stable hills and moon. Only the suspended stars sway two millimetres out and back once, in discrete stop-motion steps. Preserve the quiet dark centre. End on the same composition and light as the first frame. No shooting star and no new objects. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "ciel-nuit-mobile-poster",
+      "end_reference_key": "ciel-nuit-mobile-poster",
+      "job_id": "6d9964da-9a46-4299-aeaa-eebaed7ca4f9",
+      "submitted_at": "2026-11-12T13:44:41.220Z",
+      "submitted_params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "duration": 8,
+        "prompt": "A calm closed 8-second cycle of this exact paper night backdrop. Locked camera, absolutely stable hills and moon. Only the suspended stars sway two millimetres out and back once, in discrete stop-motion steps. Preserve the quiet dark centre. End on the same composition and light as the first frame. No shooting star and no new objects. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "start_image",
+            "value": "7678a63a-7d6f-4794-9a0f-e85959449949"
+          },
+          {
+            "role": "end_image",
+            "value": "7678a63a-7d6f-4794-9a0f-e85959449949"
+          }
+        ]
+      },
+      "actual_model": "seedance_2_0",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_134440_6d9964da-9a46-4299-aeaa-eebaed7ca4f9.mp4",
+      "local_file": "ciel-nuit-mobile.mp4",
+      "width": 1080,
+      "height": 1920,
+      "duration_seconds": 8.042,
+      "size_bytes": 1403422,
+      "audio_streams": 0,
+      "qa": "Planche de 6 images regardée : caméra fixe, ciel et collines stables, étoiles discrètes, centre dégagé, pas de texte parasite visible. FFprobe : 1080×1920, 24 i/s, 193 images, 8,042 s, aucun flux audio. Différence absolue moyenne première/dernière image : 1,18 /255 ; raccord très proche mais lecture répétée sur appareil encore à vérifier.",
+      "poster_file": "ciel-nuit-mobile-poster.webp"
+    },
+    {
+      "key": "ciel-glace-mobile-poster",
+      "type": "image",
+      "use": "Poster et référence Glace téléphone.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "prompt": "Portrait background plate: pale blue and indigo hand-cut paper mountain ridges confined to the bottom 20 percent and far edges, very dark blue quiet central 60 percent for future HTML text, translucent turquoise tracing-paper aurora only across the top quarter, delicate crystals at outer corners. Cold soft blue light, precise layered depth and tactile fibres. No castle, no building, no person. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "job_id": "bba95e32-690f-4d9c-9bc5-328ed06f9437",
+      "submitted_at": "2026-11-12T13:55:28.800Z",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "prompt": "Portrait background plate: pale blue and indigo hand-cut paper mountain ridges confined to the bottom 20 percent and far edges, very dark blue quiet central 60 percent for future HTML text, translucent turquoise tracing-paper aurora only across the top quarter, delicate crystals at outer corners. Cold soft blue light, precise layered depth and tactile fibres. No castle, no building, no person. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          }
+        ]
+      },
+      "actual_model": "nano_banana_2",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_135528_bba95e32-690f-4d9c-9bc5-328ed06f9437.png",
+      "local_file": "ciel-glace-mobile-poster.png",
+      "qa": "Image regardée : cristaux et papier calque bleus cohérents, grand espace central libre, montagnes et cadre papier sur les bords. 1536×2752 ; variante WebP de 152 428 octets. Cadrage CSS exact à prévoir pour 9:16.",
+      "width": 1536,
+      "height": 2752,
+      "size_bytes": 7011555,
+      "web_file": "ciel-glace-mobile-poster.webp",
+      "web_size_bytes": 152428
+    },
+    {
+      "key": "ciel-glace-mobile",
+      "type": "video",
+      "use": "Fond téléphone Glace.",
+      "status": "completed",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "duration": 8,
+        "prompt": "Closed 8-second gentle aurora cycle in the exact reference scene. Locked camera and stable mountains. The translucent paper aurora bows slightly then returns, three tiny snowflakes at the extreme edges. Keep the centre empty and perfectly calm. End on the first-frame composition. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "ciel-glace-mobile-poster",
+      "end_reference_key": "ciel-glace-mobile-poster",
+      "job_id": "84b26c9c-9488-4448-91b5-4ff30ffbdf84",
+      "submitted_at": "2026-11-12T14:03:45.785Z",
+      "submitted_params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "duration": 8,
+        "prompt": "Closed 8-second gentle aurora cycle in the exact reference scene. Locked camera and stable mountains. The translucent paper aurora bows slightly then returns, three tiny snowflakes at the extreme edges. Keep the centre empty and perfectly calm. End on the first-frame composition. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "start_image",
+            "value": "bba95e32-690f-4d9c-9bc5-328ed06f9437"
+          },
+          {
+            "role": "end_image",
+            "value": "bba95e32-690f-4d9c-9bc5-328ed06f9437"
+          }
+        ]
+      },
+      "actual_model": "seedance_2_0",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_140345_84b26c9c-9488-4448-91b5-4ff30ffbdf84.mp4",
+      "completed_at": "2026-11-12T14:26:47.241Z",
+      "qa": "Planche de 6 images regardée : centre dégagé, montagnes fixes et aurore papier qui descend nettement vers le centre avant de remonter ; mouvement plus ample que demandé. FFprobe : 1080×1920, 24 i/s, 193 images, 8,042 s, aucun flux audio. Raccord exact et lecture sur appareil encore à vérifier.",
+      "width": 1080,
+      "height": 1920,
+      "duration_seconds": 8.042,
+      "size_bytes": 3405310,
+      "audio_streams": 0,
+      "archive_library_file_id": "libfile_ef982651b2308191be5ffdf0721fc395",
+      "archive_filename": "Kami_BETA_resultats_20261112_1525.zip"
+    },
+    {
+      "key": "ciel-sakura-mobile-poster",
+      "type": "image",
+      "use": "Poster et référence Sakura téléphone.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "prompt": "Portrait background plate: subtle dusty pink and plum hand-cut paper valley, branches of delicate paper cherry blossoms entering only the upper corners and extreme side edges, low paper hills confined to the bottom 15 percent. Large calm deep plum centre suitable for text added later. Warm rose lighting, visible fibres, elegant small-scale detailed blossoms. No castle, no building, no person. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "last_attempt": {
+        "at": "2026-11-12T14:30:40.185Z",
+        "status": "rejected_rate_limit",
+        "error": "nano_banana_pro backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      },
+      "attempts": [
+        {
+          "at": "2026-11-12T14:30:40.185Z",
+          "status": "rejected_rate_limit",
+          "error": "nano_banana_pro backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "job_id": "b9fc15f2-c51a-48d4-b5b2-7e5e208a482b",
+      "actual_model": "nano_banana_2",
+      "submitted_at": "2026-11-12T14:36:08.303Z",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "prompt": "Portrait background plate: subtle dusty pink and plum hand-cut paper valley, branches of delicate paper cherry blossoms entering only the upper corners and extreme side edges, low paper hills confined to the bottom 15 percent. Large calm deep plum centre suitable for text added later. Warm rose lighting, visible fibres, elegant small-scale detailed blossoms. No castle, no building, no person. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          }
+        ]
+      },
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_143607_b9fc15f2-c51a-48d4-b5b2-7e5e208a482b.png",
+      "terminal_at": "2026-11-12T14:42:40.230Z",
+      "qa": "Vignette regardée : branches et fleurs papier détaillées en haut et sur les côtés, centre prune largement dégagé et collines basses. Mesure Pillow : 1536×2752, ratio légèrement différent du 9:16 ; cadrage CSS à vérifier sur appareil.",
+      "completed_at": "2026-11-12T14:42:40.230Z",
+      "width": 1536,
+      "height": 2752,
+      "local_file": "ciel-sakura-mobile-poster.png",
+      "web_file": "ciel-sakura-mobile-poster.webp",
+      "archive_library_file_id": "libfile_ef982651b2308191be5ffdf0721fc395",
+      "archive_filename": "Kami_BETA_resultats_20261112_1525.zip",
+      "size_bytes": 7381349,
+      "web_size_bytes": 589376
+    },
+    {
+      "key": "ciel-sakura-mobile",
+      "type": "video",
+      "use": "Fond téléphone Sakura.",
+      "status": "completed",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "duration": 8,
+        "prompt": "Closed 8-second cycle of this exact paper cherry-blossom backdrop. Fixed camera, hills remain motionless. Side branches sway very slightly away and return once, two small petals drift only near the side edges. Keep the central dark area quiet. First and final framing and lighting match. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "ciel-sakura-mobile-poster",
+      "end_reference_key": "ciel-sakura-mobile-poster",
+      "job_id": "6ff30c98-bad5-4f73-b878-7331141794a3",
+      "actual_model": "seedance_2_0",
+      "submitted_at": "2026-11-12T14:42:52.636Z",
+      "submitted_params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "duration": 8,
+        "prompt": "Closed 8-second cycle of this exact paper cherry-blossom backdrop. Fixed camera, hills remain motionless. Side branches sway very slightly away and return once, two small petals drift only near the side edges. Keep the central dark area quiet. First and final framing and lighting match. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "start_image",
+            "value": "b9fc15f2-c51a-48d4-b5b2-7e5e208a482b"
+          },
+          {
+            "role": "end_image",
+            "value": "b9fc15f2-c51a-48d4-b5b2-7e5e208a482b"
+          }
+        ]
+      },
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_144251_6ff30c98-bad5-4f73-b878-7331141794a3.mp4",
+      "terminal_at": "2026-11-12T14:56:59.363Z",
+      "qa": "Planche de 6 images regardée : papier rose et branches cohérents, cadrage stable ; un pétale traverse la partie centrale malgré la consigne de le garder aux bords. FFprobe : 1080×1920, 24 i/s, 193 images, 8,042 s, aucun flux audio. Original lourd (33 060 564 octets) ; raccord exact et lecture sur téléphone à vérifier.",
+      "completed_at": "2026-11-12T14:56:59.363Z",
+      "width": 1080,
+      "height": 1920,
+      "duration_seconds": 8.042,
+      "size_bytes": 33060564,
+      "audio_streams": 0,
+      "local_file": "ciel-sakura-mobile.mp4",
+      "archive_library_file_id": "libfile_ef982651b2308191be5ffdf0721fc395",
+      "web_video_file": "ciel-sakura-mobile-web.mp4",
+      "web_size_bytes": 1872038,
+      "web_variant_qa": "Dérivé H264 CRF25, 1080×1920, 8,042 s, sans audio (ffprobe) ; qualité visuelle du dérivé et raccord sur appareil non revalidés."
+    },
+    {
+      "key": "ciel-nexus-mobile-poster",
+      "type": "image",
+      "use": "Poster et référence Nexus téléphone.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "prompt": "Portrait paper-theatre digital void: deep aubergine-black background, extremely fine cold-white perspective grid restricted to the bottom 15 percent, narrow sparse vertical streams of abstract luminous tiny dots and short strokes confined to far left and far right edges. Wide central 65 percent remains dark and empty for HTML. Tactile paper grain, restrained cool light. No legible symbols or words, no castle or person. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "26db0ba4-ae79-4248-a3dc-6ea872bae4b8",
+      "job_id": "25725853-61d2-4d5d-8cba-f1040aff87f9",
+      "actual_model": "nano_banana_2",
+      "submitted_at": "2026-11-12T14:57:11.572Z",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "prompt": "Portrait paper-theatre digital void: deep aubergine-black background, extremely fine cold-white perspective grid restricted to the bottom 15 percent, narrow sparse vertical streams of abstract luminous tiny dots and short strokes confined to far left and far right edges. Wide central 65 percent remains dark and empty for HTML. Tactile paper grain, restrained cool light. No legible symbols or words, no castle or person. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "26db0ba4-ae79-4248-a3dc-6ea872bae4b8"
+          }
+        ]
+      },
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_145710_25725853-61d2-4d5d-8cba-f1040aff87f9.png",
+      "terminal_at": "2026-11-12T15:03:43.303Z",
+      "qa": "Vignette regardée : cadre de papier noir avec marques abstraites lumineuses latérales, grand centre aubergine dégagé, grille au sol occupant environ le bas de l'image. Mesure Pillow : 1536×2752 ; pas de mots lisibles repérés. Adapter le cadrage CSS au ratio 9:16 ; vérifier le contraste réel avec le texte HTML.",
+      "completed_at": "2026-11-12T15:03:43.303Z",
+      "width": 1536,
+      "height": 2752,
+      "local_file": "ciel-nexus-mobile-poster.png",
+      "web_file": "ciel-nexus-mobile-poster.webp",
+      "archive_library_file_id": "libfile_ef982651b2308191be5ffdf0721fc395",
+      "size_bytes": 7144440,
+      "web_size_bytes": 384812
+    },
+    {
+      "key": "ciel-nexus-mobile",
+      "type": "video",
+      "use": "Fond téléphone Nexus.",
+      "status": "completed",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "duration": 8,
+        "prompt": "Closed quiet loop of this exact digital-paper void. Locked camera, sparse luminous abstract marks descend along the extreme sides; the central 65 percent stays nearly black and motionless. The grid stays fixed. No bright flare, no zoom, no added subject, no readable words. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "ciel-nexus-mobile-poster",
+      "end_reference_key": "ciel-nexus-mobile-poster",
+      "job_id": "ca073aac-d6a7-4218-8f86-ce714c2c1272",
+      "actual_model": "seedance_2_0",
+      "submitted_at": "2026-11-12T15:03:58.166Z",
+      "submitted_params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "duration": 8,
+        "prompt": "Closed quiet loop of this exact digital-paper void. Locked camera, sparse luminous abstract marks descend along the extreme sides; the central 65 percent stays nearly black and motionless. The grid stays fixed. No bright flare, no zoom, no added subject, no readable words. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "start_image",
+            "value": "25725853-61d2-4d5d-8cba-f1040aff87f9"
+          },
+          {
+            "role": "end_image",
+            "value": "25725853-61d2-4d5d-8cba-f1040aff87f9"
+          }
+        ]
+      },
+      "last_checked_at": "2026-11-12T15:09:58.444Z",
+      "last_known_status": "waiting",
+      "resume_poll_after_seconds": 10,
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_150357_ca073aac-d6a7-4218-8f86-ce714c2c1272.mp4",
+      "terminal_at": "2026-11-12T15:21:42.529Z",
+      "qa": "Planche de 6 images regardée : centre sombre dégagé, cadre et grille fixes, marques lumineuses cantonnées aux bords ; pas de texte lisible repéré. FFprobe : 1080×1920, 24 i/s, 193 images, 8,042 s, aucun flux audio. Mouvement exact et raccord en lecture continue sur appareil encore à vérifier.",
+      "completed_at": "2026-11-12T15:21:42.529Z",
+      "width": 1080,
+      "height": 1920,
+      "duration_seconds": 8.042,
+      "size_bytes": 2008428,
+      "audio_streams": 0,
+      "local_file": "ciel-nexus-mobile.mp4",
+      "archive_library_file_id": "libfile_0c6f79ddf8bc81918ec9d5c6186ad801",
+      "archive_filename": "Kami_BETA_medias_20261112_1620.zip"
+    },
+    {
+      "key": "ciel-bureau-mobile-poster",
+      "type": "image",
+      "use": "Bureau téléphone, uniquement fixe conformément au calme demandé.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "prompt": "Portrait photograph of a miniature cut-paper animator studio, no people. A neutral softly illuminated work desk and registration peg bar confined to the lower 22 percent, subtle shelves at far edges, cream tracing paper and blue rough pencil. The middle two thirds is a calm deep aubergine wall, uncluttered for future interface content. No particles, no dust effect, no motion, no screen, no signage. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "job_id": "fcde2a11-e521-450f-ac97-e2dc9f78becd",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "9:16",
+        "prompt": "Portrait photograph of a miniature cut-paper animator studio, no people. A neutral softly illuminated work desk and registration peg bar confined to the lower 22 percent, subtle shelves at far edges, cream tracing paper and blue rough pencil. The middle two thirds is a calm deep aubergine wall, uncluttered for future interface content. No particles, no dust effect, no motion, no screen, no signage. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T15:21:58.560Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_152157_fcde2a11-e521-450f-ac97-e2dc9f78becd.png",
+      "terminal_at": "2026-11-12T15:28:38.437Z",
+      "qa": "Vignette regardée : studio en papier et bureau d'animation, grand mur aubergine central dégagé, aucune personne ni particules repérées. Étagères aux coins ; table et matériel occupent environ le tiers inférieur, plus que les 22 % demandés. Image fixe mesurée 1536×2752 ; ratio et cadrage CSS exacts sur téléphone à vérifier.",
+      "completed_at": "2026-11-12T15:28:38.437Z",
+      "width": 1536,
+      "height": 2752,
+      "local_file": "ciel-bureau-mobile-poster.png",
+      "web_file": "ciel-bureau-mobile-poster.webp",
+      "size_bytes": 6327078,
+      "archive_library_file_id": "libfile_0c6f79ddf8bc81918ec9d5c6186ad801",
+      "archive_filename": "Kami_BETA_medias_20261112_1620.zip",
+      "web_size_bytes": 98666
+    },
+    {
+      "key": "chateau-glace-affiche",
+      "type": "image",
+      "use": "Architecture glace, image principale et repli sans WebGL.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Reinterpret the reference castle as a ice palace built from folded blue-white paper crystal facets, translucent tracing-paper spires, cold blue edge light, turquoise aurora far behind, sparse stars. Maintain the reference camera angle, round glowing light-table base and consistent navigation landmarks: six small doors in fixed recognizable positions, each a distinct muted colour. This is an original interface environment, not an artist portfolio piece. Architecture occupies the middle 60 percent with 12 percent safe margins on all sides. Clear readable miniature silhouette and beautiful crafted material, deep aubergine studio background. No people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "job_id": "1b2720ee-8df8-41bb-ba10-d0536fb81b22",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Reinterpret the reference castle as a ice palace built from folded blue-white paper crystal facets, translucent tracing-paper spires, cold blue edge light, turquoise aurora far behind, sparse stars. Maintain the reference camera angle, round glowing light-table base and consistent navigation landmarks: six small doors in fixed recognizable positions, each a distinct muted colour. This is an original interface environment, not an artist portfolio piece. Architecture occupies the middle 60 percent with 12 percent safe margins on all sides. Clear readable miniature silhouette and beautiful crafted material, deep aubergine studio background. No people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T15:28:47.203Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_152846_1b2720ee-8df8-41bb-ba10-d0536fb81b22.png",
+      "terminal_at": "2026-11-12T15:36:02.348Z",
+      "qa": "Image regardée : palais bleu-blanc en facettes de papier calque, base de table lumineuse et aurore cohérentes, silhouette nette. Sept portes colorées sont visibles (une haute, trois médianes, trois basses) malgré la demande de six ; ne pas déduire les six zones cliquables directement du rendu. Sommet proche du bord supérieur, marge plus faible que demandée. Mesure Pillow : 2752×1536 ; ratio légèrement différent du 16:9. Bonne référence de matière, parité de navigation non validée.",
+      "completed_at": "2026-11-12T15:36:02.348Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "chateau-glace-affiche.png",
+      "web_file": "chateau-glace-affiche.webp",
+      "archive_library_file_id": "libfile_0c6f79ddf8bc81918ec9d5c6186ad801",
+      "archive_filename": "Kami_BETA_medias_20261112_1620.zip",
+      "size_bytes": 6036427,
+      "web_size_bytes": 134802,
+      "integration_status": "reference_only_navigation_mismatch"
+    },
+    {
+      "key": "chateau-glace-veille",
+      "type": "video",
+      "use": "Boucle d'accueil glace et référence de matière.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Locked camera on the exact reference miniature. Preserve every door, roof and silhouette without deformation. A restrained light breathes slowly once and returns, with almost imperceptible motion only at the far background edges. The architecture remains still and beautifully tactile. Closed 8-second cycle, no particles across the doors, no zoom, no orbit. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "chateau-glace-affiche",
+      "end_reference_key": "chateau-glace-affiche",
+      "attempts": [
+        {
+          "at": "2026-11-12T15:36:12.048Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        },
+        {
+          "at": "2026-11-12T15:41:20.636Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        },
+        {
+          "at": "2026-11-12T16:02:08.675Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        },
+        {
+          "at": "2026-11-12T17:50:01.007Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        },
+        {
+          "at": "2026-11-12T18:01:11.934Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        },
+        {
+          "at": "2026-11-12T19:38:47.060Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T19:38:47.060Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      },
+      "temporary_block": {
+        "reason": "Deux refus explicites rate_limit_reached sans job accepté ; aucune dépense ni soumission inconnue.",
+        "next_attempt_not_before": "2026-11-12T15:56:20Z"
+      }
+    },
+    {
+      "key": "chateau-sakura-affiche",
+      "type": "image",
+      "use": "Architecture sakura, image principale et repli sans WebGL.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Reinterpret the reference castle as a Japanese-inspired miniature paper temple with tiered vermilion and midnight-blue roofs, ivory and kraft walls, tiny cherry blossom branches framing the edges, restrained pink light. Maintain the reference camera angle, round glowing light-table base and consistent navigation landmarks: six small doors in fixed recognizable positions, each a distinct muted colour. This is an original interface environment, not an artist portfolio piece. Architecture occupies the middle 60 percent with 12 percent safe margins on all sides. Clear readable miniature silhouette and beautiful crafted material, deep aubergine studio background. No people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "job_id": "4d2d6b01-fa67-4ed0-8e7e-5500e7f43701",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Reinterpret the reference castle as a Japanese-inspired miniature paper temple with tiered vermilion and midnight-blue roofs, ivory and kraft walls, tiny cherry blossom branches framing the edges, restrained pink light. Maintain the reference camera angle, round glowing light-table base and consistent navigation landmarks: six small doors in fixed recognizable positions, each a distinct muted colour. This is an original interface environment, not an artist portfolio piece. Architecture occupies the middle 60 percent with 12 percent safe margins on all sides. Clear readable miniature silhouette and beautiful crafted material, deep aubergine studio background. No people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T15:41:35.513Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_154135_4d2d6b01-fa67-4ed0-8e7e-5500e7f43701.png",
+      "terminal_at": "2026-11-12T15:48:13.590Z",
+      "qa": "Image regardée : temple de papier vermillon et bleu nuit, fleurs de cerisier aux bords et base lumineuse cohérentes ; silhouette nette et matières mates. Sept portes visibles (une haute, trois médianes, trois basses) au lieu des six demandées, avec disposition différente de la référence : ne pas utiliser comme carte définitive des six accès. Mesure Pillow : 2752×1536 ; ratio et cadrage CSS à contrôler. Aucune personne ni texte lisible repérés.",
+      "completed_at": "2026-11-12T15:48:13.590Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "chateau-sakura-affiche.png",
+      "web_file": "chateau-sakura-affiche.webp",
+      "archive_library_file_id": "libfile_0c6f79ddf8bc81918ec9d5c6186ad801",
+      "archive_filename": "Kami_BETA_medias_20261112_1620.zip",
+      "integration_status": "reference_only_navigation_mismatch",
+      "size_bytes": 6725775,
+      "web_size_bytes": 115060
+    },
+    {
+      "key": "chateau-sakura-veille",
+      "type": "video",
+      "use": "Boucle d'accueil sakura et référence de matière.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Locked camera on the exact reference miniature. Preserve every door, roof and silhouette without deformation. A restrained light breathes slowly once and returns, with almost imperceptible motion only at the far background edges. The architecture remains still and beautifully tactile. Closed 8-second cycle, no particles across the doors, no zoom, no orbit. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "chateau-sakura-affiche",
+      "end_reference_key": "chateau-sakura-affiche",
+      "attempts": [
+        {
+          "at": "2026-11-12T18:06:28.199Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        },
+        {
+          "at": "2026-11-12T19:44:07.915Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T19:44:07.915Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      }
+    },
+    {
+      "key": "chateau-nexus-affiche",
+      "type": "image",
+      "use": "Architecture nexus, image principale et repli sans WebGL.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Reinterpret the reference castle as a fortress built from many tiny disconnected ivory paper strokes and punctuation-like geometric marks, recognizable castle silhouette and tactile layered paper volume, cold-white light, very dark void, no readable words or sentences. Maintain the reference camera angle, round glowing light-table base and consistent navigation landmarks: six small doors in fixed recognizable positions, each a distinct muted colour. This is an original interface environment, not an artist portfolio piece. Architecture occupies the middle 60 percent with 12 percent safe margins on all sides. Clear readable miniature silhouette and beautiful crafted material, deep aubergine studio background. No people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "job_id": "642fbbcb-41e1-4f18-98ad-d647cd3ae1d7",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Reinterpret the reference castle as a fortress built from many tiny disconnected ivory paper strokes and punctuation-like geometric marks, recognizable castle silhouette and tactile layered paper volume, cold-white light, very dark void, no readable words or sentences. Maintain the reference camera angle, round glowing light-table base and consistent navigation landmarks: six small doors in fixed recognizable positions, each a distinct muted colour. This is an original interface environment, not an artist portfolio piece. Architecture occupies the middle 60 percent with 12 percent safe margins on all sides. Clear readable miniature silhouette and beautiful crafted material, deep aubergine studio background. No people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T15:48:23.043Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_154822_642fbbcb-41e1-4f18-98ad-d647cd3ae1d7.png",
+      "terminal_at": "2026-11-12T15:54:58.804Z",
+      "qa": "Image regardée : forteresse faite de petits traits et bandes de papier ivoire disjoints, silhouette lisible sur fond sombre, base lumineuse cohérente. Sept portes visibles (une haute, trois médianes, trois basses) au lieu des six demandées ; utiliser comme référence de matière, pas comme placement définitif des six accès. Aucun texte lisible ni personnage repérés. Mesure Pillow : 2752×1536 ; sommet proche du bord, cadrage et contraste UI à vérifier.",
+      "completed_at": "2026-11-12T15:54:58.804Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "chateau-nexus-affiche.png",
+      "web_file": "chateau-nexus-affiche.webp",
+      "archive_library_file_id": "libfile_0c6f79ddf8bc81918ec9d5c6186ad801",
+      "archive_filename": "Kami_BETA_medias_20261112_1620.zip",
+      "integration_status": "reference_only_navigation_mismatch",
+      "size_bytes": 5968936,
+      "web_size_bytes": 116072
+    },
+    {
+      "key": "chateau-nexus-veille",
+      "type": "video",
+      "use": "Boucle d'accueil nexus et référence de matière.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Locked camera on the exact reference miniature. Preserve every door, roof and silhouette without deformation. A restrained light breathes slowly once and returns, with almost imperceptible motion only at the far background edges. The architecture remains still and beautifully tactile. Closed 8-second cycle, no particles across the doors, no zoom, no orbit. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "chateau-nexus-affiche",
+      "end_reference_key": "chateau-nexus-affiche",
+      "attempts": [
+        {
+          "at": "2026-11-12T18:16:37.140Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T18:16:37.140Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      }
+    },
+    {
+      "key": "chateau-bureau-affiche",
+      "type": "image",
+      "use": "Architecture bureau, image principale et repli sans WebGL.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Reinterpret the reference castle as a calm functional miniature animator workshop castle with simple ivory and kraft paper architecture, broad studio window, neutral work light, blue and vermilion roof accents, entirely still background with no particles. Maintain the reference camera angle, round glowing light-table base and consistent navigation landmarks: six small doors in fixed recognizable positions, each a distinct muted colour. This is an original interface environment, not an artist portfolio piece. Architecture occupies the middle 60 percent with 12 percent safe margins on all sides. Clear readable miniature silhouette and beautiful crafted material, deep aubergine studio background. No people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "job_id": "3681e451-8cc5-4716-bdf6-956c8a6a4b5e",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Reinterpret the reference castle as a calm functional miniature animator workshop castle with simple ivory and kraft paper architecture, broad studio window, neutral work light, blue and vermilion roof accents, entirely still background with no particles. Maintain the reference camera angle, round glowing light-table base and consistent navigation landmarks: six small doors in fixed recognizable positions, each a distinct muted colour. This is an original interface environment, not an artist portfolio piece. Architecture occupies the middle 60 percent with 12 percent safe margins on all sides. Clear readable miniature silhouette and beautiful crafted material, deep aubergine studio background. No people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T15:55:12.512Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_155511_3681e451-8cc5-4716-bdf6-956c8a6a4b5e.png",
+      "terminal_at": "2026-11-12T16:01:56.960Z",
+      "qa": "Image regardée : château atelier kraft et ivoire, grande baie révélant le studio, six portes colorées visibles sur deux rangées. Bureau fixe sans particules repérées ; étoiles et lunes suspendues décoratives présentes. Lumière ambrée plus chaude que le neutre demandé. Mesure Pillow : 2752×1536 ; sommet proche du bord. Six portes présentes, mais leur correspondance exacte aux zones cliquables de référence et le cadrage CSS restent à valider.",
+      "completed_at": "2026-11-12T16:01:56.960Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "chateau-bureau-affiche.png",
+      "web_file": "chateau-bureau-affiche.webp",
+      "archive_library_file_id": "libfile_0c6f79ddf8bc81918ec9d5c6186ad801",
+      "archive_filename": "Kami_BETA_medias_20261112_1620.zip",
+      "integration_status": "navigation_positions_not_validated",
+      "size_bytes": 6520771,
+      "web_size_bytes": 108182
+    },
+    {
+      "key": "transition-nuit-glace",
+      "type": "video",
+      "use": "Étude de changement de dimension nuit vers glace.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Transform the starting paper architecture into the ending reference architecture on the same round animation light table. Camera absolutely fixed. The roofs and walls fold down in an orderly physical pop-up mechanism, then unfold into the final architecture. Keep the registration peg bar and light-table base fixed. One clear coherent transformation, discrete handmade stop-motion rhythm, no liquid morphing, no sudden camera cut. End with a stable one-second hold. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "end_reference_key": "chateau-glace-affiche",
+      "attempts": [
+        {
+          "at": "2026-11-12T18:26:48.426Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T18:26:48.426Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      }
+    },
+    {
+      "key": "transition-glace-sakura",
+      "type": "video",
+      "use": "Étude de changement de dimension glace vers sakura.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Transform the starting paper architecture into the ending reference architecture on the same round animation light table. Camera absolutely fixed. The roofs and walls fold down in an orderly physical pop-up mechanism, then unfold into the final architecture. Keep the registration peg bar and light-table base fixed. One clear coherent transformation, discrete handmade stop-motion rhythm, no liquid morphing, no sudden camera cut. End with a stable one-second hold. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "chateau-glace-affiche",
+      "end_reference_key": "chateau-sakura-affiche"
+    },
+    {
+      "key": "transition-sakura-nexus",
+      "type": "video",
+      "use": "Étude de changement de dimension sakura vers nexus.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Transform the starting paper architecture into the ending reference architecture on the same round animation light table. Camera absolutely fixed. The roofs and walls fold down in an orderly physical pop-up mechanism, then unfold into the final architecture. Keep the registration peg bar and light-table base fixed. One clear coherent transformation, discrete handmade stop-motion rhythm, no liquid morphing, no sudden camera cut. End with a stable one-second hold. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "chateau-sakura-affiche",
+      "end_reference_key": "chateau-nexus-affiche"
+    },
+    {
+      "key": "transition-nexus-bureau",
+      "type": "video",
+      "use": "Étude de changement de dimension nexus vers bureau.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Transform the starting paper architecture into the ending reference architecture on the same round animation light table. Camera absolutely fixed. The roofs and walls fold down in an orderly physical pop-up mechanism, then unfold into the final architecture. Keep the registration peg bar and light-table base fixed. One clear coherent transformation, discrete handmade stop-motion rhythm, no liquid morphing, no sudden camera cut. End with a stable one-second hold. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "chateau-nexus-affiche",
+      "end_reference_key": "chateau-bureau-affiche"
+    },
+    {
+      "key": "transition-bureau-nuit",
+      "type": "video",
+      "use": "Étude de changement de dimension bureau vers nuit.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Transform the starting paper architecture into the ending reference architecture on the same round animation light table. Camera absolutely fixed. The roofs and walls fold down in an orderly physical pop-up mechanism, then unfold into the final architecture. Keep the registration peg bar and light-table base fixed. One clear coherent transformation, discrete handmade stop-motion rhythm, no liquid morphing, no sudden camera cut. End with a stable one-second hold. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "chateau-bureau-affiche",
+      "end_reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+    },
+    {
+      "key": "mur-projection-poster",
+      "type": "image",
+      "use": "Poster du Mur, démonstration du vidéo mapping.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A dark aubergine miniature paper theatre, blank ivory folded architectural facade on the right occupying 50 percent width, small hand-built paper film projector on a tripod at left aimed physically toward the facade, its lens and light-beam axis visibly aligned. Thin warm beam crosses the space, delicate blue and red abstract geometric light only on the blank facade. No artwork, characters, movie imagery or screen interface. Calm negative space above and below. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "job_id": "2dae61d7-7f00-43c9-9804-de69fddcd0b0",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A dark aubergine miniature paper theatre, blank ivory folded architectural facade on the right occupying 50 percent width, small hand-built paper film projector on a tripod at left aimed physically toward the facade, its lens and light-beam axis visibly aligned. Thin warm beam crosses the space, delicate blue and red abstract geometric light only on the blank facade. No artwork, characters, movie imagery or screen interface. Calm negative space above and below. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T16:09:43.504Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_160942_2dae61d7-7f00-43c9-9804-de69fddcd0b0.png",
+      "terminal_at": "2026-11-12T16:17:10.523Z",
+      "qa": "Image regardée : projecteur papier sur trépied à gauche, objectif tourné vers la façade ivoire à droite ; faisceau visible entre objectif et façade, formes abstraites bleu/rouge projetées sur les reliefs. Cohérence spatiale visible, matière papier nette ; aucun texte lisible ni personnage repérés. Mesure Pillow : 2752×1536. Calibration optique exacte, fidélité du mapping sur chaque pli et cadrage UI encore à valider.",
+      "completed_at": "2026-11-12T16:17:10.523Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "mur-projection-poster.png",
+      "web_file": "mur-projection-poster.webp",
+      "archive_library_file_id": "libfile_1087dc65cd9881918e95da568f5d1473",
+      "archive_filename": "Kami_BETA_medias_20261112_1705.zip",
+      "size_bytes": 6241312,
+      "web_size_bytes": 138278
+    },
+    {
+      "key": "mur-projection-allumage",
+      "type": "video",
+      "use": "Démonstration vidéo mapping et accès aux œuvres.",
+      "status": "completed",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Fixed camera on this exact miniature paper projector and facade. The projector switches on, its physically aligned beam illuminates only the ivory facade, simple cobalt and vermilion shapes move slowly over its folds showing the depth, then fade back to the initial quiet state. No recognizable artwork, no letters, no camera movement. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "mur-projection-poster",
+      "end_reference_key": null,
+      "attempts": [
+        {
+          "at": "2026-11-12T16:17:17.726Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T16:17:17.726Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      },
+      "job_id": "02b7f185-90dd-4924-aa91-a3e8d4e5dcbb",
+      "actual_model": "seedance_2_0",
+      "submitted_params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Fixed camera on this exact miniature paper projector and facade. The projector switches on, its physically aligned beam illuminates only the ivory facade, simple cobalt and vermilion shapes move slowly over its folds showing the depth, then fade back to the initial quiet state. No recognizable artwork, no letters, no camera movement. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "start_image",
+            "value": "2dae61d7-7f00-43c9-9804-de69fddcd0b0"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T18:37:02.323Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_183701_02b7f185-90dd-4924-aa91-a3e8d4e5dcbb.mp4",
+      "terminal_at": "2026-11-12T19:38:28.700Z",
+      "qa": "Planche de 6 images regardée : caméra et façade stables, projection bleu/rouge qui apparaît sur les reliefs puis s'éteint, faisceau orienté de l'objectif vers la façade. Aucun personnage ni texte lisible repérés. FFprobe : 1920×1080, 24 i/s, 193 images, 8,042 s, aucun flux audio, 1 449 166 octets. Calibration optique précise et lecture continue en contexte UI à vérifier.",
+      "completed_at": "2026-11-12T19:38:28.700Z",
+      "width": 1920,
+      "height": 1080,
+      "duration_seconds": 8.042,
+      "size_bytes": 1449166,
+      "audio_streams": 0,
+      "local_file": "mur-projection-allumage.mp4",
+      "archive_library_file_id": "libfile_e4ea60730cb88191ad9a1f8d183821b5",
+      "archive_filename": "Kami_BETA_medias_20261112_2037.zip"
+    },
+    {
+      "key": "atelier-vue-eclatee-poster",
+      "type": "image",
+      "use": "Étude des calques pour l'atelier professionnel.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Top-down view of a miniature animation light table. Three offset semi-transparent ivory tracing-paper sheets with the same simple abstract red circle in three phases, brass registration peg bar with one round peg and two rectangular pegs, blue construction-pencil guides, restrained kraft-paper edges. A clear exploded-layer arrangement explains onion skinning and registration with no typography. No person, no hands, no branded software. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+      "job_id": "cdb9e423-894a-4c52-92c1-f5a409a7730f",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "Top-down view of a miniature animation light table. Three offset semi-transparent ivory tracing-paper sheets with the same simple abstract red circle in three phases, brass registration peg bar with one round peg and two rectangular pegs, blue construction-pencil guides, restrained kraft-paper edges. A clear exploded-layer arrangement explains onion skinning and registration with no typography. No person, no hands, no branded software. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T16:17:26.515Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_161726_cdb9e423-894a-4c52-92c1-f5a409a7730f.png",
+      "terminal_at": "2026-11-12T16:24:34.662Z",
+      "qa": "Image regardée en vue du dessus : trois feuilles translucides décalées, cercles rouges et guides bleus, table lumineuse et barre avec un pion rond entre deux rectangulaires. Papier et transparences lisibles, aucun personnage ni texte lisible repérés. Les feuilles ne sont pas engagées sur les pions : illustration conceptuelle, précision de registration mécanique non validée. Mesure Pillow : 2752×1536 ; cadrage UI à contrôler.",
+      "completed_at": "2026-11-12T16:24:34.662Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "atelier-vue-eclatee-poster.png",
+      "web_file": "atelier-vue-eclatee-poster.webp",
+      "archive_library_file_id": "libfile_1087dc65cd9881918e95da568f5d1473",
+      "archive_filename": "Kami_BETA_medias_20261112_1705.zip",
+      "size_bytes": 7057992,
+      "web_size_bytes": 335894
+    },
+    {
+      "key": "atelier-calques-decomposition",
+      "type": "video",
+      "use": "Démonstration métier de pelure d'oignon et alignement.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 8,
+        "prompt": "Top-down locked camera. The three registered tracing-paper sheets in the reference lift apart a small distance one after another, showing their layered red abstract circle poses, then return exactly onto the peg bar. One round peg between two rectangular pegs. Physical paper bends subtly, no extra sheets, no hands, no letters. One clear action with a stable beginning and end. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": "atelier-vue-eclatee-poster",
+      "end_reference_key": "atelier-vue-eclatee-poster",
+      "attempts": [
+        {
+          "at": "2026-11-12T16:24:42.842Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T16:24:42.842Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      }
+    },
+    {
+      "key": "fusion-nuit-glace-affiche",
+      "type": "image",
+      "use": "Recherche hybride nuit + glace, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky and faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky features and faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+        "chateau-glace-affiche"
+      ],
+      "job_id": "3ba582a3-7f65-44bb-a52b-f4033e46e831",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky and faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky features and faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          },
+          {
+            "role": "image",
+            "value": "1b2720ee-8df8-41bb-ba10-d0536fb81b22"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T16:02:18.905Z",
+      "last_checked_at": "2026-11-12T16:04:00.345Z",
+      "last_known_status": "waiting",
+      "resume_poll_after_seconds": 10,
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_160217_3ba582a3-7f65-44bb-a52b-f4033e46e831.png",
+      "terminal_at": "2026-11-12T16:09:25.201Z",
+      "qa": "Image regardée : un château hybride unique combine tours kraft aux toits vermillon/bleu nuit et facettes translucides glacées, base ambrée, aurore turquoise ; anneaux liés visibles à l'avant. Sept portes visibles au lieu des six demandées ; parité de navigation non validée. Mesure Pillow : 2752×1536 ; sommet proche du bord. Matières cohérentes, aucune personne ni texte lisible repérés.",
+      "completed_at": "2026-11-12T16:09:25.201Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-nuit-glace-affiche.png",
+      "web_file": "fusion-nuit-glace-affiche.webp",
+      "integration_status": "reference_only_navigation_mismatch",
+      "archive_library_file_id": "libfile_1087dc65cd9881918e95da568f5d1473",
+      "archive_filename": "Kami_BETA_medias_20261112_1705.zip",
+      "size_bytes": 6156386,
+      "web_size_bytes": 133792
+    },
+    {
+      "key": "fusion-nuit-glace-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion nuit + glace.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky, the other faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-nuit-glace-affiche",
+      "attempts": [
+        {
+          "at": "2026-11-12T16:09:35.171Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T16:09:35.171Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      }
+    },
+    {
+      "key": "fusion-nuit-sakura-affiche",
+      "type": "image",
+      "use": "Recherche hybride nuit + sakura, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky and Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky features and Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+        "chateau-sakura-affiche"
+      ],
+      "job_id": "16f3a926-5087-447a-96e9-0055b12cb79f",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky and Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky features and Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          },
+          {
+            "role": "image",
+            "value": "4d2d6b01-fa67-4ed0-8e7e-5500e7f43701"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T16:24:52.663Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_162452_16f3a926-5087-447a-96e9-0055b12cb79f.png",
+      "terminal_at": "2026-11-12T16:31:46.871Z",
+      "qa": "Image regardée : structure unique combinant tours de conte kraft et toits japonais, fleurs de cerisier et ciel indigo étoilé ; papier et base lumineuse cohérents. Sept portes au lieu des six demandées ; deux anneaux devant la base, mais séparés plutôt que liés. Mesure Pillow : 2752×1536 ; aucun personnage ni texte lisible repérés. Référence d'ambiance ; parité de navigation et motif de fusion non validés.",
+      "completed_at": "2026-11-12T16:31:46.871Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-nuit-sakura-affiche.png",
+      "web_file": "fusion-nuit-sakura-affiche.webp",
+      "archive_library_file_id": "libfile_1087dc65cd9881918e95da568f5d1473",
+      "archive_filename": "Kami_BETA_medias_20261112_1705.zip",
+      "integration_status": "reference_only_navigation_mismatch",
+      "size_bytes": 6889261,
+      "web_size_bytes": 140250
+    },
+    {
+      "key": "fusion-nuit-sakura-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion nuit + sakura.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky, the other Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-nuit-sakura-affiche"
+    },
+    {
+      "key": "fusion-nuit-nexus-affiche",
+      "type": "image",
+      "use": "Recherche hybride nuit + nexus, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky features and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+        "chateau-nexus-affiche"
+      ],
+      "job_id": "6de957e1-fd94-401e-b8de-bdbcf06b47a4",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky features and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          },
+          {
+            "role": "image",
+            "value": "642fbbcb-41e1-4f18-98ad-d647cd3ae1d7"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T16:31:55.620Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_163155_6de957e1-fd94-401e-b8de-bdbcf06b47a4.png",
+      "terminal_at": "2026-11-12T16:39:06.694Z",
+      "qa": "Image regardée : château unique de traits et fragments de papier ivoire avec toits vermillon/bleu nuit, étoiles et lunes suspendues, deux anneaux entrelacés à l'avant. Matières fusionnées lisibles ; sept portes au lieu des six demandées. Mesure Pillow : 2752×1536 ; aucun personnage ni texte lisible repérés. Garder comme référence d'ambiance ; parité de navigation et cadrage UI encore à valider.",
+      "completed_at": "2026-11-12T16:39:06.694Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-nuit-nexus-affiche.png",
+      "web_file": "fusion-nuit-nexus-affiche.webp",
+      "archive_library_file_id": "libfile_1087dc65cd9881918e95da568f5d1473",
+      "archive_filename": "Kami_BETA_medias_20261112_1705.zip",
+      "integration_status": "reference_only_navigation_mismatch",
+      "size_bytes": 6171422,
+      "web_size_bytes": 132856
+    },
+    {
+      "key": "fusion-nuit-nexus-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion nuit + nexus.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky, the other fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-nuit-nexus-affiche",
+      "attempts": [
+        {
+          "at": "2026-11-12T16:39:15.858Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T16:39:15.858Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      }
+    },
+    {
+      "key": "fusion-nuit-bureau-affiche",
+      "type": "image",
+      "use": "Recherche hybride nuit + bureau, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky features and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11",
+        "chateau-bureau-affiche"
+      ],
+      "job_id": "b4830fec-97dd-49e0-bf95-0e0bd6ad215b",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky features and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "bf4b1123-9ef7-49ee-bfb7-b3542a78fc11"
+          },
+          {
+            "role": "image",
+            "value": "3681e451-8cc5-4716-bdf6-956c8a6a4b5e"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T16:39:28.879Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_163927_b4830fec-97dd-49e0-bf95-0e0bd6ad215b.png",
+      "terminal_at": "2026-11-12T16:46:59.504Z",
+      "qa": "Image regardée : château atelier kraft et ivoire avec deux grandes baies de studio, toits vermillon/bleu nuit, ciel papier étoilé et base ambrée ; deux anneaux se chevauchent à l'avant. Image fixe, sans particules repérées. Cinq portes colorées visibles au lieu des six demandées (deux médianes et trois basses) : une porte centrale est remplacée par une baie. Mesure Pillow : 2752×1536. Garder comme référence d'ambiance ; parité des six accès non validée.",
+      "completed_at": "2026-11-12T16:46:59.504Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-nuit-bureau-affiche.png",
+      "web_file": "fusion-nuit-bureau-affiche.webp",
+      "archive_library_file_id": "libfile_1087dc65cd9881918e95da568f5d1473",
+      "archive_filename": "Kami_BETA_medias_20261112_1705.zip",
+      "integration_status": "reference_only_navigation_mismatch",
+      "size_bytes": 5856178,
+      "web_size_bytes": 112920
+    },
+    {
+      "key": "fusion-nuit-bureau-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion nuit + bureau.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking ivory and kraft storybook towers with vermilion and midnight blue conical roofs, amber light and indigo paper sky, the other calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-nuit-bureau-affiche"
+    },
+    {
+      "key": "fusion-glace-sakura-affiche",
+      "type": "image",
+      "use": "Recherche hybride glace + sakura, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light and Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light features and Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "chateau-glace-affiche",
+        "chateau-sakura-affiche"
+      ],
+      "job_id": "f1fa7af2-06a9-428f-bc55-e04b0712a595",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light and Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light features and Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "1b2720ee-8df8-41bb-ba10-d0536fb81b22"
+          },
+          {
+            "role": "image",
+            "value": "4d2d6b01-fa67-4ed0-8e7e-5500e7f43701"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T16:47:08.716Z",
+      "last_checked_at": "2026-11-12T16:48:45.414Z",
+      "last_known_status": "waiting",
+      "resume_poll_after_seconds": 10,
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_164708_f1fa7af2-06a9-428f-bc55-e04b0712a595.png",
+      "terminal_at": "2026-11-12T17:09:56.479Z",
+      "qa": "Image regardée : structure unique de facettes glacées, toits japonais vermillon et fleurs roses, aurore et base froide cohérentes. Six portes colorées visibles (une haute, deux médianes, trois basses), mais disposition différente des références : parité des zones cliquables à valider. Motif de deux anneaux à l'avant, teinte froide. Mesure Pillow : 2752×1536 ; sommet proche du bord. Aucun personnage ni texte lisible repérés.",
+      "completed_at": "2026-11-12T17:09:56.479Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-glace-sakura-affiche.png",
+      "web_file": "fusion-glace-sakura-affiche.webp",
+      "integration_status": "navigation_positions_not_validated",
+      "archive_library_file_id": "libfile_4db0c41129188191b72b3f60f7e8ee45",
+      "archive_filename": "Kami_BETA_medias_20261112_1808.zip",
+      "size_bytes": 6083499,
+      "web_size_bytes": 146680
+    },
+    {
+      "key": "fusion-glace-sakura-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion glace + sakura.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light, the other Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-glace-sakura-affiche",
+      "attempts": [
+        {
+          "at": "2026-11-12T17:10:18.489Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T17:10:18.489Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      }
+    },
+    {
+      "key": "fusion-glace-nexus-affiche",
+      "type": "image",
+      "use": "Recherche hybride glace + nexus, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light features and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "chateau-glace-affiche",
+        "chateau-nexus-affiche"
+      ],
+      "job_id": "4246c958-0006-40be-9f1b-0552d71f711a",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light features and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "1b2720ee-8df8-41bb-ba10-d0536fb81b22"
+          },
+          {
+            "role": "image",
+            "value": "642fbbcb-41e1-4f18-98ad-d647cd3ae1d7"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T17:10:27.668Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_171026_4246c958-0006-40be-9f1b-0552d71f711a.png",
+      "terminal_at": "2026-11-12T17:17:52.305Z",
+      "qa": "Image regardée : forteresse de petits traits ivoire intégrée aux facettes glacées, lumière froide et aurore turquoise, structure unique et deux anneaux chevauchants à l'avant. Sept portes colorées visibles au lieu des six demandées. Mesure Pillow : 2752×1536 ; sommet proche du bord. Aucun personnage ni texte lisible repérés ; référence de matière, parité des six accès et cadrage UI à valider.",
+      "completed_at": "2026-11-12T17:17:52.305Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-glace-nexus-affiche.png",
+      "web_file": "fusion-glace-nexus-affiche.webp",
+      "archive_library_file_id": "libfile_4db0c41129188191b72b3f60f7e8ee45",
+      "archive_filename": "Kami_BETA_medias_20261112_1808.zip",
+      "integration_status": "reference_only_navigation_mismatch",
+      "size_bytes": 5939560,
+      "web_size_bytes": 123684
+    },
+    {
+      "key": "fusion-glace-nexus-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion glace + nexus.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light, the other fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-glace-nexus-affiche",
+      "attempts": [
+        {
+          "at": "2026-11-12T17:26:14.344Z",
+          "status": "rejected_rate_limit",
+          "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+          "job_submitted": false
+        }
+      ],
+      "last_attempt": {
+        "at": "2026-11-12T17:26:14.344Z",
+        "status": "rejected_rate_limit",
+        "error": "seedance_2_0 backend request failed (429): rate_limit_reached",
+        "job_submitted": false
+      }
+    },
+    {
+      "key": "fusion-glace-bureau-affiche",
+      "type": "image",
+      "use": "Recherche hybride glace + bureau, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light features and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "chateau-glace-affiche",
+        "chateau-bureau-affiche"
+      ],
+      "job_id": "cd52fc43-8950-465b-bcb5-8c682fe99658",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light features and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "1b2720ee-8df8-41bb-ba10-d0536fb81b22"
+          },
+          {
+            "role": "image",
+            "value": "3681e451-8cc5-4716-bdf6-956c8a6a4b5e"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T17:18:03.100Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_171801_cd52fc43-8950-465b-bcb5-8c682fe99658.png",
+      "terminal_at": "2026-11-12T17:26:03.815Z",
+      "qa": "Image regardée : un château unique assemble facettes glacées turquoise à gauche et atelier kraft/ivoire à droite, grande baie de studio, base ambrée et motif de deux anneaux à l'avant. Affiche fixe, sans particules repérées. Cinq portes colorées visibles au lieu des six demandées (deux médianes, trois basses). Mesure Pillow : 2752×1536. Référence de matière ; parité des six accès, cadrage et neutralité lumineuse à valider.",
+      "completed_at": "2026-11-12T17:26:03.815Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-glace-bureau-affiche.png",
+      "web_file": "fusion-glace-bureau-affiche.webp",
+      "archive_library_file_id": "libfile_4db0c41129188191b72b3f60f7e8ee45",
+      "archive_filename": "Kami_BETA_medias_20261112_1808.zip",
+      "integration_status": "reference_only_navigation_mismatch",
+      "size_bytes": 6778675,
+      "web_size_bytes": 260892
+    },
+    {
+      "key": "fusion-glace-bureau-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion glace + bureau.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking faceted folded blue-white paper crystal palace, translucent tracing-paper spires and cold turquoise light, the other calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-glace-bureau-affiche"
+    },
+    {
+      "key": "fusion-sakura-nexus-affiche",
+      "type": "image",
+      "use": "Recherche hybride sakura + nexus, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms features and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "chateau-sakura-affiche",
+        "chateau-nexus-affiche"
+      ],
+      "job_id": "82ab00fe-9f13-4d46-a17b-a9037d4ddcfc",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms features and fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "4d2d6b01-fa67-4ed0-8e7e-5500e7f43701"
+          },
+          {
+            "role": "image",
+            "value": "642fbbcb-41e1-4f18-98ad-d647cd3ae1d7"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T17:26:22.180Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_172621_82ab00fe-9f13-4d46-a17b-a9037d4ddcfc.png",
+      "terminal_at": "2026-11-12T17:33:55.889Z",
+      "qa": "Image regardée : temple japonais vermillon/bleu nuit intégré aux tours de traits de papier ivoire, fleurs roses et base froide ; deux anneaux entrelacés visibles à l'avant. Sept portes colorées au lieu des six demandées. Mesure Pillow : 2752×1536 ; aucune personne ni texte lisible repérés, quelques marques abstraites au bord de la base. Référence d'ambiance ; parité de navigation et cadrage UI non validés.",
+      "completed_at": "2026-11-12T17:33:55.889Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-sakura-nexus-affiche.png",
+      "web_file": "fusion-sakura-nexus-affiche.webp",
+      "archive_library_file_id": "libfile_4db0c41129188191b72b3f60f7e8ee45",
+      "archive_filename": "Kami_BETA_medias_20261112_1808.zip",
+      "integration_status": "reference_only_navigation_mismatch",
+      "size_bytes": 6945108,
+      "web_size_bytes": 140628
+    },
+    {
+      "key": "fusion-sakura-nexus-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion sakura + nexus.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms, the other fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-sakura-nexus-affiche"
+    },
+    {
+      "key": "fusion-sakura-bureau-affiche",
+      "type": "image",
+      "use": "Recherche hybride sakura + bureau, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms features and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "chateau-sakura-affiche",
+        "chateau-bureau-affiche"
+      ],
+      "job_id": "47bd61f6-5cf8-4822-b544-7f4c601502f9",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms features and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "4d2d6b01-fa67-4ed0-8e7e-5500e7f43701"
+          },
+          {
+            "role": "image",
+            "value": "3681e451-8cc5-4716-bdf6-956c8a6a4b5e"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T17:34:05.394Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_173403_47bd61f6-5cf8-4822-b544-7f4c601502f9.png",
+      "terminal_at": "2026-11-12T17:41:37.668Z",
+      "qa": "Image regardée : un temple-atelier unique associe toits japonais vermillon/bleu nuit, fleurs roses et grande baie de studio, base ambrée et motif d'anneaux à l'avant. Six portes colorées visibles en deux rangées de trois. Affiche fixe, sans particules repérées. Mesure Pillow : 2752×1536 ; lumière plus chaude que le neutre demandé. Correspondance des six accès à la référence et cadrage UI encore à valider.",
+      "completed_at": "2026-11-12T17:41:37.668Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-sakura-bureau-affiche.png",
+      "web_file": "fusion-sakura-bureau-affiche.webp",
+      "archive_library_file_id": "libfile_4db0c41129188191b72b3f60f7e8ee45",
+      "archive_filename": "Kami_BETA_medias_20261112_1808.zip",
+      "integration_status": "navigation_positions_not_validated",
+      "size_bytes": 5946099,
+      "web_size_bytes": 122840
+    },
+    {
+      "key": "fusion-sakura-bureau-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion sakura + bureau.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking Japanese-inspired tiered vermilion paper temple, ivory walls and delicate paper cherry blossoms, the other calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-sakura-bureau-affiche"
+    },
+    {
+      "key": "fusion-nexus-bureau-affiche",
+      "type": "image",
+      "use": "Recherche hybride nexus + bureau, une des dix fusions demandées.",
+      "status": "completed",
+      "params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void features and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "reference_keys": [
+        "chateau-nexus-affiche",
+        "chateau-bureau-affiche"
+      ],
+      "job_id": "3dc2b593-307d-4268-ad12-3c545492d4b1",
+      "actual_model": "nano_banana_2",
+      "submitted_params": {
+        "model": "nano_banana_pro",
+        "resolution": "2k",
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "prompt": "A single coherent hybrid paper castle on the familiar round animation light table combining the architectural languages of fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles. Keep a readable silhouette and six navigation doors. Integrate both materials into one designed structure, not two castles side by side. The fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void features and calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles features interlock logically. Two small linked brass-paper rings rest on the front of the base as an original fusion sign. Rich handcrafted texture and disciplined lighting; no people. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark",
+        "medias": [
+          {
+            "role": "image",
+            "value": "642fbbcb-41e1-4f18-98ad-d647cd3ae1d7"
+          },
+          {
+            "role": "image",
+            "value": "3681e451-8cc5-4716-bdf6-956c8a6a4b5e"
+          }
+        ]
+      },
+      "submitted_at": "2026-11-12T17:41:47.961Z",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3LujTR4i7wc9tHuhyYvJfiXPQ5N/hf_20261112_174147_3dc2b593-307d-4268-ad12-3c545492d4b1.png",
+      "terminal_at": "2026-11-12T17:49:49.131Z",
+      "qa": "Image regardée : château unique de traits et fragments de papier ivoire, grande baie de studio intégrée et fenêtre lumineuse au fond, base ambrée et deux anneaux entrelacés à l'avant. Six portes colorées visibles en deux rangées de trois. Affiche fixe, sans particules repérées. Mesure Pillow : 2752×1536. Référence de matière ; correspondance exacte des six accès, contraste avec l'interface et cadrage à valider.",
+      "completed_at": "2026-11-12T17:49:49.131Z",
+      "width": 2752,
+      "height": 1536,
+      "local_file": "fusion-nexus-bureau-affiche.png",
+      "web_file": "fusion-nexus-bureau-affiche.webp",
+      "archive_library_file_id": "libfile_4db0c41129188191b72b3f60f7e8ee45",
+      "archive_filename": "Kami_BETA_medias_20261112_1808.zip",
+      "integration_status": "navigation_positions_not_validated",
+      "size_bytes": 5920115,
+      "web_size_bytes": 143284
+    },
+    {
+      "key": "fusion-nexus-bureau-assemblage",
+      "type": "video",
+      "use": "Étude animée de fusion nexus + bureau.",
+      "status": "planned",
+      "params": {
+        "model": "seedance_2_0",
+        "resolution": "1080p",
+        "mode": "std",
+        "bitrate_mode": "high",
+        "generate_audio": false,
+        "count": 1,
+        "use_unlim": true,
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "prompt": "Fixed camera on the round paper animator light table. Two groups of miniature paper architecture pieces, one evoking fortress constructed from tiny ivory paper strokes and abstract disconnected marks, cold-white light and deep void, the other calm ivory and kraft animator workshop with broad studio windows and neutral light, no particles, gently revolve a quarter turn around one another and assemble into the exact final hybrid reference castle. Preserve gravity, crisp paper edges and six clear door landmarks. End on a two-second stable hold of the final castle. No continuous orbit, no unrelated objects or character, no readable text. layered cut-paper diorama, handmade paper craft, soft contact shadows between paper layers, visible paper grain and fibres, matte gouache colours, theatrical lighting glowing from below like an animation light table, stop-motion feel, storybook charm, no text, no letters, no watermark"
+      },
+      "reference_key": null,
+      "end_reference_key": "fusion-nexus-bureau-affiche"
+    }
+  ],
+  "run_control": {
+    "owner": "scheduled-production",
+    "started_at": "2026-11-12T19:37:33Z",
+    "lease_until": "2026-11-12T20:27:33Z",
+    "note": "Reprise exclusive du job Mur existant ; une seule génération à la fois, paramètres illimités exacts."
+  },
+  "last_balance": {
+    "credits": 10,
+    "checked_at": "2026-11-12T19:44:01.722Z",
+    "unlim_available": true
+  },
+  "archive": {
+    "filename": "Kami_BETA_medias_20261112.zip",
+    "contents": "Deux posters PNG, variantes WebP, première vidéo Nuit et catalogue des médias ; instantané des premiers résultats.",
+    "latest_run": {
+      "library_file_id": "libfile_4db0c41129188191b72b3f60f7e8ee45",
+      "filename": "Kami_BETA_medias_20261112_1808.zip",
+      "version": 5,
+      "size_bytes": 38434844,
+      "completed_keys": [
+        "fusion-glace-sakura-affiche",
+        "fusion-glace-nexus-affiche",
+        "fusion-glace-bureau-affiche",
+        "fusion-sakura-nexus-affiche",
+        "fusion-sakura-bureau-affiche",
+        "fusion-nexus-bureau-affiche"
+      ],
+      "saved": true
+    }
+  },
+  "pc_backup": {
+    "status": "unavailable_in_this_run",
+    "note": "Aucun accès au PC Windows exposé dans cette exécution ; vrais fichiers sauvegardés dans l'archive utilisateur et URLs/IDs/prompts sur GitHub."
+  },
+  "runs": [
+    {
+      "started_at": "2026-11-12T14:25:23Z",
+      "ended_at": "2026-11-12T15:07:41.100Z",
+      "completed_keys": [
+        "ciel-glace-mobile",
+        "ciel-sakura-mobile-poster",
+        "ciel-sakura-mobile",
+        "ciel-nexus-mobile-poster"
+      ],
+      "submitted_active_key": "ciel-nexus-mobile",
+      "credits": 10,
+      "archive_library_file_id": "libfile_ef982651b2308191be5ffdf0721fc395",
+      "pc_available": false
+    },
+    {
+      "started_at": "2026-11-12T15:20:21Z",
+      "ended_at": "2026-11-12T16:04:00.345Z",
+      "completed_keys": [
+        "ciel-nexus-mobile",
+        "ciel-bureau-mobile-poster",
+        "chateau-glace-affiche",
+        "chateau-sakura-affiche",
+        "chateau-nexus-affiche",
+        "chateau-bureau-affiche"
+      ],
+      "submitted_active_key": "fusion-nuit-glace-affiche",
+      "credits": 10,
+      "archive_library_file_id": "libfile_0c6f79ddf8bc81918ec9d5c6186ad801",
+      "pc_available": false
+    },
+    {
+      "started_at": "2026-11-12T16:05:31Z",
+      "ended_at": "2026-11-12T16:48:45.414Z",
+      "completed_keys": [
+        "fusion-nuit-glace-affiche",
+        "mur-projection-poster",
+        "atelier-vue-eclatee-poster",
+        "fusion-nuit-sakura-affiche",
+        "fusion-nuit-nexus-affiche",
+        "fusion-nuit-bureau-affiche"
+      ],
+      "submitted_active_key": "fusion-glace-sakura-affiche",
+      "credits": 10,
+      "archive_library_file_id": "libfile_1087dc65cd9881918e95da568f5d1473",
+      "pc_available": false
+    },
+    {
+      "started_at": "2026-11-12T17:08:10Z",
+      "ended_at": "2026-11-12T17:51:36.389Z",
+      "completed_keys": [
+        "fusion-glace-sakura-affiche",
+        "fusion-glace-nexus-affiche",
+        "fusion-glace-bureau-affiche",
+        "fusion-sakura-nexus-affiche",
+        "fusion-sakura-bureau-affiche",
+        "fusion-nexus-bureau-affiche"
+      ],
+      "submitted_active_key": null,
+      "credits": 10,
+      "archive_library_file_id": "libfile_4db0c41129188191b72b3f60f7e8ee45",
+      "pc_available": false
+    }
+  ],
+  "production_summary": {
+    "queue_completed": 25,
+    "queue_planned": 20,
+    "image_completed": 21,
+    "fusion_images_completed": 10,
+    "active_jobs": 0,
+    "remaining_video_count": 20,
+    "checked_at": "2026-11-12T17:51:36.389Z",
+    "video_backend": "rate_limit_reached, aucun job nouveau accepté"
+  }
+}
