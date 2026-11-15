@@ -104,6 +104,8 @@ html[data-presentation="immersif"][data-decor="bureau"][data-theme="light"] .tri
   .bureau-indicateurs b{font-size:1.6rem}
   .bureau-indicateurs span{font-size:.78rem;margin-top:4px}
   .bureau-indicateurs small{display:none}
+  /* Le sous-total France doit rester visible sur téléphone même en dimension Bureau. */
+  .bureau-indicateurs li:first-child small{display:block;margin-top:6px;font-size:.76rem}
 }
 
 /* --- Raccords après la première recette sur la construction d'essai --- */

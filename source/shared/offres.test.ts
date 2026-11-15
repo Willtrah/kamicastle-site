@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { exemples } from './exemples';
 import { offreSchema, offresFichierSchema } from './types';
-import { dedoublonner, filtresInitiaux, filtrer, rangLieu } from './offres';
+import { dedoublonner, estOffreEnFrance, filtresInitiaux, filtrer, rangLieu } from './offres';
 import { analyserOffre } from '../collector/scoring/score';
 import { profil } from './profil-joanna';
 
@@ -31,6 +31,18 @@ it('filtres combinés réellement appliqués', () => {
   expect(result.map(o => o.id)).toEqual(['exemple-8']);
   expect(filtrer(offres, { ...filtresInitiaux, statut: 'postule' }, { 'exemple-8': 'postule' }).map(o => o.id)).toEqual(['exemple-8']);
   expect(filtrer(offres, { ...filtresInitiaux, depuis: '2026-10-01' }, {})).toHaveLength(0);
+});
+
+it('compte uniquement les offres situées en France, y compris outre-mer', () => {
+  const lieu = (pays: string | null, codePays: string | null) => ({ lieu: { ville: null, pays, codePays } });
+  expect(estOffreEnFrance(lieu('France', 'FR'))).toBe(true);
+  expect(estOffreEnFrance(lieu('France', null))).toBe(true);
+  expect(estOffreEnFrance(lieu('La Réunion', 'RE'))).toBe(true);
+  expect(estOffreEnFrance(lieu('Martinique', 'MQ'))).toBe(true);
+  expect(estOffreEnFrance(lieu('Belgique', 'BE'))).toBe(false);
+  expect(estOffreEnFrance(lieu('France', 'BE'))).toBe(false);
+  expect(estOffreEnFrance(lieu(null, null))).toBe(false);
+  expect(estOffreEnFrance(lieu('À distance', null))).toBe(false);
 });
 
 it('France, outre-mer et Belgique passent avant le reste de l’Europe', () => {

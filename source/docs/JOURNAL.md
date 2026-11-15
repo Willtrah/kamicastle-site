@@ -1,5 +1,13 @@
 # JOURNAL DE PASSATION
 
+## 15 novembre 2026 — GPT-6 — Sous-total « X en France » sur le tableau de bord
+- Demande du propriétaire, après la correction mobile : afficher clairement combien d'offres se situent en France, sans masquer les quatre statistiques ni allonger inutilement l'accueil téléphone.
+- `shared/offres.ts` : `estOffreEnFrance()` s'appuie sur le code pays FR ou les territoires français (métropole et outre-mer), avec repli sur le nom du pays seulement quand le code manque. Une annonce « À distance » sans pays n'est pas attribuée arbitrairement à la France.
+- `App.tsx` : sous-total France calculé depuis `visibles` (même périmètre que « Opportunités » ; suit les filtres) et placé sous ce nombre dans la case existante. Dans Bureau, le sous-total est calculé sur `toutes`, comme « Annonces disponibles ».
+- `IndicateursBureau.tsx`, `bureau.css`, `index.css` : sous-total visible dans chaque présentation, y compris Bureau sur téléphone, sans ajouter de grande carte ni toucher aux autres routes. Couleurs et mise en page existantes conservées.
+- `shared/offres.test.ts` : tests métropole, outre-mer, Belgique, code pays prioritaire sur libellé incohérent, pays inconnu et télétravail sans pays.
+- L'affichage ne prétend pas compter les candidatures envoyées : il compte uniquement les offres géolocalisées en France. Aucune donnée géographique déduite d'un lieu absent. CI de la PR à consulter et contrôle visuel téléphone à réaliser avant toute affirmation de validation complète.
+
 ## 15 novembre 2026 — GPT-6 — Tableau de bord avant les offres sur téléphone
 - Constat dans l'Original : la page `#today` existe au démarrage, mais `v2/ambiance/premier-ecran.css` mettait la liste (`.board`, ordre 4) devant les chiffres (`.day-sheet`, ordre 6) en présentation immersive mobile.
 - Correction strictement responsive (≤ 700 px) : le titre et les indicateurs précèdent désormais le statut de veille, la recherche, les villes et enfin les offres. L'ambiance, les raccourcis, la scène et les contenus secondaires restent accessibles après les annonces.
