@@ -1,1 +1,0 @@
-import{V as n,v as a}from"./studio-DVNDxyky.js";function f(t,r){const o=document.documentElement.style;for(const e of n)o.removeProperty(e);if(t)for(const[e,s]of Object.entries(a(t,r)))o.setProperty(e,s)}export{f as a};
