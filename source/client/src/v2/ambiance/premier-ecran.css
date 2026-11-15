@@ -79,26 +79,48 @@
   html[data-presentation="immersif"] .shell[data-page="today"] .topbar-identite,
   html[data-presentation="immersif"] .shell[data-page="today"] .deck-blue-signature-right,
   html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > .page-context{display:none}
-  html[data-presentation="immersif"] .shell[data-page="today"] .mot-kami{order:1;margin:0 0 2px;font-size:54px}
+  html[data-presentation="immersif"] .shell[data-page="today"] .mot-kami{order:8;margin:0 0 2px;font-size:54px}
   /* Titre et phrase chiffrée gardent une plaque de lecture opaque (le bloc d'accueil n'en dessine plus). */
   /* La plaque du titre est dessinée par un pseudo-élément : certains décors donnent au titre un dégradé
      découpé dans le texte (background-clip), qui ne doit pas être écrasé. */
-  html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > h1{order:2;position:relative;font-size:1.9rem;line-height:1.05;margin:0;padding:10px 14px 4px}
+  html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > h1{order:0;position:relative;font-size:1.8rem;line-height:1.05;margin:0;padding:10px 14px 4px}
   html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > h1::before{content:"";position:absolute;inset:0;z-index:-1;
     background:var(--lecture-fond-doux,#0d1024);border-radius:16px 16px 0 0}
-  html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > .intro{order:3;margin:0 0 12px;padding:2px 14px 12px;
+  html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > .intro{order:6;margin:0 0 12px;padding:2px 14px 12px;
     background:var(--lecture-fond-doux,#0d1024);border-radius:0 0 16px 16px;color:var(--lecture-encre-douce,#C9CEE0)}
   html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > .intro strong{color:var(--lecture-encre,#EDEFF7)}
-  html[data-presentation="immersif"] .shell[data-page="today"] .board{order:4}
+  html[data-presentation="immersif"] .shell[data-page="today"] .board{order:5}
   html[data-presentation="immersif"] .shell[data-page="today"] .board .filters{display:none}
-  html[data-presentation="immersif"] .shell[data-page="today"] .hero-paths{order:5}
-  html[data-presentation="immersif"] .shell[data-page="today"] .day-sheet{order:6}
-  html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > .veille-ligne{order:7}
-  html[data-presentation="immersif"] .shell[data-page="today"] .hero-search-hub{order:8}
-  html[data-presentation="immersif"] .shell[data-page="today"] .villes-rapides{order:9}
-  html[data-presentation="immersif"] .shell[data-page="today"] .stage{order:10}
-  html[data-presentation="immersif"] .shell[data-page="today"] .kami-stories-bar{order:11}
-  html[data-presentation="immersif"] .shell[data-page="today"] .pellicule{order:12}
+  html[data-presentation="immersif"] .shell[data-page="today"] .hero-paths{order:7}
+  html[data-presentation="immersif"] .shell[data-page="today"] .day-sheet{order:1}
+  html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > .veille-ligne{order:2}
+  html[data-presentation="immersif"] .shell[data-page="today"] .hero-search-hub{order:3}
+  html[data-presentation="immersif"] .shell[data-page="today"] .villes-rapides{order:4}
+  html[data-presentation="immersif"] .shell[data-page="today"] .stage{order:9}
+  html[data-presentation="immersif"] .shell[data-page="today"] .kami-stories-bar{order:10}
+  html[data-presentation="immersif"] .shell[data-page="today"] .pellicule{order:11}
   html[data-presentation="immersif"] .shell[data-page="today"] > :is(.error,.notice){order:0}
   html[data-presentation="immersif"] .shell[data-page="today"] > footer{order:20}
+  /* Priorité mobile : titre, chiffres réels, état de la veille et recherche avant les offres.
+     Conserver le bureau/PC tel quel et les liens directs vers les autres pages. */
+  html[data-presentation="immersif"] .shell[data-page="today"] .bureau-indicateurs{order:1}
+  html[data-presentation="immersif"] .shell[data-page="today"] .hero .day-sheet,
+  html[data-presentation="immersif"] .shell[data-page="today"] .bureau-indicateurs{
+    margin:0 0 10px;padding:12px 14px;border:1px solid var(--line);
+    border-radius:16px;background:var(--lecture-fond,var(--sheet));min-width:0
+  }
+  html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > h1::before{border-radius:16px}
+  html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > .intro{border-radius:16px;padding:10px 14px}
+
+  /* Même hiérarchie dans les présentations Studio et Lecture, sans modifier l'ordinateur. */
+  .shell[data-page="today"] .hero-text > h1{order:0;font-size:1.8rem;line-height:1.15;margin:0 0 14px}
+  .shell[data-page="today"] .hero-text > :is(.day-sheet,.bureau-indicateurs){order:1}
+  .shell[data-page="today"] .hero-text > .veille-ligne{order:2}
+  .shell[data-page="today"] .hero-text > .hero-search-hub{order:3}
+  .shell[data-page="today"] .hero-text > .villes-rapides{order:4}
+  .shell[data-page="today"] .hero-text > .intro{order:6}
+  .shell[data-page="today"] .hero-text > .hero-paths{order:7}
+  .shell[data-page="today"] .hero-text > .page-context{order:8}
+  html[data-presentation="lecture"] .shell[data-page="today"] .day-sheet{display:grid}
+
 }
