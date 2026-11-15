@@ -10,7 +10,7 @@ import { analyserOffre } from '../../collector/scoring/score';
 const ANALYSES=new Map<string,{cle:string;a:ReturnType<typeof analyserOffre>}>();
 const analyseMemo=(o:Offre)=>{const cle=`${o.titre}|${o.description.length}|${o.description.slice(0,60)}|${o.contrat}|${o.lieu.ville??''}|${o.teletravail}`;const d=ANALYSES.get(o.id);if(d&&d.cle===cle)return d.a;const a=analyserOffre(o,profil);ANALYSES.set(o.id,{cle,a});return a;};
 import { preparerImport, type ImportSaisie } from '../../shared/import-manuel';
-import { dedoublonner, filtrer, filtresInitiaux, indexOffres, memeOffre, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
+import { dedoublonner, estOffreEnFrance, filtrer, filtresInitiaux, indexOffres, memeOffre, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
 import { offresFichierSchema, sourcesFichierSchema, SPECIALITES, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_CONTRAT, LIBELLE_TELETRAVAIL, type Offre, type SourcesFichier, type OffresFichier, type Statut } from '../../shared/types';
 import { etatVide, lireEtat, ecrireEtat, avecImport, avecStatut } from './state';
 import { Kami, KamiStatique } from './components/Kami';
@@ -258,12 +258,14 @@ export default function App() {
   const toutes=useMemo(()=>{const reelles=donnees?.origine==='reelle'?donnees.offres:[];const sel=[...(offresVeille??reelles).filter(o=>o.origine==='reelle'),...local.imports];return dedoublonner(sel).map(o=>({...o,analyse:analyseMemo(o)}));},[donnees,offresVeille,local.imports,demo]);
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
   const nbPartout=useMemo(()=>toutes.filter(o=>o.origine==='reelle'&&o.contacts.some(c=>c.type==='email')).length,[toutes]);
+  const nbFranceTotal=useMemo(()=>toutes.filter(estOffreEnFrance).length,[toutes]);
   // Historique : index des offres actuelles (au lieu de comparer chaque fiche à chacune) et analyses gardées en mémoire.
   // L'historique n'est préparé qu'une fois la page affichée et le téléphone au repos (ou tout de suite pour une fiche ou les salaires).
   const [archivesPretes,setArchivesPretes]=useState(()=>/^(offre\/|salaires)/.test(route));
   useEffect(()=>{if(archivesPretes)return;if(/^(offre\/|salaires)/.test(route)){setArchivesPretes(true);return;}const viaRepos=typeof window.requestIdleCallback==='function';const id=viaRepos?window.requestIdleCallback(()=>setArchivesPretes(true),{timeout:4000}):window.setTimeout(()=>setArchivesPretes(true),2500);return()=>{if(viaRepos)window.cancelIdleCallback(id);else clearTimeout(id);};},[archivesPretes,route]);
   const archives=useMemo(()=>{if(!archivesPretes)return [];const actuelle=indexOffres(toutes);return dedoublonner(historique).filter(o=>!actuelle(o)).map(o=>({...o,analyse:analyseMemo(o)})).sort(ordrePublication);},[historique,toutes,archivesPretes]);
   const visibles=useMemo(()=>{const l=filtrer(toutes,f,local.statuts).filter(o=>!selection||local.statuts[o.id]==='a_regarder');return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;},[toutes,f,local.statuts,selection,tri,salaireCroissant]);
+  const nbFranceVisible=useMemo(()=>visibles.filter(estOffreEnFrance).length,[visibles]);
   const visiblesChiffrees=tri==='salaire'?visibles.filter(o=>salaireDeOffre(o)).length:0;
   // Rang de chaque salaire (du plus élevé au moins élevé, ex aequo compris), le même dans les deux sens d'affichage.
   const rangsSalaire=useMemo(()=>{if(tri!=='salaire')return new Map<string,number>();const l=visibles.flatMap(o=>{const s=salaireDeOffre(o);return s?[{id:o.id,s}]:[];}).sort((a,b)=>comparerSalaires(a.s,b.s));const r=rangsSalaires(l.map(x=>x.s));return new Map(l.map((x,i)=>[x.id,r[i]!]));},[visibles,tri]);
@@ -355,8 +357,8 @@ export default function App() {
             <h1 tabIndex={-1} ref={heading}><Ed k="hero.titre" def={titres.today??'Opportunités du jour'}/></h1>
             <p className="intro">{`${pluriel(toutes.length,'opportunité à explorer','opportunités à explorer')}, dont `}<strong>{pluriel(pertinentes,'belle correspondance','belles correspondances')}</strong>{nouvelles>0?` (${pluriel(nouvelles,'nouvelle','nouvelles')})`:''}. Un prochain chapitre à dessiner.</p>
             <div className="hero-paths"><a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#atelier/pose-cle">Jeu Pose clé</a></div>
-            {enBureau?<IndicateursBureau total={toutes.length} nouvelles={nouvelles} selection={sauvees} premiereVisite={!visitePrecedente.current}/>:<dl className="day-sheet">
-              <div><dt>Opportunités</dt><dd>{visibles.length}</dd></div>
+            {enBureau?<IndicateursBureau total={toutes.length} enFrance={nbFranceTotal} nouvelles={nouvelles} selection={sauvees} premiereVisite={!visitePrecedente.current}/>:<dl className="day-sheet">
+              <div><dt>Opportunités</dt><dd>{visibles.length}<small className="day-sheet-france">{nbFranceVisible.toLocaleString('fr-FR')} en France</small></dd></div>
               <div><dt>Correspondances ≥&nbsp;{seuil}&nbsp;%</dt><dd className={pertinentes?'key':''}>{pertinentes}</dd></div>
               <div><dt>Meilleur score</dt><dd>{meilleur}<small>&nbsp;%</small></dd></div>
               <div><dt>Dernière veille</dt><dd className="small">{collecteReelle??'À actualiser'}</dd></div>
