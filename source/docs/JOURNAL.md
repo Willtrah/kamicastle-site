@@ -1016,3 +1016,15 @@ Procédure cron : docs/INSTALLATION_CRON_SUPER_KAMI.md. Ne pas relancer des cand
 - Demande du propriétaire : remboursement demandé, plus aucun crédit consommé (`THEIRSTACK_EN_PAUSE`). Les annonces déjà reçues restent affichées 7 jours. Mot-clé « clean-up » restreint à « clean-up animation » (un poste informatique était remonté).
 - 09 h 40 : réactivé à la demande du propriétaire (il sait que TheirStack voit la consommation et que le remboursement peut être refusé).
 - 11 h 55 : remboursement reçu (environ 45 €, soit 46,80 € moins les frais de paiement) : TheirStack remis en pause, plus aucun crédit utilisé.
+
+## 9 novembre 2026 — Codex — M01, tableau de bord mobile
+- Branche propre codex/tableau-mobile depuis main eee5be90 ; la branche visuelle historique n'est pas fusionnée.
+- Titre compact, puis région des indicateurs/veille/recherche/villes avant la présentation, dans le DOM. Correction des ordres flex historiques du titre en immersif ; recherche verticale et villes défilantes sur mobile.
+- Types et build réussis, 283 tests/31 fichiers réussis sur le code final (essai 42628263272). Captures sur essai-mobile-dashboard-20261109 (script API sans écriture, réponses indisponibles simulées).
+- 11 captures sans débordement ni image manquante : 320/360/390/430 ×844, 1440×844 et clair/Nexus/Glace/Sakura/Studio/Bureau à390. Indicateurs complets à y≈287px à390 et303px à320. Captures 390 sombre/Studio examinées visuellement.
+- Une assertion de recette a pris la présentation masquée de Bureau pour un défaut de position ; correction du test, pas du produit. Rapport final dans captures/recette.json de la branche de preuves.
+- Carnet et plan partagé ajoutés à cette branche ; AGENTS racine les rend découvrables. Audit atelier et cadrage transmis, non présentés comme des fonctionnalités livrées.
+- Limites : dock privé non testé, iOS réel/zoom200%/Lighthouse non mesurés ; Lecture minimal conserve le masquage historique des statistiques. Aucune modification de candidatures, aucun déploiement.
+- ARRÊT : M01 implémenté et recette publique effectuée ; reste fusion/publication et contrôle en ligne, puis M04 et réinventaire M02 actuel.
+
+- Clôture recette M01 : rapport final 11/11, aucune erreur ; PR propre nº86, workflow de vérification 42628943206 réussi. Aucun blocage actif, publication restante.

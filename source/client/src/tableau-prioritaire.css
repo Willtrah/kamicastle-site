@@ -1,0 +1,25 @@
+/* M01 : ordre réel : indicateurs, veille, recherche, puis présentation. */
+.hero-dashboard { min-width:0; margin-bottom:28px; padding-bottom:24px; border-bottom:1px solid var(--line); }
+.hero .hero-dashboard .day-sheet { padding-top:0; }
+.hero-dashboard .hero-search-hub { margin-top:16px; }
+@media(max-width:699px) {
+  .shell .topbar { padding-top:0; padding-bottom:12px; margin-bottom:12px; gap:10px; }
+  .hero .hero-dashboard .day-sheet { padding-block:0 14px; gap:14px; }
+  .hero-dashboard { margin-bottom:24px; padding-bottom:20px; }
+  .hero-dashboard .veille-ligne { margin-top:0; }
+}
+
+/* Le titre reste le point de focus et précède le tableau, sans grand bandeau mobile. */
+@media(max-width:699px) {
+  .hero .hero-text > h1 { font-size:1.8rem; line-height:1.15; margin:0 0 18px; letter-spacing:-.02em; }
+}
+
+@media(max-width:700px) {
+  /* L'accueil immersif utilise display:contents et des ordres historiques. */
+  html[data-presentation="immersif"] .shell[data-page="today"] .hero-text > h1 { order:0; font-size:1.8rem; margin:0 0 14px; padding:8px 14px; }
+  .hero-dashboard .hero-search-hub { display:flex; flex-direction:column; align-items:stretch; }
+  .hero-dashboard .hub-input-wrap,.hero-dashboard .hub-location-wrap { min-width:0; width:100%; }
+  .hero-dashboard .hub-location-wrap { border-left:0; border-top:1px solid var(--line-soft); }
+  .hero-dashboard .villes-rapides { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; }
+  .hero-dashboard .villes-rapides > * { flex:none; }
+}
