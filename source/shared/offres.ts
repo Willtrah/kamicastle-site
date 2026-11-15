@@ -102,6 +102,38 @@ export function estOffreEnFrance(o: Pick<Offre, 'lieu'>): boolean {
   return NOMS_FRANCE.has(normaliser(o.lieu.pays ?? ''));
 }
 
+/** Ville exploitable dans les annonces françaises ; jamais de ville inventée pour une offre « France » / remote. */
+export function villeOffreEnFrance(o: Pick<Offre, 'lieu'>): string | null {
+  if (!estOffreEnFrance(o)) return null;
+  const ville = (o.lieu.ville ?? '').replace(/,\s*France$/i, '').replace(/\s+/g, ' ').trim();
+  const cle = normaliser(ville);
+  if (!cle || ['france', 'toute la france', 'france entiere', 'partout en france', 'a distance',
+    'remote', 'teletravail', 'sans localisation', 'non precise', 'non renseigne'].includes(cle)) return null;
+  return ville;
+}
+
+/** Décompte sur les offres actuelles uniquement (pas les archives), regroupement sans doublons d'accents/casse. */
+export function repartitionVillesFrance(offres: readonly Pick<Offre, 'lieu'>[]): {
+  villes: { ville: string; cle: string; nombre: number }[];
+  sansVille: number;
+} {
+  const villes = new Map<string, { ville: string; cle: string; nombre: number }>();
+  let sansVille = 0;
+  for (const offre of offres) {
+    if (!estOffreEnFrance(offre)) continue;
+    const ville = villeOffreEnFrance(offre);
+    if (!ville) { sansVille++; continue; }
+    const cle = normaliser(ville);
+    const groupe = villes.get(cle);
+    if (groupe) groupe.nombre++;
+    else villes.set(cle, { ville, cle, nombre: 1 });
+  }
+  return {
+    villes: [...villes.values()].sort((a, b) => b.nombre - a.nombre || a.ville.localeCompare(b.ville, 'fr')),
+    sansVille
+  };
+}
+
 /** 0 = ville prioritaire, 1 = ailleurs en France, outre-mer ou Belgique, 2 = reste de l'Europe. */
 export function rangLieu(o: Pick<Offre, 'lieu'>): number {
   const ville = normaliser(o.lieu.ville ?? '');
