@@ -1,5 +1,14 @@
 # JOURNAL DE PASSATION
 
+## 15 novembre 2026 — GPT-6 — Case France indépendante et cliquable (succède au sous-total)
+- Retour du propriétaire : il souhaite une vraie case « France » distincte dans le tableau de bord ; appuyer dessus doit afficher directement les offres françaises.
+- `client/src/App.tsx` : cinquième carte visible à l'accueil (France + nombre réel), lien `#offres/france` ; ancienne mention « X en France » sous « Opportunités » supprimée. Cette route est partageable/rechargeable, reconnue comme la page Offres ; elle filtre par `estOffreEnFrance()` avant la liste (France métropolitaine et territoires français). L'entrée dans cette route réinitialise les autres filtres pour afficher toutes les offres françaises, qui restent ensuite affinables normalement.
+- Un lien « Voir toutes les offres » permet de quitter le filtre géographique sans toucher aux données. Le compteur de la nouvelle case suit les filtres de l'accueil ; les offres sans localisation ne sont pas classées arbitrairement en France.
+- `client/src/index.css` : case France autonome, traversant les deux colonnes sur mobile, avec zone tactile couvrant la carte et focus clavier ; les quatre indicateurs historiques restent présents.
+- `client/src/v2/bureau/IndicateursBureau.tsx` et `bureau.css` : quatrième case France dans la dimension Bureau avec son vrai lien et une grille 2×2 pour conserver une bonne lisibilité mobile et PC.
+- `client/src/v2/bureau/IndicateursBureau.test.tsx` : test de quatre cases et du lien vers la route France.
+- Ne touche ni la collecte, ni la gestion des candidatures, ni les médias ou la correction mobile Glace/Nuit. Contrôles CI nécessaires, revue visuelle physique non encore réalisée.
+
 ## 15 novembre 2026 — GPT-6 — Sous-total « X en France » sur le tableau de bord
 - Demande du propriétaire, après la correction mobile : afficher clairement combien d'offres se situent en France, sans masquer les quatre statistiques ni allonger inutilement l'accueil téléphone.
 - `shared/offres.ts` : `estOffreEnFrance()` s'appuie sur le code pays FR ou les territoires français (métropole et outre-mer), avec repli sur le nom du pays seulement quand le code manque. Une annonce « À distance » sans pays n'est pas attribuée arbitrairement à la France.

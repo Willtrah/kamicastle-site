@@ -112,6 +112,8 @@ export default function App() {
   const immersif=presentation==='immersif';
   useEffect(()=>{document.documentElement.dataset.presentation=presentation;try{localStorage.setItem('kami-presentation-v2',presentation);}catch{/* mémoire seule */}},[presentation]);
   const [route,setRoute]=useState(()=>location.hash.slice(1)||'today');
+  // Route partageable : une page dédiée aux offres françaises, pas un simple filtre de texte « France ».
+  const seulementFrance=route==='offres/france';
   const [lecture]=useState(()=>{try{return lireEtat(localStorage);}catch{return {etat:etatVide(),erreur:'Stockage inaccessible.'};}});
   const [local,setLocal]=useState(lecture.etat), [storageError,setStorageError]=useState(lecture.erreur);
   const visitePrecedente=useRef(lecture.etat.derniereVisite);
@@ -157,6 +159,8 @@ export default function App() {
   const routePrecedente=useRef(route);
   const [saisie,setSaisie]=useState<ImportSaisie>({titre:'',entreprise:'',url:'',texte:''}), [importError,setImportError]=useState(''), [apercu,setApercu]=useState<Offre|null>(null);
   useEffect(()=>{const onHash=()=>{setRoute(location.hash.slice(1)||'today');window.scrollTo(0,0);};addEventListener('hashchange',onHash);return()=>removeEventListener('hashchange',onHash);},[]);
+  // Ouvrir « France » part de toute la collecte, sans cumuler un ancien filtre de ville/sélection.
+  useEffect(()=>{if(seulementFrance){setF(filtresInitiaux);setSelection(false);setTri('recent');}},[seulementFrance]);
   useEffect(()=>{if(routePrecedente.current!==route)heading.current?.focus();routePrecedente.current=route;},[route]);
   useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';},[dark]);
   const {contenu,edition,admin}=useStudio();
@@ -264,7 +268,7 @@ export default function App() {
   const [archivesPretes,setArchivesPretes]=useState(()=>/^(offre\/|salaires)/.test(route));
   useEffect(()=>{if(archivesPretes)return;if(/^(offre\/|salaires)/.test(route)){setArchivesPretes(true);return;}const viaRepos=typeof window.requestIdleCallback==='function';const id=viaRepos?window.requestIdleCallback(()=>setArchivesPretes(true),{timeout:4000}):window.setTimeout(()=>setArchivesPretes(true),2500);return()=>{if(viaRepos)window.cancelIdleCallback(id);else clearTimeout(id);};},[archivesPretes,route]);
   const archives=useMemo(()=>{if(!archivesPretes)return [];const actuelle=indexOffres(toutes);return dedoublonner(historique).filter(o=>!actuelle(o)).map(o=>({...o,analyse:analyseMemo(o)})).sort(ordrePublication);},[historique,toutes,archivesPretes]);
-  const visibles=useMemo(()=>{const l=filtrer(toutes,f,local.statuts).filter(o=>!selection||local.statuts[o.id]==='a_regarder');return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;},[toutes,f,local.statuts,selection,tri,salaireCroissant]);
+  const visibles=useMemo(()=>{const l=filtrer(toutes,f,local.statuts).filter(o=>(!selection||local.statuts[o.id]==='a_regarder')&&(!seulementFrance||estOffreEnFrance(o)));return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;},[toutes,f,local.statuts,selection,tri,salaireCroissant,seulementFrance]);
   const nbFranceVisible=useMemo(()=>visibles.filter(estOffreEnFrance).length,[visibles]);
   const visiblesChiffrees=tri==='salaire'?visibles.filter(o=>salaireDeOffre(o)).length:0;
   // Rang de chaque salaire (du plus élevé au moins élevé, ex aequo compris), le même dans les deux sens d'affichage.
@@ -278,8 +282,8 @@ export default function App() {
   // Une offre ouverte rejoint « Vues récemment » (igloo de la Glace) : on la retrouve sans chercher parmi les cubes.
   useEffect(()=>{if(detail&&detail.origine!=='exemple')noterConsultee(detail.id);},[detail?.id]);
   const [routeBase='',sousRoute='']=route.split('/');
-  const page=detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
-  const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
+  const page=detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:seulementFrance?'offres':navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
+  const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementFrance?'Offres en France':'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
   const analyser=(e:FormEvent)=>{e.preventDefault();setImportError('');try{setApercu(preparerImport(saisie,new Date().toISOString()));}catch(e){setApercu(null);setImportError(e instanceof Error&&!e.message.startsWith('[')?e.message:'Vérifiez le lien HTTP(S), le titre et le texte.');}};
   const importer=()=>{if(!apercu)return;if(toutes.some(o=>memeOffre(o,apercu))){setImportError('Cette annonce est déjà présente. Aucun doublon ajouté.');return;}if(enregistrer(avecImport(local,apercu))){location.hash=`offre/${apercu.id}`;setApercu(null);setSaisie({titre:'',entreprise:'',url:'',texte:''});setNotice('Annonce enregistrée localement, non vérifiée. Aucun envoi.');}};
   const saisir=(k:keyof ImportSaisie,v:string)=>{setSaisie(s=>({...s,[k]:v}));setApercu(null);};
@@ -358,10 +362,16 @@ export default function App() {
             <p className="intro">{`${pluriel(toutes.length,'opportunité à explorer','opportunités à explorer')}, dont `}<strong>{pluriel(pertinentes,'belle correspondance','belles correspondances')}</strong>{nouvelles>0?` (${pluriel(nouvelles,'nouvelle','nouvelles')})`:''}. Un prochain chapitre à dessiner.</p>
             <div className="hero-paths"><a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#atelier/pose-cle">Jeu Pose clé</a></div>
             {enBureau?<IndicateursBureau total={toutes.length} enFrance={nbFranceTotal} nouvelles={nouvelles} selection={sauvees} premiereVisite={!visitePrecedente.current}/>:<dl className="day-sheet">
-              <div><dt>Opportunités</dt><dd>{visibles.length}<small className="day-sheet-france">{nbFranceVisible.toLocaleString('fr-FR')} en France</small></dd></div>
+              <div><dt>Opportunités</dt><dd>{visibles.length}</dd></div>
               <div><dt>Correspondances ≥&nbsp;{seuil}&nbsp;%</dt><dd className={pertinentes?'key':''}>{pertinentes}</dd></div>
               <div><dt>Meilleur score</dt><dd>{meilleur}<small>&nbsp;%</small></dd></div>
               <div><dt>Dernière veille</dt><dd className="small">{collecteReelle??'À actualiser'}</dd></div>
+              <div className="day-sheet-france-card">
+                <dt>France</dt><dd>{nbFranceVisible.toLocaleString('fr-FR')}</dd>
+                <a className="day-sheet-france-link" href="#offres/france" aria-label={`Voir les ${nbFranceVisible.toLocaleString('fr-FR')} offres en France`}>
+                  Voir les offres françaises <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </dl>}
             <VeilleLigne vue={veille} actualiser={actualiserVeille}/>
             <div className="hero-search-hub" role="search" aria-label="Recherche rapide studio">
@@ -433,7 +443,7 @@ export default function App() {
         </section>}
       </div>
       {presentation!=='lecture'&&!enBureau&&<Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/>}
-      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?`${visibles.length} résultat(s) dans la sélection`:page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
+      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{seulementFrance&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres</a>}{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
       {page==='atelier'&&<Atelier sous={sousRoute} headingRef={heading}/>}
       {page==='chambre'&&<Chambre headingRef={heading} offres={toutes}/>}
       {(page==='today'||page==='offres')&&<div className="board">
