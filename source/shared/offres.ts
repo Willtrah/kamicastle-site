@@ -93,6 +93,15 @@ export function dedoublonner(offres: Offre[]): Offre[] {
 export const VILLES_PRIORITAIRES = ['Paris', 'Lille', 'Roubaix', 'Angoulême', 'Angers', 'Nantes', 'Lyon', 'Bordeaux', 'Avignon', 'Valence', 'Rennes'] as const;
 /** Pays prioritaires pour Joanna : France (outre-mer compris) et Belgique. Le reste de l'Europe vient ensuite. */
 export const PAYS_PRIORITAIRES = ['FR', 'BE', 'RE', 'GP', 'MQ', 'GF', 'YT', 'PF', 'NC', 'PM', 'BL', 'MF', 'WF'] as const;
+/** Compteur « en France » : métropole et territoires français, sans déduire de pays pour les offres sans localisation. */
+const CODES_FRANCE = new Set(['FR', 'RE', 'GP', 'MQ', 'GF', 'YT', 'PF', 'NC', 'PM', 'BL', 'MF', 'WF']);
+const NOMS_FRANCE = new Set(['france', 'la reunion', 'guadeloupe', 'martinique', 'guyane francaise', 'mayotte', 'polynesie francaise', 'nouvelle caledonie', 'saint pierre et miquelon', 'saint barthelemy', 'saint martin', 'wallis et futuna']);
+export function estOffreEnFrance(o: Pick<Offre, 'lieu'>): boolean {
+  const code = o.lieu.codePays?.toUpperCase();
+  if (code) return CODES_FRANCE.has(code);
+  return NOMS_FRANCE.has(normaliser(o.lieu.pays ?? ''));
+}
+
 /** 0 = ville prioritaire, 1 = ailleurs en France, outre-mer ou Belgique, 2 = reste de l'Europe. */
 export function rangLieu(o: Pick<Offre, 'lieu'>): number {
   const ville = normaliser(o.lieu.ville ?? '');
