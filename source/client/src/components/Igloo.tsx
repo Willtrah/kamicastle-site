@@ -2,7 +2,7 @@ import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { dprScene, enDefilement, pasScene } from '../utils/sobriete';
+import { dprScene, enDefilement, pasScene, niveauGraphique } from '../utils/sobriete';
 import type { OffreAnalysee } from '../../../shared/types';
 import { playIceCrackClickSound, playIceCrackHoverSound } from '../utils/sound';
 import { EVENEMENT_CONSULTEES, depuisQuand, lireConsultees, type Consultee } from '../utils/consultees';
@@ -229,6 +229,7 @@ function Igloo({ offres, depuisVisite }: Props) {
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tactile = !window.matchMedia('(hover: hover)').matches;
     const petit = Math.min(window.innerWidth, window.innerHeight) < 700 || (navigator.hardwareConcurrency ?? 8) <= 4;
+    const leger = petit || niveauGraphique() !== 'riche';
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: !petit, powerPreference: 'high-performance' });
@@ -236,7 +237,7 @@ function Igloo({ offres, depuisVisite }: Props) {
       setRepli(true);
       return;
     }
-    renderer.setPixelRatio(dprScene(petit ? 1.5 : 1.75));
+    renderer.setPixelRatio(dprScene(leger ? 1.1 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
@@ -248,10 +249,13 @@ function Igloo({ offres, depuisVisite }: Props) {
     const jetables: Array<{ dispose: () => void }> = [];
     const garder = <T extends { dispose: () => void }>(o: T): T => { jetables.push(o); return o; };
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = env;
-    garder(env); garder(pmrem);
+    // Préfiltrage HDR coûteux : utile uniquement pour la glace transmissive riche.
+    if (!leger) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environment = env;
+      garder(env); garder(pmrem);
+    }
 
     // Ciel : dégradé de nuit et aurore qui ondule, juste au-dessus des montagnes.
     const ciel = new THREE.Mesh(
@@ -331,13 +335,15 @@ function Igloo({ offres, depuisVisite }: Props) {
     // Les blocs de glace.
     const blocs = blocsIgloo(R);
     const N = blocs.length;
-    // Verre à transmission partout (qualité d'origine, demande du propriétaire, 7 novembre 2026) : la fluidité
-    // sur téléphone vient du plafond de cadence et de la pause pendant le défilement, pas d'une glace au rabais.
-    const glace = garder(new THREE.MeshPhysicalMaterial({
-      color: '#ffffff', transmission: 1, thickness: 0.5, ior: 1.31, roughness: 0.1, metalness: 0,
-      attenuationColor: new THREE.Color('#6cc6ff'), attenuationDistance: 0.85, clearcoat: 1, clearcoatRoughness: 0.08,
-      envMapIntensity: 0.75, specularIntensity: 1,
-    }));
+    // La transmission physique redessine la scène et sature certains GPU de téléphone.
+    // Sur appareil économe : reflets + transparence simples ; sur PC : rendu originel intégral.
+    const glace = garder(leger
+      ? new THREE.MeshPhongMaterial({ color: '#b9e9ff', transparent: true, opacity: 0.66, shininess: 85, specular: '#e8fbff', depthWrite: false })
+      : new THREE.MeshPhysicalMaterial({
+          color: '#ffffff', transmission: 1, thickness: 0.5, ior: 1.31, roughness: 0.1, metalness: 0,
+          attenuationColor: new THREE.Color('#6cc6ff'), attenuationDistance: 0.85, clearcoat: 1, clearcoatRoughness: 0.08,
+          envMapIntensity: 0.75, specularIntensity: 1,
+        }));
     const geoBloc = garder(new RoundedBoxGeometry(1, 1, 1, petit ? 1 : 2, 0.1));
     const murs = new THREE.InstancedMesh(geoBloc, glace, N);
     murs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

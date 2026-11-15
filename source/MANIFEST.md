@@ -1,5 +1,14 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Correctif Original — 15 novembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| client/src/main.tsx, App.tsx | Toujours entrer en Nuit étoilée ; report du chargement de l'igloo sur appareils limités |
+| client/src/components/Igloo.tsx | Matériau de glace et rendu GPU adaptés aux téléphones |
+| client/src/components/FondCinema.tsx, v2/vivant/CouchesVivantes.tsx | Poster à la place de la vidéo sur appareil limité, givre décoratif conservé |
+| client/src/components/CosmosCanvas.tsx | Rafraîchissement moins coûteux du ciel en Glace sur appareil limité |
+| docs/JOURNAL.md | Traçabilité et limites de la recette |
+
 Chaque agent ajoute ou met à jour une ligne pour tout fichier qu’il crée ou modifie de façon importante.
 
 ## JOA-012 — RELAIS 1 — 17 octobre 2026

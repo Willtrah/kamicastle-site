@@ -27,6 +27,7 @@ const PlaneteKami = lazy(() => import('./components/PlaneteKami'));
 const SanctuaireKami = lazy(() => import('./components/SanctuaireKami'));
 import { playFreezeShockwaveSound, playIceCrackClickSound, playIceCrackHoverSound, playNexusActivationSound, prepareIceSound, stopIceSound, isStudioSoundEnabled, setStudioSoundEnabled } from './utils/sound';
 import { arreterVoixKamiSi, jouerCarillonKawaii, parlerVoixKami } from './utils/voix-kami';
+import { niveauGraphique } from './utils/sobriete';
 import { FondPhoto } from './decors';
 import { DecorPeint, type AmbianceDecor } from './v2/decor/DecorPeint';
 import { MotKami } from './v2/decor/MotKami';
@@ -121,13 +122,13 @@ export default function App() {
   // Tri « Salaire » : du plus élevé au moins élevé par défaut, inversable.
   const [salaireCroissant,setSalaireCroissant]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [sceneMode,setSceneMode]=useState<'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'>(()=>{try{return localStorage.getItem('kami-eden-v1')==='true'?'sanctuaire':localStorage.getItem('kami-ice-v1')==='true'?'igloo':localStorage.getItem('kami-nexus-v1')==='true'?'kami':'astrolabe';}catch{return 'astrolabe';}});
+  const [sceneMode,setSceneMode]=useState<'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'>('astrolabe');
   const [dark,setDark]=useState(()=>{try{const t=localStorage.getItem('kami-cosmos-v5');return t?t==='dark':true;}catch{return true;}});
-  const [ice,setIce]=useState(()=>{try{return localStorage.getItem('kami-ice-v1')==='true';}catch{return false;}});
-  const [nexus,setNexus]=useState(()=>{try{return localStorage.getItem('kami-ice-v1')!=='true'&&localStorage.getItem('kami-nexus-v1')==='true';}catch{return false;}});
-  const [eden,setEden]=useState(()=>{try{return localStorage.getItem('kami-ice-v1')!=='true'&&localStorage.getItem('kami-nexus-v1')!=='true'&&localStorage.getItem('kami-eden-v1')==='true';}catch{return false;}});
+  const [ice,setIce]=useState(false);
+  const [nexus,setNexus]=useState(false);
+  const [eden,setEden]=useState(false);
   // Bureau, cinquième ambiance : exclusive des quatre autres, mémorisée comme elles.
-  const [bureau,setBureau]=useState(()=>{try{return localStorage.getItem('kami-bureau-v1')==='true'&&!['kami-ice-v1','kami-nexus-v1','kami-eden-v1'].some(k=>localStorage.getItem(k)==='true');}catch{return false;}});
+  const [bureau,setBureau]=useState(false);
   useEffect(()=>{if(!immersif){setNexus(false);setIce(false);setEden(false);setBureau(false);stopIceSound();}},[immersif]);
   const [soundOn,setSoundOn]=useState(isStudioSoundEnabled);
   const [decorPause,setDecorPause]=useState(ambianceEnPause);
@@ -200,8 +201,9 @@ export default function App() {
     const next=!ice;window.clearTimeout(freezeTimer.current);
     if(next){window.clearTimeout(nexusTimer.current);setNexus(false);setEden(false);setBureau(false);setNexusActivating(false);}
     setIce(next);playFreezeShockwaveSound(next);setFreezing(next);
-    // La glace ouvre l'igloo des offres ; en sortant, on revient à la planète.
-    setSceneMode(m=>next?'igloo':(m==='igloo'?'planete':m));
+    // Sur les appareils économes, ne pas superposer l'igloo WebGL aux premiers effets de gel.
+    // L'igloo reste disponible par son bouton, après l'entrée dans la dimension.
+    setSceneMode(m=>next?(niveauGraphique()==='riche'?'igloo':'astrolabe'):(m==='igloo'?'planete':m));
     if(next)freezeTimer.current=window.setTimeout(()=>setFreezing(false),1900);
   };
   const basculerEden=()=>{

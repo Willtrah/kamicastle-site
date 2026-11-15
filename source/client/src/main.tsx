@@ -15,6 +15,13 @@ import { lirePresentation } from './components/PresentationSite';
 document.documentElement.dataset.presentation=lirePresentation();
 // Sobriété graphique : niveau posé avant le premier rendu (téléphone ou appareil lent : même rendu, moins de pixels).
 demarrerSobriete();
+// Une nouvelle visite repart en Nuit étoilée, indépendamment de la dimension quittée.
+// Les choix de présentation, de palette et les brouillons restent intacts.
+try {
+  for (const cle of ['kami-ice-v1', 'kami-nexus-v1', 'kami-eden-v1', 'kami-bureau-v1']) {
+    localStorage.setItem(cle, 'false');
+  }
+} catch { /* stockage indisponible : App démarre tout de même en Nuit */ }
 // Préférence avant le premier rendu : identique à App, aucun flash de thème.
 try{document.documentElement.dataset.theme=localStorage.getItem('kami-cosmos-v5')==='light'?'light':'dark';}catch{document.documentElement.dataset.theme='dark';}
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><ErreurApplication><StudioProvider><App/></StudioProvider></ErreurApplication></React.StrictMode>);

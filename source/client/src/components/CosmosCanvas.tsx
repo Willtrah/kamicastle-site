@@ -1,4 +1,4 @@
-import { dprDecor, enDefilement, partDecor, pasDecor } from '../utils/sobriete';
+import { dprDecor, enDefilement, partDecor, pasDecor, niveauGraphique } from '../utils/sobriete';
 import { useEffect, useRef } from 'react';
 
 interface Star {
@@ -1063,7 +1063,7 @@ export function CosmosCanvas({
       if (reduced.matches || document.hidden) return;
       // 30 images par seconde au plus (24 sur téléphone) ; le temps suit l'horloge, pas le nombre d'images.
       // Pendant le défilement du doigt, le ciel garde son image : le défilement passe en premier.
-      if (precedent && (now - precedent < pasDecor(30) || enDefilement(now))) { raf = requestAnimationFrame(draw); return; }
+      if (precedent && (now - precedent < pasDecor(ice && niveauGraphique() !== 'riche' ? 18 : 30) || enDefilement(now))) { raf = requestAnimationFrame(draw); return; }
       // k : vitesse d'origine (pensée pour 60 i/s) quelle que soit la cadence.
       const k = precedent ? Math.min(3, (now - precedent) / 16.7) : 1;
       t += 0.016 * k;
@@ -1228,7 +1228,7 @@ export function CosmosCanvas({
         // 5a–5d. Le paysage (aurores, montagnes, lac, grands cristaux) bouge lentement : il est peint sur
         // son propre calque, 15 fois par seconde, à la définition de l'écran (aussi net qu'avant), puis recopié.
         const echelle = dprDecor(2);
-        if (paysageCtx && (now - paysageMaj > 66 || paysageW !== W || paysageH !== H || paysageE !== echelle)) {
+        if (paysageCtx && (now - paysageMaj > (niveauGraphique() === 'riche' ? 66 : 120) || paysageW !== W || paysageH !== H || paysageE !== echelle)) {
           paysageMaj = now;
           if (paysageW !== W || paysageH !== H || paysageE !== echelle) {
             paysageW = W; paysageH = H; paysageE = echelle;
