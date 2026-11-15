@@ -68,11 +68,19 @@ html[data-presentation="immersif"][data-decor="bureau"] .shell[data-page="today"
 html[data-presentation="immersif"][data-decor="bureau"] .shell[data-page="today"] .bureau-indicateurs{order:3}
 html[data-presentation="immersif"][data-decor="bureau"] .shell[data-page="today"] .board{max-width:760px;margin-top:22px}
 
-.bureau-indicateurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 0;padding:0;list-style:none}
+.bureau-indicateurs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 0;padding:0;list-style:none}
 .bureau-indicateurs li{padding:16px 18px;border-radius:16px;min-width:0}
 .bureau-indicateurs b{display:block;font:750 2.4rem/1 'Bricolage Grotesque',system-ui,sans-serif;font-stretch:80%;font-variant-numeric:tabular-nums;color:var(--lecture-encre)}
 .bureau-indicateurs span{display:block;margin-top:6px;font-weight:600;font-size:.9rem;color:var(--lecture-encre)}
 .bureau-indicateurs small{display:block;font-size:.8rem;color:var(--lecture-encre-douce)}
+
+/* Case France : même langage visuel que les trois indicateurs, clic sur toute la carte. */
+.bureau-indicateurs .bureau-france{position:relative;cursor:pointer}
+.bureau-indicateurs .bureau-france a{display:block;color:inherit;text-decoration:none;min-height:44px}
+.bureau-indicateurs .bureau-france a::after{content:'';position:absolute;inset:0}
+.bureau-indicateurs .bureau-france:hover{border-color:var(--bureau-ambre)}
+.bureau-indicateurs .bureau-france:focus-within{outline:2px solid var(--bureau-ambre);outline-offset:3px}
+.bureau-indicateurs .bureau-france small{color:var(--bureau-ambre)}
 
 /* Listes : deux colonnes à l'accueil, la page Offres prend la largeur. */
 html[data-presentation="immersif"][data-decor="bureau"] .shell[data-page="today"] .offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -104,8 +112,8 @@ html[data-presentation="immersif"][data-decor="bureau"][data-theme="light"] .tri
   .bureau-indicateurs b{font-size:1.6rem}
   .bureau-indicateurs span{font-size:.78rem;margin-top:4px}
   .bureau-indicateurs small{display:none}
-  /* Le sous-total France doit rester visible sur téléphone même en dimension Bureau. */
-  .bureau-indicateurs li:first-child small{display:block;margin-top:6px;font-size:.76rem}
+  /* Le lien de la quatrième carte garde son invitation visible au téléphone. */
+  .bureau-indicateurs .bureau-france small{display:block;margin-top:6px;font-size:.76rem}
 }
 
 /* --- Raccords après la première recette sur la construction d'essai --- */
