@@ -27,12 +27,12 @@ export function reglerPauseAmbiance(pause: boolean): void {
  * mouvement réduit et après erreur. Aucun état React n'est mis à jour par frame.
  * Les fichiers sont locaux : aucune requête Higgsfield au runtime.
  */
-export function FondCinema({ dark, dimension = 'papier' }: { dark: boolean; dimension?: DimensionCinema }) {
+export function FondCinema({ dark, dimension = 'papier', imageFixe = false }: { dark: boolean; dimension?: DimensionCinema; imageFixe?: boolean }) {
   // Une nouvelle ambiance repart de son poster, même après une erreur média.
-  return <SceneCinema key={dimension} dark={dark} dimension={dimension}/>;
+  return <SceneCinema key={dimension} dark={dark} dimension={dimension} imageFixe={imageFixe}/>;
 }
 
-function SceneCinema({ dark, dimension }: { dark: boolean; dimension: DimensionCinema }) {
+function SceneCinema({ dark, dimension, imageFixe }: { dark: boolean; dimension: DimensionCinema; imageFixe: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [autorise, setAutorise] = useState(false);
   const [pret, setPret] = useState(false);
@@ -118,18 +118,18 @@ function SceneCinema({ dark, dimension }: { dark: boolean; dimension: DimensionC
       window.removeEventListener('storage', stockage);
       window.removeEventListener('pointerdown', relanceTactile);
     };
-  }, [dimension, echec]);
+  }, [dimension, echec, imageFixe]);
 
   // load() sans src annule le téléchargement si saveData/reduced devient actif.
-  useEffect(() => { videoRef.current?.load(); }, [autorise, echec, dimension]);
+  useEffect(() => { videoRef.current?.load(); }, [autorise, echec, dimension, imageFixe]);
 
   return (
     <div className={`fond-cinema fond-cinema--${dimension} ${dark || dimension === 'glace' ? 'est-sombre' : 'est-clair'}`} aria-hidden="true">
       <div className="fond-cinema-poster" style={{ backgroundImage: `url("${url}.webp")` }} />
-      <video ref={videoRef} className={pret ? 'est-pret' : ''} muted loop playsInline
+      {!imageFixe && <video ref={videoRef} className={pret ? 'est-pret' : ''} muted loop playsInline
         preload="auto" poster={`${url}.webp`} tabIndex={-1}
         src={autorise && !echec ? `${url}.mp4` : undefined}
-        onError={() => { if (autorise) { setEchec(true); setPret(false); } }}/>
+        onError={() => { if (autorise) { setEchec(true); setPret(false); } }}/>}
       <div className="fond-cinema-voile" />
       <div className="fond-cinema-grain" />
     </div>
