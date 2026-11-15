@@ -1,5 +1,14 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Bible Dark Kami — 15 novembre 2026 (concept, aucun code)
+| Fichier | Intervention |
+| --- | --- |
+| docs/DARK_KAMI_BIBLE.md | Bible complète Dark Kami : apparence, persona tsundere, répliques, scènes, porte secrète, limites techniques et points à décider |
+| docs/CARNET_DU_PROPRIETAIRE.md | Mise à jour de l'idée nº 2 et lien vers la bible ; développement encore à faire |
+| docs/JOURNAL.md | Passation : décisions et distinction nette entre concept et implémentation |
+| MANIFEST.md | Inventaire documentaire de cette sauvegarde |
+
+
 ## Bouton Postuler améthyste-rose — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |
