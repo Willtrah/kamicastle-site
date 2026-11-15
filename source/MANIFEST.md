@@ -1,5 +1,14 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Compteur des offres en France — 15 novembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| shared/offres.ts, shared/offres.test.ts | Fonction et tests de détection des offres en France, y compris outre-mer |
+| client/src/App.tsx | Sous-total France sous « Opportunités », cohérent avec les offres filtrées |
+| client/src/index.css | Sous-total compact, conservant les quatre cases des statistiques |
+| client/src/v2/bureau/IndicateursBureau.tsx, client/src/v2/bureau/bureau.css | Même sous-total dans la dimension Bureau, visible sur mobile |
+| docs/JOURNAL.md | Journal de modification et limites |
+
 ## Accueil mobile — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |
