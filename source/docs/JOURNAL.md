@@ -1,5 +1,12 @@
 # JOURNAL DE PASSATION
 
+## 15 novembre 2026 — GPT-6 — Tableau de bord avant les offres sur téléphone
+- Constat dans l'Original : la page `#today` existe au démarrage, mais `v2/ambiance/premier-ecran.css` mettait la liste (`.board`, ordre 4) devant les chiffres (`.day-sheet`, ordre 6) en présentation immersive mobile.
+- Correction strictement responsive (≤ 700 px) : le titre et les indicateurs précèdent désormais le statut de veille, la recherche, les villes et enfin les offres. L'ambiance, les raccourcis, la scène et les contenus secondaires restent accessibles après les annonces.
+- Présentations Studio et Lecture : la même priorité de lecture s'applique ; les quatre statistiques deviennent également visibles en Lecture sur mobile. Indicateurs Bureau prioritaires. Aucun changement CSS sur ordinateur.
+- PR nº86 de Codex relue comme référence (captures multi-largeurs et ancienne CI réussie) ; correction ciblée sur le `main` plus récent pour préserver le correctif Glace/Nuit de la PR nº91. Pas de fusion de branches anciennes.
+- Vérification demandée : CI de la nouvelle PR, puis recette navigateur 320/390/430 px en Immersion, Studio, Lecture, Bureau et écran desktop. Aucune mesure réelle sur téléphone déclarée ici ; aucun envoi, achat ni changement de production pendant cette modification.
+
 ## 15 novembre 2026 — GPT-6 — Correctif de l'Original : entrée en Nuit et fluidité Glace (PR)
 - Demande du propriétaire : chaque chargement doit commencer en Nuit étoilée ; la Glace ne doit plus bloquer les téléphones.
 - Démarrage : effacement des quatre drapeaux de dimension hérités, initialisation des états à Nuit/Astrolabe. Thèmes, filtres et brouillons préservés.
