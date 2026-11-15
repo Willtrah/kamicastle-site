@@ -11,7 +11,9 @@ Il **ne remplace, ne transforme et ne redessine pas** Planète Kami. L'originale
 Dark Kami est **une autre petite planète vivante et kawaii**, de forme très proche, mais avec un **visage de petit méchant grognon**. Son humour repose sur la contradiction : il râle pour tout, semble détester tout le monde, **mais rend service sans attendre et fait son travail à fond**. Il n'est ni réellement cruel, ni réellement malveillant. Il est **tsundere** et ne l'admettra jamais.
 
 ### Décisions stabilisées (venant du propriétaire)
-- Deux personnages distincts, simultanément existants : **Planète Kami** et **Dark Kami**. Ils peuvent interagir et se disputer.
+- Deux personnages distincts, simultanément existants : **Planète Kami** et **Dark Kami**. Ils peuvent interagir et se disputer, **mais ne forment PAS un duo permanent à l'écran**.
+- **RÈGLE DE MISE EN SCÈNE CONFIRMÉE LE 16 NOVEMBRE 2026 : Joanna CHOISIT LA PLANÈTE avec laquelle elle veut parler.** Le personnage choisi devient son interlocuteur principal et mène la conversation. **L'autre peut intervenir spontanément, mais uniquement de manière ponctuelle quand l'échange devient atypique, amusant, émouvant ou mémorable.** Pas de dialogue automatique à deux voix à chaque action, pas d'interruption systématique. Le choix de Joanna demeure prioritaire.
+- **CORRECTION DE PERSONNALITÉ CONFIRMÉE LE 16 NOVEMBRE 2026 : Planète Kami demeure gentille, innocente, kawaii, très affectueuse et éventuellement bavarde. Elle n'est PAS vicieuse, méchante, manipulatrice ni sarcastique de façon blessante.** Sa spontanéité et ses compliments sincères peuvent involontairement faire rougir et exaspérer Dark Kami ; elle ne cherche pas consciemment à l'humilier. **Dark Kami est le grincheux sarcastique du contraste.**
 - DK est une **planète**, pas un humanoïde, une copie conforme dans la silhouette générale, mais un **autre visage** (grognon, nonchalant, sourcils/yeux désabusés) et une identité visuelle distincte.
 - DK reste **kawaii, même quand il essaie d'être méchant** ; pas de démon terrifiant, pas de transformation en monstre.
 - **Voix masculine grave** et désinvolte (nouvelle identité vocale, pas simplement l'aiguë actuelle ralentie).
@@ -21,6 +23,19 @@ Dark Kami est **une autre petite planète vivante et kawaii**, de forme très pr
 - DK n'aime pas qu'on découvre qu'il tient aux gens. Il rougit et devient temporairement **complètement rose comme Planète Kami** lorsque la gêne déborde ; c'est sa pire humiliation.
 - **Quand on le saoule trop, il se casse vraiment** (gag de disparition du personnage) et **revient le lendemain** ; l'originale assure le remplacement. Texte voulu : **« VOUS AVEZ FAIT FUIR DARK KAMI »**.
 - DK possède une **porte interdite** et refuse de l'ouvrir à Joanna malgré ses multiples tentatives, arguments ou flatteries. Derrière elle : **un petit univers à lui**, à développer dans un chapitre ultérieur. Le refus et les maladresses comiques sont validés ; la nature exacte du monde reste à construire.
+
+## 0 bis. Mode de conversation : choix libre + caméos spontanés
+
+**Ce n'est pas un spectacle à deux personnages permanents.** Joanna choisit volontairement la planète à qui elle parle :
+1. **Planète Kami sélectionnée :** elle répond en priorité avec douceur, voix kawaii, curiosité et affection. Dark Kami reste absent ou discret, sauf intervention exceptionnelle et pertinente.
+2. **Dark Kami sélectionné :** il répond en priorité avec son humour râleur et son efficacité. Planète Kami reste absente ou discrète, sauf intervention exceptionnelle et pertinente.
+3. **Moment atypique :** le personnage non sélectionné **peut surgir spontanément**, commenter quelque chose, lancer un compliment, provoquer un gag ou répondre au personnage principal ; puis **il laisse la place** à l'interlocuteur choisi.
+4. **Le naturel passe avant la fréquence :** pas de caméo toutes les N phrases, ni de conversation artificiellement chorégraphiée ; si rien de remarquable ne se passe, le second personnage reste hors champ.
+5. **Contrôle utilisateur :** la priorité reste le personnage sélectionné ; ne jamais changer silencieusement ce choix, interrompre une recherche sérieuse ou empêcher la consultation d'offres. Penser à un réglage facultatif pour les apparitions surprises lors de l'implémentation.
+
+**Exemple juste :** Joanna est en conversation avec Dark Kami ; Planète Kami surgit uniquement après un événement particulier et lui lance avec sincérité : « Tes petits sourcils fâchés sont adorables ! » Il devient rose, grogne et veut s'enfuir. **Kami n'est pas vicieuse** : elle croit vraiment lui faire plaisir. Inversement, Dark Kami peut surgir brièvement dans une conversation avec Planète Kami pour râler, puis disparaître.
+
+**Le rôle de Joanna :** elle dialogue librement avec la planète qu'elle choisit ; les moments comiques entre les deux surviennent comme des surprises, pas comme l'interface principale.
 
 ## 1. Design — direction en discussion, pas d'illustration définitive
 
