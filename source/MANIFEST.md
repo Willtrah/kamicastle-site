@@ -1,5 +1,14 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Case France cliquable — 15 novembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| client/src/App.tsx | Cinquième carte France ; nouvelle route `#offres/france`, filtrage réel, retour aux offres complètes |
+| client/src/index.css | Plaque indépendante cliquable et lisible sur téléphone et ordinateur |
+| client/src/v2/bureau/IndicateursBureau.tsx, client/src/v2/bureau/bureau.css | Quatrième indicateur Bureau cliquable, grille 2×2 |
+| client/src/v2/bureau/IndicateursBureau.test.tsx | Test de l'accès à la liste française |
+| docs/JOURNAL.md | Déroulé et limites de la correction |
+
 ## Compteur des offres en France — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |
