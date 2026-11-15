@@ -1,5 +1,13 @@
 # JOURNAL DE PASSATION
 
+## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
+- Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
+- `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.
+- Les commandes et la logique de candidature sont inchangées ; la même classe couvre les boutons « Postuler » des annonces et « Postuler partout ». Les états clavier, hover, désactivé, `prefers-reduced-motion` et `data-sobre` restent pris en charge.
+- Le changement est limité à la feuille CSS du composant : aucun nouveau média, aucun appel payant ni nouveau traitement de données.
+- Étape suivante exprimée par le propriétaire : réfléchir à un **alter ego de Planète Kami** (et non Super Kami), sans l'implémenter dans ce correctif.
+- CI GitHub à vérifier et recette visuelle sur téléphone à confirmer avant d'affirmer un résultat de rendu réel.
+
 ## 15 novembre 2026 — GPT-6 — Villes françaises cliquables, dans la page Offres en France
 - Demande du propriétaire confirmée sur la maquette : juste sous « Offres en France » et avant les filtres, panneau « Villes en France » avec des pastilles Ville + compteur ; cliquer ouvre les annonces de la ville. Les chiffres de la maquette (Paris 55, Angoulême 3, Marseille 7...) sont des exemples de composition, jamais injectés comme fausses données.
 - `shared/offres.ts` : `villeOffreEnFrance` et `repartitionVillesFrance` calculent les comptes depuis les offres actuelles uniquement ; ils regroupent les variantes casse/accents, excluent les autres pays et distinguent « France », « À distance » et les villes manquantes pour ne pas inventer de localité. Métropole et outre-mer inclus.
