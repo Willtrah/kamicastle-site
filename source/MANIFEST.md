@@ -1,5 +1,11 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Bouton Postuler améthyste-rose — 15 novembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| client/src/components/bouton-postuler.css | Aura rose/violet sans arc-en-ciel ni rotation, hover discret et sobriété conservée |
+| docs/JOURNAL.md | Passation et intention du nouveau traitement du bouton |
+
 ## Villes françaises cliquables — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |
