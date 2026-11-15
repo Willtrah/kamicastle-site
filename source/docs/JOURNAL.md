@@ -1,5 +1,12 @@
 # JOURNAL DE PASSATION
 
+## 15 novembre 2026 — GPT-6 — Correctif de l'Original : entrée en Nuit et fluidité Glace (PR)
+- Demande du propriétaire : chaque chargement doit commencer en Nuit étoilée ; la Glace ne doit plus bloquer les téléphones.
+- Démarrage : effacement des quatre drapeaux de dimension hérités, initialisation des états à Nuit/Astrolabe. Thèmes, filtres et brouillons préservés.
+- Glace mobile / niveau fluide ou sobre : entrée sur l'Astrolabe (igloo toujours disponible au clic) ; poster de la scène vidéo, fond Canvas à cadence réduite, pas de poussière de curseur.
+- Igloo sur appareil limité : matériau réfléchissant translucide sans transmission physique, environnement HDR non calculé, pixel ratio plafonné. Rendu riche du bureau inchangé.
+- Contrôles : CI de la pull request à vérifier ; performances réelles sur téléphone non encore mesurées. Aucune modification volontaire de la BÊTA ni de la production avant fusion.
+
 ## 2026-11-07 — Claude (claude-opus-5-5) — « Postuler partout » sans plafond : adresses publiées et rafale des formulaires
 - Constat mesuré : sur 168 annonces, 13 publiaient une adresse e-mail ; les autres passent par un formulaire (Adzuna, Greenhouse, Lever, BambooHR…), que le serveur ne remplit pas (captchas, comptes, conditions des sites, règles du projet). Le bouton n'a aucun plafond : la limite vient des adresses.
 - `veille.php` : `chercher_adresses_publiees()` lit la page complète des annonces sans adresse (60 par passage, mémoire de 7 jours dans `kami_prive/veille/adresses_publiees.json`) et `adresses_dans_page()` garde au plus deux adresses écrites pour candidater (nom de recrutement ou phrase de candidature autour ; jamais un site d'annonces, noreply, confidentialité, ni une adresse cachée dans un script). LinkedIn, Indeed, Glassdoor jamais lus. Test `tests/adresses_publiees.php` (8 contrôles), ajouté à la vérification des PR.
