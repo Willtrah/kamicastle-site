@@ -1,5 +1,11 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Accueil mobile — 15 novembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| client/src/v2/ambiance/premier-ecran.css | Réordonner les statistiques avant la liste sur mobile en Immersion, Studio, Lecture et Bureau, sans modifier le rendu PC |
+| docs/JOURNAL.md | Causes, correctif et limites de la vérification mobile |
+
 ## Correctif Original — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |
