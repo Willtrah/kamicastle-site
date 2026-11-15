@@ -1,5 +1,15 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Villes françaises cliquables — 15 novembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| shared/offres.ts, shared/offres.test.ts | Extraction fiable des noms de ville, regroupement et tests de compteurs réels |
+| client/src/App.tsx | Routes des offres d'une ville et insertion du panneau au-dessus des filtres |
+| client/src/components/VillesFrance.tsx | Liste cliquable des villes et lien pour les localisations manquantes |
+| client/src/components/villes-france.css | Panneau cosmique responsive, deux colonnes mobiles, trois PC |
+| client/src/components/VillesFrance.test.tsx | Tests des liens, chiffres, sélections et déploiement des villes |
+| docs/JOURNAL.md | Journal de passation et garde-fous |
+
 ## Case France cliquable — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |

@@ -1,0 +1,74 @@
+/* Regroupement par ville de la page française : repères cosmiques sans compter les exemples de la maquette. */
+.villes-france-panel {
+  --villes-encre: var(--lecture-encre, var(--ink, #f6f2ff));
+  --villes-douce: var(--lecture-encre-douce, #b8bdd0);
+  color: var(--villes-encre);
+  margin: 0 0 16px;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid color-mix(in srgb, var(--pal-violet-b, #be8df2) 42%, transparent);
+  border-radius: 22px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pal-violet-b, #be8df2) 16%, var(--lecture-fond, #080c21)), var(--lecture-fond, #080c21));
+  box-shadow: 0 12px 32px rgba(10, 5, 35, .24), inset 0 1px rgba(255, 255, 255, .08);
+}
+.villes-france-entete { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; min-width: 0; }
+.villes-france-picto { flex: 0 0 38px; width: 38px; height: 38px; display: grid; place-items: center; color: #f1a9df; }
+.villes-france-picto svg { width: 31px; height: 31px; }
+.villes-france-titres { min-width: 0; flex: 1; }
+.villes-france-titres h2 { font: 750 clamp(1.15rem, 3vw, 1.5rem)/1.16 'Space Grotesk', system-ui, sans-serif; margin: 0; color: var(--villes-encre); }
+.villes-france-titres p { font-size: .8rem; line-height: 1.4; color: var(--villes-douce); margin: 4px 0 0; }
+.villes-france-voir-toutes {
+  min-height: 44px; flex: 0 0 auto; padding: 5px 3px;
+  background: none; border: 0; color: #f0b5df; font: 650 .82rem 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+}
+.villes-france-voir-toutes span { margin-left: 4px; }
+.villes-france-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.villes-france-ville {
+  min-width: 0; min-height: 48px; padding: 7px 10px; border: 1px solid color-mix(in srgb, var(--pal-violet-b, #bb9be3) 55%, transparent);
+  border-radius: 999px; display: flex; align-items: center; gap: 8px; text-decoration: none;
+  background: rgba(10, 11, 33, .55); color: #f6f2ff;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.villes-france-ville-icone { width: 19px; height: 19px; flex: 0 0 19px; color: #dbc8f5; }
+.villes-france-nom { min-width: 0; flex: 1; font: 650 .82rem/1.2 'Space Grotesk', system-ui, sans-serif; overflow-wrap: anywhere; }
+.villes-france-nombre {
+  flex: 0 0 auto; min-width: 31px; padding: 5px 7px; border-radius: 999px;
+  font: 750 .84rem/1 'Space Grotesk', system-ui, sans-serif; text-align: center;
+  background: linear-gradient(130deg, #682e64, #713251); color: white; font-variant-numeric: tabular-nums;
+}
+.villes-france-ville:hover, .villes-france-ville.est-active { border-color: #f3adda; background: rgba(94, 49, 106, .38); }
+.villes-france-ville:focus-visible, .villes-france-voir-toutes:focus-visible,
+.villes-france-inconnues a:focus-visible, .villes-france-retour:focus-visible {
+  outline: 2px solid #ffcaef; outline-offset: 3px;
+}
+.villes-france-vide, .villes-france-inconnues { margin: 10px 0 0; color: var(--villes-douce); font-size: .8rem; line-height: 1.5; }
+.villes-france-inconnues a, .villes-france-retour { color: var(--villes-encre); text-underline-offset: 3px; }
+.villes-france-retour { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-size: .84rem; }
+
+html:not([data-presentation="immersif"]) .villes-france-panel {
+  --villes-encre: #292138; --villes-douce: #62596c;
+  background: #fffdfa; border-color: #d9c7ed; box-shadow: 0 5px 22px rgba(68, 39, 103, .08);
+}
+html:not([data-presentation="immersif"]) .villes-france-ville { color: #292138; background: #f8f2fc; border-color: #ba9cd6; }
+html:not([data-presentation="immersif"]) .villes-france-ville-icone { color: #754c9d; }
+html:not([data-presentation="immersif"]) .villes-france-voir-toutes { color: #71407e; }
+html:not([data-presentation="immersif"]) .villes-france-ville.est-active { background: #eadcf7; border-color: #754c9d; }
+@media (max-width: 700px) {
+  .shell[data-page="offres"] .villes-france-panel { margin: 0 0 12px; padding: 12px; border-radius: 19px; }
+  .villes-france-entete { gap: 8px; margin-bottom: 12px; }
+  .villes-france-picto { flex-basis: 32px; width: 32px; height: 32px; }
+  .villes-france-picto svg { width: 26px; height: 26px; }
+  .villes-france-titres p { font-size: .74rem; }
+  .villes-france-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .villes-france-ville { gap: 6px; min-height: 46px; padding: 6px 8px; }
+  .villes-france-nom { font-size: .77rem; }
+  .villes-france-ville-icone { width: 17px; height: 17px; flex-basis: 17px; }
+  .villes-france-nombre { min-width: 26px; padding: 5px 6px; font-size: .8rem; }
+  .villes-france-voir-toutes { font-size: .76rem; }
+}
+@media (max-width: 340px) {
+  .villes-france-entete { flex-wrap: wrap; }
+  .villes-france-voir-toutes { margin-left: auto; }
+  .villes-france-ville-icone { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .villes-france-ville { transition: none; } }

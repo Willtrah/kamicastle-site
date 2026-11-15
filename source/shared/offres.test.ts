@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { exemples } from './exemples';
 import { offreSchema, offresFichierSchema } from './types';
-import { dedoublonner, estOffreEnFrance, filtresInitiaux, filtrer, rangLieu } from './offres';
+import { dedoublonner, estOffreEnFrance, filtresInitiaux, filtrer, rangLieu, repartitionVillesFrance, villeOffreEnFrance } from './offres';
 import { analyserOffre } from '../collector/scoring/score';
 import { profil } from './profil-joanna';
 
@@ -43,6 +43,30 @@ it('compte uniquement les offres situées en France, y compris outre-mer', () =>
   expect(estOffreEnFrance(lieu('France', 'BE'))).toBe(false);
   expect(estOffreEnFrance(lieu(null, null))).toBe(false);
   expect(estOffreEnFrance(lieu('À distance', null))).toBe(false);
+});
+
+it('regroupe les vraies villes françaises sans inventer de ville aux annonces nationales et à distance', () => {
+  const lieu = (ville: string | null, pays: string | null, codePays: string | null) => ({ lieu: { ville, pays, codePays } });
+  const offres = [
+    lieu('Paris', 'France', 'FR'),
+    lieu('PARIS', 'France', 'FR'),
+    lieu('Angoulême', 'France', 'FR'),
+    lieu('Angouleme', 'France', 'FR'),
+    lieu('Marseille', 'France', 'FR'),
+    lieu('Paris', 'Belgique', 'BE'),
+    lieu('France', 'France', 'FR'),
+    lieu('À distance', 'France', 'FR'),
+    lieu(null, 'France', 'FR'),
+    lieu('Saint-Denis', 'La Réunion', 'RE'),
+  ];
+  const regroupement = repartitionVillesFrance(offres);
+  expect(regroupement.villes.map(v => [v.ville, v.nombre])).toEqual([
+    ['Angoulême', 2], ['Paris', 2], ['Marseille', 1], ['Saint-Denis', 1]
+  ]);
+  expect(regroupement.sansVille).toBe(3);
+  expect(villeOffreEnFrance(lieu('France', 'France', 'FR'))).toBeNull();
+  expect(villeOffreEnFrance(lieu('Paris, France', 'France', 'FR'))).toBe('Paris');
+  expect(villeOffreEnFrance(lieu('Paris', 'Belgique', 'BE'))).toBeNull();
 });
 
 it('France, outre-mer et Belgique passent avant le reste de l’Europe', () => {
