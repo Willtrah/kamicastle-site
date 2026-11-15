@@ -8,6 +8,7 @@ import { EdenSakuraCanvas } from '../../components/EdenSakuraCanvas';
 import { EtoilesPremierPlan } from './EtoilesPremierPlan';
 import { NexusPremierPlan } from './NexusPremierPlan';
 import type { AmbianceDecor } from '../decor/DecorPeint';
+import { niveauGraphique } from '../../utils/sobriete';
 import './verre-vivant.css';
 
 /**
@@ -93,6 +94,8 @@ export function CouchesVivantes({ ambiance, pause, suspendu = false, dark, gel, 
   etiquettes: string[];
 }) {
   const glace = ambiance === 'glace', nexus = ambiance === 'nexus';
+  // Sur téléphone ou matériel limité, le poster reste animé par le ciel Canvas sans décodage vidéo simultané.
+  const glaceLegere = glace && (niveauGraphique() !== 'riche' || (typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches));
   const anime = !pause;
   // Onglet masqué : les animations CSS (portail, givre) sont mises en pause explicitement, sans compter sur le navigateur.
   const [cache, setCache] = useState(() => typeof document !== 'undefined' && document.hidden);
@@ -110,7 +113,7 @@ export function CouchesVivantes({ ambiance, pause, suspendu = false, dark, gel, 
       {/* 1. Fond vivant, sous les zones de lecture (.shell est à 1). */}
       <div className={`couches-vivantes${cachee}`} aria-hidden="true">
         {ambiance === 'nuit' && <CosmosCanvas dark={dark} clicAuPremierPlan/>}
-        {glace && <><FondCinema key="glace" dimension="glace" dark/><CosmosCanvas dark={dark} ice videoOverlay/></>}
+        {glace && <><FondCinema key="glace" dimension="glace" dark imageFixe={glaceLegere}/><CosmosCanvas dark={dark} ice videoOverlay/></>}
         {nexus && <NexusCanvas active etiquettes={etiquettes}/>}
       </div>
       {/* 2. Premier plan, sans contexte d'empilement : Sakura et les étoiles du clic à 12 (sous le menu, à 20) ;
@@ -129,7 +132,7 @@ export function CouchesVivantes({ ambiance, pause, suspendu = false, dark, gel, 
           <div className="frost-corner frost-br"/>
           <CristauxDeGlace/>
         </div>}
-        {glace && <FrostCursorWake active/>}
+        {glace && !glaceLegere && <FrostCursorWake active/>}
         {nexus && <div className={`nexus-portal-overlay is-open ${ouvertureNexus?'is-activating':''}`}/>}
         {nexus && <NexusPremierPlan/>}
       </div>
