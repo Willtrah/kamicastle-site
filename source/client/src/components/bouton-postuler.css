@@ -1,14 +1,31 @@
-/* « Postuler » : bouton principal avec aura. L'aura tourne doucement ; mouvement réduit : lueur fixe. */
+/* « Postuler » — aura améthyste & rose, à deux tons : précieuse, lisible, jamais arc-en-ciel.
+   Une respiration discrète remplace la rotation colorée. Même style sur les fiches et « Postuler partout ». */
 .postuler{position:relative;display:inline-flex}
-.postuler-bouton{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff5fa2,#9b6bff 55%,#4fd1ff);color:#fff;font:800 .95rem/1 'Atkinson Next','Atkinson Hyperlegible Next',system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 0 18px color-mix(in srgb,#ff5fa2 45%,transparent),0 0 34px color-mix(in srgb,#4fd1ff 30%,transparent)}
-.postuler-aura{position:absolute;inset:-3px;z-index:-1;border-radius:inherit;background:conic-gradient(from var(--angle-aura,0deg),#ff5fa2,#ffd36b,#4fd1ff,#9b6bff,#ff5fa2);filter:blur(7px);opacity:.85;animation:postuler-aura 4.5s linear infinite}
-.postuler-texte{position:relative;text-shadow:0 1px 2px rgb(0 0 0 / .35)}
-.postuler-bouton:hover .postuler-aura,.postuler-bouton[aria-expanded="true"] .postuler-aura{opacity:1;filter:blur(10px)}
-.postuler-bouton:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@property --angle-aura{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes postuler-aura{to{--angle-aura:360deg}}
-@media (prefers-reduced-motion:reduce){.postuler-aura{animation:none}}
-html[data-sobre="true"] .postuler-aura{animation:none}
+.postuler-bouton{
+  position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 22px;border:1px solid rgba(255,225,250,.46);border-radius:999px;
+  background:linear-gradient(118deg,#5842a5 0%,#8650be 47%,#b85d9d 100%);
+  color:#fff;font:800 .95rem/1 'Atkinson Next','Atkinson Hyperlegible Next',system-ui,sans-serif;
+  letter-spacing:.01em;cursor:pointer;
+  box-shadow:0 5px 16px rgba(29,12,61,.30),0 0 15px rgba(150,91,211,.25),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:box-shadow .2s ease,transform .2s ease,border-color .2s ease
+}
+.postuler-aura{
+  position:absolute;inset:-4px;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(121,87,225,.82),rgba(213,108,170,.72));
+  filter:blur(10px);opacity:.54;animation:postuler-aura 5.5s ease-in-out infinite
+}
+.postuler-texte{position:relative;text-shadow:0 1px 2px rgba(32,13,57,.42)}
+.postuler-bouton:hover,.postuler-bouton[aria-expanded="true"]{
+  border-color:rgba(255,233,251,.70);
+  box-shadow:0 6px 19px rgba(29,12,61,.33),0 0 21px rgba(188,97,193,.38),inset 0 1px 0 rgba(255,255,255,.38)
+}
+.postuler-bouton:hover{transform:translateY(-1px)}
+.postuler-bouton:hover .postuler-aura,.postuler-bouton[aria-expanded="true"] .postuler-aura{opacity:.75;filter:blur(12px)}
+.postuler-bouton:focus-visible{outline:3px solid #fce8ff;outline-offset:3px}
+@keyframes postuler-aura{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:.65;transform:scale(1.035)}}
+@media (prefers-reduced-motion:reduce){.postuler-aura{animation:none;transform:none}.postuler-bouton{transition:none}}
+html[data-sobre="true"] .postuler-aura{animation:none;opacity:.52;transform:none}
 .postuler-choix{position:absolute;z-index:30;left:0;bottom:calc(100% + 10px);display:grid;gap:4px;width:min(300px,calc(100vw - 48px));padding:8px;border-radius:18px;background:var(--fiche-fond,#14102a);color:var(--fiche-encre,#f6f5ff);border:1px solid color-mix(in srgb,#9b6bff 55%,transparent);box-shadow:0 18px 50px rgb(0 0 0 / .45),0 0 30px color-mix(in srgb,#9b6bff 30%,transparent);animation:postuler-ouvre .16s ease-out}
 .postuler-choix>a,.postuler-choix>button{display:grid;gap:2px;min-height:44px;padding:9px 12px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
 .postuler-choix>a:hover,.postuler-choix>button:hover,.postuler-choix>a:focus-visible,.postuler-choix>button:focus-visible{background:color-mix(in srgb,currentColor 10%,transparent);outline:none}
