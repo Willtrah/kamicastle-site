@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { lirePresentation, type Presentation } from './components/PresentationSite';
+import { BasculerVersion, appliquerVersionKami, chargerHabillageBeta, ecrireVersionKami, lireVersionKami } from './beta/version';
 import { SignatureKami } from './components/SignatureKami';
 import { GlypheAtelier } from './components/GlypheAtelier';
 import { ambianceEnPause, reglerPauseAmbiance, EVENEMENT_AMBIANCE } from './components/FondCinema';
@@ -25,6 +26,8 @@ const Igloo = lazy(() => import('./components/Igloo'));
 // La Planète Kami (dessin 2D) et le Sanctuaire Sakura.
 const PlaneteKami = lazy(() => import('./components/PlaneteKami'));
 const SanctuaireKami = lazy(() => import('./components/SanctuaireKami'));
+// BÊTA « Château de papier » : accueil chargé à la demande, jamais dans le lot de l'Original.
+const AccueilChateau = lazy(() => import('./beta/AccueilChateau'));
 import { playFreezeShockwaveSound, playIceCrackClickSound, playIceCrackHoverSound, playNexusActivationSound, prepareIceSound, stopIceSound, isStudioSoundEnabled, setStudioSoundEnabled } from './utils/sound';
 import { arreterVoixKamiSi, jouerCarillonKawaii, parlerVoixKami } from './utils/voix-kami';
 import { niveauGraphique } from './utils/sobriete';
@@ -108,6 +111,14 @@ function Oeil({ouvert}:{ouvert:boolean}){return <svg className="eye" viewBox="0 
 function Perforations(){return <span className="perfs" aria-hidden="true"><i/><b/><i/></span>;}
 
 export default function App() {
+  const [version, setVersion] = useState(lireVersionKami);
+  const beta = version === 'beta';
+  const basculerVersion = () => {
+    const suivante = beta ? 'originale' : 'beta';
+    const appliquer = () => { ecrireVersionKami(suivante); appliquerVersionKami(suivante); setVersion(suivante); };
+    // L'habillage de la BÊTA arrive avant la bascule : aucun écran sans style.
+    if (suivante === 'beta') void chargerHabillageBeta().catch(() => {}).finally(appliquer); else appliquer();
+  };
   const [presentation,setPresentation]=useState<Presentation>(lirePresentation);
   const immersif=presentation==='immersif';
   useEffect(()=>{document.documentElement.dataset.presentation=presentation;try{localStorage.setItem('kami-presentation-v2',presentation);}catch{/* mémoire seule */}},[presentation]);
@@ -305,8 +316,40 @@ export default function App() {
   const sonGivre=(event:React.PointerEvent<HTMLDivElement>)=>{if(!ice||event.pointerType!=='mouse')return;const card=event.target instanceof Element?event.target.closest('.offer-panel, .fiche'):null;const from=event.relatedTarget instanceof Node?event.relatedTarget:null;if(card&&event.currentTarget.contains(card)&&(!from||!card.contains(from)))playIceCrackHoverSound();};
   const carteOffre=(o:typeof visibles[number],i:number)=>immersif?<FicheOffre key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)}/>:<OffreCarte key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} vedette={accueil&&i===0} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)}/>;
 
+  // Recherche et scènes de l'accueil : mêmes éléments dans l'Original et dans la BÊTA (accueil Château de papier).
+  const rechercheAccueil=<>
+            <div className="hero-search-hub" role="search" aria-label="Recherche rapide studio">
+              <div className="hub-input-wrap">
+                <span className="hub-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></span>
+                <input type="search" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Rechercher un studio, poste, logiciel (Harmony, TVPaint, Wakfu…)" aria-label="Rechercher un studio, poste ou logiciel"/>
+              </div>
+              <div className="hub-location-wrap">
+                <input type="text" value={f.lieu} onChange={e=>filtre('lieu',e.target.value)} placeholder="Ville ou pays (Paris, Angoulême, Lille…)" aria-label="Filtrer par ville ou pays"/>
+              </div>
+              {(f.recherche||f.lieu||f.specialites.length>0||f.scoreMin>0||f.salaire||selection)&&<button type="button" className="hub-reset-btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Tout afficher</button>}
+            </div>
+            <div className="villes-rapides" role="group" aria-label="Villes prioritaires"><span>Villes</span>{VILLES_PRIORITAIRES.filter(v=>v!=='Roubaix').map(v=><button key={v} type="button" aria-pressed={f.lieu===v} className={f.lieu===v?'is-active':''} onClick={()=>filtre('lieu',f.lieu===v?'':v)}>{v}</button>)}</div>
+  </>;
+  const sceneAccueil=<div className={`stage${sceneMode!=='astrolabe'?' est-large':''}`}>
+            <div className="stage-mode-switch" role="group" aria-label="Mode de visualisation 3D">
+              <button type="button" className={sceneMode==='astrolabe'?'is-active':''} aria-pressed={sceneMode==='astrolabe'} onClick={()=>setSceneMode('astrolabe')}>✦ Astrolabe 3D</button>
+              <button type="button" className={sceneMode==='planete'?'is-active':''} aria-pressed={sceneMode==='planete'} onClick={()=>setSceneMode('planete')}>◌ Planète orbitale</button>
+              <button type="button" className={sceneMode==='hologramme'?'is-active':''} aria-pressed={sceneMode==='hologramme'} onClick={()=>setSceneMode('hologramme')}>⬡ Hologramme du Nexus</button>
+              {/* Règle du propriétaire : chaque scène appartient à sa dimension (Planète Kami avec Nexus, Arbre avec Sakura, Igloo avec Glace). */}
+              {nexus&&<button type="button" className={sceneMode==='kami'?'is-active':''} aria-pressed={sceneMode==='kami'} onClick={()=>setSceneMode('kami')}>✿ Planète Kami</button>}
+              {eden&&<button type="button" className={sceneMode==='sanctuaire'?'is-active':''} aria-pressed={sceneMode==='sanctuaire'} onClick={()=>setSceneMode('sanctuaire')}>🌸 Arbre de Kami</button>}
+              {ice&&<button type="button" className={sceneMode==='igloo'?'is-active':''} aria-pressed={sceneMode==='igloo'} onClick={()=>setSceneMode('igloo')}>❅ Igloo des offres</button>}
+            </div>
+            <svg className="field-guide" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:6},(_,i)=><rect key={i} x={24+i*26} y={18+i*15} width={552-i*52} height={268-i*30}/>)}<path d="M300 137v34M283 154h34"/></svg>
+            <div className={`plane${sceneMode==='igloo'?' plane-igloo':sceneMode==='kami'||sceneMode==='sanctuaire'?' plane-kami':''}`}>
+              {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
+            </div>
+            <svg className="peg-bar" viewBox="0 0 600 34" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect className="bar" x="0" y="10" width="600" height="16" rx="3"/><rect className="peg" x="186" y="4" width="54" height="12" rx="6"/><circle className="peg" cx="300" cy="10" r="9"/><rect className="peg" x="360" y="4" width="54" height="12" rx="6"/></svg>
+          </div>
+  ;
   return <>
-    {immersif&&<>
+    {/* BÊTA : l’atelier sombre remplace les décors plein écran ; les dimensions vivent en gélatines sur la table du château. */}
+    {immersif&&!beta&&<>
     {/* V2 : le plateau peint remplace les anciens fonds (pas d'empilement, pas de givre devant les fiches).
         Priorité de compatibilité des anciens modes : Glace > Sakura > Nexus > Nuit.
         Seule exception gardée : la photo de fond choisie par Joanna, hors modes. */}
@@ -332,6 +375,7 @@ export default function App() {
       <header className="topbar">
         <span className="topbar-identite"><SignatureKami poseCle={pertinentes>0} animation={immersif&&!enBureau}/><span><strong className={`nom-site-texte${contenu.site.nom.trim().toLowerCase()==='kami'?' est-nom-defaut':''}`}><Ed k="site.nom" def="Kami"/></strong><Ed k="topbar.titre" def="Observatoire Studio"/> · <strong>Joanna Albert</strong></span></span>
         <div className="topbar-actions">
+          <BasculerVersion beta={beta} onClick={basculerVersion}/>
           {immersif&&<RaccourcisDimensions ambiance={ambianceV2} onAmbiance={choisirAmbiance}/>}
           <TiroirAmbiance immersif={immersif} ambiance={ambianceV2} onAmbiance={choisirAmbiance}
             onOuvert={setPortailOuvert}
@@ -347,14 +391,18 @@ export default function App() {
       {accueil?<>
       <div className="astral-deck-unified">
         {/* Sillon lumineux bleu "Men in Black / Indestructibles" qui signe vers la droite */}
-        <span className="deck-blue-signature-right" aria-hidden="true"/>
-        <section className={`hero${sceneMode!=='astrolabe'?' hero-large':''}`}>
+        {!beta&&<span className="deck-blue-signature-right" aria-hidden="true"/>}
+        {beta?<Suspense fallback={<section className="ac-attente"><h1 tabIndex={-1} ref={heading}>{titres.today}</h1></section>}>
+          <AccueilChateau headingRef={heading} titre={titres.today}
+            chiffres={{offres:visibles.length,correspondances:pertinentes,seuil,meilleur,derniereVeille:collecteReelle}}
+            veille={<VeilleLigne vue={veille} actualiser={actualiserVeille}/>} recherche={rechercheAccueil}
+            offres={toutes} statuts={local.statuts}
+            onCorrespondances={()=>{filtre('scoreMin',Math.max(seuil,f.scoreMin));setSelection(false);setTri('score');}}
+            gelatine={ambianceV2} pause={decorPause} scenes={immersif&&!enBureau?sceneAccueil:null} onVersionOriginale={basculerVersion}/>
+        </Suspense>:<section className={`hero${sceneMode!=='astrolabe'?' hero-large':''}`}>
           <div className="hero-text">
-            {immersif&&!enBureau&&<MotKami court="auto" as="p"/>}
-            <p className="page-context">{eden?'Sanctuaire Sakura · Éden de Kami & Carpes Koï':ice?'Dimension de Glace · Blizzard, Quartz & Aurores':nexus?'Dimension Nexus · Un univers de possibles':<Ed k="hero.kicker" def="Animation 2D · Layout Posing · Vidéo Mapping"/>}</p>
             <h1 tabIndex={-1} ref={heading}><Ed k="hero.titre" def={titres.today??'Opportunités du jour'}/></h1>
-            <p className="intro">{`${pluriel(toutes.length,'opportunité à explorer','opportunités à explorer')}, dont `}<strong>{pluriel(pertinentes,'belle correspondance','belles correspondances')}</strong>{nouvelles>0?` (${pluriel(nouvelles,'nouvelle','nouvelles')})`:''}. Un prochain chapitre à dessiner.</p>
-            <div className="hero-paths"><a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#atelier/pose-cle">Jeu Pose clé</a></div>
+            <section className="hero-dashboard" aria-label="Tableau de bord des opportunités">
             {enBureau?<IndicateursBureau total={toutes.length} nouvelles={nouvelles} selection={sauvees} premiereVisite={!visitePrecedente.current}/>:<dl className="day-sheet">
               <div><dt>Opportunités</dt><dd>{visibles.length}</dd></div>
               <div><dt>Correspondances ≥&nbsp;{seuil}&nbsp;%</dt><dd className={pertinentes?'key':''}>{pertinentes}</dd></div>
@@ -362,35 +410,18 @@ export default function App() {
               <div><dt>Dernière veille</dt><dd className="small">{collecteReelle??'À actualiser'}</dd></div>
             </dl>}
             <VeilleLigne vue={veille} actualiser={actualiserVeille}/>
-            <div className="hero-search-hub" role="search" aria-label="Recherche rapide studio">
-              <div className="hub-input-wrap">
-                <span className="hub-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></span>
-                <input type="search" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Rechercher un studio, poste, logiciel (Harmony, TVPaint, Wakfu…)" aria-label="Rechercher un studio, poste ou logiciel"/>
-              </div>
-              <div className="hub-location-wrap">
-                <input type="text" value={f.lieu} onChange={e=>filtre('lieu',e.target.value)} placeholder="Ville ou pays (Paris, Angoulême, Lille…)" aria-label="Filtrer par ville ou pays"/>
-              </div>
-              {(f.recherche||f.lieu||f.specialites.length>0||f.scoreMin>0||f.salaire||selection)&&<button type="button" className="hub-reset-btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Tout afficher</button>}
+            {rechercheAccueil}
+            </section>
+            {immersif&&!enBureau&&<MotKami court="auto" as="p"/>}
+            <p className="page-context">{eden?'Sanctuaire Sakura · Éden de Kami & Carpes Koï':ice?'Dimension de Glace · Blizzard, Quartz & Aurores':nexus?'Dimension Nexus · Un univers de possibles':<Ed k="hero.kicker" def="Animation 2D · Layout Posing · Vidéo Mapping"/>}</p>
+            <p className="intro">{`${pluriel(toutes.length,'opportunité à explorer','opportunités à explorer')}, dont `}<strong>{pluriel(pertinentes,'belle correspondance','belles correspondances')}</strong>{nouvelles>0?` (${pluriel(nouvelles,'nouvelle','nouvelles')})`:''}. Un prochain chapitre à dessiner.</p>
+            <div className="hero-paths">
+              <a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#atelier/pose-cle">Jeu Pose clé</a>
             </div>
-            <div className="villes-rapides" role="group" aria-label="Villes prioritaires"><span>Villes</span>{VILLES_PRIORITAIRES.filter(v=>v!=='Roubaix').map(v=><button key={v} type="button" aria-pressed={f.lieu===v} className={f.lieu===v?'is-active':''} onClick={()=>filtre('lieu',f.lieu===v?'':v)}>{v}</button>)}</div>
+
           </div>
-          {immersif&&!enBureau&&<div className={`stage${sceneMode!=='astrolabe'?' est-large':''}`}>
-            <div className="stage-mode-switch" role="group" aria-label="Mode de visualisation 3D">
-              <button type="button" className={sceneMode==='astrolabe'?'is-active':''} aria-pressed={sceneMode==='astrolabe'} onClick={()=>setSceneMode('astrolabe')}>✦ Astrolabe 3D</button>
-              <button type="button" className={sceneMode==='planete'?'is-active':''} aria-pressed={sceneMode==='planete'} onClick={()=>setSceneMode('planete')}>◌ Planète orbitale</button>
-              <button type="button" className={sceneMode==='hologramme'?'is-active':''} aria-pressed={sceneMode==='hologramme'} onClick={()=>setSceneMode('hologramme')}>⬡ Hologramme du Nexus</button>
-              {/* Règle du propriétaire : chaque scène appartient à sa dimension (Planète Kami avec Nexus, Arbre avec Sakura, Igloo avec Glace). */}
-              {nexus&&<button type="button" className={sceneMode==='kami'?'is-active':''} aria-pressed={sceneMode==='kami'} onClick={()=>setSceneMode('kami')}>✿ Planète Kami</button>}
-              {eden&&<button type="button" className={sceneMode==='sanctuaire'?'is-active':''} aria-pressed={sceneMode==='sanctuaire'} onClick={()=>setSceneMode('sanctuaire')}>🌸 Arbre de Kami</button>}
-              {ice&&<button type="button" className={sceneMode==='igloo'?'is-active':''} aria-pressed={sceneMode==='igloo'} onClick={()=>setSceneMode('igloo')}>❅ Igloo des offres</button>}
-            </div>
-            <svg className="field-guide" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:6},(_,i)=><rect key={i} x={24+i*26} y={18+i*15} width={552-i*52} height={268-i*30}/>)}<path d="M300 137v34M283 154h34"/></svg>
-            <div className={`plane${sceneMode==='igloo'?' plane-igloo':sceneMode==='kami'||sceneMode==='sanctuaire'?' plane-kami':''}`}>
-              {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
-            </div>
-            <svg className="peg-bar" viewBox="0 0 600 34" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect className="bar" x="0" y="10" width="600" height="16" rx="3"/><rect className="peg" x="186" y="4" width="54" height="12" rx="6"/><circle className="peg" cx="300" cy="10" r="9"/><rect className="peg" x="360" y="4" width="54" height="12" rx="6"/></svg>
-          </div>}
-        </section>
+          {immersif&&!enBureau&&sceneAccueil}
+        </section>}
         {!enBureau&&<section className="kami-stories-bar" aria-label="Filtrage par univers créatifs et centres d’intérêt">
           <div className="stories-header">
             <span className="stories-kicker"><Ed k="stories.kicker" def="Les univers de l’atelier"/></span>
@@ -432,8 +463,8 @@ export default function App() {
       </div>
       {presentation!=='lecture'&&!enBureau&&<Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/>}
       </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?`${visibles.length} résultat(s) dans la sélection`:page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
-      {page==='atelier'&&<Atelier sous={sousRoute} headingRef={heading}/>}
-      {page==='chambre'&&<Chambre headingRef={heading} offres={toutes}/>}
+      {page==='atelier'&&<Atelier sous={sousRoute} headingRef={heading} beta={beta}/>}
+      {page==='chambre'&&<Chambre headingRef={heading} offres={toutes} beta={beta}/>}
       {(page==='today'||page==='offres')&&<div className="board">
         <section className={`filters${filtersOpen?' is-expanded':''}`} aria-label="Filtrer les offres">
           <div className="filtres-rapides"><input type="search" className="recherche-rapide" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Poste, studio, logiciel…" aria-label="Rechercher une offre"/>

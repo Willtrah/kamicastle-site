@@ -1,0 +1,365 @@
+/* Atelier et chambre de la BÊTA. Chargé à la demande (habillage.ts) ; n’agit que sous data-kami-version="beta". */
+:root[data-kami-version="beta"] :is(.atelier, .piece, .porte) {
+  /* Accordé à la palette du Château de papier (jetons --b-* de feuilles.css) : feuilles claires, encre sombre. */
+  --atelier-encre: var(--b-encre);
+  --atelier-secondaire: var(--b-graphite);
+  --atelier-surface: var(--b-papier);
+  --atelier-plan: var(--b-papier-2);
+  --atelier-ligne: var(--b-trait);
+  --atelier-accent: var(--b-rouge);
+  --atelier-focus: var(--b-bleu);
+  --atelier-titre: 'Bricolage Grotesque', system-ui, sans-serif;
+  --atelier-texte: 'Atkinson Next', system-ui, sans-serif;
+  color: var(--atelier-encre);
+  min-inline-size: 0;
+}
+
+:root[data-kami-version="beta"] :is(.atelier, .piece, .porte) :focus-visible {
+  outline: 3px solid var(--atelier-focus);
+  outline-offset: 3px;
+}
+
+:root[data-kami-version="beta"] :is(.atelier-hero, .piece-tete, .porte) {
+  background: var(--atelier-surface);
+  border: 1px solid var(--atelier-ligne);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+:root[data-kami-version="beta"] :is(.atelier-hero > .feux-de-fee, .piece-guirlande, .porte-guirlande, .porte-ciel) {
+  display: none;
+}
+
+:root[data-kami-version="beta"] .atelier-hero {
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(230px, 34vw, 408px);
+  padding: clamp(20px, 5vw, 64px);
+}
+
+:root[data-kami-version="beta"] .atelier-hero::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  z-index: -1;
+  background:
+    linear-gradient(var(--atelier-accent), var(--atelier-accent)) top left / 12px 1px no-repeat,
+    linear-gradient(var(--atelier-accent), var(--atelier-accent)) top left / 1px 12px no-repeat,
+    linear-gradient(var(--atelier-accent), var(--atelier-accent)) bottom right / 12px 1px no-repeat,
+    linear-gradient(var(--atelier-accent), var(--atelier-accent)) bottom right / 1px 12px no-repeat;
+  pointer-events: none;
+}
+
+:root[data-kami-version="beta"] .atelier-id h1 {
+  color: var(--atelier-encre);
+  font: 650 clamp(3rem, 12vw, 9rem)/.84 var(--atelier-titre);
+  letter-spacing: -.077em;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  overflow-wrap: anywhere;
+}
+
+:root[data-kami-version="beta"] .atelier-sceau {
+  top: 50%;
+  right: 2%;
+  width: min(35%, 300px);
+  color: var(--atelier-accent);
+  opacity: .2;
+  transform: translateY(-50%) rotate(-12deg);
+  animation: none;
+}
+
+:root[data-kami-version="beta"] :is(.atelier-kicker, .piece-kicker, .porte-kicker) {
+  margin-bottom: .8rem;
+  color: var(--atelier-accent);
+  font: 700 .92rem/1.3 var(--atelier-texte);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-kami-version="beta"] :is(.atelier-accroche, .piece-texte, .porte-texte, .porte-souvenir, .porte-retour) {
+  color: var(--atelier-secondaire);
+  font-family: var(--atelier-texte);
+}
+
+:root[data-kami-version="beta"] :is(.atelier-liens a, .atelier-filtres button) {
+  min-height: 44px;
+  border: 1px solid var(--atelier-ligne);
+  border-radius: 4px;
+  background: var(--atelier-surface);
+  box-shadow: none;
+  color: var(--atelier-encre);
+  font: 700 .94rem/1.2 var(--atelier-texte);
+  transition: border-color 150ms ease, background-color 150ms ease;
+  transform: none;
+}
+
+:root[data-kami-version="beta"] :is(.atelier-liens a:hover, .atelier-filtres button:hover, .atelier-filtres button.is-active) {
+  border-color: var(--atelier-accent);
+  background: var(--atelier-plan);
+  box-shadow: none;
+  color: var(--atelier-encre);
+  transform: none;
+}
+
+:root[data-kami-version="beta"] .atelier-liens a span { color: var(--atelier-accent); }
+:root[data-kami-version="beta"] .atelier-filtres button b { color: var(--atelier-accent); background: none; }
+
+:root[data-kami-version="beta"] .atelier-onglets {
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 12px 0 clamp(20px, 4vw, 44px);
+  padding: 0;
+  border-color: var(--atelier-ligne);
+  overflow: visible;
+}
+
+:root[data-kami-version="beta"] .atelier-onglets a {
+  padding: 9px clamp(9px, 2vw, 24px);
+  color: var(--atelier-secondaire);
+  font: 700 .94rem/1.2 var(--atelier-texte);
+}
+
+:root[data-kami-version="beta"] .atelier-onglets a:hover { color: var(--atelier-encre); }
+:root[data-kami-version="beta"] .atelier-onglets a[aria-current="page"] { color: var(--atelier-encre); }
+:root[data-kami-version="beta"] .atelier-onglets a::after { inset-inline: 0; background: var(--atelier-accent); }
+
+:root[data-kami-version="beta"] .atelier .mur {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 246px), 1fr));
+  align-items: start;
+  gap: clamp(12px, 2.8vw, 32px);
+  padding: 0;
+}
+
+:root[data-kami-version="beta"] .atelier .polaroid {
+  margin: 0;
+  transform: none;
+  transition: none;
+}
+
+:root[data-kami-version="beta"] .atelier .polaroid-ruban { display: none; }
+:root[data-kami-version="beta"] .atelier .polaroid-bouton {
+  padding: 0;
+  border: 1px solid var(--atelier-ligne);
+  border-radius: 4px;
+  background: var(--atelier-surface);
+  box-shadow: none;
+}
+
+:root[data-kami-version="beta"] .atelier button.polaroid-bouton:hover { border-color: var(--atelier-accent); }
+:root[data-kami-version="beta"] .atelier .polaroid-vitre { border-radius: 3px 3px 0 0; background: var(--atelier-plan); }
+:root[data-kami-version="beta"] .atelier .polaroid-vitre :is(img, video) { object-fit: contain; }
+:root[data-kami-version="beta"] .atelier .polaroid-legende {
+  position: static;
+  display: block;
+  padding: 12px 14px;
+  color: var(--atelier-encre);
+  font: 700 1rem/1.25 var(--atelier-texte);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:root[data-kami-version="beta"] .atelier :is(.mur-vide, .showreel, .commissions-etat, .tarifs li) {
+  border-color: var(--atelier-ligne);
+  border-radius: 4px;
+  background: var(--atelier-surface);
+  box-shadow: none;
+}
+
+:root[data-kami-version="beta"] .atelier .mur-vide {
+  justify-items: start;
+  padding: clamp(24px, 5vw, 60px);
+  text-align: start;
+}
+
+:root[data-kami-version="beta"] .atelier .mur-vide-sceau { width: 42px; color: var(--atelier-accent); animation: none; }
+:root[data-kami-version="beta"] .atelier .mur-vide p { color: var(--atelier-secondaire); }
+:root[data-kami-version="beta"] .atelier :is(.showreel strong, .mur-vide h2) {
+  font: 650 clamp(1.5rem, 4vw, 2.5rem)/1 var(--atelier-titre);
+  letter-spacing: -.045em;
+}
+
+:root[data-kami-version="beta"] .atelier .showreel-bouton { color: var(--atelier-encre); }
+:root[data-kami-version="beta"] .atelier .showreel small { color: var(--atelier-secondaire); }
+:root[data-kami-version="beta"] .atelier .showreel-play {
+  color: var(--atelier-surface);
+  background: var(--atelier-accent);
+  box-shadow: none;
+  flex: none;
+}
+
+/* La porte demeure une étape d’authentification, avec le formulaire au premier plan. */
+:root[data-kami-version="beta"] .porte {
+  grid-template-columns: minmax(0, 245px) minmax(0, 460px);
+  justify-items: stretch;
+  gap: clamp(24px, 6vw, 72px);
+  min-height: auto;
+  padding: clamp(24px, 6vw, 78px);
+  text-align: start;
+}
+
+:root[data-kami-version="beta"] .porte-formulaire { min-width: 0; justify-self: stretch; }
+:root[data-kami-version="beta"] :is(.porte-formulaire, .piece-tete) h1 {
+  margin: 0;
+  color: var(--atelier-encre);
+  font: 650 clamp(2.1rem, 5.2vw, 4.6rem)/.98 var(--atelier-titre);
+  letter-spacing: -.058em;
+  overflow-wrap: anywhere;
+}
+
+:root[data-kami-version="beta"] .porte-arche {
+  width: 100%;
+  max-width: 245px;
+  border: 1px solid var(--atelier-ligne);
+  background: var(--atelier-plan);
+  box-shadow: inset 0 0 0 12px var(--atelier-surface);
+}
+
+:root[data-kami-version="beta"] .porte-serrure { color: var(--atelier-accent); filter: none; animation: none; }
+:root[data-kami-version="beta"] .porte-champ { border-color: var(--atelier-ligne); border-radius: 4px; background: var(--atelier-plan); box-shadow: none; }
+:root[data-kami-version="beta"] .porte-champ:focus-within { border-color: var(--atelier-accent); box-shadow: none; }
+:root[data-kami-version="beta"] .porte-champ input { color: var(--atelier-encre); }
+:root[data-kami-version="beta"] .porte-champ button { color: var(--atelier-secondaire); min-inline-size: 44px; min-block-size: 44px; }
+:root[data-kami-version="beta"] .porte-bouton { justify-self: start; }
+:root[data-kami-version="beta"] .porte-souvenir { min-block-size: 44px; justify-content: flex-start; }
+:root[data-kami-version="beta"] .porte-message { color: var(--b-rouge); }
+
+/* Chambre ouverte. Les modules et leurs états restent montés aux mêmes endroits. */
+:root[data-kami-version="beta"] .piece { animation: none; }
+:root[data-kami-version="beta"] .piece-tete {
+  gap: 12px 28px;
+  padding: clamp(18px, 3vw, 34px);
+  margin-bottom: clamp(12px, 2vw, 22px);
+}
+
+:root[data-kami-version="beta"] .piece-texte { max-width: 60ch; }
+:root[data-kami-version="beta"] .piece-corps {
+  grid-template-columns: clamp(175px, 17vw, 232px) minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 22px);
+}
+
+:root[data-kami-version="beta"] :is(.tiroirs, .tiroir-zone) {
+  background: var(--atelier-surface);
+  border-color: var(--atelier-ligne);
+  border-radius: 4px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+:root[data-kami-version="beta"] .tiroirs { gap: 2px; padding: 6px; }
+:root[data-kami-version="beta"] .tiroirs button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 3px;
+  gap: 7px;
+  color: var(--atelier-secondaire);
+  font: 700 .93rem/1.2 var(--atelier-texte);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+:root[data-kami-version="beta"] .tiroirs button span { flex: 0 0 20px; color: var(--atelier-accent); }
+:root[data-kami-version="beta"] .tiroirs button span:empty { display: none; }
+:root[data-kami-version="beta"] .tiroirs button:is(:hover, [aria-current="true"]) {
+  color: var(--atelier-encre);
+  background: var(--atelier-plan);
+}
+
+:root[data-kami-version="beta"] .tiroirs button[aria-current="true"] {
+  border-color: var(--atelier-ligne);
+  border-inline-start: 3px solid var(--atelier-accent);
+  padding-inline-start: 8px;
+}
+
+:root[data-kami-version="beta"] .tiroirs button.tiroir-toggle-outils {
+  margin-top: 6px;
+  border-top-color: var(--atelier-ligne);
+  border-radius: 3px;
+  color: var(--atelier-accent);
+}
+
+:root[data-kami-version="beta"] .tiroir-zone { padding: clamp(12px, 2.5vw, 28px); }
+:root[data-kami-version="beta"] .tiroir-zone :is(.tiroir > h2, .mon-travail h2, .retouche-psd h2) {
+  color: var(--atelier-encre);
+  font: 650 clamp(1.65rem, 4vw, 3.05rem)/1 var(--atelier-titre);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+:root[data-kami-version="beta"] .tiroir-zone :is(.tiroir-intro, .tiroir-note) { color: var(--atelier-secondaire); }
+:root[data-kami-version="beta"] .tiroir-zone :is(.travail-reference, .travail-resultat, .retouche-psd-accueil) { border-radius: 4px; }
+:root[data-kami-version="beta"] .tiroir-zone .travail-timing { max-width: 100%; overflow-x: auto; }
+
+/* Écran d’animation. La feuille et sa cadence guident la lecture. */
+:root[data-kami-version="beta"] .table-lumiere {
+  --tl-fond: var(--atelier-surface);
+  --tl-encre: var(--atelier-encre);
+  --tl-secondaire: var(--atelier-secondaire);
+  --tl-ligne: var(--atelier-ligne);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+:root[data-kami-version="beta"] .tiroir-zone .table-lumiere { border: none; padding: 0; }
+:root[data-kami-version="beta"] .table-lumiere .table-entete h2 {
+  font: 650 clamp(1.55rem, 3.8vw, 3rem)/1 var(--atelier-titre);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+:root[data-kami-version="beta"] .table-cadence {
+  color: var(--atelier-accent);
+  font: 650 clamp(1.6rem, 4vw, 2.5rem)/1 var(--atelier-titre);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-kami-version="beta"] .table-lumiere :is(button, select, .table-nom input, .table-transport input[type="number"]) {
+  border-radius: 3px;
+  font-family: var(--atelier-texte);
+}
+
+:root[data-kami-version="beta"] .table-lumiere :is(.table-jouer, .table-principal, button[aria-pressed="true"]):not(.table-nuancier button) {
+  background: var(--atelier-accent);
+  border-color: var(--atelier-accent);
+  color: var(--atelier-surface);
+}
+
+:root[data-kami-version="beta"] .table-lumiere :is(.table-jouer, .table-principal, button[aria-pressed="true"]):not(.table-nuancier button):hover:not(:disabled) {
+  background: var(--atelier-encre);
+  border-color: var(--atelier-encre);
+}
+
+:root[data-kami-version="beta"] .table-lumiere :is(.table-frise button, .table-transport select) { background: var(--atelier-plan); }
+:root[data-kami-version="beta"] .table-lumiere .table-frise button.est-selectionnee { box-shadow: 0 0 0 1px var(--atelier-accent); }
+:root[data-kami-version="beta"] .table-lumiere .table-nuancier button[aria-pressed="true"] { border-color: var(--atelier-accent); }
+:root[data-kami-version="beta"] .table-nuancier { min-width: 0; flex-wrap: wrap; }
+:root[data-kami-version="beta"] .table-plan { border-radius: 2px; box-shadow: none; }
+:root[data-kami-version="beta"] .table-plan canvas:focus-visible { outline-offset: -5px; outline-color: var(--b-bleu); }
+
+@media (max-width: 899px) {
+  :root[data-kami-version="beta"] .piece-corps { grid-template-columns: minmax(0, 1fr); }
+  :root[data-kami-version="beta"] .tiroirs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+    overflow: visible;
+  }
+  :root[data-kami-version="beta"] .tiroirs button.tiroir-toggle-outils { grid-column: 1 / -1; }
+}
+
+@media (max-width: 680px) {
+  :root[data-kami-version="beta"] .atelier-hero { min-height: 206px; }
+  :root[data-kami-version="beta"] .atelier-sceau { width: 31%; right: 4%; }
+  :root[data-kami-version="beta"] .porte { grid-template-columns: minmax(0, 1fr); }
+  :root[data-kami-version="beta"] .porte-arche { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-kami-version="beta"] .atelier-onglets a::after,
+  :root[data-kami-version="beta"] :is(.atelier-onglets a, .atelier-filtres button, .atelier-liens a, .tiroirs button, .porte-arche, .showreel-play) {
+    animation: none;
+    transition: none;
+  }
+}

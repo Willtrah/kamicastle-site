@@ -14,3 +14,18 @@ Seules les compétences marquées **validée** dans ce tableau peuvent être uti
 4. Les serveurs MCP ne sont pas installés automatiquement : il faut d’abord les décrire, puis obtenir la validation de Sofiene.
 5. Si une compétence impose une esthétique contraire à la direction artistique (palette, glassmorphism, animations partout), on garde uniquement sa méthode et on note le conflit.
 6. Ajouter une ligne dans ce tableau : nom, source, licence, statut (validée, écartée ou à risque) et motif.
+
+## Candidats issus des Reels · 10 novembre 2026
+
+Ces références ont servi à la sélection et à la réflexion. Elles ne sont pas installées et n’ont pas le statut « validée ».
+
+| Source | Licence relevée | Statut et périmètre |
+| --- | --- | --- |
+| [Anatomy](https://github.com/wheresryan22/anatomy) | MIT | Candidat pour un banc SVG à calques. Examiner les fichiers du kit avant tout usage de code. |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | Grille d’audit comme référence. Lanceur à examiner, capable de télécharger un exécutable. |
+| [Apple Design par Emil Kowalski](https://github.com/emilkowalski/skills/tree/main/skills/apple-design) | MIT | Référence documentaire pour l’orientation, la réponse au geste et la lisibilité. |
+| [Anti-vibecode](https://github.com/Melvynx/shared-skills/tree/main/skills/anti-vibecode) | Licence explicite non trouvée | Critères de revue reformulés. Pas de redistribution du code. Le mode de correction peut écrire. |
+| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | MIT | Candidat méthodologique. La commande Python peut persister des fichiers. |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | Apache-2.0 | Candidat pour un montage local à partir de médias autorisés. Aucun rendu ni déploiement. |
+
+Le rapprochement précis entre Reels et outils figure dans [la passation Fable](PASSATION_BETA_FABLE.md).

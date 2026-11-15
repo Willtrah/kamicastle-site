@@ -90,3 +90,11 @@ html[data-theme="light"] .table-lumiere .table-nuancier button[aria-pressed="tru
   .table-actions-images > span { width: 100%; text-align: right; }
 }
 @media (prefers-reduced-motion: reduce) { .table-lumiere *, .pantin-atelier * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* M07 — temps d'exposition et projet transférable. */
+.table-transport input[type="number"] { width:76px; min-height:44px; font:inherit; color:var(--ink); background:var(--sheet); border:1px solid var(--line); border-radius:8px; padding:8px; }
+.table-transfert { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-block:20px; padding-top:20px; border-top:1px solid var(--line); }
+.table-transfert button { min-height:44px; padding:10px 14px; font:inherit; color:var(--ink); background:var(--sheet); border:1px solid var(--line); border-radius:10px; cursor:pointer; }
+.table-transfert button:disabled { opacity:.5; cursor:default; }
+.table-transfert p { flex:1 0 100%; margin:4px 0; font-size:.85rem; line-height:1.6; color:var(--graphite); }
+.table-transfert button:focus-visible { outline:2px solid var(--cobalt); outline-offset:3px; }

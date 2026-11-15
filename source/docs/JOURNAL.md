@@ -1016,3 +1016,57 @@ Procédure cron : docs/INSTALLATION_CRON_SUPER_KAMI.md. Ne pas relancer des cand
 - Demande du propriétaire : remboursement demandé, plus aucun crédit consommé (`THEIRSTACK_EN_PAUSE`). Les annonces déjà reçues restent affichées 7 jours. Mot-clé « clean-up » restreint à « clean-up animation » (un poste informatique était remonté).
 - 09 h 40 : réactivé à la demande du propriétaire (il sait que TheirStack voit la consommation et que le remboursement peut être refusé).
 - 11 h 55 : remboursement reçu (environ 45 €, soit 46,80 € moins les frais de paiement) : TheirStack remis en pause, plus aucun crédit utilisé.
+
+## 9 novembre 2026 — Codex — M01, tableau de bord mobile
+- Branche propre codex/tableau-mobile depuis main eee5be90 ; la branche visuelle historique n'est pas fusionnée.
+- Titre compact, puis région des indicateurs/veille/recherche/villes avant la présentation, dans le DOM. Correction des ordres flex historiques du titre en immersif ; recherche verticale et villes défilantes sur mobile.
+- Types et build réussis, 283 tests/31 fichiers réussis sur le code final (essai 42628263272). Captures sur essai-mobile-dashboard-20261109 (script API sans écriture, réponses indisponibles simulées).
+- 11 captures sans débordement ni image manquante : 320/360/390/430 ×844, 1440×844 et clair/Nexus/Glace/Sakura/Studio/Bureau à390. Indicateurs complets à y≈287px à390 et303px à320. Captures 390 sombre/Studio examinées visuellement.
+- Une assertion de recette a pris la présentation masquée de Bureau pour un défaut de position ; correction du test, pas du produit. Rapport final dans captures/recette.json de la branche de preuves.
+- Carnet et plan partagé ajoutés à cette branche ; AGENTS racine les rend découvrables. Audit atelier et cadrage transmis, non présentés comme des fonctionnalités livrées.
+- Limites : dock privé non testé, iOS réel/zoom200%/Lighthouse non mesurés ; Lecture minimal conserve le masquage historique des statistiques. Aucune modification de candidatures, aucun déploiement.
+- ARRÊT : M01 implémenté et recette publique effectuée ; reste fusion/publication et contrôle en ligne, puis M04 et réinventaire M02 actuel.
+
+- Clôture recette M01 : rapport final 11/11, aucune erreur ; PR propre nº86, workflow de vérification 42628943206 réussi. Aucun blocage actif, publication restante.
+
+## 9 novembre 2026 — Codex — M02/M04/M05 et premier lot M07
+- Reprise du plan partagé et de la préférence du propriétaire : contrôles ciblés pendant le développement, recette complète regroupée avant livraison. Branche codex/atelier-professionnel basée sur codex/tableau-mobile (PR86 ouverte, non fusionnée).
+- Deux sous-missions de recherche en lecture seule : outils de production et infrastructure ; un seul écrivain de code. Sources primaires et URLs détaillées dans ENQUETE_OUTILS_ATELIER.md et INFRASTRUCTURE_ATELIER.md ; profils existants Harmony/TVPaint/Blender/Kitsu pris en compte.
+- Choix : ne pas supposer le pipeline actuel de Wakfu, ne pas promettre pression stylet Android via Parsec/DCV ; Shadow/tablette à piloter, AWS iframe pour écrans supportés, PC distant option durable. Aucun abonnement ni devis matériel inventé.
+- M03/M06 : architecture coaching séparée des pouvoirs de modifier le site ; analyse visuelle et génération distinctes, coût/envoi volontaire/retention à implémenter, aucun appel IA payé réalisé.
+- M07 : Photopea via iframe officielle après clic, dans la chambre privée ; sortie PSD et lien de secours, fermeture confirmée. L'intégration tierce optionnelle répond à la demande d'outils professionnels ; aucune ressource Photopea chargée avant activation, aucune œuvre ni clé envoyée automatiquement par Kami. Publicité possible du service gratuite.
+- Table : tenue 1–240 images/dessin, playback et WebM adaptés, copie/duplication du timing ; export/import de projet JSON v2 avec migration v1, limites strictes et confirmation avant remplacement ; export CSV de feuille d'exposition. Pas de prétendue compatibilité des formats Kami avec les fichiers natifs de studio.
+- Contrôles : quatre tests du modèle exécutés localement (mêmes scénarios que tableModel.test.ts, Node24 au lieu de Vitest pour ce lancement), tous réussis ; test Photopea jsdom ajouté, à exécuter par CI avec types/build. Pas de dépendance ajoutée, pas de batterie manuelle de captures relancée.
+- Limites : terminal local sans réseau/proxy accessible, pas de React/TypeScript installés ; contrôle des composants/build confié à la CI existante. Les parcours navigateur, export réel WebM et PSD mobile restent explicitement à M09.
+- ARRÊT : enquêtes M04/M05 documentées ; M07 premier lot sur branche, M06 coaching multimodal à développer. Aucun agent laissé EN COURS, aucun déploiement.
+
+## 9 novembre 2026 — Codex — Poursuite M06 et session PSD persistante
+- Demande : poursuivre le plan. Source codex/atelier-professionnel, PR87 empilée sur PR86, aucun déploiement.
+- PSD : provider monté au-dessus des routes, session réduite conservée ; fermeture confirmée et destruction sur verrouillage de la chambre. Test de même iframe après changement de rubrique.
+- M06 : MonTravail (brief/logiciel/cadence/contraintes, une référence préparée localement), consentement et envoi volontaire, analyse structurée et dossier Markdown téléchargeable. Pas d'historique automatique ni génération visuelle dans ce premier parcours.
+- Backend coaching dédié : POST, origine/clé de chambre, image JPEG réellement validée et bornée, quota, appel Anthropic sans outils ni pouvoirs d'évolution. Aucun brief/référence/résultat dans la mémoire ou les journaux applicatifs, erreurs fournisseur réduites à des codes génériques ; comptage du coût même en sortie tronquée.
+- Route nouvelle séparée : pas de modification des pouvoirs de Super Kami existants, aucune clé exposée ou ajoutée. Coût selon les tarifs existants ; pas de plafond monétaire prétendu.
+- Contrôles ciblés préparés : deux scénarios React, trois scénarios PHP hors réseau avec fournisseur simulé ; ajout du lint PHP et de ces scénarios au workflow de PR existant. Terminal local sans PHP ni dépendances, vérification confiée à la CI. Recette navigateur complète gardée pour M09.
+- Aucun appel IA payant ni fichier professionnel envoyé. ARRÊT : code implémenté et CI à lire ; résultats définitifs dans PLAN_PARTAGE.md. Pas d'agent laissé EN COURS.
+
+## 10 novembre 2026 · Codex avec revue GPT-6 Astra · M10 Banc-titre
+
+- Récupération vérifiée des sources de `cf358eee` et comparaison des 24 fichiers de passation. Aperçu Vite en local, proxy vers la production désactivé dans la configuration de recette.
+- Bascule partageable par URL et retour en un clic. Étude SVG manipulable, accès direct aux correspondances, raccourcis de travail et verrouillage dans la chambre BÊTA. L’Original reste l’entrée par défaut.
+- TypeScript sans erreur, build Vite réussi. Recette Chromium ciblée à 320, 390 et 1 440 px. Parcours privés avec compte fictif et appels isolés. Recette M09 complète reportée après consolidation.
+- Reels : 623 MP4 inventoriés, 564 légendes triées et 66 clips examinés sur planches. Détails, références primaires et brief dans `PASSATION_BETA_FABLE.md`.
+- Lot M06 candidat séparé. Fable doit reprendre la BÊTA et Higgsfield selon la dernière instruction du propriétaire. La session Fable a demandé une connexion. Aucun rendu Higgsfield, aucune dépense, aucun push distant.
+- Le propriétaire a fourni le prompt BUILD après la sélection. Texte exact, lien officiel Higgsfield MCP et brief d’essai local à trois poses consignés dans `PASSATION_BETA_FABLE.md`. Mise à jour documentaire.
+- Trois messages prêts à coller dans Fable ajoutés dans `MESSAGES_FABLE.md`. Ils séparent la reprise créative, l’essai Higgsfield et la recette de l’atelier.
+- À la demande du propriétaire, ces briefs et le prompt BUILD ont été consolidés en un message unique dans `MESSAGES_FABLE.md`.
+
+## 11 novembre 2026 — Codex — Blender MCP et message unique pour Fable
+
+- Départ vérifié : `claude/beta-fable`, `bc53f80`, arbre propre. Périmètre de cette passe : installation locale autorisée et transmission documentaire ; aucun changement du code du site.
+- Installation hors dépôt de Blender 5.2.4 LTS portable dans `%LOCALAPPDATA%/Programs/Blender/blender-5.2.4-windows-x64`. Téléchargement officiel repris par blocs, SHA-256 conforme `bbd78f8931dc940444da4ff2983374930f9f5c092ae0e330588e9760bb9d967c`. Add-on officiel Blender Lab MCP 1.0.3 installé/activé dans les préférences utilisateur.
+- Lancement graphique refusé : « Platform Unsupported », Intel HD Graphics 4400 / pilote 20.19.15.5126. Aucun changement de pilote ni contournement graphique. Lancement officiel sans interface, pont limité à `127.0.0.1:9876`, processus actif lors du contrôle.
+- Vérification ciblée : initialisation du serveur MCP de l'extension Claude, 26 outils déclarés, appel en lecture seule `get_blendfile_summary_datablocks` réussi (`status: ok`, une scène, trois objets). Aucune scène modifiée/sauvegardée, aucun rendu/export. Le contrôle a été effectué via le protocole MCP, sans invoquer un modèle Claude. L'activation des outils dans Claude Code reste à vérifier dans sa propre session.
+- Lanceur réutilisable enregistré dans les outputs de la conversation Codex ; il constate correctement le pont déjà actif. Aucun lancement automatique au démarrage Windows configuré.
+- Relecture ciblée du Reel demandé par le propriétaire : 40 images échantillonnées de 0 à 19,5 s, trois détails, légende et OCR ; pas d'écoute audio. Référence @louis_rlee, sablier ASCII. Code/prompt non obtenus, aucune réutilisation de média.
+- Message unique écrit dans `PASSATION_FABLE_NEXUS_BLENDER_2026-11-11.md` et copie `outputs/message-fable-puissance.md`. Direction proposée, autonomie créative, fonctions à préserver, atelier, Higgsfield, conditions de production et état Blender documentés. Non envoyé dans Claude : interface lisible mais captures/actions natives indisponibles. Modèle visible : Opus 5.5 / Moyen ; accès Fable non confirmé.
+- Aucun appel Higgsfield, aucune dépense, aucun push ou déploiement. Contrôles du site non relancés pour cette passe documentaire. Reprise : transmettre le message à la session qui écrit la BÊTA, confirmer ses outils, achever la cartographie puis construire et critiquer la proposition. Aucun écrivain de code laissé EN COURS par Codex.

@@ -5,6 +5,7 @@ import { FeuxDeFee, Polaroid, Sceau, Visionneuse } from './Decors';
 
 const TableLumineuse = lazy(() => import('./TableLumineuse'));
 const PoseCle = lazy(() => import('./PoseCle'));
+const SablierNexus = lazy(() => import('../beta/SablierNexus'));
 
 // La table lumineuse apparaît dès qu'elle est prête (mettre TABLE_PRETE à true).
 const TABLE_PRETE = true;
@@ -12,6 +13,7 @@ const ONGLETS = ([
   ['', 'Le mur'],
   ['table', 'Table lumineuse'],
   ['pose-cle', 'Pose clé (jeu)'],
+  ['sablier', 'Sablier de séance'],
   ['commissions', 'Commissions'],
   ['apropos', 'À propos'],
 ] as const).filter(([id]) => id !== 'table' || TABLE_PRETE);
@@ -124,7 +126,7 @@ function Apropos() {
   );
 }
 
-export function Atelier({ sous, headingRef }: { sous: string; headingRef: RefObject<HTMLHeadingElement | null> }) {
+export function Atelier({ sous, headingRef, beta = false }: { sous: string; headingRef: RefObject<HTMLHeadingElement | null>; beta?: boolean }) {
   const { contenu, indisponible, charge } = useStudio();
   const s = contenu.site;
   const liens = [
@@ -135,7 +137,9 @@ export function Atelier({ sous, headingRef }: { sous: string; headingRef: RefObj
   ].filter(Boolean) as { href: string; nom: string; signe: string }[];
   // L'ancienne adresse du jeu (#atelier/pantin) mène à Pose clé, qui l'a remplacé.
   const demande = sous === 'pantin' ? 'pose-cle' : sous;
-  const actif = ONGLETS.some(([id]) => id === demande) ? demande : '';
+  // Le sablier de séance n'existe que dans la BÊTA : l'Original garde ses onglets d'origine.
+  const onglets = beta ? ONGLETS : ONGLETS.filter(([id]) => id !== 'sablier');
+  const actif = onglets.some(([id]) => id === demande) ? demande : '';
   return (
     <div className="atelier">
       <header className="atelier-hero">
@@ -153,7 +157,7 @@ export function Atelier({ sous, headingRef }: { sous: string; headingRef: RefObj
         <Sceau className="atelier-sceau" />
       </header>
       <nav className="atelier-onglets" aria-label="Sections de l’atelier">
-        {ONGLETS.map(([id, nom]) => (
+        {onglets.map(([id, nom]) => (
           <a key={id} href={id ? `#atelier/${id}` : '#atelier'} aria-current={actif === id ? 'page' : undefined}>
             {nom}
             {id === 'commissions' && contenu.commissions.ouvert && <i className="atelier-pastille" title="Ouvertes" />}
@@ -170,6 +174,11 @@ export function Atelier({ sous, headingRef }: { sous: string; headingRef: RefObj
       {actif === 'pose-cle' && (
         <Suspense fallback={<p className="muted atelier-chargement">Le pantin se met en place…</p>}>
           <PoseCle />
+        </Suspense>
+      )}
+      {actif === 'sablier' && (
+        <Suspense fallback={<p className="muted atelier-chargement">Allumage du sablier Nexus…</p>}>
+          <SablierNexus />
         </Suspense>
       )}
       {actif === 'commissions' && <Commissions />}

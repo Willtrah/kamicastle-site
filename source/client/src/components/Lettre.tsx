@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { OffreAnalysee } from '../../../shared/types';
 import { profil } from '../../../shared/profil-joanna';
@@ -18,6 +18,10 @@ import { normaliserCle } from '../studio/api';
 import SuperKamiAvatar from '../studio/SuperKamiAvatar';
 import './lettre.css';
 import { EnvoiCandidature } from './Candidature';
+
+// BÊTA seulement : le brouillon sous calque, chargé à la demande (rien de plus dans l'Original).
+const BrouillonCalque = lazy(() => import('../beta/BrouillonCalque'));
+const enBeta = () => typeof document !== 'undefined' && document.documentElement.dataset.kamiVersion === 'beta';
 
 /** Export historique conservé pour les autres écrans et les reprises d'IA. */
 export function genererLettre(offre: OffreAnalysee, consignes?: ConsignesLettre): string {
@@ -440,6 +444,7 @@ function EditeurLettre({ offre, onFermer }: { offre: OffreAnalysee; onFermer: ()
           <div className="lettre-meta"><span className={mots > 110 ? 'lettre-compteur long' : 'lettre-compteur'}>{mots} mots{mots > 110 ? ' · Tu peux encore raccourcir.' : ' · L’essentiel suffit.'}</span>
             <button type="button" onClick={() => setRemplacement(edition.ton)}>Repartir de la proposition</button></div>
         </div>
+        {enBeta() && <Suspense fallback={null}><BrouillonCalque offre={offre} texte={edition.texte}/></Suspense>}
         <details className="lettre-sources"><summary>Les repères du profil pour cette offre</summary>
           <ul>{proposition.preuves.map(preuve => <li key={preuve}>{preuve}</li>)}</ul>
           <p>Extraits du profil de Joanna, à comparer avec ta lettre. La proposition classique est un modèle local. Vérifie tes ajouts avant de candidater.</p>

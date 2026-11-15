@@ -1,0 +1,46 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import MonTravail from './MonTravail';
+import { DossierTravailProvider } from './DossierTravailProvider';
+
+const appels = vi.hoisted(() => ({ analyse: vi.fn(), planete: vi.fn() }));
+vi.mock('./Studio', () => ({ useStudio: () => ({ admin: true, avecCle: (f: (c: string) => unknown) => f('cle-de-test'), planete: appels.planete }) }));
+vi.mock('./api', () => ({ demanderCoaching: appels.analyse }));
+afterEach(() => { cleanup(); localStorage.clear(); vi.resetAllMocks(); });
+it('n’envoie rien sans consentement et clic, puis présente l’analyse reçue', async () => {
+  appels.planete.mockResolvedValue({ ok: true, planete: { actif: true } });
+  appels.analyse.mockResolvedValue({ ok: true, modele: 'modèle de test', cout: .01, analyse: { objectif: 'Rendre la pose lisible', observations: [], etapes: [{ action: 'Séparer les bras du buste', resultat: 'Une silhouette plus claire' }], timing: [{ pose: 'Hésitation', debut: 1, fin: 12, note: 'Timing indicatif' }], controles: ['Vérifier la silhouette'], limites: ['Une seule image fixe'] } });
+  const vue = render(<DossierTravailProvider><MonTravail ouvrirCle={vi.fn()} /></DossierTravailProvider>);
+  fireEvent.change(screen.getByLabelText('Ce que tu veux réaliser'), { target: { value: 'Préparer les poses d’un personnage qui hésite.' } });
+  const envoyer = screen.getByRole('button', { name: 'Analyser avec Super Kami' });
+  expect((envoyer as HTMLButtonElement).disabled).toBe(true);
+  expect(appels.analyse).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('checkbox', { name: /J’autorise/ }));
+  expect(appels.analyse).not.toHaveBeenCalled();
+  fireEvent.click(envoyer);
+  await waitFor(() => expect(appels.analyse).toHaveBeenCalledTimes(1));
+  expect(appels.analyse.mock.calls[0]?.[1]).toMatchObject({ accord: true, ips: 24 });
+  expect(appels.analyse.mock.calls[0]?.[1]).not.toHaveProperty('image');
+  await screen.findByText('Rendre la pose lisible');
+  expect(screen.getByText('Séparer les bras du buste')).toBeTruthy();
+  expect(screen.getByText('Une seule image fixe')).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Ta prochaine question'), { target: { value: 'Et si le mouvement dure 18 images ?' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer la question à Super Kami' }));
+  await waitFor(() => expect(appels.analyse).toHaveBeenCalledTimes(2));
+  expect(appels.analyse.mock.calls[1]?.[1].historique).toHaveLength(1);
+  expect(appels.analyse.mock.calls[1]?.[1].question).toBe('Et si le mouvement dure 18 images ?');
+  await waitFor(() => expect(screen.getByText(/2 échanges/)).toBeTruthy());
+  vue.rerender(<DossierTravailProvider><p>Autre rubrique</p></DossierTravailProvider>);
+  vue.rerender(<DossierTravailProvider><MonTravail ouvrirCle={vi.fn()} /></DossierTravailProvider>);
+  expect(screen.getByText(/2 échanges/)).toBeTruthy();
+  expect(appels.analyse).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer sur cet appareil' }));
+  cleanup();
+  render(<DossierTravailProvider><MonTravail ouvrirCle={vi.fn()} /></DossierTravailProvider>);
+  fireEvent.click(await screen.findByText('Dossiers enregistrés sur cet appareil (1)'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Reprendre Mon plan' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Ouvrir ce dossier' }));
+  expect((screen.getByRole('checkbox', { name: /J’autorise/ }) as HTMLInputElement).checked).toBe(false);
+  expect(appels.analyse).toHaveBeenCalledTimes(2);
+});

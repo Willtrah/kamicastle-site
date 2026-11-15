@@ -43,7 +43,7 @@ Spécification complète : `docs/MISSION.md`. Sources autorisées : `docs/SOURCE
 - Collecteur : Node.js 22 + TypeScript, dans `collector/`, lancé par `npm run collect`.
 - Données produites : `client/public/data/offres.json` (+ `sources_status.json`).
 - Statuts de Joanna (« à regarder », « postulé à la main », « écartée ») : stockés dans le navigateur (localStorage) en V1.
-- Tests : Vitest. `npm run check`, `npm run test` et `npm run build` doivent passer avant chaque commit.
+- Tests : Vitest. Décision du propriétaire : quelques contrôles ciblés pendant les missions ; types, suite complète et build regroupés avant livraison/publication. Consigner les vérifications différées dans `../PLAN_PARTAGE.md`, sans les annoncer comme réussies. Ne pas multiplier les relances de CI.
 
 ## 5. Qualité attendue
 - Interface en français, conçue d’abord pour iPhone. Identité visuelle : **`docs/DIRECTION_ARTISTIQUE.md` est obligatoire**. La planche active `design/planche-kami.html` correspond à la V2 orientée emploi ; elle sert de référence et ne doit pas être copiée telle quelle. Les deux états sont conservés sous `design/versions/` (V1 historique, V2 active).
@@ -60,3 +60,6 @@ Spécification complète : `docs/MISSION.md`. Sources autorisées : `docs/SOURCE
 - Compétences actives : `kami-direction-artistique` (prioritaire) et `frontend-design` (officielle Anthropic, Apache-2.0).
 - Toute nouvelle compétence (par exemple vue sur Instagram) doit d’abord passer les règles de `docs/SKILLS_EXTERNES.md`. On n’exécute jamais un script provenant d’une vidéo.
 - Tenir à jour `MANIFEST.md` : ajouter une ligne pour chaque fichier créé ou modifié de façon importante.
+
+## Plan partagé
+Lire `../PLAN_PARTAGE.md` et `../CARNET_PROJET.md` avant chaque mission ; mettre à jour les statuts, preuves et point de reprise en fin de session.

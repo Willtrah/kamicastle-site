@@ -1,0 +1,72 @@
+/* Le brouillon sous calque (BÊTA). Chargé seulement avec ?version=beta. */
+.bc-calque {
+  --bc-papier: var(--b-papier, #FBF4E6);
+  --bc-encre: var(--b-encre, #1B1626);
+  --bc-graphite: var(--b-graphite, #5B5568);
+  --bc-halo: var(--b-halo, #FFE9A8);
+  --bc-bleu: var(--b-bleu, #2F6FB5);
+  --bc-rouge: var(--b-rouge, #C92A37);
+  --bc-vert: var(--b-vert, #1F7A68);
+  margin-block: 16px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--b-papier-2, #F3E9D4);
+  color: var(--bc-encre);
+  color-scheme: light;
+}
+.bc-calque h3 { margin: 0 0 8px; font-size: 1.05rem; color: inherit; }
+.bc-table { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr); gap: 12px; }
+
+/* Dessous : l'annonce vue à travers le papier calque, posée sur la lumière */
+.bc-annonce {
+  position: relative;
+  max-block-size: 480px;
+  overflow: auto;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: radial-gradient(90% 70% at 50% 45%, rgb(255 233 168 / .55), rgb(255 233 168 / .12) 70%), var(--bc-papier);
+  box-shadow: inset 0 0 0 1px rgb(27 22 38 / .12);
+  color: var(--bc-graphite);
+  font-size: .9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.bc-annonce span { filter: blur(.35px); opacity: .78; }
+.bc-annonce mark {
+  border-radius: 3px;
+  padding: 0 2px;
+  color: var(--bc-encre);
+  background: transparent;
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+.bc-annonce mark.bc-allume { background: var(--bc-halo); box-shadow: 0 0 10px 2px rgb(255 214 120 / .9); font-weight: 700; }
+.bc-annonce mark.bc-eteint { text-decoration: line-through; text-decoration-color: rgb(31 122 104 / .7); }
+
+/* Dessus : la marge au crayon bleu, la correction au crayon rouge */
+.bc-marge {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: rgb(251 244 230 / .92);
+  box-shadow: inset 0 0 0 1px rgb(47 111 181 / .35);
+}
+.bc-marge h4 { margin: 0 0 4px; font-size: .95rem; color: var(--bc-bleu); }
+.bc-etat { margin: 0 0 8px; font-size: .9rem; color: var(--bc-encre); }
+.bc-marge ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.bc-marge li { display: grid; gap: 0; }
+.bc-marge label { display: flex; align-items: center; gap: 8px; min-block-size: 44px; padding-block: 4px; line-height: 1.3; cursor: pointer; }
+.bc-marge input { inline-size: 20px; block-size: 20px; accent-color: var(--bc-vert); flex: none; }
+.bc-marge small { margin-inline-start: 28px; margin-block-start: -6px; font-size: .8rem; color: var(--bc-graphite); }
+.bc-ouverte label span { color: var(--bc-bleu); font-weight: 700; }
+.bc-repondue label span { color: var(--bc-graphite); text-decoration: line-through; }
+.bc-rouge { margin-block-start: 10px; padding: 8px 10px; border: 2px dashed var(--bc-rouge); border-radius: 6px; color: var(--bc-rouge); font-size: .88rem; }
+.bc-rouge ul { display: block; }
+.bc-rouge li { display: list-item; margin-inline-start: 1em; list-style: disc; color: var(--bc-encre); }
+.bc-note { margin: 10px 0 0; font-size: .78rem; color: var(--bc-graphite); font-style: italic; }
+
+@media (max-width: 600px) {
+  .bc-table { grid-template-columns: 1fr; }
+  .bc-annonce { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-annonce mark { transition: none; }
+}

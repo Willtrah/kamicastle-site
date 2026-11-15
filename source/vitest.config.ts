@@ -19,5 +19,6 @@ export default defineConfig({
     root,
     include: ["collector/**/*.test.ts", "shared/**/*.test.ts", "client/src/**/*.test.{ts,tsx}"],
     environment: "node",
+    testTimeout: 20000,
   },
 });

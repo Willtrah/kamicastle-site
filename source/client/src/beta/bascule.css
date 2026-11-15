@@ -1,0 +1,51 @@
+/* Bouton de bascule Original ↔ BÊTA, visible dans les deux versions.
+   Seules règles de la BÊTA présentes dans le lot initial (reprises telles quelles de l'ancien banc-titre.css). */
+.kami-version {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-block-size: 44px;
+  padding-inline: .75rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: var(--surface, #191b30);
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kami-version:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.kami-version:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .shell .topbar .topbar-actions:has(.kami-version) {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .kami-version {
+    white-space: normal;
+    padding-inline: .45rem;
+    gap: .3rem;
+    max-inline-size: 7.4rem;
+  }
+  .kami-version svg {
+    display: none;
+  }
+}

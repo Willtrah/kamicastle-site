@@ -13,6 +13,8 @@ import { MemoireKami, ReglageGithub, ReglageHiggsfield } from './Pouvoirs';
 import { TiroirComptes } from './Comptes';
 const Courrier = lazy(() => import('./Courrier'));
 const TableLumineuse = lazy(() => import('./TableLumineuse'));
+const RetouchePSD = lazy(() => import('./RetouchePSD'));
+const MonTravail = lazy(() => import('./MonTravail'));
 const TiroirAssistante = lazy(() => import('./Assistante'));
 import { playPorteChambreSound } from '../utils/sound';
 
@@ -511,6 +513,8 @@ const TIROIRS_ATELIER = [
   ['mur', 'Le mur', '❖'],
   ['mots', 'Mes mots', '✎'],
   ['dessin', 'Dessiner', '✐'],
+  ['psd', 'Retouche PSD', ''],
+  ['travail', 'Mon travail', ''],
   ['idees', 'Boîte à idées', '☁'],
   ['commissions', 'Commissions', '✦'],
   ['comptes', 'Mes comptes emploi', '✉'],
@@ -520,6 +524,10 @@ const TIROIRS_ATELIER = [
 
 const TIROIRS = [...TIROIRS_PRINCIPAUX, ...TIROIRS_ATELIER] as const;
 type TiroirId = (typeof TIROIRS)[number][0];
+
+const estRaccourciBeta = (id: TiroirId) => id === 'travail' || id === 'dessin' || id === 'psd';
+const TIROIRS_DIRECTS_BETA = TIROIRS_ATELIER.filter(([id]) => estRaccourciBeta(id));
+const TIROIRS_SECONDAIRES_BETA = TIROIRS_ATELIER.filter(([id]) => !estRaccourciBeta(id));
 
 /** Un tiroir demandé depuis une autre page (le panneau Kami) : la chambre s'ouvre dessus. */
 let tiroirDemande: TiroirId | null = null;
@@ -546,12 +554,14 @@ function SignePlanete() {
   );
 }
 
-function Piece({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[] }) {
-  const { contenu, setEdition, idees } = useStudio();
-  const [tiroir, setTiroir] = useState<TiroirId>(() => { const t = tiroirDemande ?? 'assistante'; tiroirDemande = null; return t; });
+function Piece({ headingRef, offres = [], beta }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[]; beta: boolean }) {
+  const { contenu, setEdition, idees, fermer } = useStudio();
+  const secondaires = beta ? TIROIRS_SECONDAIRES_BETA : TIROIRS_ATELIER;
+  const directs = beta ? [...TIROIRS_DIRECTS_BETA, ...TIROIRS_PRINCIPAUX] : TIROIRS_PRINCIPAUX;
+  const [tiroir, setTiroir] = useState<TiroirId>(() => { const t = tiroirDemande ?? (beta ? 'travail' : 'assistante'); tiroirDemande = null; return t; });
   const [preparerTout, setPreparerTout] = useState(false);
   const [partout, setPartout] = useState(() => { const p = partoutDemande; partoutDemande = false; return p; });
-  const [autresOutilsOuverts, setAutresOutilsOuverts] = useState(() => TIROIRS_ATELIER.some(([id]) => id === tiroir));
+  const [autresOutilsOuverts, setAutresOutilsOuverts] = useState(() => secondaires.some(([id]) => id === tiroir));
   useEffect(() => { playPorteChambreSound(); }, []);
   useEffect(() => {
     const recevoir = (event: Event) => {
@@ -559,38 +569,39 @@ function Piece({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingE
       if (TIROIRS.some(([id]) => id === cible)) {
         if (cible === 'candidatures' && partoutDemande) { partoutDemande = false; setPartout(true); }
         setTiroir(cible as TiroirId);
-        if (TIROIRS_ATELIER.some(([id]) => id === cible)) setAutresOutilsOuverts(true);
+        if (secondaires.some(([id]) => id === cible)) setAutresOutilsOuverts(true);
         tiroirDemande = null;
       }
     };
     window.addEventListener('kami:tiroir', recevoir);
     return () => window.removeEventListener('kami:tiroir', recevoir);
-  }, []);
+  }, [secondaires]);
   const changerTiroir = (cible: TiroirId) => {
     setPreparerTout(false); setPartout(false);
     setTiroir(cible);
-    if (TIROIRS_ATELIER.some(([id]) => id === cible)) setAutresOutilsOuverts(true);
+    if (secondaires.some(([id]) => id === cible)) setAutresOutilsOuverts(true);
   };
   const nbPublic = contenu.mur.filter(m => m.public).length;
-  const tiroirSecondaireActif = TIROIRS_ATELIER.find(([id]) => id === tiroir);
+  const tiroirSecondaireActif = secondaires.find(([id]) => id === tiroir);
   return (
     <section className="piece" aria-label="Chambre de Kami">
       <FeuxDeFee className="piece-guirlande" />
       <header className="piece-tete">
         <div>
-          <p className="piece-kicker">Super Kami · Espace compagnon privé</p>
+          <p className="piece-kicker">{beta ? 'La chambre · espace de travail privé' : 'Super Kami · Espace compagnon privé'}</p>
           <h1 tabIndex={-1} ref={headingRef}>Ta chambre, {contenu.site.nom || 'Kami'}</h1>
-          <p className="piece-texte">Parle à Super Kami : elle lit ton courrier du jour, prépare tes candidatures pour chaque offre et façonne ton site avec toi.</p>
+          <p className="piece-texte">{beta ? 'Reprends ton travail, dessine un plan ou prépare une référence.' : 'Parle à Super Kami : elle lit ton courrier du jour, prépare tes candidatures pour chaque offre et façonne ton site avec toi.'}</p>
         </div>
         <div className="piece-actions">
           <a className="btn primary" href="#atelier">Voir mon atelier{nbPublic ? ` (${nbPublic})` : ''}</a>
           <button type="button" className="btn" onClick={() => { setEdition(true); location.hash = 'today'; }}>✎ Écrire sur le site</button>
+          {beta && <button type="button" className="btn" onClick={fermer}>Verrouiller la chambre</button>}
           <EtatSauvegarde />
         </div>
       </header>
       <div className="piece-corps">
         <nav className="tiroirs" aria-label="Tiroirs de la chambre">
-          {TIROIRS_PRINCIPAUX.map(([id, nom, signe]) => (
+          {directs.map(([id, nom, signe]) => (
             <button key={id} type="button" aria-current={tiroir === id ? 'true' : undefined} onClick={() => changerTiroir(id)}>
               <span aria-hidden="true">{id === 'assistante' ? <SignePlanete /> : signe}</span>
               {nom}
@@ -603,9 +614,9 @@ function Piece({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingE
             onClick={() => setAutresOutilsOuverts(v => !v)}
           >
             <span aria-hidden="true">✦</span>
-            {tiroirSecondaireActif && !autresOutilsOuverts ? `Atelier : ${tiroirSecondaireActif[1]}` : `Outils de l’atelier (${TIROIRS_ATELIER.length})`}
+            {tiroirSecondaireActif && !autresOutilsOuverts ? `Atelier : ${tiroirSecondaireActif[1]}` : `Outils de l’atelier (${secondaires.length})`}
           </button>
-          {autresOutilsOuverts && TIROIRS_ATELIER.map(([id, nom, signe]) => (
+          {autresOutilsOuverts && secondaires.map(([id, nom, signe]) => (
             <button key={id} type="button" aria-current={tiroir === id ? 'true' : undefined} onClick={() => changerTiroir(id)}>
               <span aria-hidden="true">{signe}</span>
               {nom}
@@ -630,6 +641,8 @@ function Piece({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingE
           {tiroir === 'idees' && <TiroirIdees />}
           {tiroir === 'mots' && <TiroirMots />}
           {tiroir === 'dessin' && <Suspense fallback={<p className="muted">Allumage de la table…</p>}><TableLumineuse /></Suspense>}
+          {tiroir === 'travail' && <Suspense fallback={<p>Ouverture du dossier de travail…</p>}><MonTravail ouvrirCle={() => changerTiroir('cle')} /></Suspense>}
+          {tiroir === 'psd' && <Suspense fallback={<p>Préparation de l’espace de retouche…</p>}><RetouchePSD /></Suspense>}
           {tiroir === 'ambiance' && <TiroirAmbiance />}
           {tiroir === 'commissions' && <TiroirCommissions />}
           {tiroir === 'carnet' && <TiroirCarnet />}
@@ -647,13 +660,13 @@ function Piece({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingE
   );
 }
 
-export function Chambre({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[] }) {
+export function Chambre({ headingRef, offres = [], beta = false }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[]; beta?: boolean }) {
   const { admin } = useStudio();
   const avant = useRef(admin);
   const [evolution, setEvolution] = useState(false);
   // L'effet accompagne une authentification réussie ; il ne confère aucun droit au navigateur.
   useEffect(() => { if (admin && !avant.current) setEvolution(true); if (!admin) setEvolution(false); avant.current = admin; }, [admin]);
-  return <>{admin ? <Piece headingRef={headingRef} offres={offres} /> : <Porte headingRef={headingRef} />}
+  return <>{admin ? <Piece headingRef={headingRef} offres={offres} beta={beta} /> : <Porte headingRef={headingRef} />}
     {admin && evolution && <SuperKamiEvolution onTerminee={() => setEvolution(false)} />}</>;
 }
 

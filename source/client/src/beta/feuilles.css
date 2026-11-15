@@ -1,0 +1,417 @@
+/* BÊTA « Château de papier » : l'habillage « feuilles ».
+   Tout est une feuille posée sur une table lumineuse : atelier sombre autour, contenus sur papier clair.
+   Chargé à la demande (habillage.ts), seulement en BÊTA. Chaque règle est sous :root[data-kami-version="beta"].
+   Contrastes vérifiés : encre sur papier 16:1, graphite sur papier 6,9:1 (5,9:1 sur papier en retrait),
+   rouge sur papier 5,1:1, blanc sur rouge 5,6:1, bleu sur papier 4,8:1, papier sur nuit 17:1. */
+
+/* ── Jetons de la direction (BETA_DIRECTION.md) ───────────────────────────── */
+:root[data-kami-version="beta"] {
+  --b-nuit: #0E0B16;
+  --b-nuit-2: #171226;
+  --b-papier: #FBF4E6;
+  --b-papier-2: #F3E9D4;
+  --b-calque: rgba(251, 244, 230, .74);
+  --b-encre: #1B1626;
+  --b-graphite: #5B5568;
+  --b-halo: #FFE9A8;
+  --b-rouge: #C92A37;
+  --b-bleu: #2F6FB5;
+  --b-bleu-nuit: #23406B;
+  --b-or: #F2B84B;
+  --b-vert: #1F7A68;
+  --b-kraft: #B8926A;
+  /* Dérivés : traits sur papier, texte secondaire sur l'atelier sombre. */
+  --b-trait: #DCCDB2;
+  --b-trait-fort: #A99C86;
+  --b-sur-nuit: #FBF4E6;
+  --b-sur-nuit-2: #C9C0D6;
+
+  /* L'atelier sombre : jetons de l'Original réaccordés (texte clair). */
+  --paper: var(--b-nuit);
+  --sheet: var(--b-nuit-2);
+  --ink: var(--b-papier);
+  --graphite: var(--b-sur-nuit-2);
+  --key: var(--b-rouge);
+  --kraft: var(--b-halo);
+  --cobalt: #8DB7E8;
+  --sapphire: #8DB7E8;
+  --line: rgb(255 233 168 / .16);
+  --line-soft: rgb(255 233 168 / .08);
+  --hole: var(--b-nuit);
+  --night: var(--b-nuit);
+  --night-ink: var(--b-papier);
+  --night-graphite: var(--b-sur-nuit-2);
+  --glass: var(--b-nuit-2);
+  --glass-elevated: var(--b-nuit-2);
+  --glass-border: rgb(255 233 168 / .16);
+  --glass-border-strong: rgb(255 233 168 / .3);
+  --plane-0: none;
+  --plane-1: none;
+  --plane-2: none;
+  color-scheme: dark;
+}
+
+:root[data-kami-version="beta"] body {
+  background: radial-gradient(90vmax 60vmax at 50% -10%, rgb(255 233 168 / .07), transparent 60%), var(--b-nuit);
+  background-attachment: fixed;
+  color: var(--b-papier);
+}
+
+/* ── Les feuilles : jetons de l'Original réaccordés au papier (texte sombre) ── */
+:root[data-kami-version="beta"] :is(
+  .shell .panel, .shell .fiche, .shell .filters, .shell .offer-panel,
+  .shell .kami-stories-bar, .shell .postuler-partout
+) {
+  --paper: var(--b-papier-2);
+  --sheet: var(--b-papier);
+  --ink: var(--b-encre);
+  --graphite: var(--b-graphite);
+  --kraft: var(--b-bleu);
+  --cobalt: var(--b-bleu);
+  --sapphire: var(--b-bleu);
+  --key: var(--b-rouge);
+  --line: var(--b-trait);
+  --line-soft: rgb(27 22 38 / .08);
+  --hole: var(--b-nuit);
+  --glass: var(--b-papier);
+  --glass-elevated: var(--b-papier);
+  --glass-border: var(--b-trait);
+  --glass-border-strong: var(--b-trait-fort);
+  --fiche-fond: var(--b-papier);
+  --fiche-encre: var(--b-encre);
+  color-scheme: light;
+}
+
+:root[data-kami-version="beta"] .shell :is(.panel, .fiche, .offer-panel) {
+  border: 1px solid var(--b-trait);
+  border-radius: 3px;
+  background: var(--b-papier);
+  color: var(--b-encre);
+  box-shadow: 0 1px 0 var(--b-papier-2), 0 14px 30px rgb(0 0 0 / .42);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-kami-version="beta"] .shell :is(.panel, .fiche, .offer-panel)::before,
+:root[data-kami-version="beta"] .shell :is(.panel, .fiche, .offer-panel)::after { opacity: 0; }
+:root[data-kami-version="beta"] .shell :is(.panel, .fiche, .offer-panel) :is(h2, h3, strong, b) { color: var(--b-encre); }
+:root[data-kami-version="beta"] .shell :is(.panel, .fiche, .offer-panel, .filters) :is(p, li, dd, dt, label, span, small) { color: inherit; }
+:root[data-kami-version="beta"] .shell :is(.panel, .fiche, .offer-panel, .filters) .muted { color: var(--b-graphite); }
+:root[data-kami-version="beta"] .shell :is(.panel, .fiche, .offer-panel, .filters) a:not(.btn, .postuler-bouton, .fiche-ouvrir, .fiche-garder, .fiche-lettre) { color: var(--b-bleu); }
+:root[data-kami-version="beta"] .shell .fiche .fiche-titre a { color: var(--b-encre); }
+
+/* Champs et boutons sur papier */
+:root[data-kami-version="beta"] .shell :is(.panel, .filters, .fiche) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  min-block-size: 44px;
+  border: 1px solid var(--b-graphite);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--b-encre);
+  box-shadow: none;
+}
+:root[data-kami-version="beta"] .shell :is(input, select, textarea, button, a, summary):focus-visible {
+  outline: 3px solid var(--b-bleu);
+  outline-offset: 2px;
+}
+:root[data-kami-version="beta"] .shell .btn {
+  min-block-size: 44px;
+  border: 1.5px solid var(--b-encre);
+  border-radius: 4px;
+  background: var(--b-papier);
+  color: var(--b-encre);
+  box-shadow: none;
+  text-shadow: none;
+}
+:root[data-kami-version="beta"] .shell .btn:hover { background: var(--b-papier-2); }
+:root[data-kami-version="beta"] .shell .btn.primary {
+  border-color: var(--b-rouge);
+  background: var(--b-rouge);
+  color: #fff;
+}
+:root[data-kami-version="beta"] .shell .btn.primary:hover { background: #A9212D; border-color: #A9212D; }
+
+/* ── Barre du haut et navigation : la réglette sombre ─────────────────────── */
+:root[data-kami-version="beta"] .shell { background: transparent; }
+:root[data-kami-version="beta"] .shell::before,
+:root[data-kami-version="beta"] .shell::after { display: none; }
+:root[data-kami-version="beta"] :is(.topbar, .tabs) {
+  border-color: rgb(255 233 168 / .16);
+  background: var(--b-nuit-2);
+  color: var(--b-papier);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-kami-version="beta"] .topbar { border: 1px solid rgb(255 233 168 / .14); border-radius: 6px; }
+:root[data-kami-version="beta"] .tabs a { color: var(--b-sur-nuit-2); }
+:root[data-kami-version="beta"] .tabs a:hover { color: var(--b-papier); }
+:root[data-kami-version="beta"] .tabs a[aria-current="page"] { color: var(--b-papier); }
+:root[data-kami-version="beta"] .tabs a[aria-current="page"]:not(.add) > span:last-child {
+  text-decoration: underline 2px var(--b-halo);
+  text-underline-offset: 6px;
+}
+:root[data-kami-version="beta"] .tabs a:focus-visible,
+:root[data-kami-version="beta"] .topbar :is(a, button):focus-visible { outline: 3px solid var(--b-halo); outline-offset: 2px; }
+:root[data-kami-version="beta"] .kami-version { border-color: var(--b-halo); background: var(--b-nuit); color: var(--b-halo); }
+
+/* ── Accueil : l'enveloppe Original devient transparente, la feuille du jour fait le travail ── */
+:root[data-kami-version="beta"] .astral-deck-unified {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-kami-version="beta"] .astral-deck-unified::before,
+:root[data-kami-version="beta"] .astral-deck-unified::after { display: none; }
+
+/* Filtres par univers : une feuille en retrait, médaillons au crayon */
+:root[data-kami-version="beta"] .shell .kami-stories-bar {
+  margin-block-start: clamp(16px, 2.4vw, 28px);
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--b-trait);
+  border-radius: 3px;
+  background: var(--b-papier-2);
+  color: var(--b-encre);
+  box-shadow: 0 14px 30px rgb(0 0 0 / .42);
+  backdrop-filter: none;
+}
+:root[data-kami-version="beta"] .kami-stories-bar :is(.stories-kicker, .story-title) { color: var(--b-encre); }
+:root[data-kami-version="beta"] .kami-stories-bar :is(.stories-handle, .story-sub) { color: var(--b-graphite); }
+:root[data-kami-version="beta"] .story-medallion {
+  min-block-size: 44px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-kami-version="beta"] .story-medallion:hover { border-color: var(--b-trait-fort); }
+:root[data-kami-version="beta"] .story-medallion.is-active { border-color: var(--b-encre); background: var(--b-papier); }
+:root[data-kami-version="beta"] .story-ring { filter: none; box-shadow: none; background: var(--b-encre); }
+:root[data-kami-version="beta"] .story-core { background: var(--b-papier); color: var(--b-encre); box-shadow: none; }
+:root[data-kami-version="beta"] .story-medallion.is-active .story-ring { background: var(--b-rouge); }
+
+/* Pellicule des dernières trouvailles : la bande reste un film, posée sur l'atelier ; son en-tête s'écrit en clair. */
+:root[data-kami-version="beta"] .pellicule-entete :is(.pellicule-titre, h2) { color: var(--b-papier); opacity: 1; -webkit-text-stroke: 0; background: none; -webkit-text-fill-color: currentColor; }
+:root[data-kami-version="beta"] .pellicule-entete :is(.pellicule-kicker, .pellicule-sous, p) { color: var(--b-sur-nuit-2); }
+:root[data-kami-version="beta"] .pellicule-commandes button { min-inline-size: 44px; min-block-size: 44px; border-color: rgb(255 233 168 / .4); color: var(--b-papier); }
+
+/* ── Titres de page ───────────────────────────────────────────────────────── */
+:root[data-kami-version="beta"] .page-heading {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+:root[data-kami-version="beta"] .page-heading h1 {
+  color: var(--b-papier);
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-variation-settings: "wdth" 82;
+  letter-spacing: -.015em;
+}
+:root[data-kami-version="beta"] .page-heading .page-context {
+  color: var(--b-halo);
+  font-weight: 400;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-kami-version="beta"] .shell > .intro,
+:root[data-kami-version="beta"] .shell > p.intro { color: var(--b-sur-nuit-2); }
+:root[data-kami-version="beta"] .text-link { color: var(--b-halo); }
+:root[data-kami-version="beta"] .shell .notice:not(:empty) {
+  border: 1px solid var(--b-trait);
+  border-radius: 3px;
+  background: var(--b-papier);
+  color: var(--b-encre);
+}
+:root[data-kami-version="beta"] .shell .error { color: var(--b-rouge); }
+:root[data-kami-version="beta"] .shell > .error {
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--b-rouge);
+  border-radius: 3px;
+  background: var(--b-papier);
+}
+
+/* ── Liste des offres : filtres sur une feuille, fiches perforées ─────────── */
+:root[data-kami-version="beta"] .shell .filters {
+  border: 1px solid var(--b-trait);
+  border-radius: 3px;
+  background: var(--b-papier);
+  color: var(--b-encre);
+  box-shadow: 0 14px 30px rgb(0 0 0 / .42);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-kami-version="beta"] .shell .filters :is(h2, h3, legend, strong, summary) { color: var(--b-encre); }
+:root[data-kami-version="beta"] .shell .filters :is(button, .layer) {
+  min-block-size: 44px;
+  border-color: var(--b-trait-fort);
+  background: transparent;
+  color: var(--b-encre);
+  box-shadow: none;
+}
+:root[data-kami-version="beta"] .shell .filters :is(button[aria-pressed="true"], .layer.is-active, .is-active) {
+  border-color: var(--b-encre);
+  background: var(--b-encre);
+  color: var(--b-papier);
+}
+:root[data-kami-version="beta"] .shell .results :is(h2, h3, p) { color: var(--b-papier); }
+:root[data-kami-version="beta"] .shell .results .tri-salaire-separateur { color: var(--b-halo); }
+
+/* Fiche d'offre (FicheOffre, présentation immersive) */
+:root[data-kami-version="beta"] .shell .fiche {
+  padding-block-start: 30px;
+  overflow: visible;
+}
+:root[data-kami-version="beta"] .shell :is(.fiche, .offer-panel)::before {
+  content: "";
+  position: absolute;
+  inset: 10px 0 auto;
+  inline-size: auto;
+  block-size: 10px;
+  opacity: 1;
+  background:
+    radial-gradient(circle, var(--b-nuit) 0 6px, transparent 6.5px) center / 14px 14px no-repeat,
+    linear-gradient(var(--b-nuit), var(--b-nuit)) calc(50% - 64px) center / 26px 9px no-repeat,
+    linear-gradient(var(--b-nuit), var(--b-nuit)) calc(50% + 64px) center / 26px 9px no-repeat;
+  border-radius: 0;
+  pointer-events: none;
+}
+:root[data-kami-version="beta"] .shell .fiche :is(.fiche-titre, .fiche-titre a) { color: var(--b-encre); }
+:root[data-kami-version="beta"] .shell .fiche :is(.fiche-studio, .fiche-meta, .fiche-specialite) { color: var(--b-graphite); }
+:root[data-kami-version="beta"] .shell .fiche .fiche-nouvelle { background: var(--b-rouge); color: #fff; }
+:root[data-kami-version="beta"] .shell .fiche .fiche-statut { color: var(--b-vert); }
+:root[data-kami-version="beta"] .shell .fiche :is(.fiche-images, .fiche-reperes) { filter: none; }
+:root[data-kami-version="beta"] .shell .fiche .fiche-score { color: var(--b-encre); }
+:root[data-kami-version="beta"] .shell .fiche .fiche-raisons { color: var(--b-encre); }
+
+/* Actions d'une fiche : « Postuler » à l'encre rouge, sans aura ; « Voir la fiche » à l'encre. */
+:root[data-kami-version="beta"] .shell .postuler-bouton {
+  border-radius: 4px;
+  background: var(--b-rouge);
+  color: #fff;
+  box-shadow: none;
+}
+:root[data-kami-version="beta"] .shell .postuler-bouton:hover { background: #A9212D; }
+:root[data-kami-version="beta"] .shell .postuler-bouton :is(.postuler-aura) { display: none; }
+:root[data-kami-version="beta"] .shell .postuler-bouton:focus-visible { outline: 3px solid var(--b-bleu); }
+:root[data-kami-version="beta"] .shell :is(.fiche-ouvrir, .fiche-garder, .fiche-lettre) { border-radius: 4px; }
+:root[data-kami-version="beta"] .shell .fiche-ouvrir { border-color: var(--b-encre); background: var(--b-encre); color: var(--b-papier); }
+:root[data-kami-version="beta"] .shell :is(.fiche-garder, .fiche-lettre) { border: 1px solid var(--b-trait-fort); background: transparent; color: var(--b-encre); }
+
+/* Calques de spécialités dans les filtres */
+:root[data-kami-version="beta"] .shell .layer-list { border: 1px solid var(--b-trait); background: var(--b-papier-2); box-shadow: none; }
+:root[data-kami-version="beta"] .shell .layer-list .layer { border-color: var(--b-trait); background: transparent; color: var(--b-encre); }
+:root[data-kami-version="beta"] .shell .layer-list .layer[aria-pressed="true"] { background: var(--b-papier); box-shadow: inset 3px 0 0 var(--b-encre); color: var(--b-encre); }
+:root[data-kami-version="beta"] .shell .layer-list .layer :is(b, small, em) { background: var(--b-papier); color: var(--b-encre); }
+
+/* ── Page d'une offre : la feuille d'exposition ───────────────────────────── */
+:root[data-kami-version="beta"] .shell .back { color: var(--b-halo); }
+:root[data-kami-version="beta"] .shell .detail-summary .badge {
+  border: 1px solid var(--b-encre);
+  background: transparent;
+  color: var(--b-encre);
+}
+:root[data-kami-version="beta"] .shell .exposure-head {
+  border-block-end: 1.5px solid var(--b-encre);
+  background: none;
+  color: var(--b-graphite);
+}
+:root[data-kami-version="beta"] .shell .exposure article {
+  border-block-end: 1px solid var(--b-trait);
+  background: none;
+}
+:root[data-kami-version="beta"] .shell .exposure article:nth-child(odd) { background: var(--b-papier-2); }
+:root[data-kami-version="beta"] .shell .exposure dt { color: var(--b-graphite); }
+/* Charte de timing : acquis à l'encre, manquant au crayon rouge pointillé (le texte « 3 / 5 » double l'image). */
+:root[data-kami-version="beta"] .shell .cells i {
+  border: 1px dashed var(--b-rouge);
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-kami-version="beta"] .shell .cells i.on {
+  border: 1px solid var(--b-encre);
+  background: var(--b-encre);
+}
+/* Aides et calculs : au crayon bleu */
+:root[data-kami-version="beta"] .shell :is(.calculation, .notes p, .gap-note) {
+  border-inline-start: 2px solid var(--b-bleu);
+  background: none;
+  color: var(--b-bleu);
+  font-style: normal;
+}
+/* À vérifier : au crayon rouge */
+:root[data-kami-version="beta"] .shell .margin-notes {
+  border-inline-start: 3px solid var(--b-rouge);
+}
+:root[data-kami-version="beta"] .shell .margin-notes h2 { color: var(--b-rouge); }
+:root[data-kami-version="beta"] .shell .gaps li { color: var(--b-encre); }
+:root[data-kami-version="beta"] .shell .gaps li::marker { color: var(--b-rouge); }
+:root[data-kami-version="beta"] .shell .panel .error {
+  border: 1px dashed var(--b-rouge);
+  background: none;
+  color: var(--b-rouge);
+}
+:root[data-kami-version="beta"] .shell .archive-avertissement { border-inline-start: 4px solid var(--b-rouge); }
+:root[data-kami-version="beta"] .shell .raw-text { color: var(--b-encre); }
+:root[data-kami-version="beta"] .shell .panel summary { min-block-size: 44px; color: var(--b-encre); }
+
+/* ── Salaires, contacts, profil, ajout ────────────────────────────────────── */
+:root[data-kami-version="beta"] .salaires { color: var(--b-papier); }
+:root[data-kami-version="beta"] .shell .contacts-list li { border-color: var(--b-trait); }
+
+/* Score sur papier : chiffre à l'encre, 24 cases en charte de timing */
+:root[data-kami-version="beta"] .shell .score-block {
+  border: 1px solid var(--b-trait);
+  border-radius: 3px;
+  background: var(--b-papier-2);
+  box-shadow: none;
+  color: var(--b-encre);
+}
+:root[data-kami-version="beta"] .shell .score-block .pct b {
+  background: none;
+  color: var(--b-encre);
+  -webkit-text-fill-color: currentColor;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+:root[data-kami-version="beta"] .shell .score-block :is(.pct, .pct small, .score-caption, .score-caption *, .frames-scale, .frames-scale *) { color: var(--b-graphite); -webkit-text-fill-color: currentColor; }
+:root[data-kami-version="beta"] .shell .score-block .score-caption strong { color: var(--b-encre); }
+:root[data-kami-version="beta"] .shell .frames i { border: 1px dashed var(--b-rouge); background: transparent; box-shadow: none; }
+:root[data-kami-version="beta"] .shell .frames i.on { border: 1px solid var(--b-encre); background: var(--b-encre); }
+:root[data-kami-version="beta"] .shell .score-ring { color: var(--b-or); }
+
+/* Rubriques de la barre : jamais de dégradé rose sur l'atelier */
+:root[data-kami-version="beta"] .chambre-entree {
+  border: 1px solid var(--b-halo);
+  background: transparent;
+  color: var(--b-halo);
+  box-shadow: none;
+}
+:root[data-kami-version="beta"] .tabs .add .plus { background: var(--b-rouge); color: #fff; box-shadow: none; }
+:root[data-kami-version="beta"] .tabs .add { border-color: rgb(255 233 168 / .26); }
+
+/* Titre reçu par le focus d'une route : pas de cadre (le lien d'évitement garde le sien). */
+:root[data-kami-version="beta"] h1[tabindex="-1"]:focus { outline: none; }
+
+/* Atelier : la page est une feuille, les onglets restent la réglette sombre */
+:root[data-kami-version="beta"] .atelier-onglets { border-color: rgb(255 233 168 / .2); }
+:root[data-kami-version="beta"] .atelier-onglets a { min-block-size: 44px; color: var(--b-sur-nuit-2); }
+:root[data-kami-version="beta"] .atelier-onglets a:hover,
+:root[data-kami-version="beta"] .atelier-onglets a[aria-current="page"] { color: var(--b-papier); }
+:root[data-kami-version="beta"] .atelier-onglets a::after { background: var(--b-halo); }
+:root[data-kami-version="beta"] .atelier-onglets a:focus-visible { outline: 3px solid var(--b-halo); }
+:root[data-kami-version="beta"] .atelier > .notice-inline { color: var(--b-sur-nuit-2); }
+
+/* ── Mouvement réduit ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-kami-version="beta"] .shell *,
+  :root[data-kami-version="beta"] .shell *::before,
+  :root[data-kami-version="beta"] .shell *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
