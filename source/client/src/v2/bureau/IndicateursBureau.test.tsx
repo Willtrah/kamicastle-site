@@ -7,19 +7,20 @@ afterEach(cleanup);
 
 describe('IndicateursBureau', () => {
   it('affiche exactement trois indicateurs réels, avec leurs valeurs', () => {
-    render(<IndicateursBureau total={196} nouvelles={3} selection={1} />);
+    render(<IndicateursBureau total={196} enFrance={53} nouvelles={3} selection={1} />);
     const liste = screen.getByRole('list', { name: 'Indicateurs du jour' });
     const items = liste.querySelectorAll('li');
     expect(items).toHaveLength(3);
     expect(items[0]!.textContent).toContain('196');
     expect(items[0]!.textContent).toContain('Annonces disponibles');
+    expect(items[0]!.textContent).toContain('53 en France');
     expect(items[1]!.textContent).toContain('Nouvelles');
     expect(items[1]!.textContent).toContain('depuis ta dernière visite');
     expect(items[2]!.textContent).toContain('annonce gardée');
   });
 
   it('première visite : ne prétend pas comparer avec une visite précédente', () => {
-    render(<IndicateursBureau total={96} nouvelles={96} selection={0} premiereVisite />);
+    render(<IndicateursBureau total={96} enFrance={24} nouvelles={96} selection={0} premiereVisite />);
     const items = screen.getByRole('list', { name: 'Indicateurs du jour' }).querySelectorAll('li');
     expect(items[1]!.textContent).toContain('Nouvelles disponibles');
     expect(items[1]!.textContent).toContain('première visite');
