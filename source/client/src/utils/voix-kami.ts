@@ -1,4 +1,5 @@
 import { isStudioSoundEnabled } from './sound';
+import { preparerParoleKami, PROSODIE_KAMI, type EmotionKami, type SegmentKami } from '../../../shared/parole-kami';
 
 // Un seul canal de parole pour les deux planètes et Sakura.
 // Chaque appel reçoit son propre arrêt : démonter l'ancien locuteur ne coupe pas le suivant.
@@ -152,13 +153,7 @@ export function choisirCleVoixKami(texte: string, defaut: CleVoixKami = 'planete
 export function arreterVoixKami() {
   arretCourant?.();
   arretCarillon?.();
-  try {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-  } catch {
-    /* silencieux */
-  }
+
 }
 
 /**
@@ -272,4 +267,134 @@ export function fichierVoixKami(cleOuTexte: string): string | null {
   if (Object.hasOwn(alias, cleOuTexte)) return alias[cleOuTexte]!;
   if (/^[a-z0-9_-]+$/i.test(cleOuTexte)) return null;
   return choisirCleVoixKami(cleOuTexte);
+}
+
+export type EtatParoleKami = 'attente' | 'parle' | 'pause' | 'termine' | 'texte';
+export type RepliParoleKami = 'indisponible' | 'sans-voix' | 'bloquee' | 'delai' | 'erreur';
+export interface EvenementParoleKami {
+  etat: EtatParoleKami;
+  emotion: EmotionKami;
+  index: number;
+  raison?: RepliParoleKami;
+}
+
+/** Seules les voix annoncées locales par le navigateur sont autorisées dans ce prototype. */
+export function voixFrancaisesLocales(): SpeechSynthesisVoice[] {
+  try {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+    return window.speechSynthesis.getVoices()
+      .filter(v => v.localService === true && /^fr(?:[-_]|$)/i.test(v.lang))
+      .sort((a, b) => Number(b.default) - Number(a.default) || a.name.localeCompare(b.name, 'fr'));
+  } catch { return []; }
+}
+
+/**
+ * Lecture fidèle du texte affiché, sur le même canal que les MP3.
+ * Aucun service distant, aucun choix par mots-clés : sans voix locale, le texte est le secours.
+ * Le MP3 historique reste disponible pour les appels explicites par clé, jamais comme réponse inventée.
+ */
+export function parlerReponseKami(texte: string, options: {
+  emotion?: EmotionKami;
+  voixURI?: string;
+  onEtat?: (evenement: EvenementParoleKami) => void;
+} = {}): () => void {
+  arreterVoixKami();
+  const emotion = options.emotion ?? 'douce';
+  const segments = preparerParoleKami(texte, emotion);
+  let termine = false;
+  let synth: SpeechSynthesis | null = null;
+  let enonce: SpeechSynthesisUtterance | null = null;
+  let segment: SegmentKami | undefined;
+  let position = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let voix: SpeechSynthesisVoice | undefined;
+  const notifier = (etat: EtatParoleKami, raison?: RepliParoleKami, index = segment?.debut ?? 0) =>
+    options.onEtat?.({ etat, emotion: segment?.emotion ?? emotion, index, ...(raison ? { raison } : {}) });
+  const nettoyerEnonce = () => {
+    if (enonce) {
+      enonce.onstart = enonce.onend = enonce.onerror = enonce.onboundary = enonce.onpause = enonce.onresume = null;
+    }
+  };
+  const finir = (etat: 'termine' | 'texte' = 'termine', raison?: RepliParoleKami) => {
+    if (termine) return;
+    termine = true;
+    clearTimeout(timer);
+    synth?.removeEventListener('voiceschanged', choisir);
+    if (typeof window !== 'undefined') window.removeEventListener('kami-studio-sound-change', surSon);
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', surVisibilite);
+    nettoyerEnonce();
+    if (arretCourant === arreter) {
+      arretCourant = null; fichierCourant = null;
+      // Un ancien démontage/callback ne doit jamais annuler le nouveau locuteur.
+      try { if (enonce) synth?.cancel(); } catch { /* moteur indisponible */ }
+    }
+    enonce = null;
+    notifier(etat, raison);
+  };
+  const arreter = () => finir();
+  const autorise = () => typeof document !== 'undefined' && !document.hidden && isStudioSoundEnabled();
+  const surSon = () => { if (!autorise()) finir(); };
+  const surVisibilite = () => { if (!autorise()) finir(); };
+  const surveiller = (ms: number) => { clearTimeout(timer); timer = setTimeout(() => finir('texte', 'delai'), ms); };
+  const suivant = () => {
+    if (termine || arretCourant !== arreter) return;
+    if (!autorise()) { finir(); return; }
+    segment = segments[position++];
+    if (!segment) { finir(); return; }
+    try {
+      const u = new SpeechSynthesisUtterance(segment.texte);
+      enonce = u;
+      u.voice = voix!; u.lang = voix!.lang; u.volume = 1;
+      Object.assign(u, PROSODIE_KAMI[segment.emotion]);
+      const actuel = () => !termine && arretCourant === arreter && enonce === u;
+      const lecture = () => {
+        if (!actuel()) return;
+        if (!autorise()) { finir(); return; }
+        surveiller(Math.max(12000, u.text.length * 180));
+        notifier('parle');
+      };
+      u.onstart = lecture;
+      u.onresume = lecture;
+      u.onpause = () => { if (actuel()) { surveiller(60000); notifier('pause'); } };
+      u.onboundary = e => {
+        if (actuel() && autorise()) notifier('parle', undefined, segment!.debut + Math.max(0, Math.min(u.text.length, e.charIndex)));
+      };
+      u.onend = () => {
+        if (!actuel()) return;
+        clearTimeout(timer); nettoyerEnonce(); enonce = null;
+        notifier('attente'); // bouche fermée entre deux énoncés, jusqu'au vrai événement start
+        suivant();
+      };
+      u.onerror = e => {
+        if (actuel()) finir('texte', e.error === 'not-allowed' ? 'bloquee' : 'erreur');
+      };
+      surveiller(6000); // voix qui ne démarre jamais, notamment après une réponse asynchrone sur mobile
+      synth!.speak(u);
+    } catch { finir('texte', 'erreur'); }
+  };
+  const choisir = () => {
+    if (termine || enonce) return;
+    const disponibles = voixFrancaisesLocales();
+    voix = disponibles.find(v => v.voiceURI === options.voixURI) ?? disponibles[0];
+    if (!voix) return;
+    clearTimeout(timer);
+    synth?.removeEventListener('voiceschanged', choisir);
+    suivant();
+  };
+  if (!autorise() || !segments.length) { finir(); return arreter; }
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    finir('texte', 'indisponible'); return arreter;
+  }
+  arretCourant = arreter;
+  fichierCourant = null;
+  try {
+    synth = window.speechSynthesis;
+    window.addEventListener('kami-studio-sound-change', surSon);
+    document.addEventListener('visibilitychange', surVisibilite);
+    synth.addEventListener('voiceschanged', choisir);
+    notifier('attente');
+    timer = setTimeout(() => finir('texte', 'sans-voix'), 1500);
+    choisir(); // synchrone pour conserver le geste utilisateur sur les navigateurs mobiles
+  } catch { finir('texte', 'indisponible'); }
+  return arreter;
 }

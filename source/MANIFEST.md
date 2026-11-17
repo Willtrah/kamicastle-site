@@ -392,3 +392,20 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | client/src/components/voix/VoixIrisee.tsx, voix-irisee.css | Kit vocal irisé commun aux discussions avec Kami (planète, chambre). | 7 nov. 2026 |
 | client/src/studio/CandidaturesGroupe.tsx, chambre/candidatures-file.php, chambre/candidatures-cron.php, App.tsx | « Postuler partout » : un appui, une confirmation, démo sans envoi, consentement global tracé. | 7 nov. 2026 |
 | client/public/veille/veille.php (adresses publiées), tests/adresses_publiees.php, studio/CandidaturesGroupe.tsx (rafale) | Plus d’adresses de candidature publiées trouvées ; rafale guidée des formulaires. | 7 nov. 2026 |
+# Planète Kami — ajout de passation du 17 novembre 2026
+
+| Fichier | Rôle de la phase 1 |
+| --- | --- |
+| `shared/parole-kami.ts` | Segments fidèles, palette émotionnelle et ouverture de bouche sans nouvelle boucle |
+| `shared/parole-kami.test.ts` | Fidélité textuelle, émotion et mouvement réduit |
+| `client/src/utils/voix-kami.ts` | Synthèse française locale sur le canal commun des MP3, arrêt et secours écrit |
+| `client/src/utils/voix-kami-dynamique.test.ts` | Cycle vocal, refus des voix distantes, événements tardifs et erreurs |
+| `client/src/components/voix/useParoleKami.ts` | Préférences, statut accessible et référence de synchronisation |
+| `client/src/components/PlaneteKami.tsx` | Réponse affichée lue fidèlement, visage et commandes vocales |
+| `client/src/components/PlaneteKami.test.tsx` | Recherche, historique, lecture, repli et réponse avancée simulée |
+| `client/src/components/planete-kami.css` | Réglages lisibles et cibles tactiles |
+| `shared/dialogue-planete.ts` | Ton local tendre et émotion fondée sur l'issue réelle |
+| `client/public/planete/api.php` | Consignes douces propres à la planète, règles métier conservées |
+| `docs/PLANETE_KAMI_PHASE1.md` | Audit, choix techniques, limites et recette avant fusion |
+| `docs/JOURNAL.md`, `docs/PASSATION_CODEX_ANTIGRAVITY.md` | Point de reprise et sauvegarde sur branche dédiée |
+

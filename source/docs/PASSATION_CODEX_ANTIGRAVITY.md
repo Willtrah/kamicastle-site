@@ -1,5 +1,10 @@
 # Passation — site de veille emploi Joanna Albert
 
+## Reprise active — 17 novembre 2026
+
+Planète Kami phase 1 : branche `feat/planete-kami-voix-vivante-phase1`, PR pour revue uniquement. Lire [l'audit, le prototype et la recette](PLANETE_KAMI_PHASE1.md) avant de reprendre. Les modifications locales récupérées sont sauvegardées par petits commits ; vérifier la tête distante, les contrôles et les limites d'écoute avant toute suite. Aucune fusion ni publication automatique. La bible de Dark Kami reste sur la PR #97, hors implémentation.
+
+
 **Choix du 7 octobre, parcours Claude seul :** si l'utilisateur souhaite rester sur Claude dans Antigravity, sélectionner **Claude Opus 5.5 (Thinking)** (ou Claude Sonnet 5.5 (Thinking) si Opus n'apparaît pas), ouvrir le dossier du projet et envoyer intégralement `PROMPTS/00_CLAUDE_OPUS_ANTIGRAVITY_SITE_COMPLET.txt`. Ce prompt comprend les fondations et l'interface : **ne pas attendre Codex étape 01**. Les étapes Codex/Antigravity plus bas restent un plan alternatif, pas une obligation ni un flux à lancer en parallèle.
 
 ## Emplacements définitifs sur le PC

@@ -14,6 +14,7 @@ import { COMPETENCES, FAUX_AMIS, LANGUES, LOGICIELS, MOTS_JUNIOR, MOTS_SENIOR, M
 import { THEMES, THEME_PAR_CLE } from './themes-planete';
 import { LIBELLE_CONTRAT, type Contrat, type OffreAnalysee, type Specialite } from './types';
 import { typo } from './texte-fr';
+import type { EmotionKami } from './parole-kami';
 
 export { typo };
 
@@ -640,14 +641,23 @@ export function resume(d: Demande): string {
 
 
 /** Réponse à une petite phrase : courte, puis retour aux annonces. */
+export function emotionRecherche(r: Recherche): EmotionKami {
+  const d = r.demande;
+  // Un « merci » ou un « tout voir » n'est pas une recherche sans résultat.
+  if (d.intention && !d.criteres.length && !d.tout) return d.intention === 'aide' ? 'douce' : 'joyeuse';
+  if (d.tout) return 'douce';
+  if (r.proches.length || !r.complets.length) return 'rassurante';
+  return 'joyeuse';
+}
+
 function petitePhrase(i: Intention, total: number): string {
   switch (i) {
-    case 'salut': return 'Bonjour. Dis-moi ce que tu cherches : un métier, une ville, un contrat ou un thème.';
-    case 'forme': return 'Je tourne bien. Que cherches-tu dans les annonces ?';
+    case 'salut': return 'Coucou ! Je suis contente de te retrouver. Dis-moi ce que tu cherches : un métier, une ville, un contrat ou un thème.';
+    case 'forme': return 'Mes petites îles tournent tout doucement. Et toi, comment vas-tu ? On peut chercher ensemble.';
     case 'qui': return `Je suis la Planète Kami : je trie les ${total} annonces. Dis-moi un métier, une ville, un contrat ou un thème.`;
     case 'aide': return 'Écris ce que tu cherches : « layout à Paris », « pas de 3D » ou « chevalier ». Je classe les annonces et je dis ce qui manque.';
-    case 'merci': return 'De rien. Autre chose dans les annonces ?';
-    case 'revoir': return 'À bientôt. Les annonces restent en orbite.';
+    case 'merci': return 'Avec plaisir ! Je reste près de toi pour la suite de la recherche.';
+    case 'revoir': return 'À bientôt ! Prends soin de toi. Je garde les annonces en orbite.';
   }
 }
 

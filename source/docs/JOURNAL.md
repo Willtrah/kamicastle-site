@@ -1,5 +1,14 @@
 # JOURNAL DE PASSATION
 
+## 17 novembre 2026 — Codex — Planète Kami, sauvegarde phase 1
+- Demande : récupérer le travail local, le sauvegarder immédiatement sur `feat/planete-kami-voix-vivante-phase1`, ouvrir une PR sans fusion ni déploiement, puis poursuivre par commits réguliers.
+- Travail récupéré : lecture dynamique française locale, texte fidèle, quatre émotions douces, synchronisation événementielle du visage, commandes accessibles, secours écrit et canal MP3 conservé. Les consignes de la planète restent gentilles, innocentes, affectueuses et kawaii ; Dark Kami n'est pas implémenté.
+- Socle emploi conservé : critères, tri, résultats approchants, liens et historique. Aucun nouvel appel payant ; aucun envoi de candidature.
+- Validation du premier lot : TypeScript réussi ; Vitest **309/309** ; build Vite réussi ; diff sans erreur d'espacement. Nouvelle vérification identique lancée avant la sauvegarde distante. PHP absent de l'environnement local : contrôle serveur à compléter en CI.
+- Audit, limites audio et recette : `docs/PLANETE_KAMI_PHASE1.md`. La vérification Chromium confirme le secours écrit ; l'écoute sur iOS/Android et les mesures réelles de performances restent à effectuer.
+- Les anciens marqueurs « EN COURS » du journal sont historiques ; ce travail utilise une branche dédiée, sans agent parallèle et sans écriture dans `main`.
+
+
 ## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
 - Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
 - `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.
