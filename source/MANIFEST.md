@@ -1,5 +1,12 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## KAMI STYLE VAULT — 17 novembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| docs/BIBLIOTHEQUE_STYLES.md | Page dédiée aux inspirations web, outils de motion design/vidéo/3D et idées pour la BÊTA ; règles d'audit et de sélection |
+| docs/JOURNAL.md | Passation de la bibliothèque, limites des vérifications et statut sans installation |
+| MANIFEST.md | Inventaire de cette nouvelle bibliothèque |
+
 ## Bouton Postuler améthyste-rose — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |
