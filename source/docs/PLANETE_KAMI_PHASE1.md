@@ -4,6 +4,8 @@ Date : 17 novembre 2026. Base : `8243f9dcee5f8b129069b366024d9cf121db571c`.
 Branche : `feat/planete-kami-voix-vivante-phase1`. Revue uniquement ; aucune fusion ni publication autorisée.
 Dark Kami reste exclusivement sur la PR #97 ; aucun développement de ce personnage ici.
 
+Sauvegarde initiale : [`bf338a3`](https://github.com/Willtrah/kamicastle-site/commit/bf338a3b83572f348418a9247355fe57c2d02faf), [PR #99](https://github.com/Willtrah/kamicastle-site/pull/99). La reprise phase 2 conserve ce socle et stabilise les interruptions et les petites largeurs avant de préparer le futur moteur modulaire.
+
 ## Audit de l'existant
 
 | Élément | Constat | Conséquence |
@@ -27,6 +29,8 @@ L'audit est un audit du code, de l'inventaire et des événements. Aucune transc
 - Le texte reste toujours affiché. « Écouter » / « Arrêter », sélection de voix et lecture automatique facultative, désactivée par défaut. Le bouton général Son reste prioritaire. Seules les préférences de voix sont conservées en localStorage.
 - Les MP3 et leurs anciens appels restent disponibles pour les autres répliques fixes. En cas d'absence de voix, erreur, blocage autoplay ou délai dépassé, la réponse dynamique reste **à l'écrit**, avec un statut accessible et une possibilité de réessayer. Aucun MP3 générique ne prétend lire la réponse.
 - Un canal commun empêche MP3 et synthèse de se superposer. Le nettoyage d'un ancien locuteur ne coupe pas son successeur. Les événements tardifs sont ignorés.
+- Une réponse de recherche devenue périmée après fermeture, nouvelle discussion ou rappel de l'historique est ignorée avant toute lecture. La dictée ne renvoie pas sa transcription finale lors du démontage.
+- Les commandes sont sous la réponse pour préserver sa largeur sur mobile. La zone de dialogue défile lorsque nécessaire, réserve une place au visage et conserve le champ de saisie en bas. Les pistes approchantes reçoivent une émotion rassurante.
 - Les événements réels de début, mots, pause, reprise et fin pilotent une référence lue dans la boucle Canvas existante. Aucun analyseur audio, timer d'animation ou bibliothèque supplémentaire. Sans événement de mot, bouche discrètement ouverte pendant l'énoncé ; aucune prétention de synchronisation phonétique.
 - Mouvement réduit : bouche immobile, pas de nouveau rebond ni de cœurs de chatouille ; préférence suivie à chaud. Les plafonds mobiles de résolution et de cadence restent en place.
 - Les salutations locales et les consignes avancées de la planète sont tendres, innocentes et amicales. Ni sarcasme ni imitation de Dark Kami. Les faits métier et les actions restent séparés du ton.
@@ -38,7 +42,7 @@ Les appels de raisonnement avancé déjà configurés ne sont pas multipliés pa
 - Avant sauvegarde : `npm run check`, `npm test`, `npm run build` et `git diff --check`.
 - 309 tests Vitest réussis au premier passage complet, dont 22 nouveaux contrôles : fidélité des segments, nombres et noms, états vocaux, voix distantes refusées, retard des voix, erreurs, mute, visibilité, remplacement des locuteurs, recherche, historique et réponse avancée simulée.
 - Navigation locale vérifiée dans Chromium : Nexus, Planète Kami, recherche « layout à Paris en CDI », critères manquants et annonces approchantes. Le navigateur de recette ne possède pas de voix française locale : le secours écrit s'affiche correctement ; aucune qualité audio réelle n'est certifiée.
-- Construction locale réussie. Le contrôle PHP n'a pas pu être lancé localement : exécutable PHP absent. La CI et la revue de la modification textuelle PHP restent à consulter.
+- Construction locale réussie. Exécutable PHP absent localement. La CI du premier commit est verte ; le lot suivant ajoute explicitement `php -l client/public/planete/api.php`, en plus des tests de veille existants.
 - Recette mobile commencée avec un document de 390 px dans une iframe ; ne pas confondre avec un téléphone physique. Pas de mesure Lighthouse, CLS ou de consommation réelle sur iPhone/Android déclarée.
 
 ## Recette avant fusion
@@ -55,3 +59,4 @@ Les appels de raisonnement avancé déjà configurés ne sont pas multipliés pa
 La première sauvegarde est un point de reprise, pas une validation artistique définitive. Consulter la PR et ses commits avant de reprendre. Continuer par petites étapes et pousser après chaque lot vérifié. Le secours sans audio est immédiatement disponible en désactivant la lecture automatique ; aucun changement serveur n'est requis. Un retour complet utilise le revert du commit de fonctionnalité après revue, jamais une réécriture de `main`.
 
 Documentation API consultée : [voix locales](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService), [chargement des voix](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis/voiceschanged_event), [événements de mots](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance/boundary_event). Le timbre, la prosodie et les événements disponibles dépendent du navigateur et du moteur installé.
+

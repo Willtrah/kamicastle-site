@@ -408,4 +408,8 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | `client/public/planete/api.php` | Consignes douces propres à la planète, règles métier conservées |
 | `docs/PLANETE_KAMI_PHASE1.md` | Audit, choix techniques, limites et recette avant fusion |
 | `docs/JOURNAL.md`, `docs/PASSATION_CODEX_ANTIGRAVITY.md` | Point de reprise et sauvegarde sur branche dédiée |
+| `../.github/workflows/verifier-pr.yml` | Syntaxe PHP Planète Kami, avec non-régression emploi existante |
+
+Reprise phase 2 : `PlaneteKami.tsx` invalide les réponses tardives et les callbacks du micro ; les tests d'intégration couvrent fermeture, historique, nouvelle discussion et émotion des pistes approchantes. Le CSS sépare les actions de la réponse et préserve la place du visage et de la saisie sur petit écran.
+
 

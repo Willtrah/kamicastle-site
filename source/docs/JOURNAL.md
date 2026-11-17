@@ -1,5 +1,13 @@
 # JOURNAL DE PASSATION
 
+## 17 novembre 2026 — Codex — reprise phase 2, stabilisation sauvegardée
+- Point de départ distant vérifié : `bf338a3b83572f348418a9247355fe57c2d02faf`, PR [#99](https://github.com/Willtrah/kamicastle-site/pull/99), ouverte et non fusionnée. Le code local correspondait au premier commit ; les documents ont été restaurés depuis ce commit. Un lot non poussé ayant disparu de l'environnement a été reconstruit avant toute nouvelle fonctionnalité.
+- Une réponse avancée arrivée après fermeture, retour à l'historique ou nouvelle discussion ne peut plus réactiver la voix. Les callbacks de dictée sont détachés avant l'abandon du micro. Les pistes approchantes restent rassurantes ; « Tout voir », historique et commentaires ne réutilisent plus une émotion périmée.
+- Recette visuelle : les boutons étaient trop larges pour la réponse sur écran étroit. Ils passent sous le texte ; la zone de dialogue défile, réserve de la place au visage et garde le champ de saisie accessible en bas. Aucun moteur de recherche ni score modifié.
+- CI renforcée : syntaxe de `client/public/planete/api.php` contrôlée en plus des tests PHP existants de veille emploi. Premier commit : CI verte ; PHP toujours absent localement.
+- Cinq tests d'intégration ajoutés aux 309 existants. TypeScript réussi. Suite locale : 313/314, un timeout du test existant de sélection de 28 candidatures à 5 s, également avec deux workers. Le fichier candidatures seul réussit ses 11 tests avec le délai CLI porté à 15 s, sans modification du test ni de la production. CI distante à suivre. Pas de nouvelle dépendance, service payant, fusion ou déploiement ; Dark Kami reste hors branche.
+
+
 ## 17 novembre 2026 — Codex — Planète Kami, sauvegarde phase 1
 - Demande : récupérer le travail local, le sauvegarder immédiatement sur `feat/planete-kami-voix-vivante-phase1`, ouvrir une PR sans fusion ni déploiement, puis poursuivre par commits réguliers.
 - Travail récupéré : lecture dynamique française locale, texte fidèle, quatre émotions douces, synchronisation événementielle du visage, commandes accessibles, secours écrit et canal MP3 conservé. Les consignes de la planète restent gentilles, innocentes, affectueuses et kawaii ; Dark Kami n'est pas implémenté.
@@ -1064,3 +1072,4 @@ Procédure cron : docs/INSTALLATION_CRON_SUPER_KAMI.md. Ne pas relancer des cand
 - Demande du propriétaire : remboursement demandé, plus aucun crédit consommé (`THEIRSTACK_EN_PAUSE`). Les annonces déjà reçues restent affichées 7 jours. Mot-clé « clean-up » restreint à « clean-up animation » (un poste informatique était remonté).
 - 09 h 40 : réactivé à la demande du propriétaire (il sait que TheirStack voit la consommation et que le remboursement peut être refusé).
 - 11 h 55 : remboursement reçu (environ 45 €, soit 46,80 € moins les frais de paiement) : TheirStack remis en pause, plus aucun crédit utilisé.
+

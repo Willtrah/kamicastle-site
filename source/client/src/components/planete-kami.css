@@ -55,12 +55,12 @@
   position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   cursor: default; user-select: text; -webkit-user-select: text;
-  max-height: calc(100% - 110px); overflow-y: auto; overscroll-behavior: contain;
+  max-height: calc(100% - 220px); overflow-y: auto; overscroll-behavior: contain;
 }
 
 /* Ce que dit la planète (bulle reliée à la planète par une petite pointe). */
 .kami-dit {
-  position: relative; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: min(100%, 440px);
+  position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 8px; box-sizing: border-box; width: min(100%, 440px);
   padding: 7px 8px 7px 7px; border-radius: 16px;
   background: linear-gradient(170deg, rgba(30, 15, 48, 0.94), rgba(14, 8, 28, 0.96)); border: 1px solid rgba(255, 190, 225, 0.32);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 26px -12px rgba(6, 2, 20, 0.95);
@@ -75,6 +75,8 @@
 .kami-portrait svg { display: block; width: 30px; height: 30px; }
 .kami-dit p { flex: 1; min-width: 0; margin: 0; font: 600 0.82rem/1.35 'Space Grotesk', sans-serif; color: #fff; overflow-wrap: anywhere; }
 .kami-bas > * { flex-shrink: 0; }
+.kami-dit-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.kami-dit-actions:empty { display: none; }
 .kami-dit-tout {
   flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px; cursor: pointer;
   font: 700 0.74rem 'Space Grotesk', sans-serif; color: #fff; background: rgba(255, 255, 255, 0.08);
@@ -173,7 +175,7 @@
 
 /* Le champ pour parler à la planète. */
 /* Barre de parole : kit vocal irisé (voix/voix-irisee.css), en verre sombre comme la fenêtre de Kami. */
-.kami-parler { width: min(100%, 440px); margin: 0; }
+.kami-planete .kami-parler { position: sticky; bottom: 0; z-index: 5; width: min(100%, 440px); margin: 0; }
 .kami-planete .kami-parler input {
   flex: 1; min-width: 0; width: 100%; height: 46px; padding: 0 10px; border: 0; background: transparent; outline: none;
   font: 500 16px 'Plus Jakarta Sans', 'Space Grotesk', sans-serif; color: #fff;

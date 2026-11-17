@@ -903,7 +903,7 @@ function Planete({ offres, depuisVisite }: Props) {
       for (const v of visibles) if (Math.cos(v.phi) >= 0) ile(v);
 
       // Cœurs et étincelles quand on chatouille la planète
-      if (coeurs.length > 0) {
+      if (!reduit && coeurs.length > 0) {
         coeurs = coeurs.filter(c => t - c.t0 < 1.15);
         for (const c of coeurs) {
           const age = (t - c.t0) / 1.15;
@@ -936,8 +936,15 @@ function Planete({ offres, depuisVisite }: Props) {
   // Nouvelle réponse : la meilleure offre vient devant ; pas de tournée automatique pendant qu'on lit les résultats.
   useEffect(() => { api.current?.recentrer(); api.current?.tournee(!recherche); }, [affichees, recherche]);
   useEffect(() => () => {
-    dicteeRef.current?.abort();
-    enCours.current?.abort();
+    const dictee = dicteeRef.current;
+    dicteeRef.current = null;
+    if (dictee) {
+      dictee.onresult = dictee.onerror = dictee.onend = null;
+      dictee.abort();
+    }
+    const question = enCours.current;
+    enCours.current = null; // invalide une réponse tardive avant son callback
+    question?.abort();
     window.clearTimeout(minuteur.current);
     arreterParole();
   }, [arreterParole]);
@@ -998,6 +1005,7 @@ function Planete({ offres, depuisVisite }: Props) {
     const ctrl = new AbortController();
     enCours.current = ctrl;
     const garde = window.setTimeout(() => ctrl.abort(), 95000);
+    ctrl.signal.addEventListener('abort', () => window.clearTimeout(garde), { once: true });
     const debut = Date.now();
     const corps = { question: t, historique: histoire.current, offres: compacter(offresDispo), profil: resumeProfil(profil) };
     const question = admin
@@ -1023,7 +1031,7 @@ function Planete({ offres, depuisVisite }: Props) {
           setRecherche(null); setRaisons(null);
         }
         setParAvance(true);
-        finir(phrase, choisies.length ? 'joyeuse' : rep.sujet === 'annonces' ? 'rassurante' : 'douce',
+        finir(phrase, choisies.length ? rep.exact ? 'joyeuse' : 'rassurante' : rep.sujet === 'annonces' ? 'rassurante' : 'douce',
           choisies.length || rep.sujet !== 'annonces' ? 'contente' : 'desolee', choisies, { avance: true, exact: rep.exact });
       }, Math.max(0, (reduit ? 120 : 700) - (Date.now() - debut)));
     });
@@ -1038,7 +1046,9 @@ function Planete({ offres, depuisVisite }: Props) {
     setRecherche(null);
     setRaisons(null);
     setParAvance(false);
-    setParole(`Voici toutes les offres (${iles.length}).`);
+    const phrase = `Voici toutes les offres (${iles.length}).`;
+    setParole(phrase);
+    dire(phrase, 'douce', true);
     api.current?.humeur('contente');
   };
   // Après un geste qui fait tourner le manège, la planète commente l'annonce de devant (une fois le manège posé).
@@ -1065,7 +1075,9 @@ function Planete({ offres, depuisVisite }: Props) {
       arreterParole();
       const n = nbCommentaires.current++;
       const ia = commentairesIA.current.get(ile.o.id);
-      setParole(typo(ia ?? commenter(ile.o, { neuve: ile.neuve, variante: n + hachageEntier(ile.o.id), seuil: profil.score.seuil_pose_cle })));
+      const phrase = typo(ia ?? commenter(ile.o, { neuve: ile.neuve, variante: n + hachageEntier(ile.o.id), seuil: profil.score.seuil_pose_cle }));
+      setParole(phrase);
+      dire(phrase, 'douce', true);
       setParAvance(Boolean(ia));
       if (ile.o.analyse.poseCle || ile.neuve) api.current?.humeur('contente');
     }, 420);
@@ -1095,6 +1107,10 @@ function Planete({ offres, depuisVisite }: Props) {
   /** Revoir les annonces d'une ancienne réponse, telles qu'elles avaient été proposées. */
   const revoir = (b: Bulle) => {
     arreterParole();
+    window.clearTimeout(minuteur.current);
+    enCours.current?.abort();
+    enCours.current = null;
+    setPense(false);
     const parId = new Map(tousRef.current.map(i => [i.o.id, i.o]));
     const choix = (b.annonces ?? []).filter(a => parId.has(a.id));
     if (!choix.length) return;
@@ -1104,6 +1120,7 @@ function Planete({ offres, depuisVisite }: Props) {
     setRaisons(avecRaison.length ? new Map(avecRaison.map(a => [a.id, a.raison!])) : null);
     setParAvance(Boolean(b.avance));
     setParole(b.texte);
+    dire(b.texte, b.exact === false ? 'rassurante' : 'joyeuse', true);
     setFilOuvert(false);
     api.current?.humeur('contente');
   };
@@ -1235,6 +1252,7 @@ function Planete({ offres, depuisVisite }: Props) {
             {pense ? <span className="kami-points" role="img" aria-label="La planète réfléchit"><i /><i /><i /></span> : parole}
             {parAvance && !pense ? <span className="kami-source" title="Réponse de Claude (Anthropic), à partir des annonces affichées">Raisonnement avancé</span> : null}
           </p>
+          <div className="kami-dit-actions">
           {!pense && (
             <button
               type="button"
@@ -1249,6 +1267,7 @@ function Planete({ offres, depuisVisite }: Props) {
           {aConfier && !pense ? (
             <button type="button" className="kami-dit-tout est-confier" onClick={() => { window.dispatchEvent(new CustomEvent('kami:demande', { detail: aConfier })); setAConfier(null); }}>Le faire avec Kami</button>
           ) : recherche && !pense ? <button type="button" className="kami-dit-tout" onClick={toutVoir}>Tout voir</button> : null}
+          </div>
         </div>
         <div className="kami-reglages-voix">
           <p className="kami-statut-voix" role="status">{voixKami.statut}</p>

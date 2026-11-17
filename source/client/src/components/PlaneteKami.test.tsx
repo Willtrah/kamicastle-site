@@ -73,6 +73,8 @@ it('garde les résultats, liens, historique et tout voir ; lit exactement la ré
   fireEvent.click(v.getByRole('button', { name: 'Fermer l’historique' }));
   fireEvent.click(v.getByRole('button', { name: /^Tout voir$/ }));
   expect(v.container.querySelector('.kami-dit p')?.textContent).toContain('(12)');
+  fireEvent.click(v.getByRole('button', { name: 'Écouter la réponse de Kami' }));
+  expect(voix.lire).toHaveBeenLastCalledWith('Voici toutes les offres (12).', expect.objectContaining({ emotion: 'douce' }));
 });
 
 it('un merci après zéro résultat reste affectueux et reçoit une nouvelle émotion', async () => {
@@ -114,4 +116,67 @@ it('arrête la session possédée au démontage et conserve le choix de lecture'
   expect(voix.stop).toHaveBeenCalled();
   const suivant = await monter();
   expect((suivant.getByLabelText('Lire les réponses à voix haute') as HTMLInputElement).checked).toBe(true);
+});
+
+it('reste rassurante pour les pistes approchantes du raisonnement avancé', async () => {
+  avance.disponible = true;
+  avance.demander.mockResolvedValue({ sujet: 'annonces', reponse: 'Une piste proche, mais le CDI manque.', annonces: [{ id: 'exemple-6', raison: 'Contrat différent' }], exact: false, retenu: '' });
+  const v = await monter();
+  fireEvent.click(v.getByLabelText('Lire les réponses à voix haute'));
+  await envoyer(v, 'layout à Paris en CDI');
+  expect(voix.lire).toHaveBeenLastCalledWith(expect.stringContaining('CDI manque'), expect.objectContaining({ emotion: 'rassurante' }));
+  expect(v.container.querySelector('.kami-carte')?.textContent).toContain('Plus proche');
+});
+
+it.each(['fermeture', 'historique', 'nouvelle discussion'])('ignore une réponse avancée tardive après %s', async action => {
+  avance.disponible = true;
+  let repondre!: (reponse: unknown) => void;
+  avance.demander.mockReturnValue(new Promise(resolve => { repondre = resolve; }));
+  sessionStorage.setItem('kami-planete-fil-v1', JSON.stringify([
+    { id: 'avant', de: 'kami', texte: 'Voici une piste précédente.', heure: '10:00', exact: false, annonces: [{ id: 'exemple-6' }] },
+  ]));
+  const v = await monter();
+  fireEvent.click(v.getByLabelText('Lire les réponses à voix haute'));
+  await envoyer(v, 'Cherche un nouveau poste');
+  const signal = avance.demander.mock.lastCall?.[1] as AbortSignal;
+  if (action === 'fermeture') v.unmount();
+  else if (action === 'nouvelle discussion') fireEvent.click(v.getByRole('button', { name: /^Nouvelle discussion$/ }));
+  else {
+    fireEvent.click(v.getByRole('button', { name: /Historique/ }));
+    fireEvent.click(v.getByRole('button', { name: /Revoir l’annonce/ }));
+    expect(voix.lire).toHaveBeenLastCalledWith('Voici une piste précédente.', expect.objectContaining({ emotion: 'rassurante' }));
+  }
+  expect(signal.aborted).toBe(true);
+  const lectures = voix.lire.mock.calls.length;
+  const visible = v.container.querySelector('.kami-dit p')?.textContent;
+  await act(async () => {
+    repondre({ sujet: 'annonces', reponse: 'Une réponse périmée.', annonces: [], exact: false, retenu: '' });
+    await Promise.resolve();
+  });
+  await act(async () => { vi.advanceTimersByTime(2000); });
+  expect(voix.lire).toHaveBeenCalledTimes(lectures);
+  expect(v.container.querySelector('.kami-dit p')?.textContent).toBe(visible);
+  if (action === 'historique') expect(v.container.querySelector('.kami-carte-corps')?.getAttribute('href')).toBe('#offre/exemple-6');
+});
+
+it('ne renvoie pas la dictée finale lors de la fermeture', async () => {
+  let micro!: MicroFactice;
+  class MicroFactice {
+    onresult: ((e: unknown) => void) | null = null;
+    onend: (() => void) | null = null;
+    onerror: ((e: unknown) => void) | null = null;
+    constructor() { micro = this; }
+    start() {}
+    stop() { this.onend?.(); }
+    abort = vi.fn(() => this.onend?.());
+  }
+  vi.stubGlobal('SpeechRecognition', MicroFactice);
+  const v = await monter();
+  fireEvent.click(v.getByLabelText('Lire les réponses à voix haute'));
+  fireEvent.click(v.getByRole('button', { name: /Parler à la planète/ }));
+  act(() => micro.onresult?.({ results: [{ 0: { transcript: 'merci' }, length: 1, isFinal: true }] }));
+  v.unmount();
+  await act(async () => { vi.advanceTimersByTime(2000); });
+  expect(micro.abort).toHaveBeenCalledOnce();
+  expect(voix.lire).not.toHaveBeenCalled();
 });

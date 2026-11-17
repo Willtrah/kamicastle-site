@@ -2,6 +2,8 @@
 
 ## Reprise active — 17 novembre 2026
 
+La [PR #99](https://github.com/Willtrah/kamicastle-site/pull/99) conserve le premier prototype (`bf338a3`). La phase 2 commence par l'annulation des réponses périmées, les émotions des pistes approchantes et la lisibilité mobile. Vérifier la tête distante avant toute reprise : cet environnement local peut revenir à un ancien état. Ne jamais remplacer les fichiers distants à partir d'une copie locale sans comparaison.
+
 Planète Kami phase 1 : branche `feat/planete-kami-voix-vivante-phase1`, PR pour revue uniquement. Lire [l'audit, le prototype et la recette](PLANETE_KAMI_PHASE1.md) avant de reprendre. Les modifications locales récupérées sont sauvegardées par petits commits ; vérifier la tête distante, les contrôles et les limites d'écoute avant toute suite. Aucune fusion ni publication automatique. La bible de Dark Kami reste sur la PR #97, hors implémentation.
 
 
@@ -58,3 +60,4 @@ Ouvre C:\Users\jawad\Documents\joanna-albert-site comme workspace. Vérifie que 
 ```
 
 Les étapes ultérieures sont décrites dans `PLAN_DE_MISSION.md` : 03 Codex collecte, 04 Antigravity recette avec données, 05 Codex audit. Le domaine `joanna-albert.com` nécessite une vérification de propriété avant tout déploiement ; aucun achat ni publication n’est inclus dans ces prompts.
+
