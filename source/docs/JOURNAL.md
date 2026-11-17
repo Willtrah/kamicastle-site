@@ -1,5 +1,12 @@
 # JOURNAL DE PASSATION
 
+## 17 novembre 2026 — GPT-6 — KAMI STYLE VAULT, bibliothèque de ressources (branche de documentation)
+- Demande du propriétaire : créer une page GitHub consacrée aux styles et ressources de design récupérés dans la conversation.
+- `docs/BIBLIOTHEQUE_STYLES.md` : création d'un catalogue des cinq sites d'inspiration et cinq projets animation/vidéo/3D ; pistes pour Nuit, Glace, Sakura, Nexus, château de papier et Planète Kami ; statuts d'adoption et garde-fous de licence, sécurité, accessibilité et fluidité mobile.
+- Le lien Blender MCP de la liste publique a été précisé : `ahujasid/mcp-for-blender`. Les huit autres dépôts annoncés par le post restent inconnus, pas inventés.
+- Aucun paquet, skill ou MCP installé ; aucun fichier applicatif ou secret modifié. Mise à jour documentaire isolée dans la branche `docs/style-lab-2026-11-17` pour relecture par pull request, sans publication du site.
+- Tests : non exécutés depuis ce connecteur GitHub (documentation uniquement). Vérification de la CI et de la revue laissée à la pull request.
+
 ## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
 - Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
 - `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.
