@@ -1,6 +1,10 @@
 # Passation — site de veille emploi Joanna Albert
 
-## Reprise active — 18 novembre 2026
+## Reprise Genesis — 18 novembre 2026
+
+Le carnet est maintenant intégré à Planète Kami. Ouvrir « Mon carnet », sélectionner un carnet et essayer « Retiens que je cherche à Paris », puis une recherche avec mes préférences et « Oublie ma ville ». Le choix de carnet est propre à l’onglet. La valeur persiste dans le navigateur jusqu’à sa suppression ou son expiration. Les tours liés au carnet sont traités localement.
+
+## État historique — 18 novembre 2026
 
 Dernier lot : dépôt `shared/kami-soul/memoire.ts`, adaptateur `client/src/utils/memoire-kami.ts`, 28 tests spécifiques ; suite complète **351/351 au délai normal**, TypeScript/build réussis. Module isolé, pas de collecte activée dans l'interface et pas de mémoire serveur. Lire le statut et le contrat exact dans `KAMI_SOUL_ENGINE.md`. Le lot expressions `aa90804` a sa CI verte. Le compagnon flottant peut recouvrir le panneau en recette : à traiter avant validation tactile finale.
 

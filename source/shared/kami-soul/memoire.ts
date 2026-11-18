@@ -13,11 +13,13 @@ export type FaitMemoireKami = z.infer<typeof faitSchema>;
 const messageSchema = z.object({ type: z.literal('message'), id, profil: id, auteur: z.enum(['utilisateur', 'kami']), texte: z.string().max(5000), observeLe: instant }).strict();
 const evenementSchema = z.object({ type: z.literal('fiche-ouverte'), id, profil: id, offreId: id, resultat: z.enum(['reussi', 'echoue']), observeLe: instant }).strict();
 const confirmationSchema = z.object({ type: z.literal('confirmation'), id, profil: id, sourceId: id, fait: faitSchema, confirmeLe: instant }).strict();
-const preuveSchema = z.union([messageSchema, evenementSchema, confirmationSchema]);
+const choixSchema = z.object({ type: z.literal('choix'), id, profil: id, fait: faitSchema, observeLe: instant }).strict();
+const preuveSchema = z.union([messageSchema, evenementSchema, confirmationSchema, choixSchema]);
 /** Fournies par le registre de la conversation ou de l'interface, jamais par la réponse du modèle. */
 export type PreuveMemoireKami = z.infer<typeof preuveSchema>;
 
 const sourceSchema = z.union([
+  z.object({ type: z.literal('choix'), id, observeLe: instant }).strict(),
   z.object({ type: z.literal('message'), id, extrait: z.string().min(1).max(160), observeLe: instant }).strict(),
   z.object({ type: z.literal('fiche-ouverte'), id, offreId: id, observeLe: instant }).strict(),
 ]);
@@ -28,7 +30,7 @@ const souvenirSchema = z.object({
 }).strict();
 export type SouvenirKami = z.infer<typeof souvenirSchema>;
 const documentSchema = z.object({
-  version: z.literal(1), personnage: z.literal('planete-kami'), profil: id,
+  version: z.literal(1), personnage: id, profil: id,
   revision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER - 1),
   oublieAvant: instant,
   souvenirs: z.array(souvenirSchema).max(100),
@@ -53,20 +55,22 @@ export interface StockageMemoireKami {
 }
 
 export function creerDepotMemoireKami(options: {
-  profil: string; stockage: StockageMemoireKami;
+  profil: string; personnage?: string; stockage: StockageMemoireKami;
   preuve: (id: string) => PreuveMemoireKami | undefined;
   maintenant?: () => number;
 }) {
-  const { profil, stockage } = options;
+  const { profil, stockage, personnage = 'planete-kami' } = options;
+  // La clé historique de la planète reste lisible. Le séparateur est interdit aux identifiants.
+  const espace = personnage === 'planete-kami' ? profil : personnage + ':' + profil;
   const maintenant = options.maintenant ?? Date.now;
   function decoder(texte: string | null, date: number): DocumentMemoireKami {
     if (!id.safeParse(profil).success || !instant.safeParse(date).success) return refuser('donnees-invalides');
-    if (texte === null) return { version: 1, personnage: 'planete-kami', profil, revision: 0, oublieAvant: 0, souvenirs: [] };
+    if (texte === null) return { version: 1, personnage, profil, revision: 0, oublieAvant: 0, souvenirs: [] };
     if (texte.length > MAX_CARACTERES) return refuser('donnees-invalides');
     let brut: unknown;
     try { brut = JSON.parse(texte); } catch { return refuser('donnees-invalides'); }
     const lu = documentSchema.safeParse(brut);
-    if (!lu.success || lu.data.profil !== profil || lu.data.oublieAvant > date) return refuser('donnees-invalides');
+    if (!lu.success || lu.data.profil !== profil || lu.data.personnage !== personnage || lu.data.oublieAvant > date) return refuser('donnees-invalides');
     const d = lu.data;
     const ids = new Set<string>(), cles = new Set<string>();
     for (const s of d.souvenirs) {
@@ -76,7 +80,7 @@ export function creerDepotMemoireKami(options: {
         || s.expireLe - s.creeLe > CONSERVATION_KAMI[s.fait.categorie]
         || (s.fait.categorie === 'relation'
           ? s.source.type !== 'fiche-ouverte' || s.source.offreId !== s.fait.valeur
-          : s.source.type !== 'message')) return refuser('donnees-invalides');
+          : s.source.type === 'fiche-ouverte')) return refuser('donnees-invalides');
       ids.add(s.id); cles.add(cle);
     }
     return d;
@@ -84,8 +88,8 @@ export function creerDepotMemoireKami(options: {
   async function operation<T>(agir: (d: DocumentMemoireKami, date: number) => T): Promise<ResultatMemoireKami<T>> {
     try {
       // Valider le profil avant de laisser l'adaptateur construire une clé de stockage.
-      if (!id.safeParse(profil).success) return refuser('donnees-invalides');
-      const valeur = await stockage.transaction(profil, texte => {
+      if (!id.safeParse(profil).success || !id.safeParse(personnage).success) return refuser('donnees-invalides');
+      const valeur = await stockage.transaction(espace, texte => {
         const date = maintenant();
         const d = decoder(texte, date);
         const valeur = agir(d, date);
@@ -121,6 +125,9 @@ export function creerDepotMemoireKami(options: {
       if (demande.fait.categorie === 'relation') {
         if (preuve.type !== 'fiche-ouverte' || preuve.resultat !== 'reussi' || preuve.offreId !== demande.fait.valeur) return refuser('source-invalide');
         source = { type: preuve.type, id: preuve.id, offreId: preuve.offreId, observeLe: preuve.observeLe };
+      } else if (preuve.type === 'choix') {
+        if (JSON.stringify(preuve.fait) !== JSON.stringify(demande.fait)) return refuser('source-invalide');
+        source = { type: 'choix', id: preuve.id, observeLe: preuve.observeLe };
       } else {
         if (preuve.type !== 'message' || preuve.auteur !== 'utilisateur' || !demande.extrait?.trim() || !preuve.texte.includes(demande.extrait)) return refuser('source-invalide');
         source = { type: preuve.type, id: preuve.id, extrait: demande.extrait, observeLe: preuve.observeLe };

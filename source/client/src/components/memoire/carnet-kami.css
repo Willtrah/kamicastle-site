@@ -1,0 +1,20 @@
+.carnet-kami {
+  box-sizing: border-box; width: min(32rem, calc(100% - 24px)); max-height: min(85dvh, 46rem);
+  overflow: auto; overscroll-behavior: contain; margin: auto; padding: clamp(16px, 4vw, 26px);
+  background: #251c3e; color: #fff6fc; border: 1px solid #d39abb; border-radius: 18px;
+  font: 1rem/1.45 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+}
+.carnet-kami::backdrop { background: rgb(15 9 31 / .78); }
+.carnet-kami header, .carnet-kami footer, .carnet-kami li div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.carnet-kami header { justify-content: space-between; }
+.carnet-kami h2, .carnet-kami h3 { margin: .4em 0; line-height: 1.2; }
+.carnet-kami h2 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+.carnet-kami p { margin: .6em 0; } .carnet-kami p:empty { margin: 0; }
+.carnet-kami label, .carnet-kami small { display: block; margin: 8px 0; overflow-wrap: anywhere; }
+.carnet-kami select, .carnet-kami button { min-height: 44px; max-width: 100%; font: inherit; border-radius: 8px; padding: 5px 10px; }
+.carnet-kami select { display: block; width: 100%; color: #291c3e; background: #fff; }
+.carnet-kami button { color: #fff; background: #473252; border: 1px solid #bc9ab6; cursor: pointer; }
+.carnet-kami button:focus-visible, .carnet-kami select:focus-visible { outline: 3px solid #ffd8ef; outline-offset: 2px; }
+.carnet-kami ul { list-style: none; padding: 0; }
+.carnet-kami li, .carnet-confirmation { padding: 12px; margin: 10px 0; background: #352840; border-radius: 10px; }
+.carnet-kami footer { margin-top: 16px; }

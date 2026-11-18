@@ -209,3 +209,57 @@ it('essaie le rythme sur la réponse visible et le conserve sans activer la lect
   expect((suivant.getByLabelText('Rythme de la voix') as HTMLSelectElement).value).toBe('pose');
   expect((suivant.getByLabelText('Lire les réponses à voix haute') as HTMLInputElement).checked).toBe(false);
 });
+
+it('confirme une préférence, la relit après réouverture, cherche localement et l’oublie sans la transmettre', async () => {
+  Object.defineProperty(navigator, 'locks', { configurable: true, value: { request: async (_cle: string, op: () => unknown) => op() } });
+  try {
+    avance.disponible = true;
+    let v = await monter();
+    fireEvent.click(v.getByRole('button', { name: 'Mon carnet' }));
+    await act(async () => fireEvent.change(v.getByLabelText('Carnet sur cet appareil'), { target: { value: 'carnet-1' } }));
+    fireEvent.click(v.getByLabelText('Fermer le carnet'));
+    await envoyer(v, 'Retiens que je cherche à Paris');
+    expect(v.getByRole('dialog').textContent).toContain('Ton message');
+    expect(JSON.parse(localStorage.getItem('kami-soul-memoire-v1:carnet-1')!).souvenirs).toHaveLength(0);
+    await act(async () => fireEvent.click(v.getByRole('button', { name: 'Confirmer l’enregistrement' })));
+    expect(v.getByRole('dialog').textContent).toContain('Préférence enregistrée');
+    v.unmount(); sessionStorage.clear(); // nouvel onglet, même stockage appareil
+    v = await monter();
+    fireEvent.click(v.getByRole('button', { name: 'Mon carnet' }));
+    await act(async () => fireEvent.change(v.getByLabelText('Carnet sur cet appareil'), { target: { value: 'carnet-2' } }));
+    expect(v.getByRole('dialog').textContent).toContain('Aucune préférence enregistrée');
+    await act(async () => fireEvent.change(v.getByLabelText('Carnet sur cet appareil'), { target: { value: 'carnet-1' } }));
+    expect(v.getByRole('dialog').textContent).toContain('Ville recherchée · Paris');
+    fireEvent.click(v.getByLabelText('Fermer le carnet'));
+    await envoyer(v, 'layout avec mes préférences');
+    const phrase = v.container.querySelector('.kami-dit p')!.textContent;
+    expect(phrase).toContain('Ville recherchée · Paris');
+    expect(v.container.querySelector('.kami-carte-corps')?.getAttribute('href')).toBe('#offre/exemple-6');
+    fireEvent.click(v.getByRole('button', {name: 'Écouter la réponse de Kami'}));
+    expect(voix.lire).toHaveBeenLastCalledWith(phrase, expect.any(Object));
+    await envoyer(v, 'Retiens que je cherche à Lyon');
+    expect(v.getByRole('dialog').textContent).toContain('Avant · Ville recherchée · Paris');
+    await act(async () => fireEvent.click(v.getByRole('button', {name:'Confirmer l’enregistrement'})));
+    const stocke = localStorage.getItem('kami-soul-memoire-v1:carnet-1')!;
+    expect(stocke).toContain('Lyon'); expect(stocke).not.toContain('Paris');
+    fireEvent.click(v.getByLabelText('Fermer le carnet'));
+    await envoyer(v, 'Oublie ma ville');
+    await act(async () => fireEvent.click(v.getByRole('button', {name:'Confirmer l’oubli'})));
+    fireEvent.click(v.getByLabelText('Fermer le carnet'));
+    await envoyer(v, 'Quelle est ma ville préférée ?');
+    expect(v.container.querySelector('.kami-dit p')!.textContent).toContain('aucune préférence enregistrée');
+    expect(localStorage.getItem('kami-soul-memoire-v1:carnet-1')).not.toMatch(/Paris|Lyon/);
+    expect(sessionStorage.getItem('kami-planete-fil-v1:carnet-1')).toBeNull();
+    expect(avance.demander).not.toHaveBeenCalled();
+  } finally { Reflect.deleteProperty(navigator, 'locks'); }
+});
+
+it('garde l’emploi utilisable lorsque le stockage du carnet est inaccessible', async () => {
+  const v = await monter();
+  fireEvent.click(v.getByRole('button', { name: 'Mon carnet' }));
+  await act(async () => fireEvent.change(v.getByLabelText('Carnet sur cet appareil'), {target: {value:'carnet-1'}}));
+  expect(v.getByRole('dialog').textContent).toMatch(/inaccessible/);
+  fireEvent.click(v.getByLabelText('Fermer le carnet'));
+  await envoyer(v, 'layout à Paris en CDI');
+  expect(v.container.querySelector('.kami-carte-corps')?.getAttribute('href')).toBe('#offre/exemple-6');
+});

@@ -1,5 +1,12 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Codex — Genesis, carnet volontaire dans le dialogue
+- Récupération du module local et sauvegarde sur la PR #99 dans `afcc474`. La bible de la PR #97 a été lue à sa révision `caf1e0b`.
+- Carnets locaux sélectionnés explicitement, provenance du message ou du formulaire, confirmation, correction de contradiction, lecture, export JSON, suppression. Les recherches avec préférences restent locales. Changer de profil démonte la conversation et sépare son historique.
+- L’API de la planète ne lit et n’alimente plus les notes privées de la chambre. La chambre et ses notes existantes sont conservées.
+- Validation de ce lot : TypeScript, 354/354 tests au délai normal, build et diff réussis. CI du point de récupération `afcc474` réussie.
+- Parcours automatisé avec stockage DOM et verrous simulés : Paris conservée, nouvelle instance et autre profil, recherche et voix, remplacement par Lyon, oubli, absence de rappel et absence d’appel avancé. Cas stockage indisponible et isolation de deux personnages.
+
 ## 18 novembre 2026 — Codex — fondations de mémoire sourcée, isolées du produit
 - Lot expressions poussé dans `aa90804`, CI réussie (44210137519). Ajout d'un dépôt mémoire versionné avec faits autorisés, sources attribuées au bon profil, confirmation explicite liée au fait, expiration, consultation, export, correction et oubli. Registre de preuves injecté ; aucune réponse générée ne sert de preuve utilisateur.
 - Adaptateur appareil à clé dédiée et verrou par profil, révisions contre les écrasements concurrents, erreurs explicites et refus des documents corrompus sans remise à zéro. Adaptateur session nommé comme tel. Aucun branchement aux conversations réelles, au serveur ou aux données de Joanna ; aucun service ni dépendance ajouté.

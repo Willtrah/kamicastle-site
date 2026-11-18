@@ -178,3 +178,13 @@ it('borne le dépôt sans évincer silencieusement les souvenirs déjà confirm�
   expect(d.souvenirs).toHaveLength(100);
   expect(d.souvenirs[0]?.id).toBe('accord-0');
 });
+
+it('sépare deux personnages sur le même profil et le même adaptateur', async () => {
+  const stockage = creerStockageSessionKami(), premier = recette(stockage);
+  valeur(await premier.depot().confirmer(demande, 0));
+  const autre = creerDepotMemoireKami({ personnage: 'personnage-de-test', profil: 'profil-a', stockage, preuve: () => undefined, maintenant: () => 1000 });
+  expect(valeur(await autre.lire()).souvenirs).toEqual([]);
+  expect(valeur(await autre.lire()).personnage).toBe('personnage-de-test');
+  valeur(await autre.toutOublier(0));
+  expect(valeur(await premier.depot().lire()).souvenirs).toHaveLength(1);
+});

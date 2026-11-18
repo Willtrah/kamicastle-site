@@ -2,7 +2,7 @@
 
 17 novembre 2026 · branche `feat/planete-kami-voix-vivante-phase1` · PR #99.
 
-**Statut au 18 novembre : première intégration légère, pas un moteur déployé.** Le module `shared/kami-soul/personnalite.ts` fournit l'identité permanente et les émotions contextuelles au dialogue et au visage ; la prosodie consomme la même émotion. Le dépôt mémoire isolé est implémenté et testé, sans collecte activée dans l'interface, aucun fournisseur ajouté, aucune migration des conversations effectuée. Dark Kami reste hors de cette branche.
+**Statut au 18 novembre : première intégration légère, pas un moteur déployé.** Le module `shared/kami-soul/personnalite.ts` fournit l'identité permanente et les émotions contextuelles au dialogue et au visage ; la prosodie consomme la même émotion. Le carnet volontaire est accessible depuis le dialogue. Le dépôt local relie une préférence confirmée à sa provenance, aucun fournisseur ajouté, aucune migration des conversations effectuée. Dark Kami reste hors de cette branche.
 
 ## Ce que les archives nous apprennent
 
@@ -33,7 +33,7 @@ flowchart TD
 | Module | Responsabilité | Socle actuel / évolution ciblée |
 | --- | --- | --- |
 | Identité | Valeurs, style, limites relationnelles, exemples de réponses | `kami-soul/personnalite.ts`, consommé par le dialogue et le visage. Consignes PHP `PERSONNAGE_PLANETE` conservées ; pas encore de génération commune des prompts |
-| Mémoire | Préférences confirmées, provenance, révision, oubli | `kami-soul/memoire.ts` : dépôt versionné isolé et testé ; `utils/memoire-kami.ts` : adaptateur appareil avec verrou. Pas encore appelé par le produit |
+| Mémoire | Préférences confirmées, provenance, révision, oubli | `kami-soul/memoire.ts` : dépôt versionné isolé et testé ; `utils/memoire-kami.ts` : adaptateur appareil avec verrou. Intégré dans le panneau « Mon carnet » et les demandes locales du dialogue |
 | Dialogue | Produire une réponse textuelle, son émotion et ses références d'offres | Moteur local et raisonnement avancé existants ; aucun remplacement général prévu |
 | Voix | Lire le texte, sélectionner une voix autorisée, signaler son état | `parole-kami.ts`, `voix-kami.ts`, `useParoleKami.ts` ; le moteur local est interchangeable |
 | Expressions | Traduire l'émotion et les événements réels en regard, sourcils et bouche | Boucle Canvas existante, mouvement réduit prioritaire, aucun moteur d'animation ajouté |
@@ -53,20 +53,24 @@ Les capacités renvoient `{ actionId, etat: 'reussi' | 'echoue' | 'annule', preu
 
 Intégration actuelle : les compliments et découragements explicites sont reconnus sans effacer une recherche en cours. « Adorable » reste un thème de recherche lorsqu'il qualifie un univers, pas Kami. Une nouvelle offre produit une légère surprise uniquement à partir du marqueur de nouveauté existant. En mode écrit, le visage présente la nuance pendant 3,2 secondes sans mouvement de bouche ; pendant la voix, les événements la maintiennent. Timidité et compassion ne deviennent pas arbitrairement joyeuses sur une phrase interrogative.
 
-## Mémoire : socle implémenté, intégration utilisateur différée
+## Mémoire dans Planète Kami
 
-Le dépôt `shared/kami-soul/memoire.ts` et l'adaptateur `client/src/utils/memoire-kami.ts` sont du code exécutable et testé. Ils ne sont **pas encore appelés par Planète Kami**. Aucun historique existant n'est migré, aucun prénom ou événement tiré des archives n'est préchargé, aucun souvenir n'est envoyé au fournisseur de raisonnement. Le backend actuel ne fournit pas de dépôt de souvenirs avec profils, révisions et cycle d'oubli dédié ; cette première étape reste donc isolée.
+« Mon carnet » permet de choisir un des trois carnets sur cet appareil, saisir une préférence, relire la valeur et confirmer. Un nouveau choix du même type présente l'ancienne valeur avant remplacement. Chaque ligne indique son origine et son expiration. On peut exporter le JSON, oublier un élément ou vider le carnet. Une nouvelle fenêtre peut rouvrir le même carnet. Le fil de l'onglet et les réponses en cours changent avec le carnet sélectionné.
+
+Par exemple, « Retiens que je cherche à Paris » propose une confirmation. « Quelle est ma ville préférée ? » relit la donnée conservée. « Storyboard avec mes préférences » applique la ville si la demande ne la précise pas déjà. « Oublie ma ville » présente la suppression. Après confirmation, une nouvelle demande de rappel relit un carnet vide pour cette clé. Ces tours et les résultats provenant du carnet restent hors du fil envoyé au raisonnement avancé. L'API de la planète ne consulte plus les notes privées de la chambre. La chambre conserve ses propres notes et actions.
+
+Le dépôt utilise une clé distincte par profil et par personnage. Les carnets numérotés sont un cloisonnement fonctionnel dans un navigateur partagé. Ce ne sont pas des comptes authentifiés. La portée affichée est cet appareil. Les archives et le CV ne sont pas des sources de souvenirs.
 
 | Couche | État actuel | Durée / origine |
 | --- | --- | --- |
 | Identité permanente | `IDENTITE_PLANETE`, version 1, valeurs du personnage | Configuration Git ; aucune identité personnelle de l'utilisateur |
 | Conversation active | Fil existant en sessionStorage, limité à 80 bulles ; contexte avancé limité aux derniers échanges | Session du navigateur ; pas une mémoire définitive et pas un consentement de conservation |
-| Préférences explicites | Réglages vocaux déjà conservés séparément ; dépôt isolé : style de dialogue concis/détaillé | Dépôt : 180 jours, message utilisateur et confirmation visible liée au fait |
-| Événements relationnels | Dépôt isolé : fiche consultée, identifiant de l'offre et événement d'ouverture réussi | 30 jours, preuve de l'interface et confirmation ; jamais « candidature envoyée » déduite d'un clic |
-| Informations professionnelles | Dépôt isolé : ville ou contrat recherché | 90 jours, préférence déclarée et confirmée ; pas une nouvelle compétence ni une donnée du CV |
+| Préférences explicites | Réglages vocaux déjà conservés séparément ; carnet local : style de dialogue concis/détaillé | Dépôt : 180 jours, message utilisateur et confirmation visible liée au fait |
+| Événements relationnels | Carnet local : fiche consultée, identifiant de l'offre et événement d'ouverture réussi | 30 jours, preuve de l'interface et confirmation ; jamais « candidature envoyée » déduite d'un clic |
+| Informations professionnelles | Carnet local : ville ou contrat recherché | 90 jours, préférence déclarée et confirmée ; pas une nouvelle compétence ni une donnée du CV |
 | Univers commun | Contrat `SouvenirUniversKami`, catalogue `UNIVERS_KAMI` vide | Futur contenu éditorial attribué à un chemin et une révision Git ; séparé des souvenirs personnels |
 
-Le dépôt est borné à 100 souvenirs et 128 000 caractères sérialisés par profil opaque. Les catégories et champs sont une liste fermée. Pas de CV, pièce d'identité, santé, adresse privée, contact ou transcription complète accepté comme champ libre. Un extrait de provenance est limité à 160 caractères ; l'interface future devra faire relire cet extrait avec la valeur à conserver. Une catégorie fermée ne remplace pas cette revue de minimisation.
+Le dépôt est borné à 100 souvenirs et 128 000 caractères sérialisés par profil opaque. Les catégories et champs sont une liste fermée. Pas de CV, pièce d'identité, santé, adresse privée, contact ou transcription complète accepté comme champ libre. Un extrait de provenance est limité à 160 caractères ; l'interface fait relire cet extrait avec la valeur à conserver. Une catégorie fermée ne remplace pas cette revue de minimisation.
 
 ### Contrat réellement disponible
 
@@ -79,7 +83,7 @@ Le dépôt est borné à 100 souvenirs et 128 000 caractères sérialisés par p
 
 Chaque appel retourne `{ ok: true, valeur, portee }` ou `{ ok: false, erreur }`. Un quota dépassé, une interdiction de stockage, un verrou absent ou une erreur de lecture ne deviennent jamais un succès temporaire présenté comme une sauvegarde.
 
-Le port `preuve(id)` consulte un registre fourni par l'application : message de l'utilisateur, événement d'ouverture réussi, ou confirmation explicite du fait exact et de sa source. La réponse du modèle ne doit jamais pouvoir créer ces preuves. Le dépôt vérifie les identifiants, le profil, l'extrait exact, l'ordre chronologique, la concordance entre confirmation et fait et la fraîcheur de la confirmation (cinq minutes). Un message de Kami ne peut pas servir de source utilisateur. Cette provenance atteste le contexte enregistré dans l'application, pas la vérité externe d'une déclaration ni une signature inviolable contre la modification manuelle du stockage.
+Le port `preuve(id)` consulte le registre temporaire du carnet : message de l'utilisateur, événement d'ouverture réussi, choix effectué dans le formulaire, ou confirmation explicite du fait exact et de sa source. La réponse du modèle ne doit jamais pouvoir créer ces preuves. Le dépôt vérifie les identifiants, le profil, l'extrait exact, l'ordre chronologique, la concordance entre confirmation et fait et la fraîcheur de la confirmation (cinq minutes). Un message de Kami ne peut pas servir de source utilisateur. Cette provenance atteste le contexte enregistré dans l'application, pas la vérité externe d'une déclaration ni une signature inviolable contre la modification manuelle du stockage.
 
 ### Persistance et oubli
 
@@ -100,8 +104,8 @@ Un document inconnu, corrompu ou appartenant à un autre profil est refusé **sa
 Suite progressive :
 
 1. Terminer l'écoute sur des appareils possédant une voix française locale, et la recette lecteur d'écran/mouvement réduit.
-2. Ajouter une interface « Ce que tu me demandes de retenir » : aperçu du fait et de l'extrait, choix volontaire, consulter/corriger/exporter/oublier. Créer le registre de preuves depuis les vrais événements de cette interface. Afficher la portée et les échecs, sans promesse de mémoire définitive.
-3. Brancher uniquement les souvenirs confirmés pertinents au dialogue, avec leurs références. Ne pas persister automatiquement les recherches, consultations ou sentiments. Relire les annonces dans la source emploi actuelle.
+2. Étendre les catégories uniquement pour des usages confirmés. Le parcours actuel gère ville, contrat et détail de réponse. Le contrat de fiche consultée reste disponible sans enregistrement automatique.
+3. Valider l'expérience sur des appareils physiques et avec lecteur d'écran.
 4. Évaluer une synchronisation privée authentifiée côté serveur dans un lot distinct : profils, conflits, conservation, suppression, accès. Aucune nouvelle dépense n'est impliquée par ce socle.
 
 ## Capacités et validations

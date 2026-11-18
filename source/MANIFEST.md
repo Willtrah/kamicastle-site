@@ -419,3 +419,5 @@ Lot du 18 novembre : `shared/parole-kami.ts` et tests (segmentation et rythmes),
 Reprise phase 2 : `PlaneteKami.tsx` invalide les réponses tardives et les callbacks du micro ; les tests d'intégration couvrent fermeture, historique, nouvelle discussion et émotion des pistes approchantes. Le CSS sépare les actions de la réponse et préserve la place du visage et de la saisie sur petit écran.
 
 
+
+Genesis — `shared/kami-soul/dialogue-carnet.ts`, `client/src/components/memoire/{CarnetKami.tsx,useCarnetKami.ts,carnet-kami.css}`, PlaneteKami et tests : carnet volontaire, utilisable en dialogue. Dépôt mémoire et test étendus au choix de formulaire et à la séparation des personnages. `client/public/planete/api.php` sépare le dialogue de la mémoire privée de la chambre.

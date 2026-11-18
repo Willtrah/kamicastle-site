@@ -6,6 +6,9 @@ import { isStudioSoundEnabled, playPlaneteBulleSound } from '../utils/sound';
 import { arreterVoixKami } from '../utils/voix-kami';
 import { normaliserRythmeKami, ouvertureBoucheKami, visageParoleKami, type EmotionKami } from '../../../shared/parole-kami';
 import { emotionContexteKami, estEmotionKami } from '../../../shared/kami-soul/personnalite';
+import { appliquerCarnet, intentionCarnet, libelleFait } from '../../../shared/kami-soul/dialogue-carnet';
+import { CarnetKami, type OubliCarnet } from './memoire/CarnetKami';
+import { choisirProfilOnglet, lireProfilOnglet, useCarnetKami, type ProfilCarnet } from './memoire/useCarnetKami';
 import { useParoleKami } from './voix/useParoleKami';
 import { commentairesEnSession, commenterAvance, compacter, demanderAvance, modeAvanceDisponible, resumeProfil, type Echange } from './planete-avancee';
 import { comprendreChambre } from '../../../shared/assistant-chambre';
@@ -400,15 +403,15 @@ interface Bulle {
 }
 const FIL = 'kami-planete-fil-v1';
 const MAX_BULLES = 80;
-function lireFil(): Bulle[] {
+function lireFil(cle: string): Bulle[] {
   try {
-    const j: unknown = JSON.parse(sessionStorage.getItem(FIL) ?? '[]');
+    const j: unknown = JSON.parse(sessionStorage.getItem(cle) ?? '[]');
     if (!Array.isArray(j)) return [];
     return j.filter((b): b is Bulle => Boolean(b) && typeof b === 'object' && typeof b.texte === 'string' && (b.de === 'toi' || b.de === 'kami')).slice(-MAX_BULLES);
   } catch { return []; }
 }
-function ecrireFil(f: Bulle[]) {
-  try { if (f.length) sessionStorage.setItem(FIL, JSON.stringify(f.slice(-MAX_BULLES))); else sessionStorage.removeItem(FIL); } catch { /* stockage indisponible : le fil reste en mémoire */ }
+function ecrireFil(cle: string, f: Bulle[]) {
+  try { if (f.length) sessionStorage.setItem(cle, JSON.stringify(f.slice(-MAX_BULLES))); else sessionStorage.removeItem(cle); } catch { /* stockage indisponible : le fil reste en mémoire */ }
 }
 /** Les derniers échanges (question, réponse, annonces) : le contexte du raisonnement avancé. */
 function echangesDepuis(fil: Bulle[]): Echange[] {
@@ -442,7 +445,16 @@ interface Goutte { x: number; y: number; v: number; l: number; c: string }
 interface Filante { t0: number; x: number; y: number; dx: number; dy: number; d: number }
 interface Cible { k: number; x: number; y: number; x0: number; x1: number; y0: number; y1: number; prof: number }
 
-function Planete({ offres, depuisVisite }: Props) {
+interface PropsCarnet {
+  profilCarnet: ProfilCarnet | null; choisirCarnet: (p: ProfilCarnet | null) => void;
+  carnetOuvert: boolean; ouvrirCarnet: (ouvert: boolean) => void;
+}
+function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuvert, ouvrirCarnet }: Props & PropsCarnet) {
+  const carnet = useCarnetKami(profilCarnet);
+  const [oubli, demanderOubli] = useState<OubliCarnet | null>(null);
+  const boutonCarnet = useRef<HTMLButtonElement>(null);
+  const revisionAffichee = useRef<number | null>(null);
+  const cleFil = profilCarnet ? FIL + ':' + profilCarnet : FIL;
   const boite = useRef<HTMLDivElement | null>(null);
   const toile = useRef<HTMLCanvasElement | null>(null);
   const bas = useRef<HTMLDivElement | null>(null);
@@ -474,12 +486,12 @@ function Planete({ offres, depuisVisite }: Props) {
   /** Commentaires écrits par Claude (mode avancé), demandés une fois par session au premier tour de manège. */
   const commentairesIA = useRef(new Map<string, string>());
   const commentairesDemandes = useRef(false);
-  const [fil, setFil] = useState<Bulle[]>(lireFil);
+  const [fil, setFil] = useState<Bulle[]>(() => lireFil(cleFil));
   const [filOuvert, setFilOuvert] = useState(false);
   const histoire = useRef<Echange[]>(echangesDepuis(fil));
   const boutonFil = useRef<HTMLButtonElement | null>(null);
   const panneauFil = useRef<HTMLDivElement | null>(null);
-  useEffect(() => { ecrireFil(fil); }, [fil]);
+  useEffect(() => { ecrireFil(cleFil, fil); }, [cleFil, fil]);
   const ajouterBulle = (b: Omit<Bulle, 'id' | 'heure'>) =>
     setFil(f => [...f, { ...b, id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, heure: heureCourte() }].slice(-MAX_BULLES));
   const enCours = useRef<AbortController | null>(null);
@@ -952,6 +964,17 @@ function Planete({ offres, depuisVisite }: Props) {
     arreterParole();
   }, [arreterParole]);
 
+  useEffect(() => {
+    // Un oubli dans un autre onglet retire aussi le dernier rappel affiché et sa lecture.
+    if (revisionAffichee.current !== null && revisionAffichee.current !== carnet.doc?.revision) {
+      revisionAffichee.current = null; arreterParole(); setParole(ACCUEIL);
+      setRecherche(null); setRaisons(null); demandeRef.current = null;
+    }
+  }, [carnet.doc?.revision, arreterParole]);
+  const fermerCarnet = () => {
+    carnet.annuler(); demanderOubli(null); ouvrirCarnet(false); boutonCarnet.current?.focus();
+  };
+
   /**
    * On parle à la planète : elle réfléchit, comprend, cherche, répond, et amène les offres devant.
    * En mode avancé, la question part vers Claude ; si la réponse n'arrive pas (réseau, quota, erreur), le moteur local répond.
@@ -969,8 +992,56 @@ function Planete({ offres, depuisVisite }: Props) {
     enCours.current = null;
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const offresDispo = tousRef.current.map(i => i.o);
-    const d = comprendre(t, demandeRef.current, lexique);
+    revisionAffichee.current = null;
+    const demandeCarnet = intentionCarnet(t);
     setAConfier(null);
+    if (demandeCarnet) {
+      // Les tours du carnet restent sur l'appareil. Ils ne rejoignent ni le fil ni le contexte du serveur.
+      const controle = new AbortController();
+      enCours.current = controle;
+      const afficher = (message: string, emotion: EmotionKami = 'douce') => {
+        if (enCours.current !== controle) return;
+        enCours.current = null; setPense(false); setParAvance(false);
+        const phrase = typo(message); setParole(phrase); dire(phrase, emotion, true);
+        api.current?.humeur(emotion === 'rassurante' ? 'desolee' : 'contente');
+      };
+      void carnet.lire().then(doc => {
+        if (enCours.current !== controle) return;
+        if (!doc) {
+          afficher(profilCarnet ? 'Je ne peux pas lire le carnet sur cet appareil. On peut continuer la recherche ensemble.' : 'Choisis un carnet dans « Mon carnet », puis redis-moi ta préférence.', 'rassurante');
+          ouvrirCarnet(true); return;
+        }
+        revisionAffichee.current = doc.revision;
+        if (demandeCarnet.type === 'proposer') {
+          void carnet.proposer(demandeCarnet.fait, doc, demandeCarnet.extrait);
+          ouvrirCarnet(true); afficher('Tu peux vérifier la préférence avant de la garder.'); return;
+        }
+        if (demandeCarnet.type === 'preciser') {
+          ouvrirCarnet(true); afficher('Laquelle veux-tu garder ? Choisis une ville, un contrat ou le détail de mes réponses.'); return;
+        }
+        if (demandeCarnet.type === 'consulter' || demandeCarnet.type === 'oublier') {
+          const notes = doc.souvenirs.filter(s => !demandeCarnet.cle || s.fait.cle === demandeCarnet.cle);
+          if (!notes.length) { afficher('Je n’ai aucune préférence enregistrée pour cette demande dans ton carnet.'); return; }
+          if (demandeCarnet.type === 'oublier') {
+            demanderOubli({ id: demandeCarnet.cle ? notes[0]!.id : null, revision: doc.revision });
+            ouvrirCarnet(true); afficher('Tu peux vérifier ce que tu veux oublier.'); return;
+          }
+          afficher('Dans ton carnet : ' + notes.map(s => libelleFait(s.fait)).join(' ; ') + '.'); return;
+        }
+        if (demandeCarnet.type === 'chercher') {
+          if (!doc.souvenirs.length) { afficher('Ton carnet est vide. Dis-moi le métier, la ville ou le contrat que tu cherches.'); return; }
+          const rechercheCarnet = appliquerCarnet(comprendre(demandeCarnet.recherche, null, lexique), doc.souvenirs);
+          if (!rechercheCarnet.demande.criteres.length) { afficher('Quel métier ou quel lieu veux-tu chercher avec ce carnet ?', 'curieuse'); return; }
+          const r = chercher(offresDispo, rechercheCarnet.demande);
+          setRecherche(r); setRaisons(null); demandeRef.current = null;
+          const utilisees = rechercheCarnet.utilises.map(s => libelleFait(s.fait));
+          const source = utilisees.length ? 'Carnet · ' + utilisees.join(' ; ') + '. ' : '';
+          afficher(source + reponse(r, rechercheCarnet.detail), emotionRecherche(r));
+        }
+      });
+      return;
+    }
+    const d = comprendre(t, demandeRef.current, lexique);
     ajouterBulle({ de: 'toi', texte: t });
     const finir = (phrase: string, emotion: EmotionKami, humeur: Humeur, annonces: Array<{ id: string; raison?: string }>, extra: { avance: boolean; exact: boolean }) => {
       setPense(false);
@@ -1042,6 +1113,7 @@ function Planete({ offres, depuisVisite }: Props) {
     });
   };
   const toutVoir = () => {
+    revisionAffichee.current = null;
     arreterParole();
     window.clearTimeout(minuteur.current);
     enCours.current?.abort();
@@ -1091,6 +1163,7 @@ function Planete({ offres, depuisVisite }: Props) {
 
   /** Repartir de zéro : le fil, le contexte du raisonnement et la sélection d'annonces sont effacés. */
   const nouvelleDiscussion = () => {
+    revisionAffichee.current = null;
     window.clearTimeout(minuteur.current);
     enCours.current?.abort();
     enCours.current = null;
@@ -1111,6 +1184,7 @@ function Planete({ offres, depuisVisite }: Props) {
   };
   /** Revoir les annonces d'une ancienne réponse, telles qu'elles avaient été proposées. */
   const revoir = (b: Bulle) => {
+    revisionAffichee.current = null;
     arreterParole();
     window.clearTimeout(minuteur.current);
     enCours.current?.abort();
@@ -1269,6 +1343,8 @@ function Planete({ offres, depuisVisite }: Props) {
               <IconeVoix />{voixKami.etat === 'parle' || voixKami.etat === 'attente' || voixKami.etat === 'pause' ? 'Arrêter' : 'Écouter'}
             </button>
           )}
+          <button type="button" className="kami-dit-tout" ref={boutonCarnet} aria-haspopup="dialog"
+            onClick={() => { arreterParole(); ouvrirCarnet(true); }}>Mon carnet</button>
           {aConfier && !pense ? (
             <button type="button" className="kami-dit-tout est-confier" onClick={() => { window.dispatchEvent(new CustomEvent('kami:demande', { detail: aConfier })); setAConfier(null); }}>Le faire avec Kami</button>
           ) : recherche && !pense ? <button type="button" className="kami-dit-tout" onClick={toutVoir}>Tout voir</button> : null}
@@ -1342,6 +1418,9 @@ function Planete({ offres, depuisVisite }: Props) {
           </button>
         </form>
       </div>
+      {carnetOuvert && <CarnetKami profil={profilCarnet} choisir={choisirCarnet} carnet={carnet}
+        fermer={fermerCarnet} oubli={oubli} demanderOubli={demanderOubli}
+        utiliser={() => { fermerCarnet(); envoyer('Chercher avec mes préférences'); }} />}
       <ul className="sr-only">
         {affichees.map(i => <li key={i.o.id}><a href={`#offre/${i.o.id}`}>{i.nom} — {propre(i.o.titre)}</a></li>)}
       </ul>
@@ -1365,9 +1444,12 @@ class GardePlanete extends Component<{ total: number; children: ReactNode }, { e
 }
 
 export default function PlaneteKami(props: Props) {
+  const [profilCarnet, setProfilCarnet] = useState(lireProfilOnglet);
+  const [carnetOuvert, ouvrirCarnet] = useState(false);
+  const choisirCarnet = (v: ProfilCarnet | null) => { choisirProfilOnglet(v); setProfilCarnet(v); };
   return (
     <GardePlanete total={props.offres.filter(o => o.origine !== 'exemple').length}>
-      <Planete {...props} />
+      <Planete key={profilCarnet ?? 'sans-carnet'} {...props} profilCarnet={profilCarnet} choisirCarnet={choisirCarnet} carnetOuvert={carnetOuvert} ouvrirCarnet={ouvrirCarnet} />
     </GardePlanete>
   );
 }
