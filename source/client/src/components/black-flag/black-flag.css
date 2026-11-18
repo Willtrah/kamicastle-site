@@ -464,3 +464,15 @@
 .bf-fiches { display:grid; gap:5px; }.bf-fiches a { display:block; color:#4c365e; background:#f0e7ec; padding:10px; border-radius:7px; min-height:44px; text-decoration:underline; }
 .plane-kami .bf-atelier { width:100%; --encre:#372b45; color:var(--encre); text-align:left; cursor:default; }
 @media(max-width:580px) { .bf-comparer { grid-template-columns:1fr; } }
+
+.bf-outils-cv { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.bf-effacer { background:none; color:var(--encre); border:0; padding:8px 4px; text-decoration:underline; min-height:44px; }
+.bf-note-coach.bf-gros-plan { border-block:2px solid #59435e; background:#f5e5da; padding:8px; }
+.bf-gros-plan > span { flex-basis:clamp(75px,18vw,128px); height:46px; overflow:hidden; transform:skewX(-7deg); border-inline:2px solid #694e69; background:repeating-linear-gradient(162deg,#f8e7ce 0 8px,#c1a4b8 9px,#f8e7ce 10px 16px); }
+.bf-gros-plan .bf-planete { width:100%; height:100%; inset:0; transform:skewX(7deg); }
+@media (prefers-reduced-motion:no-preference) {
+  .bf-atelier[data-mouvement=true] .bf-gros-plan > span { animation:bf-cadre-regard 240ms ease-out both; }
+  @keyframes bf-cadre-regard { from { clip-path:inset(25% 18%); } to { clip-path:inset(0); } }
+}
+.bf-atelier[data-personnage=planete] .bf-scene { background:linear-gradient(165deg,#cde6e8,#f5e5eb 55%,#fdf2d8); }
+.bf-atelier[data-personnage=planete] .bf-reponse { background:#f7e8ef; border-radius:22px 22px 22px 6px; }

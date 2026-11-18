@@ -1,7 +1,7 @@
 import { useId, useRef, type PointerEvent } from 'react';
 import type { Personnage, Pose } from './personnages';
 
-export function Visage({ qui, pose, parle=false, mobile=true }: {qui: Personnage; pose: Pose; parle?: boolean; mobile?: boolean}) {
+export function Visage({ qui, pose, parle=false, mobile=true, cadrage='planete' }: {qui: Personnage; pose: Pose; parle?: boolean; mobile?: boolean; cadrage?: 'planete' | 'regard'}) {
   const id = 'k' + useId().replace(/[^a-z0-9]/gi, '');
   const pupilles = useRef<SVGGElement>(null);
   const rose = qui === 'planete';
@@ -13,7 +13,7 @@ export function Visage({ qui, pose, parle=false, mobile=true }: {qui: Personnage
     pupilles.current.setAttribute('transform', 'translate('+x+' '+y+')');
   }
   const grad = (nom: string) => 'url(#'+id+nom+')';
-  return <svg className="bf-planete" viewBox="0 0 300 245" aria-hidden="true" data-qui={qui} data-pose={pose} data-parle={parle}
+  return <svg className="bf-planete" viewBox={cadrage==='regard'?'99 94 101 36':'0 0 300 245'} aria-hidden="true" data-qui={qui} data-pose={pose} data-parle={parle}
     onPointerMove={regarder} onPointerLeave={()=>pupilles.current?.removeAttribute('transform')}>
     <defs>
       <radialGradient id={id+'corps'} cx="33%" cy="23%" r="82%"><stop stopColor="var(--astre-lumiere)"/><stop offset=".55" stopColor="var(--astre)"/><stop offset="1" stopColor="var(--astre-ombre)"/></radialGradient>

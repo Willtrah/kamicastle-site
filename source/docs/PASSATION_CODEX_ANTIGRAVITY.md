@@ -2,7 +2,7 @@
 
 ## Essayer Black Flag sur la PR empilée
 
-Depuis `source`, exécuter `node scripts/exporter-black-flag.mjs`, puis ouvrir `dist-recette/Kami_Black_Flag.html`. Dans le site en développement, accéder à Planète Kami depuis le Nexus et choisir Dark. La démo exportée ne contient ni annonces ni données de candidature. Dans le site, Dark utilise le catalogue chargé et renvoie aux fiches existantes. Le brouillon CV de Dark reste en mémoire de l’onglet pendant la présence de la scène. Le changer de personnage le masque. Seul le choix de planète peut être conservé sur l’appareil.
+Depuis `source`, exécuter `node scripts/exporter-black-flag.mjs`, puis ouvrir `dist-recette/Kami_Black_Flag.html`. Dans le site en développement, accéder à Planète Kami depuis le Nexus et choisir Dark. La démo exportée ne contient ni annonces ni données de candidature. Dans le site, Dark utilise le catalogue chargé et renvoie aux fiches existantes. Le brouillon de Dark disparaît dès que sa scène est quittée. La copie, l’acceptation et le refus sont des actions distinctes. Le parcours de recette et les commandes d’export sont décrits dans DARK_KAMI_PROTOTYPE.md. Seul le choix de planète peut être conservé sur l’appareil.
 
 ## Lancer le parcours Genesis
 

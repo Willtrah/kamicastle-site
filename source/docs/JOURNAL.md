@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Black Flag, un œil ouvert
+
+Quand Dark feint de dormir, il peut citer les critères de la recherche de cet échange. Il fronce les sourcils devant un doublon précis du CV. Le brouillon et la dernière recherche quittent la scène avec leur propriétaire. L’atelier autonome donne à Planète Kami ses îles fleuries et ses propres gestes. Dans le Nexus local, une demande de layout à Paris puis en Suisse a mené à la fiche « Layout Artist, 2D » de Kavaleer et à sa commande de candidature manuelle. Les détails de livraison figurent dans DARK_KAMI_PROTOTYPE.md.
+
 ## 18 novembre 2026 — Dark Kami, choix et atelier de CV
 
 Dans le Nexus, le choix explicite détermine la planète qui parle et désactive les interventions de l’autre. Le moteur des offres reste celui du site. Dans Chromium, un exemple fictif a été relu, accepté, copié, puis refusé. Le choix facultatif sur cet appareil a survécu à une actualisation. L’atelier demande une précision quand aucun changement fiable ne se dégage.

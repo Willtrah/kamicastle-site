@@ -1,5 +1,17 @@
 /** Quatre plans de papier fixes. La lumière de la porte ne répond qu'à son propre gag. */
-export function Decor() {
+export function Decor({ personnage }: { personnage: 'planete' | 'dark' }) {
+  if (personnage === 'planete') return <svg className="bf-decor" viewBox="0 0 580 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="467" cy="71" r="35" fill="#fff5ce"/>
+    <g fill="#fff8f3"><path d="M8 88q18-16 33-9 13-22 34-7 12 0 23 16zM352 99q11-16 29-9 14-21 34-8 10 1 28 17z"/></g>
+    <path d="M-20 212Q72 168 134 195T290 208 466 181 612 194V360H-20Z" fill="#c5c7c2"/>
+    <path d="M-20 243Q68 215 150 231T319 248 480 222 612 235V360H-20Z" fill="#bbdcd9"/>
+    <g fill="none" stroke="#f6f4e1" strokeWidth="2"><path d="M18 245q48-7 79 0M168 258q33 3 67 0M348 250q46-5 83 1M468 242q31-6 69-1"/></g>
+    <path d="M0 289q52-20 96-11l39 12-22 13-35 8-17 14-44-14-17-10zM430 261q46-20 88-10l46 13-21 10-35 7-10 16-33-14-20-6z" fill="#a78f9b"/>
+    <g fill="#d4d6b3"><ellipse cx="57" cy="285" rx="76" ry="11"/><ellipse cx="496" cy="260" rx="63" ry="9"/></g>
+    <g stroke="#876579" fill="none" strokeWidth="4" strokeLinecap="round"><path d="M58 283q4-19-5-39m6 24 12-16m-15 4-13-7M505 257q-4-18 6-32m-6 23-9-11"/></g>
+    <g fill="#e8afc6"><circle cx="44" cy="243" r="14"/><circle cx="57" cy="238" r="17"/><circle cx="71" cy="248" r="12"/><circle cx="494" cy="231" r="10"/><circle cx="511" cy="222" r="12"/><circle cx="520" cy="230" r="9"/></g>
+    <g fill="#fbe4d9"><circle cx="48" cy="235" r="3"/><circle cx="67" cy="241" r="2"/><circle cx="506" cy="217" r="2.5"/></g>
+  </svg>;
   return <svg className="bf-decor" viewBox="0 0 580 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g fill="none" stroke="#ad7e91" opacity=".36">
       <path d="M-70 252Q160-90 668 65M-80 262Q146-74 676 75" strokeWidth=".9"/>

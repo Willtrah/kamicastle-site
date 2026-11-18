@@ -4,6 +4,7 @@ export interface RelectureCV {
   proposition: string | null;
   explications: string[];
   question: string | null;
+  doublon?: string;
 }
 interface RegleCV { motif: RegExp; correction: string; explication: string; }
 const REGLES: RegleCV[] = [
@@ -27,7 +28,7 @@ export function relireCV(original: string): RelectureCV {
     for (let i=0;i<parties.length;i+=2) parties[i] = parties[i]!.replace(motif,m=>{applique=true;return corriger(m);});
     if (applique) resultat.explications.push(explication);
   };
-  remplacer(REPETITION,m=>m.split(/[ \t]+/)[0]!, 'Un mot de liaison était écrit deux fois de suite.');
+  remplacer(REPETITION,m=>{ resultat.doublon ??= m; return m.split(/[ \t]+/)[0]!; }, 'Un mot de liaison était écrit deux fois de suite.');
   for (const r of REGLES) remplacer(r.motif,m=>m[0]===m[0]?.toUpperCase() ? r.correction[0]!.toUpperCase()+r.correction.slice(1) : r.correction,r.explication);
   if (resultat.explications.length) resultat.proposition=parties.join('');
   if (/\b(?:trucs?|choses|un peu de tout|tâches diverses|diverses tâches)\b/iu.test(texte)) {

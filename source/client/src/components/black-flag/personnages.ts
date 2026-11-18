@@ -1,7 +1,7 @@
 import { normaliser } from '../../../../collector/scoring/normaliser';
 export type Personnage = 'dark' | 'planete';
 export type Pose = 'repos' | 'vexe' | 'rose' | 'baille' | 'dort' | 'ecoute' | 'clin' | 'concentre' | 'porte' | 'sourit' | 'curieuse' | 'reconfort';
-export type Geste = 'compliment' | 'sommeil' | 'blague' | 'serieux' | 'porte' | 'merci' | 'bonjour' | 'peine' | 'cv' | 'libre';
+export type Geste = 'nouvelle' | 'compliment' | 'sommeil' | 'blague' | 'serieux' | 'porte' | 'merci' | 'bonjour' | 'peine' | 'cv' | 'libre';
 export interface Etape { pose: Pose; ms?: number; }
 export interface Reaction { texte: string; poses: Etape[]; }
 const expression = (texte: string, ...poses: Etape[]): Reaction => ({ texte, poses });
@@ -10,6 +10,7 @@ export function intentionScene(texte: string): Geste {
   const s = normaliser(texte);
   if (/\b(porte|ouvrir ton monde)\b/.test(s)) return 'porte';
   if (/\b(cv|curriculum|reformule|corrige ma phrase)\b/.test(s)) return 'cv';
+  if (/\b(je suis fatiguee?|cette recherche m epuise)\b/.test(s)) return 'peine';
   if (/\b(dors|dormir|endormi|baille|sieste|fatigue|tu m ecoutes)\b/.test(s)) return 'sommeil';
   if (/\b(adorable|mignon|mignonne|joli|jolie|je t aime|tu rougis|tu m aimes bien)\b/.test(s)) return 'compliment';
   if (/\b(blague|rigole|taquine|poisson d avril|farce)\b/.test(s)) return 'blague';
@@ -21,6 +22,7 @@ export function intentionScene(texte: string): Geste {
 }
 
 const DARK: Record<Geste, Reaction> = {
+  nouvelle: expression('Un entretien ? Hm. J’ai presque souri. Bravo. Tu veux qu’on regarde la fiche ensemble ?', {pose:'ecoute',ms:700},{pose:'clin',ms:900},{pose:'repos'}),
   bonjour: expression('Bon. Tu veux quoi ? J’ai laissé une place à côté de moi.', {pose:'ecoute'}),
   compliment: expression('Mignon, moi ? C’est la température de mon atmosphère. Regarde ailleurs deux secondes.', {pose:'vexe',ms:850},{pose:'rose',ms:2900},{pose:'repos'}),
   sommeil: expression('Je dormais. Enfin… avec une oreille ouverte. Répète pas, j’ai entendu.', {pose:'baille',ms:950},{pose:'dort',ms:1200},{pose:'ecoute',ms:950},{pose:'clin',ms:550},{pose:'repos'}),
@@ -33,6 +35,7 @@ const DARK: Record<Geste, Reaction> = {
   libre: expression('Hm. Tu veux me parler, relire une phrase ou chercher une offre ? Je t’écoute.', {pose:'ecoute'}),
 };
 const PLANETE: Record<Geste, Reaction> = {
+  nouvelle: expression('Oh, un entretien ! Je suis contente pour toi. Tu veux reprendre la fiche ensemble ou savourer un peu la nouvelle ?', {pose:'curieuse',ms:500},{pose:'sourit'}),
   bonjour: expression('Coucou ! Viens, on regarde ensemble ce qui t’amène.', {pose:'sourit'}),
   compliment: expression('Oh… merci. Tu viens de mettre un peu de rose sur mes joues.', {pose:'vexe',ms:1600},{pose:'sourit'}),
   sommeil: expression('Mes petites îles se reposent. Moi, je suis là si tu veux parler.', {pose:'curieuse'}),

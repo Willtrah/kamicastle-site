@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+test('ouvrir le fichier hors ligne, relire un extrait et changer de planète', async ({ page, context }, info) => {
+  const repertoire = path.resolve('dist-recette');
+  const captures = path.join(repertoire, 'captures');
+  await mkdir(captures, { recursive: true });
+  const externes: string[] = [];
+  page.on('request', r => { if (/^https?:/.test(r.url())) externes.push(r.url()); });
+  await context.setOffline(true);
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  await page.goto(pathToFileURL(path.join(repertoire, 'Kami_Black_Flag.html')).href);
+  const bouton = (nom:string) => page.getByRole('button', { name:nom, exact:true });
+  const choix = (nom:string) => page.getByRole('radio', { name:nom });
+  await expect(choix('Dark Kami')).toBeChecked();
+  await expect(bouton('Mouvement réduit')).toBeDisabled();
+  await bouton('T’es adorable').click();
+  await expect(page.locator('.bf-scene')).toHaveAttribute('data-pose','rose');
+  await page.locator('.bf-grille').screenshot({path:path.join(captures,'rougissement-'+info.project.name+'.png')});
+
+  await page.getByRole('combobox',{name:'Essayer un exemple'}).selectOption({label:'Une répétition'});
+  const original = page.getByRole('textbox',{name:'Ton extrait'});
+  const avant = await original.inputValue();
+  await bouton('Relire la phrase').click();
+  await expect(page.locator('.bf-note-coach')).toContainText('dans dans');
+  await expect(page.getByRole('textbox',{name:'Proposition'})).toHaveValue('J’ai classé les fichiers dans des dossiers et vérifié leurs noms.');
+  await page.locator('.bf-correction').screenshot({path:path.join(captures,'crayon-'+info.project.name+'.png')});
+  await bouton('Accepter pour mon brouillon').click();
+  await expect(original).toHaveValue(avant);
+  await bouton('Garder ma phrase initiale').click();
+  await expect(page.getByText('Phrase initiale conservée.')).toBeVisible();
+  await expect(bouton('Copier la proposition')).toHaveCount(0);
+  await choix('Planète Kami').check();
+  await expect(original).toHaveCount(0);
+  await bouton('J’ai eu un entretien').click();
+  await expect(page.locator('.bf-reponse')).toContainText('contente pour toi');
+  await page.locator('.bf-grille').screenshot({path:path.join(captures,'planete-'+info.project.name+'.png')});
+  await choix('Dark Kami').check();
+  await expect(original).toHaveValue('');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(externes).toEqual([]);
+});
