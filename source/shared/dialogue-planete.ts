@@ -13,6 +13,7 @@ import { contient, contientUn, normaliser, retirer } from '../collector/scoring/
 import { COMPETENCES, FAUX_AMIS, LANGUES, LOGICIELS, MOTS_JUNIOR, MOTS_SENIOR, MOTS_SPECIALITE, PAYS, VILLES } from '../collector/scoring/vocabulaire';
 import { THEMES, THEME_PAR_CLE } from './themes-planete';
 import { LIBELLE_CONTRAT, type Contrat, type OffreAnalysee, type Specialite } from './types';
+import { formaterSalaire, salaireDeOffre } from './salaires';
 import { typo } from './texte-fr';
 import type { EmotionKami } from './parole-kami';
 import { emotionContexteKami } from './kami-soul/personnalite';
@@ -56,6 +57,9 @@ export interface Demande {
   intention?: Intention;
   /** Fautes de frappe et pluriels corrigés (« lilles » → « lille »). */
   corrections?: Correction[];
+  precision?: 'lieu' | 'critere';
+  fiche?: 'contrat' | 'salaire';
+  suite?: boolean;
 }
 
 export interface Resultat<T extends OffreAnalysee = OffreAnalysee> {
@@ -445,7 +449,16 @@ function analyserTexte(texte: string, lexique?: ReadonlySet<string>): Analyse {
  * `lexique` (voir lexiqueOffres) évite de « corriger » un mot qui existe tel quel dans les annonces.
  */
 export function comprendre(texte: string, precedente: Demande | null = null, lexique?: ReadonlySet<string>): Demande {
-  const a = analyserTexte(texte, lexique);
+  const mots = normaliser(texte);
+  const vide = { texte, criteres: [], tout: false };
+  if (/^(?:et )?(?:ailleurs|la bas|dans quel autre endroit)$/.test(mots)) return { ...vide, precision: 'lieu' };
+  if (/^(?:et )?(?:pour ca|autrement|tu peux preciser|plutot quoi|la meme chose ailleurs)$/.test(mots)) return { ...vide, precision: 'critere' };
+  if (/^(?:et )?(?:(?:quel|le|son) (salaire|contrat)|(?:c est|elle propose) quel (salaire|contrat))(?: (?:pour|sur|de) (?:cette (?:offre|annonce)|celle ci))?$/.test(mots)) {
+    return { ...vide, fiche: mots.includes('salaire') ? 'salaire' : 'contrat' };
+  }
+  const corrige = texte.trim().replace(/^(?:non\s*[,!…-]\s*|en fait\b[\s,]*|je (?:voulais dire|corrige)\b[\s,:]*|je me suis tromp[ée]e?\b[\s,:]*)+/iu, '');
+  const rectifie = corrige !== texte.trim() || /^plut[oô]t\b/iu.test(corrige);
+  const a = analyserTexte(corrige, lexique);
   const libres: Critere[] = a.libres.map(m => ({ type: 'mot', cle: `mot:${m.mot}`, libelle: m.libelle, negatif: false, poids: POIDS.mot, motifs: [m.mot] }));
   const nouveaux = [...a.criteres, ...libres];
   const extra = { ...(a.intention ? { intention: a.intention } : {}), ...(a.corrections.length ? { corrections: a.corrections } : {}) };
@@ -454,13 +467,17 @@ export function comprendre(texte: string, precedente: Demande | null = null, lex
   if (a.intention && !nouveaux.length) return { texte, criteres: [], tout: false, ...extra };
   const base = precedente && !precedente.tout && !a.recommencer ? precedente.criteres : [];
   const suite = base.length > 0 && (
-    CONTINUATION.has(a.mots[0] ?? '') ||
+    rectifie || CONTINUATION.has(a.mots[0] ?? '') ||
     (!nouveaux.some(c => PRINCIPAUX.has(c.type)) && nouveaux.some(c => !CLASSEMENT.has(c.type)) && base.some(c => PRINCIPAUX.has(c.type)))
   );
   if (!suite) return { texte, criteres: nouveaux, tout: false, ...extra };
   let fusion = base.filter(c => !nouveaux.some(x => x.cle === c.cle));
+  if (rectifie) {
+    const metier = (c: Critere) => c.type === 'metier' || c.type === 'specialite';
+    if (nouveaux.some(c => !c.negatif && metier(c))) fusion = fusion.filter(c => c.negatif || !metier(c));
+  }
   for (const c of nouveaux) if (!c.negatif && EXCLUSIFS.has(c.type)) fusion = fusion.filter(x => x.negatif || x.type !== c.type);
-  return { texte: `${precedente?.texte ?? ''} · ${texte}`, criteres: [...fusion, ...nouveaux], tout: false, ...extra };
+  return { texte, suite: true, criteres: [...fusion, ...nouveaux], tout: false, ...extra };
 }
 
 // ─── Correspondance avec les offres ───────────────────────────────────────────────────────────
@@ -659,6 +676,7 @@ export function resume(d: Demande): string {
 export function emotionRecherche(r: Recherche): EmotionKami {
   const d = r.demande;
   // Un « merci » ou un « tout voir » n'est pas une recherche sans résultat.
+  if (d.precision) return 'curieuse';
   if (d.intention && !d.criteres.length && !d.tout) return emotionContexteKami({ type: d.intention });
   if (d.tout) return 'douce';
   return emotionContexteKami({ type: 'recherche', nombre: r.complets.length + r.proches.length, exacte: r.complets.length > 0 });
@@ -683,6 +701,8 @@ function petitePhrase(i: Intention, total: number): string {
  */
 export function reponse(r: Recherche, detail = false): string {
   const { demande: d, complets, proches, inconnus, pistes, total } = r;
+  if (d.precision === 'lieu') return 'Quelle ville ou quel pays veux-tu explorer ?';
+  if (d.precision === 'critere') return 'Quel détail veux-tu changer ? Tu peux me donner un métier, un lieu ou un contrat.';
   if (d.intention && !d.criteres.length && !d.tout) return typo(petitePhrase(d.intention, total));
   const bonjour = d.intention === 'salut' ? 'Bonjour. ' : '';
   const absents = inconnus.length ? ` « ${inconnus.join(', ')} » : introuvable dans les annonces.` : '';
@@ -721,4 +741,13 @@ export function reponse(r: Recherche, detail = false): string {
   if (proches.length) return typo(`${avant}Rien ne coche tout pour « ${q} ». Voici ${proches.length > 1 ? `les ${proches.length} plus proches` : 'la plus proche'}.${enTete}${absents}`);
   if (seulementPistes) return typo(`${bonjour}Rien sur ${utiles.map(p => `« ${p.mot} »`).join(', ')}, même du côté ${utiles[0]!.theme}.${absents}`);
   return typo(`${avant}Rien pour « ${q} » parmi les ${total} annonces. Essaie un autre mot.${absents}`);
+}
+
+/** Répond sur la fiche réellement présentée, dans la devise et la période publiées. */
+export function repondreSurFiche(champ: NonNullable<Demande['fiche']>, offre?: OffreAnalysee): string {
+  if (!offre) return 'Je n’ai pas de fiche à lire ici. On cherche une offre ensemble ?';
+  const nom = `« ${offre.titre} » chez ${offre.entreprise}`;
+  if (champ === 'contrat') return typo(offre.contrat === 'Inconnu' ? `Le contrat de ${nom} n’est pas précisé.` : `Pour ${nom}, le contrat indiqué est un ${LIBELLE_CONTRAT[offre.contrat]}.`);
+  const salaire = salaireDeOffre(offre);
+  return typo(salaire ? `Pour ${nom}, le salaire publié est de ${formaterSalaire(salaire)}.` : `Je n’ai pas de montant publié pour ${nom}.`);
 }

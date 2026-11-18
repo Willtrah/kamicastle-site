@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Genesis, conversation
+
+Une précision sur le lieu, un remerciement et une correction de métier conservent les autres critères. Le fil de cet onglet restaure le contexte des échanges terminés. Kami lit le contrat ou le salaire de la fiche affichée, avec la devise publiée. Les demandes ambiguës préservent la sélection. TypeScript et les 356 tests Vitest passent.
+
 ## 18 novembre 2026 — Codex — Genesis, carnet volontaire dans le dialogue
 - Récupération du module local et sauvegarde sur la PR #99 dans `afcc474`. La bible de la PR #97 a été lue à sa révision `caf1e0b`.
 - Carnets locaux sélectionnés explicitement, provenance du message ou du formulaire, confirmation, correction de contradiction, lecture, export JSON, suppression. Les recherches avec préférences restent locales. Changer de profil démonte la conversation et sépare son historique.

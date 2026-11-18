@@ -202,3 +202,11 @@ it('comprend l’Île-de-France', () => {
 it('suit la typographie française', () => {
   expect(typo('« a » : b ? 75 %')).toBe('«\u00a0a\u00a0»\u202f: b\u202f? 75\u00a0%');
 });
+
+it('distingue une correction, une négation et une nouvelle recherche', () => {
+  const avant = comprendre('storyboard à Paris en CDI');
+  expect(resume(comprendre('en fait, je voulais dire layout', avant))).toMatch(/Paris.*CDI.*layout/i);
+  expect(resume(comprendre('sans 3D', avant))).toContain('sans 3D');
+  expect(resume(comprendre('cut-out à Lille', avant))).not.toContain('Paris');
+  expect(comprendre('Et ailleurs ?', avant).precision).toBe('lieu');
+});

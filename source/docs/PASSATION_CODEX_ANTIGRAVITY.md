@@ -1,5 +1,9 @@
 # Passation — site de veille emploi Joanna Albert
 
+## Recette conversationnelle
+
+Essayer « storyboard à Paris », « Et ailleurs ? », « merci », actualiser, puis « Et en Suisse ? », « Non, je voulais dire layout » et « Et le salaire ? ». La recherche locale conserve les axes utiles. Un nouveau métier demandé sans marque de correction démarre une nouvelle recherche.
+
 ## Reprise Genesis — 18 novembre 2026
 
 Le carnet est maintenant intégré à Planète Kami. Ouvrir « Mon carnet », sélectionner un carnet et essayer « Retiens que je cherche à Paris », puis une recherche avec mes préférences et « Oublie ma ville ». Le choix de carnet est propre à l’onglet. La valeur persiste dans le navigateur jusqu’à sa suppression ou son expiration. Les tours liés au carnet sont traités localement.

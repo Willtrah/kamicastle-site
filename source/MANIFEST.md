@@ -1,5 +1,9 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Genesis — dialogue, 18 novembre 2026
+
+Le dialogue partagé distingue précisions, corrections et questions sur la fiche. PlaneteKami restaure le contexte de son fil de session. Les scénarios sont dans dialogue-planete.test.ts et PlaneteKami.test.tsx.
+
 ## Bouton Postuler améthyste-rose — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |

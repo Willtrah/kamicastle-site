@@ -263,3 +263,28 @@ it('garde l’emploi utilisable lorsque le stockage du carnet est inaccessible',
   await envoyer(v, 'layout à Paris en CDI');
   expect(v.container.querySelector('.kami-carte-corps')?.getAttribute('href')).toBe('#offre/exemple-6');
 });
+
+it('garde le métier entre une précision, un merci, une réouverture et une correction', async () => {
+  let v = await monter();
+  const dit = () => v.container.querySelector('.kami-dit p')!.textContent ?? '';
+  await envoyer(v, 'storyboard à Paris');
+  const fiche = v.container.querySelector('.kami-carte-corps')?.getAttribute('href');
+  await envoyer(v, 'Et ailleurs ?');
+  expect(dit()).toContain('Quelle ville');
+  expect(v.container.querySelector('.kami-carte-corps')?.getAttribute('href')).toBe(fiche);
+  await envoyer(v, 'merci');
+  v.unmount();
+  v = await monter();
+  await envoyer(v, 'Et en Suisse ?');
+  expect(dit()).toMatch(/storyboard.*Suisse/i);
+  await envoyer(v, 'Non, je voulais dire layout');
+  expect(dit()).toMatch(/Suisse.*layout|layout.*Suisse/i);
+  expect(dit()).not.toMatch(/storyboard/i);
+  await envoyer(v, 'plutôt à Paris');
+  const carte = v.container.querySelector('.kami-carte-corps')!;
+  expect(carte.getAttribute('href')).toBe('#offre/exemple-6');
+  await envoyer(v, 'Et le salaire ?');
+  expect(dit()).toContain('Studio Cadre');
+  expect(dit()).toMatch(/montant publié|salaire publié/);
+  expect(carte.getAttribute('href')).toBe('#offre/exemple-6');
+});

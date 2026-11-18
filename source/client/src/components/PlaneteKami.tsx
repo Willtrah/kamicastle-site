@@ -1,6 +1,6 @@
 import { Component, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LIBELLE_CONTRAT, type OffreAnalysee, type Specialite } from '../../../shared/types';
-import { emotionRecherche, chercher, comprendre, lexiqueOffres, reponse, typo, type Demande, type Recherche } from '../../../shared/dialogue-planete';
+import { emotionRecherche, chercher, comprendre, lexiqueOffres, repondreSurFiche, reponse, typo, type Demande, type Recherche } from '../../../shared/dialogue-planete';
 import { profil } from '../../../shared/profil-joanna';
 import { isStudioSoundEnabled, playPlaneteBulleSound } from '../utils/sound';
 import { arreterVoixKami } from '../utils/voix-kami';
@@ -398,6 +398,8 @@ interface Bulle {
   heure: string;
   emotion?: EmotionKami;
   avance?: boolean;
+  recherche?: boolean;
+  reset?: boolean;
   exact?: boolean;
   annonces?: Array<{ id: string; raison?: string }>;
 }
@@ -421,6 +423,20 @@ function echangesDepuis(fil: Bulle[]): Echange[] {
     if (b.de === 'kami' && q?.de === 'toi') r.push({ question: q.texte, reponse: b.texte, annonces: (b.annonces ?? []).map(a => a.id).slice(0, 8) });
   });
   return r.slice(-10);
+}
+/** Rejoue seulement les questions auxquelles Kami a effectivement répondu, dans cet onglet. */
+function reprendreRecherche(fil: Bulle[], lexique: ReadonlySet<string>): Demande | null {
+  let derniere: Demande | null = null;
+  for (let i = 1; i < fil.length; i++) {
+    const avant = fil[i - 1]!, bulle = fil[i]!;
+    if (bulle.de !== 'kami') continue;
+    if (bulle.reset) { derniere = null; continue; }
+    if (avant.de !== 'toi' || bulle.recherche === false) continue;
+    const demande = comprendre(avant.texte, derniere, lexique);
+    if (demande.tout) derniere = null;
+    else if (demande.criteres.length) derniere = demande;
+  }
+  return derniere;
 }
 const heureCourte = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
@@ -495,7 +511,6 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
   const ajouterBulle = (b: Omit<Bulle, 'id' | 'heure'>) =>
     setFil(f => [...f, { ...b, id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, heure: heureCourte() }].slice(-MAX_BULLES));
   const enCours = useRef<AbortController | null>(null);
-  const demandeRef = useRef<Demande | null>(null);
   const dicteeRef = useRef<Dictee | null>(null);
   const champ = useRef<HTMLInputElement | null>(null);
   const minuteur = useRef<number | undefined>(undefined);
@@ -528,6 +543,8 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
   tousRef.current = iles;
   /** Les mots des annonces : un mot écrit tel quel n'est jamais « corrigé ». */
   const lexique = useMemo(() => lexiqueOffres(iles.map(i => i.o)), [iles]);
+  const [reprise] = useState(() => reprendreRecherche(fil, lexique));
+  const demandeRef = useRef<Demande | null>(reprise);
 
   useEffect(() => {
     const el = boite.current, cv = toile.current;
@@ -992,7 +1009,7 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
     enCours.current = null;
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const offresDispo = tousRef.current.map(i => i.o);
-    revisionAffichee.current = null;
+    const provenanceCarnet = revisionAffichee.current;
     const demandeCarnet = intentionCarnet(t);
     setAConfier(null);
     if (demandeCarnet) {
@@ -1042,22 +1059,32 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
       return;
     }
     const d = comprendre(t, demandeRef.current, lexique);
-    ajouterBulle({ de: 'toi', texte: t });
-    const finir = (phrase: string, emotion: EmotionKami, humeur: Humeur, annonces: Array<{ id: string; raison?: string }>, extra: { avance: boolean; exact: boolean }) => {
+    const fichePrivee = Boolean(d.fiche && provenanceCarnet !== null);
+    if (!fichePrivee) {
+      revisionAffichee.current = null;
+      ajouterBulle({ de: 'toi', texte: t });
+    }
+    const finir = (phrase: string, emotion: EmotionKami, humeur: Humeur, annonces: Array<{ id: string; raison?: string }>, extra: { avance: boolean; exact: boolean; recherche?: boolean }) => {
       setPense(false);
       setParole(phrase);
       api.current?.humeur(humeur);
       playPlaneteBulleSound();
       dire(phrase, emotion, true);
+      if (fichePrivee) return;
       histoire.current = [...histoire.current, { question: t, reponse: phrase, annonces: annonces.map(a => a.id).slice(0, 8) }].slice(-10);
       ajouterBulle({ de: 'kami', texte: phrase, emotion, annonces: annonces.slice(0, 12), ...extra });
     };
     const local = () => {
+      if (d.fiche) {
+        setParAvance(false);
+        finir(repondreSurFiche(d.fiche, affichees[courant]?.o), 'douce', 'contente', [], { avance: false, exact: true, recherche: false });
+        return;
+      }
       const r = chercher(offresDispo, d);
       const trouve = r.complets.length + r.proches.length > 0;
       // Une petite phrase seule (« merci ») laisse la recherche en cours telle quelle.
       if (d.tout) { demandeRef.current = null; setRecherche(null); setRaisons(null); }
-      else if (d.criteres.length) { demandeRef.current = d; setRecherche(trouve ? r : null); setRaisons(null); }
+      else if (d.criteres.length) { demandeRef.current = d; setRecherche(r); setRaisons(null); }
       setParAvance(false);
       finir(reponse(r), emotionRecherche(r), d.tout || trouve || Boolean(d.intention) ? 'contente' : 'desolee',
         [...r.complets, ...r.proches].map(x => ({ id: x.offre.id })), { avance: false, exact: r.complets.length > 0 });
@@ -1075,7 +1102,7 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
       }
     }
     // Sans mode avancé, ou pour « montre-moi tout », le moteur local suffit.
-    if (!avance || d.tout) { minuteur.current = window.setTimeout(local, reduit ? 120 : 700); return; }
+    if (!avance || d.tout || d.suite || d.precision || d.fiche || (!d.criteres.length && d.intention)) { minuteur.current = window.setTimeout(local, reduit ? 120 : 700); return; }
     const ctrl = new AbortController();
     enCours.current = ctrl;
     const garde = window.setTimeout(() => ctrl.abort(), 95000);
@@ -1095,20 +1122,19 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
         const choisies = rep.sujet === 'site' ? [] : rep.annonces.filter(a => parId.has(a.id));
         const phrase = typo(rep.reponse);
         if (rep.sujet === 'site') setAConfier(t);
+        if (rep.sujet === 'annonces' && d.criteres.length) demandeRef.current = d;
         if (choisies.length) {
           const resultats = choisies.map(a => ({ offre: parId.get(a.id)!, part: 1, trouves: [], manques: [] }));
-          if (d.criteres.length) demandeRef.current = d;
           setRecherche({ demande: { texte: t, criteres: d.criteres, tout: false }, complets: rep.exact ? resultats : [], proches: rep.exact ? [] : resultats, inconnus: [], pistes: [], total: offresDispo.length });
           setRaisons(new Map(choisies.map(a => [a.id, a.raison])));
         } else if (rep.sujet === 'annonces') {
-          // Une vraie recherche sans résultat : on revient à toutes les offres, comme le moteur local.
-          setRecherche(null); setRaisons(null);
+          setRecherche({ demande: d, complets: [], proches: [], inconnus: [], pistes: [], total: offresDispo.length }); setRaisons(null);
         }
         setParAvance(true);
         finir(phrase, rep.sujet === 'annonces'
           ? emotionContexteKami({ type: 'recherche', nombre: choisies.length, exacte: rep.exact })
           : emotionContexteKami({ type: !d.criteres.length && d.intention ? d.intention : 'neutre' }),
-          choisies.length || rep.sujet !== 'annonces' ? 'contente' : 'desolee', choisies, { avance: true, exact: rep.exact });
+          choisies.length || rep.sujet !== 'annonces' ? 'contente' : 'desolee', choisies, { avance: true, exact: rep.exact, recherche: rep.sujet === 'annonces' });
       }, Math.max(0, (reduit ? 120 : 700) - (Date.now() - debut)));
     });
   };
@@ -1124,6 +1150,7 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
     setRaisons(null);
     setParAvance(false);
     const phrase = `Voici toutes les offres (${iles.length}).`;
+    ajouterBulle({ de: 'kami', texte: phrase, reset: true });
     setParole(phrase);
     dire(phrase, 'douce', true);
     api.current?.humeur('contente');
@@ -1194,7 +1221,9 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
     const choix = (b.annonces ?? []).filter(a => parId.has(a.id));
     if (!choix.length) return;
     const resultats = choix.map(a => ({ offre: parId.get(a.id)!, part: 1, trouves: [], manques: [] }));
-    setRecherche({ demande: { texte: b.texte, criteres: [], tout: false }, complets: b.exact === false ? [] : resultats, proches: b.exact === false ? resultats : [], inconnus: [], pistes: [], total: parId.size });
+    const index = fil.findIndex(bulle => bulle.id === b.id);
+    demandeRef.current = reprendreRecherche(fil.slice(0, index + 1), lexique);
+    setRecherche({ demande: demandeRef.current ?? { texte: b.texte, criteres: [], tout: false }, complets: b.exact === false ? [] : resultats, proches: b.exact === false ? resultats : [], inconnus: [], pistes: [], total: parId.size });
     const avecRaison = choix.filter(a => a.raison);
     setRaisons(avecRaison.length ? new Map(avecRaison.map(a => [a.id, a.raison!])) : null);
     setParAvance(Boolean(b.avance));
@@ -1395,7 +1424,7 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
             </a>
           </article>
         ) : (
-          <p className="kami-carte kami-vide">Aucune offre vérifiée pour l’instant. Prochain passage de la veille demain à 6 h 17.</p>
+          <p className="kami-carte kami-vide">{recherche && iles.length ? 'Aucune fiche pour cette recherche. Tu peux changer un critère ou revoir toutes les offres.' : 'Aucune offre vérifiée pour l’instant.'}</p>
         )}
         {idees && (
           <div className="kami-idees" aria-label="Idées de demandes">
