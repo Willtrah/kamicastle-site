@@ -9,8 +9,8 @@ export type Phase=typeof PHASES[number];
 export type Motif=typeof MOTIFS[number];
 export type Fin=Exclude<Phase,'debut'|'circulation'>;
 export type Mode='reel'|'demo';
-export interface Trace { op:string; lien:Lien; phase:Phase; date:number; nombre?:number; motif?:Motif }
-export interface Operation { passage:()=>void; finir:(phase?:Fin,nombre?:number,motif?:Motif)=>void }
+export interface Trace { op:string; lien:Lien; phase:Phase; date:number; nombre?:number; motif?:Motif; precedente?:string; relue?:true }
+export interface Operation { id:string; passage:()=>void; finir:(phase?:Fin,nombre?:number,motif?:Motif)=>void }
 export interface Vue { traces:readonly Trace[]; ouvertes:readonly string[]; mode:Mode }
 export class Coeur {
   private ecouteurs=new Set<()=>void>();
@@ -23,27 +23,34 @@ export class Coeur {
     this.vue={mode:this.vue.mode,traces:traces.slice(-LIMITE),ouvertes:[...this.actives]};
     this.ecouteurs.forEach(f=>f());
   }
-  demarrer(lien:Lien):Operation {
+  demarrer(lien:Lien, apres?:string):Operation {
     const op=crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+    const precedente=apres && this.vue.traces.some(t=>t.op===apres && t.lien===lien && t.phase==='rupture') ? apres : undefined;
     const ajouter=(phase:Phase,nombre?:number,motif?:Motif)=>{
       const t:Trace={op,lien,phase,date:this.heure()};
+      if(precedente)t.precedente=precedente;
       if (nombre!==undefined && Number.isSafeInteger(nombre) && nombre>=0) t.nombre=nombre;
       if (motif) t.motif=motif;
       this.publier([...this.vue.traces,t]);
     };
     this.actives.add(op); ajouter('debut');
     let passe=false;
-    return {passage:()=>{if(!passe && this.actives.has(op)){passe=true;ajouter('circulation');}},
+    return {id:op, passage:()=>{if(!passe && this.actives.has(op)){passe=true;ajouter('circulation');}},
       finir:(phase='resolution',nombre,motif)=>{if(this.actives.delete(op)) ajouter(phase,nombre,motif);} };
   }
   constater(lien:Lien) { this.demarrer(lien).finir(); }
   effacer() { this.actives.clear(); this.publier([]); }
+  perimer() {
+    const depuis=this.heure()-CONSERVATION;
+    const recentes=this.vue.traces.filter(t=>t.date>depuis);
+    if(recentes.length!==this.vue.traces.length) this.publier(recentes);
+  }
   reprendre(traces:Trace[]) {
     if(this.vue.mode!=='reel' || this.vue.traces.length) return;
     const dernieres=new Map<string,Trace>(); traces.forEach(t=>dernieres.set(t.op,t));
     const coupees:Trace[]=[];
     for(const t of dernieres.values()) if(t.phase==='debut'||t.phase==='circulation') coupees.push({...t,phase:'interrompu',motif:'reprise',date:this.heure()});
-    this.publier([...traces,...coupees]);
+    this.publier([...traces.map(t=>({...t,relue:true as const})),...coupees]);
   }
 }
 export const coeurReel=new Coeur();

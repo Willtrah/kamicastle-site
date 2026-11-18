@@ -19,6 +19,7 @@ import { Planete } from './components/Planete';
 import { Hologramme999 } from './components/Hologramme999';
 import { coeurReel, type Operation } from './soulseed/coeur';
 import { lireCatalogue, lireBulletin } from './soulseed/lectures';
+import './soulseed/continuite';
 import { ActionsCandidature } from './components/Candidature';
 import { OffreCarte, Score, dateLisible } from './components/Offre';
 import { Pellicule } from './components/Pellicule';

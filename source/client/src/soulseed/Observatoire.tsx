@@ -3,6 +3,7 @@ import { activite, Coeur, coeurReel, FRAICHEUR, type Motif, type Operation, type
 import { Carte } from './Carte';
 import { ENTITES, LIENS, NOMS, ROUTES, verifierFragment, verifierRegistre, type Entite, type Famille } from './registre';
 import { lireCatalogue } from './lectures';
+import { continuite } from './continuite';
 import './soulseed.css';
 
 const ETATS={repos:'Repos',eveil:'Éveil',circulation:'Circulation',resolution:'Résolution',incertitude:'Incertitude',rupture:'Rupture'};
@@ -28,6 +29,7 @@ export default function Observatoire({rejoindre}:Props) {
   const [inspecter,setInspecter]=useState<string|null>(null);
   const scenario=useRef<Operation|null>(null), chargement=useRef<AbortController|null>(null);
   const [charge,setCharge]=useState(false);
+  const conservation=useSyncExternalStore(continuite.ecouter,continuite.lire,continuite.lire);
   const recent=vue.traces.at(-1);
   const maintenant=Math.max(temps,recent?.date??0);
   const etat=activite(vue,maintenant);
@@ -42,11 +44,10 @@ export default function Observatoire({rejoindre}:Props) {
     const media=matchMedia('(prefers-reduced-motion: reduce)');
     const ajuster=()=>{setCalme(media.matches||document.hidden);setTemps(Date.now());};
     media.addEventListener('change',ajuster);document.addEventListener('visibilitychange',ajuster);
-    return ()=>{media.removeEventListener('change',ajuster);document.removeEventListener('visibilitychange',ajuster);chargement.current?.abort();};
+    return ()=>{media.removeEventListener('change',ajuster);document.removeEventListener('visibilitychange',ajuster);const c=chargement.current;chargement.current=null;c?.abort();};
   },[]);
   function changerMode(b:boolean) {
     if(b===demo)return;
-    chargement.current?.abort();chargement.current=null;setCharge(false);
     scenario.current=null;simulation.effacer();setInspecter(null);setDemo(b);setTemps(Date.now());
   }
   function choisir(id:Entite) {setSelection(id);setInspecter(null);}
@@ -66,7 +67,7 @@ export default function Observatoire({rejoindre}:Props) {
   async function relever() {
     if(chargement.current)return;
     const c=new AbortController();chargement.current=c;setCharge(true);choisir('catalogue');
-    try {await lireCatalogue(c.signal,reel);} catch { /* le journal expose la cause vérifiée */ }
+    try {await lireCatalogue(c.signal,reel,true);} catch { /* le journal expose la cause vérifiée */ }
     finally {if(chargement.current===c){chargement.current=null;setCharge(false);}}
   }
   const connexions=selection?ROUTES.filter(k=>LIENS[k].de===selection||LIENS[k].vers===selection):[];
@@ -89,7 +90,7 @@ export default function Observatoire({rejoindre}:Props) {
       <h2>{focus?.nom??'Au cœur du Nexus'}</h2>
       <p>{focus?.fonction??'Touche un astre pour retrouver son rôle, ses voisins et le code qui les relie.'}</p>
       {selection&&focus&&<><small>État observé · {ETATS[activite(vue,maintenant,selection)]}</small><code>{focus.source}</code>
-        <ul className="ss-voisins">{connexions.map(k=>{const l=LIENS[k];const voisin=l.de===selection?l.vers:l.de;return <li key={k}><button onClick={()=>{setFamille('');choisir(voisin);}}>{ENTITES[voisin].nom} ↗</button><small>{l.nom}</small></li>;})}</ul>
+        <ul className="ss-voisins">{connexions.map(k=>{const l=LIENS[k];const voisin=l.de===selection?l.vers:l.de;return <li key={k}><button onClick={()=>{setFamille('');choisir(voisin);}}>{ENTITES[voisin].nom} ↗</button><details><summary>{l.nom}</summary><code>{l.source}</code></details></li>;})}</ul>
         {rejoindre&&(focus.famille==='Dimension'||focus.famille==='Personnage'||selection==='recherche')&&<button className="ss-bouton" onClick={()=>rejoindre(selection)}>Rejoindre {focus.nom}</button>}
       </>}
       {!focus&&<div className="ss-legende">{(['Système','Métier','Dimension','Personnage'] as const).map((v,i)=><span key={v}><b aria-hidden="true">{['✣','▭','◇','◉'][i]}</b>{v}</span>)}</div>}
@@ -102,8 +103,13 @@ export default function Observatoire({rejoindre}:Props) {
     <div className="ss-traces"><section><h2>Journal {demo?'fictif':'local'}</h2>
       {!journal.length?<p>Aucune opération enregistrée dans ce mode.</p>:<ol>{journal.map(t=><li key={t.op}><button aria-pressed={examinee?.op===t.op} onClick={()=>setInspecter(t.op)}><time>{horloge.format(t.date)}</time><strong>{LIENS[t.lien].nom}</strong><span>{issue(t)}</span></button></li>)}</ol>}
     </section><section className="ss-preuve"><h2>Origine du signal</h2>
-      {examinee?<><p><strong>{ENTITES[LIENS[examinee.lien].de].nom} → {ENTITES[LIENS[examinee.lien].vers].nom}</strong></p><code>{LIENS[examinee.lien].source}</code><p>{demo?'Scénario fictif':'Observation locale'} · {issue(examinee)}</p>
+      {examinee?<><p><strong>{ENTITES[LIENS[examinee.lien].de].nom} → {ENTITES[LIENS[examinee.lien].vers].nom}</strong></p><code>{LIENS[examinee.lien].source}</code><p>{demo?'Scénario fictif':examinee.relue?'Journal restauré':examinee.motif==='reprise'?'Reprise du journal':'Observation locale'} · {issue(examinee)}</p>
+        {examinee.precedente&&<small>Nouvel essai après l’opération {examinee.precedente.slice(0,8)}</small>}
         <ol>{vue.traces.filter(t=>t.op===examinee.op).map(t=><li key={t.phase}><time>{horloge.format(t.date)}</time> {PHRASES[t.phase]}</li>)}</ol><small>Opération {examinee.op.slice(0,8)}</small></>:<p>Une opération apparaîtra ici avec sa provenance.</p>}
     </section></div>
+    {!demo&&<section className="ss-memoire"><label><input type="checkbox" checked={conservation.conserve} onChange={e=>continuite.autoriser(e.target.checked)}/>Retrouver le journal après actualisation de cet onglet</label>
+      <small>48 traces au plus, pendant 30 minutes. Les recherches saisies, les phrases de CV et les conversations restent en dehors du journal.</small>
+      <button disabled={!vue.traces.length} onClick={()=>{continuite.effacer();setInspecter(null);}}>Effacer le journal local</button>
+      <small role="status">{conservation.avis}</small></section>}
   </article>;
 }

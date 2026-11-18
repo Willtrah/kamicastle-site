@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — SoulSeed, continuité de l’onglet
+
+Le journal réel peut être conservé sur consentement dans le stockage de session. Les données sont bornées, validées à la reprise et séparées des deux personnages. Dans Chromium, une accolade isolée a produit « Format invalide ». Après consentement et actualisation, la même opération a porté la mention « Journal restauré ». Le diagnostic de lecture du catalogue réessaie une seule fois une panne transitoire, garde la cause initiale et relie les tentatives. Tests ciblés de récupération, annulation, péremption et causalité, et vérification TypeScript effectués.
+
 ## 18 novembre 2026 — SoulSeed, carte et exploration
 
 Les filaments sont issus du registre. L’inspection donne le code source, les deux extrémités et les étapes de chaque opération. Dans Chromium, un filtre « storyboard » a produit 18 résultats dans le tableau de bord et la même observation sur la carte. La démonstration isolée, le typage et la construction du HTML autonome sont opérationnels.
