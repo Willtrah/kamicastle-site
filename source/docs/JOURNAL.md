@@ -4,6 +4,10 @@
 
 Deux identités de test se partagent les mêmes résultats. Le style social et la direction de voix sont injectés. Le scénario Playwright traverse Nexus, confirmation, export, lecture simulée, fiche, réouverture dans un nouvel onglet et oubli. Il est paramétré sur Chrome ordinateur et fenêtre tactile et utilise des données de recette.
 
+## 18 novembre 2026 — Planète Kami, le silence choisi
+
+Le bouton « Petite pause » laisse la recherche accessible, coupe la dictée et la parole en cours et suspend les commentaires. La prochaine demande reprend les critères précédents. Une fleur de papier accompagne la joie ou la timidité, dans le Canvas existant et dans la bulle.
+
 ## 18 novembre 2026 — Planète Kami accueille une bonne nouvelle
 
 Une annonce personnelle d’entretien déclenche une réponse de joie locale. Les bulles possèdent chacune le visage de leur propre échange. Les tests ciblés distinguent la déclaration d’une négation ou d’une question. La vérification TypeScript passe.

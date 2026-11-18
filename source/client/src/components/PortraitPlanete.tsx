@@ -11,13 +11,13 @@ const TRAITS: Record<EmotionKami, { bouche: string; sourcils: string; inclinaiso
 };
 
 /** Le portrait reste lisible en dehors du Canvas, y compris dans une ancienne bulle. */
-export function PortraitPlanete({ emotion = 'douce', parle = false }: { emotion?: EmotionKami; parle?: boolean }) {
+export function PortraitPlanete({ emotion = 'douce', parle = false, calme = false }: { emotion?: EmotionKami; parle?: boolean; calme?: boolean }) {
   const id = useId();
   const trait = TRAITS[emotion];
   const visage = VISAGES_KAMI[emotion];
   const [dx, dy] = visage.regard ?? [0, 0];
-  const yeuxClos = emotion === 'joyeuse' || emotion === 'timide';
-  return <svg viewBox="0 0 32 32" data-emotion={emotion} data-parle={parle} aria-hidden="true">
+  const yeuxClos = calme || emotion === 'joyeuse' || emotion === 'timide';
+  return <svg viewBox="0 0 32 32" data-emotion={emotion} data-calme={calme} data-parle={parle} aria-hidden="true">
     <defs><radialGradient id={id} cx=".35" cy=".28" r=".8"><stop stopColor="#fff6fc"/><stop offset=".55" stopColor="#f5b8db"/><stop offset="1" stopColor="#ad97e5"/></radialGradient></defs>
     <circle cx="16" cy="16" r="14.5" fill={'url(#'+id+')'} stroke="#b395c3" strokeWidth=".7"/>
     <g className="kami-petit-visage" style={{ transform: 'rotate('+trait.inclinaison+'deg)' }}>
@@ -27,5 +27,9 @@ export function PortraitPlanete({ emotion = 'douce', parle = false }: { emotion?
         : <g transform={`translate(${dx * 2} ${dy * 2})`}>{[10.8,21.2].map(x=><g key={x}><ellipse cx={x} cy="15.3" rx="1.9" ry={2.45 * visage.yeux} fill="#352449"/><circle cx={x-.55} cy="14.4" r=".67" fill="#fff"/></g>)}</g>}
       <path d={parle ? 'M14 20 Q16 19 18 20 Q18 24 16 24 Q14 24 14 20Z' : trait.bouche} fill={parle || ['joyeuse','surprise','curieuse'].includes(emotion)?'#774257':'none'} stroke="#492c54" strokeWidth="1.15" strokeLinejoin="round" strokeLinecap="round"/>
     </g>
+    {(emotion==='joyeuse' || emotion==='timide') && !calme && <g className="kami-fleur-bulle" transform="translate(25 7)">
+      {[0,72,144,216,288].map(angle=><ellipse key={angle} cx="0" cy="-2.6" rx="1.3" ry="2.1" transform={'rotate('+angle+')'} fill="#fff1f6" stroke="#a95484" strokeWidth=".6"/>)}
+      <circle r="1.4" fill="#fbd897"/>
+    </g>}
   </svg>;
 }
