@@ -10,6 +10,7 @@ import { emotionContexteKami, estEmotionKami } from '../../../shared/kami-soul/p
 import { appliquerCarnet, intentionCarnet, libelleFait } from '../../../shared/kami-soul/dialogue-carnet';
 import { CarnetKami, type OubliCarnet } from './memoire/CarnetKami';
 import { choisirProfilOnglet, lireProfilOnglet, useCarnetKami, type ProfilCarnet } from './memoire/useCarnetKami';
+import { PortraitPlanete } from './PortraitPlanete';
 import { useParoleKami } from './voix/useParoleKami';
 import { commentairesEnSession, commenterAvance, compacter, demanderAvance, modeAvanceDisponible, resumeProfil, type Echange } from './planete-avancee';
 import { comprendreChambre } from '../../../shared/assistant-chambre';
@@ -446,20 +447,6 @@ function reprendreRecherche(fil: Bulle[], lexique: ReadonlySet<string>): Demande
   return derniere;
 }
 const heureCourte = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-
-/** Le petit portrait de la planète, à côté de ce qu'elle dit. */
-function Portrait() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <defs><radialGradient id="kami-portrait" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#fff2f9" /><stop offset="0.5" stopColor="#f9b4da" /><stop offset="1" stopColor="#ad90f2" /></radialGradient></defs>
-      <circle cx="16" cy="16" r="14" fill="url(#kami-portrait)" />
-      <ellipse cx="11.6" cy="14.5" rx="1.9" ry="2.5" fill="#2b1d52" /><ellipse cx="20.4" cy="14.5" rx="1.9" ry="2.5" fill="#2b1d52" />
-      <circle cx="11" cy="13.6" r="0.75" fill="#fff" /><circle cx="19.8" cy="13.6" r="0.75" fill="#fff" />
-      <ellipse cx="8.6" cy="18" rx="2.2" ry="1.3" fill="#ff7ab4" opacity="0.55" /><ellipse cx="23.4" cy="18" rx="2.2" ry="1.3" fill="#ff7ab4" opacity="0.55" />
-      <path d="M14.6 18.1q0.7 0.9 1.4 0q0.7 0.9 1.4 0" fill="none" stroke="#2b1d52" strokeWidth="0.9" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 // ─── La scène ─────────────────────────────────────────────────────────────────────────────────
 
@@ -1365,7 +1352,7 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
           <ol className="kami-fil-liste">
             {fil.map(b => (
               <li key={b.id} className={b.de === 'toi' ? 'de-toi' : 'de-kami'}>
-                {b.de === 'kami' ? <span className="kami-portrait"><Portrait /></span> : null}
+                {b.de === 'kami' ? <span className="kami-portrait"><PortraitPlanete emotion={estEmotionKami(b.emotion) ? b.emotion : 'douce'} /></span> : null}
                 <div>
                   <p>{b.texte}</p>
                   <small>
@@ -1388,7 +1375,7 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
       {iles.length > 1 && <p className={`kami-astuce${astuce ? '' : ' est-cachee'}`} aria-hidden="true">{tactileRendu ? '← Glisse pour visiter les studios →' : 'Glisse ou clique une île pour visiter les studios'}</p>}
       <div className="kami-bas" ref={bas}>
         <div className={`kami-dit${pense ? ' est-pensif' : ''}`}>
-          <span className="kami-portrait"><Portrait /></span>
+          <span className="kami-portrait"><PortraitPlanete emotion={pense ? 'curieuse' : parole === ACCUEIL ? 'douce' : voixKami.emotionAffichee} parle={!pense && voixKami.etat === 'parle'} /></span>
           <p aria-live="polite">
             {pense ? <span className="kami-points" role="img" aria-label="La planète réfléchit"><i /><i /><i /></span> : parole}
             {parAvance && !pense ? <span className="kami-source" title="Réponse de Claude (Anthropic), à partir des annonces affichées">Raisonnement avancé</span> : null}
