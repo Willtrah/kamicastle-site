@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Codex, premier contact Black Flag
+
+Prototype isolé sur la branche Dark Kami. La démo black-flag.html possède une sphère originale animée, des réactions à des phrases et des commandes, trois palettes et une commande de mouvement. Le fichier autonome se construit avec node scripts/exporter-black-flag.mjs. Construction, types et scénario d’expression ciblé vérifiés. La bible reste dans la PR 97.
+
 ## 18 novembre 2026 — Codex, contrats partagés et recette Genesis
 
 Deux identités de test se partagent les mêmes résultats. Le style social et la direction de voix sont injectés. Le scénario Playwright traverse Nexus, confirmation, export, lecture simulée, fiche, réouverture dans un nouvel onglet et oubli. Il est paramétré sur Chrome ordinateur et fenêtre tactile et utilise des données de recette.
