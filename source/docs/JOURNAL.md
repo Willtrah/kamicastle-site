@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Dark Kami, choix et atelier de CV
+
+Dans le Nexus, le choix explicite détermine la planète qui parle et désactive les interventions de l’autre. Le moteur des offres reste celui du site. Dans Chromium, un exemple fictif a été relu, accepté, copié, puis refusé. Le choix facultatif sur cet appareil a survécu à une actualisation. L’atelier demande une précision quand aucun changement fiable ne se dégage.
+
 ## 18 novembre 2026 — Black Flag, le regard et la porte
 
 Le décor se compose de toits en papier et d’une petite porte fermée. La scène interrompt la chorégraphie précédente et suspend ses mouvements hors écran. Dark détourne le regard et rougit, bâille, ferme les yeux puis entrouvre un œil. La lecture est volontaire, son timbre doit être choisi dans le catalogue français local. Première comparaison visuelle dans docs/recette/dark-premier-contact.jpg et dark-rougissement.jpg.
