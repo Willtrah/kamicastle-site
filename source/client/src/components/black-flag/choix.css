@@ -1,0 +1,14 @@
+.bf-choix { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; min-width:0; margin:10px 0 16px; padding:10px 14px; border:1px solid #cdbfca; border-radius:15px; color:#382c44; background:#fffaef; font:15px/1.4 system-ui,sans-serif; }
+.bf-choix legend { padding:0 4px; font-weight:700; color:#4e3c52; font-size:.86rem; }
+.bf-choix-options { display:flex; flex-wrap:wrap; gap:3px; }
+.bf-choix-options label,.bf-retenir { display:flex; align-items:center; min-height:44px; cursor:pointer; gap:7px; }
+.bf-choix-options label { position:relative; padding:5px 12px; border-radius:24px; border:1px solid transparent; }
+.bf-choix-options label:has(:checked) { background:#473951; color:#fff; border-color:#473951; }
+.bf-choix-options input { position:absolute; opacity:0; width:1px; height:1px; }
+.bf-choix-options label:focus-within { outline:3px solid #956c94; outline-offset:2px; }
+.bf-choix-options i { width:13px;height:13px;border-radius:50%;background:linear-gradient(135deg,#f4dfd3,#ab81b8 70%); }
+.bf-choix-options [data-p="planete"] i { background:linear-gradient(135deg,#fff1d7,#f082b8 70%); }
+.bf-retenir { font-size:.8rem; }.bf-retenir input { width:17px;height:17px;accent-color:#755578; }
+.bf-portable { width:min(100%,1120px);margin:auto; }.bf-portable>.bf-choix { margin:0 0 8px; }
+@media(max-width:520px){ .bf-choix {gap:0;padding:3px 8px}.bf-retenir {margin-left:8px;} }
+

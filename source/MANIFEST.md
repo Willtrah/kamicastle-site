@@ -1,5 +1,9 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Black Flag — prototype de la PR Dark Kami
+
+Le répertoire `client/src/components/black-flag` contient les deux portraits de l’atelier, les poses, les scènes, le sélecteur et le coach. `shared/kami-soul/coach-cv.ts` décrit les corrections expliquées. Le point d’entrée autonome passe par `client/black-flag.html` et `scripts/exporter-black-flag.mjs`. Les captures de travail figurent dans `docs/recette/dark-*.jpg`. Le parcours du HTML exporté, ses captures et son téléchargement sont décrits dans `docs/DARK_KAMI_PROTOTYPE.md`.
+
 ## Genesis — contrats de personnages
 
 shared/kami-soul/tour-local.ts et son test relient les identités au moteur métier. tests/kami-genesis.spec.ts exerce le parcours depuis l’accueil jusqu’à la fiche, à la voix et au carnet. La vérification de PR conserve ses tests PHP et sa construction.

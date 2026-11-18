@@ -1,5 +1,37 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Dark, le regard et la voix de sa réplique
+
+Les iris glissent derrière les paupières au lieu d’emporter le contour de l’œil. Une demande de lecture en pleine scène affiche d’abord sa conclusion et lit le même texte. L’intention de cette réplique guide le débit même une fois le visage revenu au repos. Le réglage utilise la voix locale choisie.
+
+## 18 novembre 2026 — Black Flag II, les fiches restent sur la table
+
+Dans le Nexus, Dark conserve le pays lorsqu’on corrige le métier et garde la sélection quand on parle d’un refus. Le bouton de suite a affiché six fiches du catalogue à partir des trois premières. Dans l’export hors ligne, Dark peut citer « Suisse, storyboard » après avoir fait semblant de dormir. Sur petit écran, une miniature reprend l’expression près du texte quand la scène sort du cadre. Planète Kami dispose d’une petite pause et d’une fleur dans sa propre scène. Les trois palettes ont été comparées dans Chromium. L’atelier s’ouvre sur Prune de lune et laisse les autres teintes au choix.
+
+## 18 novembre 2026 — Black Flag II, le crayon et le travail en équipe
+
+Une phrase adressée au coach passe du dialogue à l’atelier local. Le crayon souligne dans l’original chaque correction appliquée et protège titres, noms propres et qualifications de rôle. Chromium a conservé « aidé », les 12 décors et la cheffe de projet en reformulant la phrase. Les tests de correction ciblés et les types passent. Capture dans `docs/recette/black-flag-ii-crayon.jpg`.
+
+## 18 novembre 2026 — Black Flag II, premier contact et porte fermée
+
+Dark peut jouer son arrivée sur demande, s’immobiliser avant de rougir ou défendre sa porte quand on tente la poignée et qu’on lui propose un marché. Chaque action remplace la scène précédente. Une pose et la réplique finale restent accessibles en mouvement réduit. Les types, le scénario expressif ciblé et l’export passent. Dans Chromium, le marché a abouti au refus, puis « Le laisser tranquille » a rendu la conversation. Capture dans `docs/recette/black-flag-ii-porte.jpg`.
+
+## 18 novembre 2026 — Black Flag, un œil ouvert
+
+Quand Dark feint de dormir, il peut citer les critères de la recherche de cet échange. Il fronce les sourcils devant un doublon précis du CV. Le brouillon et la dernière recherche quittent la scène avec leur propriétaire. L’atelier autonome donne à Planète Kami ses îles fleuries et ses propres gestes. Dans le Nexus local, une demande de layout à Paris puis en Suisse a mené à la fiche « Layout Artist, 2D » de Kavaleer et à sa commande de candidature manuelle. Les détails de livraison figurent dans DARK_KAMI_PROTOTYPE.md.
+
+## 18 novembre 2026 — Dark Kami, choix et atelier de CV
+
+Dans le Nexus, le choix explicite détermine la planète qui parle et désactive les interventions de l’autre. Le moteur des offres reste celui du site. Dans Chromium, un exemple fictif a été relu, accepté, copié, puis refusé. Le choix facultatif sur cet appareil a survécu à une actualisation. L’atelier demande une précision quand aucun changement fiable ne se dégage.
+
+## 18 novembre 2026 — Black Flag, le regard et la porte
+
+Le décor se compose de toits en papier et d’une petite porte fermée. La scène interrompt la chorégraphie précédente et suspend ses mouvements hors écran. Dark détourne le regard et rougit, bâille, ferme les yeux puis entrouvre un œil. La lecture est volontaire, son timbre doit être choisi dans le catalogue français local. Première comparaison visuelle dans docs/recette/dark-premier-contact.jpg et dark-rougissement.jpg.
+
+## 18 novembre 2026 — Codex, premier contact Black Flag
+
+Prototype isolé sur la branche Dark Kami. La démo black-flag.html possède une sphère originale animée, des réactions à des phrases et des commandes, trois palettes et une commande de mouvement. Le fichier autonome se construit avec node scripts/exporter-black-flag.mjs. Construction, types et scénario d’expression ciblé vérifiés. La bible reste dans la PR 97.
+
 ## 18 novembre 2026 — Codex, contrats partagés et recette Genesis
 
 Deux identités de test se partagent les mêmes résultats. Le style social et la direction de voix sont injectés. Le scénario Playwright traverse Nexus, confirmation, export, lecture simulée, fiche, réouverture dans un nouvel onglet et oubli. Il est paramétré sur Chrome ordinateur et fenêtre tactile et utilise des données de recette.

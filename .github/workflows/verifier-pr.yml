@@ -44,3 +44,19 @@ jobs:
       - name: Chrome — parcours Genesis sur ordinateur et fenêtre tactile
         working-directory: source
         run: npm run test:e2e -- tests/kami-genesis.spec.ts
+
+      - name: Black Flag — ouvrir la démo exportée hors ligne
+        if: github.head_ref == 'feat/dark-kami-black-flag'
+        working-directory: source
+        run: |
+          node scripts/exporter-black-flag.mjs
+          npm run test:e2e -- tests/black-flag.spec.ts
+
+      - name: Joindre le HTML et les captures à la revue
+        if: github.head_ref == 'feat/dark-kami-black-flag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kami-Black-Flag
+          path: source/dist-recette/
+          if-no-files-found: error
+          retention-days: 14
