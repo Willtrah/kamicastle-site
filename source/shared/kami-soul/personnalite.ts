@@ -32,12 +32,12 @@ export function emotionContexteKami(contexte: ContexteEmotionKami): EmotionKami 
 
 /** Valeurs lues dans la boucle Canvas existante, sans allocation ni animation supplémentaire. */
 export const VISAGES_KAMI: Readonly<Record<EmotionKami, {
-  joie: number; souci: number; regard: readonly [number, number] | null; rougeur: number; yeux: number;
+  joie: number; souci: number; regard: readonly [number, number] | null; rougeur: number; yeux: number; sourcil: number;
 }>> = {
-  douce: { joie: 0.2, souci: 0, regard: null, rougeur: 0, yeux: 1 },
-  joyeuse: { joie: 0.7, souci: 0, regard: null, rougeur: 0, yeux: 1 },
-  rassurante: { joie: 0.15, souci: 0.4, regard: null, rougeur: 0, yeux: 1 },
-  curieuse: { joie: 0.2, souci: 0, regard: [0.2, -0.35], rougeur: 0, yeux: 1 },
-  timide: { joie: 0.25, souci: 0, regard: [-0.25, 0.45], rougeur: 0.2, yeux: 0.95 },
-  surprise: { joie: 0.25, souci: 0, regard: [0, -0.2], rougeur: 0, yeux: 1.15 },
+  douce: { joie: 0.2, souci: 0, regard: null, rougeur: 0, yeux: 1, sourcil: 0 },
+  joyeuse: { joie: 0.7, souci: 0, regard: null, rougeur: 0, yeux: 1, sourcil: 0 },
+  rassurante: { joie: 0.15, souci: 0.4, regard: null, rougeur: 0, yeux: 1, sourcil: 0 },
+  curieuse: { joie: 0.2, souci: 0, regard: [0.2, -0.35], rougeur: 0, yeux: 1, sourcil: 0.55 },
+  timide: { joie: 0.25, souci: 0, regard: [-0.25, 0.45], rougeur: 0.2, yeux: 0.95, sourcil: -0.35 },
+  surprise: { joie: 0.25, souci: 0, regard: [0, -0.2], rougeur: 0, yeux: 1.15, sourcil: 1 },
 };

@@ -29,11 +29,20 @@ export function preparerParoleKami(texte: string, emotion: EmotionKami = 'douce'
       longueur = espace > 0 ? espace + 1 : (reste.indexOf(' ') + 1 || reste.length);
     }
     const morceau = reste.slice(0, longueur);
-    if (morceau.trim()) segments.push({ texte: morceau, debut, emotion: /\?[»”"']*\s*$/.test(morceau) && (emotion === 'douce' || emotion === 'joyeuse') ? 'curieuse' : emotion });
+    const origine = segments.length ? debut : 0;
+    if (morceau.trim()) segments.push({ texte: texte.slice(origine, debut + longueur), debut: origine, emotion: /\?[»”"']*\s*$/.test(morceau) && (emotion === 'douce' || emotion === 'joyeuse') ? 'curieuse' : emotion });
     else if (segments.length) segments[segments.length - 1]!.texte += morceau;
     debut += longueur;
   }
   return segments;
+}
+
+/** Silence entre deux énoncés. Une limite de longueur sans ponctuation ne crée pas de pause. */
+export function pauseEntreSegments(segment: SegmentKami, rythme: RythmeKami = 'naturel'): number {
+  const fin = segment.texte.trimEnd().replace(/[»”"']+$/, '').trimEnd();
+  const base = /[?!…]$/.test(fin) ? 155 : /[.]$/.test(fin) ? 115 : /[,;:]$/.test(fin) ? 55 : 0;
+  const facteur = rythme === 'vivant' ? 0.85 : rythme === 'pose' ? 1.15 : 1;
+  return Math.round(base * facteur * (segment.emotion === 'rassurante' ? 1.12 : 1));
 }
 
 /** Nuances modestes : la voix installée garde son timbre, sans effet aigu artificiel. */

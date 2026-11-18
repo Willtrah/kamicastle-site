@@ -45,7 +45,7 @@ it('ne lit que le texte reçu, avec une voix locale française et une prosodie d
     const u = enonces[i]!;
     expect(u.voice).toBe(locale); expect(u.lang).toBe('fr-FR');
     expect(u.rate).toBe(1.03); expect(u.pitch).toBe(1.12);
-    u.onstart?.(); u.onend?.();
+    u.onstart?.(); u.onend?.(); vi.advanceTimersByTime(220);
   }
   expect(enonces.map(u => u.text).join('')).toBe(texte);
   expect(etat()?.etat).toBe('termine');
@@ -75,7 +75,7 @@ it('relance un moteur resté en pause et applique le rythme sans changer la phra
   expect(synth.resume).toHaveBeenCalledOnce();
   expect(enonces[0]?.text).toBe('Je suis là. ');
   expect(enonces[0]?.rate).toBeCloseTo(0.864);
-  enonces[0]!.onstart?.(); enonces[0]!.onend?.();
+  enonces[0]!.onstart?.(); enonces[0]!.onend?.(); vi.advanceTimersByTime(220);
   expect(enonces[1]?.rate).toBeCloseTo(0.882);
   expect(synth.resume).toHaveBeenCalledOnce();
 });
@@ -102,9 +102,10 @@ it('synchronise début, mots, pause, reprise et fin ; jamais une estimation de d
   expect(etat()?.etat).toBe('attente');
   u.onstart?.(); expect(etat()?.etat).toBe('parle');
   u.onboundary?.({ charIndex: 3 }); expect(etat()?.index).toBe(3);
-  u.onpause?.(); expect(etat()?.etat).toBe('pause');
+  u.onpause?.(); u.onboundary?.({ charIndex: 5 }); expect(etat()?.etat).toBe('pause');
   u.onresume?.(); expect(etat()?.etat).toBe('parle');
-  u.onend?.(); const v = enonces[1]!;
+  u.onend?.(); expect(enonces).toHaveLength(1); expect(etat()?.etat).toBe('attente');
+  vi.advanceTimersByTime(155); const v = enonces[1]!;
   v.onstart?.(); expect(etat()?.index).toBe(9);
   v.onend?.(); expect(etat()?.etat).toBe('termine');
 });
@@ -140,7 +141,7 @@ it('garde le texte en cas de refus autoplay, de moteur bloqué ou de panne aprè
   lire(); enonces[0]!.onerror?.({ error: 'not-allowed' });
   expect(etat()).toMatchObject({ etat: 'texte', raison: 'bloquee' });
   lire(); vi.advanceTimersByTime(6000); expect(etat()?.raison).toBe('delai');
-  lire(); enonces[2]!.onstart?.(); enonces[2]!.onend?.();
+  lire(); enonces[2]!.onstart?.(); enonces[2]!.onend?.(); vi.advanceTimersByTime(220);
   enonces[3]!.onerror?.({ error: 'synthesis-failed' });
   expect(etat()).toMatchObject({ etat: 'texte', raison: 'erreur' });
   expect(Audio).not.toHaveBeenCalled(); vi.advanceTimersByTime(0); expect(vi.getTimerCount()).toBe(0);
@@ -163,4 +164,13 @@ it('sans API, sans texte ou son coupé : aucun démarrage, sans exception', () =
   expect(etat()).toMatchObject({ etat: 'texte', raison: 'indisponible' });
   lire(''); expect(etat()?.etat).toBe('termine');
   setStudioSoundEnabled(false); lire(); expect(synth.speak).not.toHaveBeenCalled();
+});
+
+it('annule le silence entre phrases sans lancer un ancien énoncé après la nouvelle réponse', () => {
+  lire('Tu veux regarder ? On y va.');
+  enonces[0]!.onstart?.(); enonces[0]!.onend?.();
+  vi.advanceTimersByTime(60);
+  lire('Une autre piste.');
+  vi.advanceTimersByTime(300);
+  expect(enonces.map(e => e.text)).toEqual(['Tu veux regarder ? ', 'Une autre piste.']);
 });

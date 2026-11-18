@@ -38,7 +38,7 @@ export function useCarnetKami(profil: ProfilCarnet | null) {
     const r = await depot.lire();
     if (!vivant.current) return null;
     if (!r.ok) { setDoc(null); setStatut(ECHEC); return null; }
-    setDoc(r.valeur);
+    setDoc(r.valeur); setStatut(s => s === ECHEC ? '' : s);
     return r.valeur;
   }, [depot, profil]);
   useEffect(() => {
@@ -85,12 +85,10 @@ export function useCarnetKami(profil: ProfilCarnet | null) {
   }
   async function exporter() {
     const r = await depot?.exporter();
-    if (!vivant.current) return;
-    if (!r?.ok) { setStatut('Export impossible sur cet appareil.'); return; }
-    const url = URL.createObjectURL(new Blob([r.valeur], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'kami-' + profil + '.json';
-    a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatut('Export du carnet préparé.');
+    if (!vivant.current) return null;
+    if (!r?.ok) { setStatut('Export impossible sur cet appareil.'); return null; }
+    setStatut('Export prêt à lire ou télécharger.');
+    return r.valeur;
   }
   return { doc, statut, proposition, lire, proposer, annuler, confirmer, oublier, exporter };
 }

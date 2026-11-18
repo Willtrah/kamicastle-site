@@ -31,6 +31,20 @@ export function CarnetKami({ profil, choisir, carnet, fermer, utiliser, oubli, d
     return () => { if (el.open) el.close?.(); };
   }, [carnet.lire]);
   const doc = carnet.doc, p = carnet.proposition;
+  const [copie, setCopie] = useState<{ revision: number; json: string } | null>(null);
+  const exportActuel = copie && copie.revision === doc?.revision ? copie.json : null;
+  const [lien, setLien] = useState('');
+  useEffect(() => {
+    if (!exportActuel || !URL.createObjectURL) { setLien(''); return; }
+    const url = URL.createObjectURL(new Blob([exportActuel], { type: 'application/json' }));
+    setLien(url);
+    return () => URL.revokeObjectURL(url);
+  }, [exportActuel]);
+  async function preparerExport() {
+    if (!doc) return;
+    const json = await carnet.exporter();
+    if (json) setCopie({ revision: doc.revision, json });
+  }
   function modifier(k: ClePreference, v?: string) {
     carnet.annuler(); demanderOubli(null); setCle(k); setValeur(v ?? VALEURS[k][0] ?? '');
   }
@@ -73,7 +87,11 @@ export function CarnetKami({ profil, choisir, carnet, fermer, utiliser, oubli, d
         {doc.souvenirs.filter(s => s.id === oubli.id).map(s => <p key={s.id}>{libelleFait(s.fait)}</p>)}
         <button disabled={occupe} onClick={() => void agir(async () => { await carnet.oublier(oubli.id, oubli.revision); demanderOubli(null); })}>Confirmer l’oubli</button>
         <button onClick={() => demanderOubli(null)}>Annuler</button></section>}
-      {doc.souvenirs.length > 0 && !p && !oubli && <footer><button onClick={utiliser}>Chercher avec mes préférences</button><button onClick={() => void carnet.exporter()}>Exporter en JSON</button><button onClick={() => demanderOubli({ id: null, revision: doc.revision })}>Tout oublier</button></footer>}
+      {doc.souvenirs.length > 0 && !p && !oubli && <footer><button onClick={utiliser}>Chercher avec mes préférences</button><button onClick={() => void agir(preparerExport)}>Exporter en JSON</button><button onClick={() => demanderOubli({ id: null, revision: doc.revision })}>Tout oublier</button></footer>}
+      {exportActuel && !p && !oubli && <section className="carnet-export">
+        <label>Copie JSON du carnet<textarea readOnly rows={4} value={exportActuel} /></label>
+        {lien && <a href={lien} download={'kami-' + profil + '.json'}>Télécharger le fichier JSON</a>}
+      </section>}
     </>}
   </dialog>;
 }

@@ -1,5 +1,9 @@
 # Passation — site de veille emploi Joanna Albert
 
+## Recette de la présence de Kami
+
+Les captures de cette session figurent dans docs/recette/kami-genesis-carnet.jpg et kami-genesis-recherche.jpg. Le composant du compagnon reste monté entre la scène et son escale. Conserver le nettoyage de la parole, des requêtes de commentaires et des animations au changement de dimension. Le timbre, VoiceOver et TalkBack demandent une recette sur appareil.
+
 ## Recette conversationnelle
 
 Essayer « storyboard à Paris », « Et ailleurs ? », « merci », actualiser, puis « Et en Suisse ? », « Non, je voulais dire layout » et « Et le salaire ? ». La recherche locale conserve les axes utiles. Un nouveau métier demandé sans marque de correction démarre une nouvelle recherche.

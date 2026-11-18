@@ -53,3 +53,10 @@ it('garde des rythmes mesurés sans changer le timbre et tolère une ancienne pr
     expect(prosodieKami(emotion, 'pose').pitch).toBe(naturel.pitch);
   }
 });
+
+it('conserve les décalages après une longue indentation', () => {
+  const texte = ' '.repeat(201) + 'On explore Genève ? Une piste à 72,5 %.';
+  const segments = preparerParoleKami(texte);
+  expect(segments.map(s => s.texte).join('')).toBe(texte);
+  expect(segments[0]?.debut).toBe(0);
+});

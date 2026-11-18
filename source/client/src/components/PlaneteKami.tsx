@@ -44,7 +44,7 @@ const VOILES: Array<[number, number, number, number, number, number]> = [[-0.5, 
 type Batisse = 'maisonnette' | 'tour' | 'dome' | 'champignon';
 
 interface Ile { o: OffreAnalysee; neuve: boolean; type: Batisse; toit: string; graine: number; nom: string }
-interface Props { offres: OffreAnalysee[]; depuisVisite: string | null }
+interface Props { onEscale?: (el: HTMLDivElement | null) => void; offres: OffreAnalysee[]; depuisVisite: string | null }
 type Humeur = 'pense' | 'contente' | 'desolee' | 'neutre';
 interface Api { aller: (delta: number) => void; ouvrir: () => void; recentrer: () => void; humeur: (h: Humeur) => void; tournee: (active: boolean) => void }
 
@@ -307,7 +307,7 @@ function dessinerCorps(R: number, dpr: number): HTMLCanvasElement {
 }
 
 /** Le visage : yeux brillants qui suivent, clignements, joie (yeux ^ ^), réflexion, inquiétude, sommeil s'il n'y a aucune offre. */
-function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: number, rx: number, ry: number, cligne: number, joie: number, dort: boolean, pense = false, souci = 0, bouche = 0, rougeur = 0, yeux = 1) {
+function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: number, rx: number, ry: number, cligne: number, joie: number, dort: boolean, pense = false, souci = 0, bouche = 0, rougeur = 0, yeux = 1, sourcil = 0) {
   g.save();
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (const sx of [-1, 1]) {
@@ -316,6 +316,12 @@ function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: 
       // Sourcils inquiets : le bout intérieur remonte.
       g.strokeStyle = ENCRE; g.lineWidth = 0.022 * R;
       g.beginPath(); g.moveTo(ex - sx * 0.05 * R, ey - 0.225 * R); g.lineTo(ex + sx * 0.075 * R, ey - 0.18 * R); g.stroke();
+    }
+    if (!dort && souci <= 0.3 && Math.abs(sourcil) > 0.1) {
+      const hauteur = ey - (0.18 + 0.075 * sourcil * (sx < 0 ? 1 : 0.7)) * R;
+      g.strokeStyle = ENCRE; g.lineWidth = 0.018 * R;
+      g.beginPath(); g.moveTo(ex - 0.061 * R, hauteur);
+      g.quadraticCurveTo(ex, hauteur - 0.03 * R, ex + 0.061 * R, hauteur); g.stroke();
     }
     if (dort || (joie > 0.5 && souci <= 0.3 && !pense)) {
       g.strokeStyle = ENCRE; g.lineWidth = 0.034 * R;
@@ -465,13 +471,14 @@ interface PropsCarnet {
   profilCarnet: ProfilCarnet | null; choisirCarnet: (p: ProfilCarnet | null) => void;
   carnetOuvert: boolean; ouvrirCarnet: (ouvert: boolean) => void;
 }
-function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuvert, ouvrirCarnet }: Props & PropsCarnet) {
+function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuvert, ouvrirCarnet }: Props & PropsCarnet) {
   const carnet = useCarnetKami(profilCarnet);
   const [oubli, demanderOubli] = useState<OubliCarnet | null>(null);
   const boutonCarnet = useRef<HTMLButtonElement>(null);
   const revisionAffichee = useRef<number | null>(null);
   const cleFil = profilCarnet ? FIL + ':' + profilCarnet : FIL;
   const boite = useRef<HTMLDivElement | null>(null);
+  const escale = useRef<HTMLDivElement>(null);
   const toile = useRef<HTMLCanvasElement | null>(null);
   const bas = useRef<HTMLDivElement | null>(null);
   const grain = useRef<HTMLDivElement | null>(null);
@@ -502,6 +509,7 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
   /** Commentaires écrits par Claude (mode avancé), demandés une fois par session au premier tour de manège. */
   const commentairesIA = useRef(new Map<string, string>());
   const commentairesDemandes = useRef(false);
+  const requeteCommentaires = useRef<AbortController | null>(null);
   const [fil, setFil] = useState<Bulle[]>(() => lireFil(cleFil));
   const [filOuvert, setFilOuvert] = useState(false);
   const histoire = useRef<Echange[]>(echangesDepuis(fil));
@@ -545,6 +553,13 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
   const lexique = useMemo(() => lexiqueOffres(iles.map(i => i.o)), [iles]);
   const [reprise] = useState(() => reprendreRecherche(fil, lexique));
   const demandeRef = useRef<Demande | null>(reprise);
+
+  useEffect(() => {
+    if (!onEscale || !boite.current) return;
+    const observer = new IntersectionObserver(([entree]) => onEscale(entree?.isIntersecting ? escale.current : null));
+    observer.observe(boite.current);
+    return () => { observer.disconnect(); onEscale(null); };
+  }, [onEscale]);
 
   useEffect(() => {
     const el = boite.current, cv = toile.current;
@@ -753,13 +768,14 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
     el.addEventListener('pointerleave', surLeave);
 
     let visible = true;
-    const io = new IntersectionObserver(([e]) => { visible = Boolean(e?.isIntersecting); }, { threshold: 0.01 });
-    io.observe(el);
 
     let raf = 0, tAvant = 0, derniereImage = 0;
+    let regardX = 0, regardY = 0.8, sourcil = 0, rougeur = 0, yeux = 1;
     const image = (maintenantMs: number = performance.now()) => {
+      raf = 0;
+      if (!visible || document.hidden) return;
       raf = requestAnimationFrame(image);
-      if (!visible || document.hidden || !fond || !corps) return;
+      if (!fond || !corps) return;
       // Sobriété : 30 images par seconde au plus sur téléphone (60 sur ordinateur), et la planète garde
       // son image pendant le défilement du doigt ; le temps de l'animation suit l'horloge.
       if (maintenantMs - derniereImage < pasScene(60) || (derniereImage > 0 && enDefilement(maintenantMs))) return;
@@ -923,7 +939,13 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
       const parle = voix.active;
       const joieVoix = nuance?.joie ?? joie;
       const souciVoix = nuance?.souci ?? souci;
-      dessinerVisage(g, 0, 0, R, (lx / ln) * lk, (ly / ln) * lk, cligne, joieVoix, N === 0 && !pense && !parle && !nuance, pense, souciVoix, ouvertureBoucheKami(voix, maintenantMs, reduit), nuance?.rougeur, nuance?.yeux);
+      const lissage = reduit ? 1 : 1 - Math.exp(-dt * 12);
+      regardX += ((lx / ln) * lk - regardX) * lissage;
+      regardY += ((ly / ln) * lk - regardY) * lissage;
+      sourcil += ((nuance?.sourcil ?? 0) - sourcil) * lissage;
+      rougeur += ((nuance?.rougeur ?? 0) - rougeur) * lissage;
+      yeux += ((nuance?.yeux ?? 1) - yeux) * lissage;
+      dessinerVisage(g, 0, 0, R, regardX, regardY, cligne, joieVoix, N === 0 && !pense && !parle && !nuance, pense, souciVoix, ouvertureBoucheKami(voix, maintenantMs, reduit), rougeur, yeux, sourcil);
       if (N === 0 && !pense && !parle && !nuance && !reduit) {
         g.fillStyle = 'rgba(255,255,255,0.8)'; g.font = `700 ${Math.round(R * 0.18)}px "Space Grotesk", sans-serif`;
         for (let i = 0; i < 3; i++) { const k = (t * 0.4 + i / 3) % 1; g.globalAlpha = 1 - k; g.fillText('z', R * (0.55 + k * 0.4), -R * (0.55 + k * 0.6)); }
@@ -950,9 +972,17 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
         }
       }
     };
-    raf = requestAnimationFrame(image);
-
+    const synchroniser = () => {
+      if (visible && !document.hidden) {
+        if (!raf) { tAvant = 0; raf = requestAnimationFrame(image); }
+      } else { cancelAnimationFrame(raf); raf = 0; }
+    };
+    const io = new IntersectionObserver(([e]) => { visible = Boolean(e?.isIntersecting); synchroniser(); }, { threshold: 0.01 });
+    io.observe(el);
+    document.addEventListener('visibilitychange', synchroniser);
+    synchroniser();
     return () => {
+      document.removeEventListener('visibilitychange', synchroniser);
       cancelAnimationFrame(raf);
       ro.disconnect(); io.disconnect();
       mouvement.removeEventListener('change', surMouvement);
@@ -966,7 +996,7 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
   }, []);
 
   // Nouvelle réponse : la meilleure offre vient devant ; pas de tournée automatique pendant qu'on lit les résultats.
-  useEffect(() => { api.current?.recentrer(); api.current?.tournee(!recherche); }, [affichees, recherche]);
+  useEffect(() => { setCourant(0); api.current?.recentrer(); api.current?.tournee(!recherche); }, [affichees, recherche]);
   useEffect(() => () => {
     const dictee = dicteeRef.current;
     dicteeRef.current = null;
@@ -974,6 +1004,7 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
       dictee.onresult = dictee.onerror = dictee.onend = null;
       dictee.abort();
     }
+    requeteCommentaires.current?.abort();
     const question = enCours.current;
     enCours.current = null; // invalide une réponse tardive avant son callback
     question?.abort();
@@ -1077,7 +1108,7 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
     const local = () => {
       if (d.fiche) {
         setParAvance(false);
-        finir(repondreSurFiche(d.fiche, affichees[courant]?.o), 'douce', 'contente', [], { avance: false, exact: true, recherche: false });
+        finir(repondreSurFiche(d.fiche, (affichees[courant] ?? affichees[0])?.o), 'douce', 'contente', [], { avance: false, exact: true, recherche: false });
         return;
       }
       const r = chercher(offresDispo, d);
@@ -1170,8 +1201,10 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
       if (garde) commentairesIA.current = garde;
       else {
         const ctrl = new AbortController();
-        window.setTimeout(() => ctrl.abort(), 60000);
-        void commenterAvance({ offres: compacter(toutes), profil: resumeProfil(profil) }, ctrl.signal).then(m => { if (m) commentairesIA.current = m; });
+        requeteCommentaires.current = ctrl;
+        const delai = window.setTimeout(() => ctrl.abort(), 60000);
+        ctrl.signal.addEventListener('abort', () => window.clearTimeout(delai), { once: true });
+        void commenterAvance({ offres: compacter(toutes), profil: resumeProfil(profil) }, ctrl.signal).then(m => { if (m && !ctrl.signal.aborted) commentairesIA.current = m; }).finally(() => { window.clearTimeout(delai); requeteCommentaires.current = null; });
       }
     }
     minuteurCommentaire.current = window.setTimeout(() => {
@@ -1284,22 +1317,25 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
   const contrat = I && I.o.contrat !== 'Inconnu' ? LIBELLE_CONTRAT[I.o.contrat] : '';
   const tactileRendu = typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches;
   const titreCarte = recherche ? (recherche.complets.length ? 'Résultat' : 'Plus proche') : I?.neuve ? '✦ Nouvelle offre' : 'Offre vérifiée';
+  const tourner = (sens: -1 | 1) => {
+    if (api.current) api.current.aller(sens);
+    else if (affichees.length) setCourant(i => (i + sens + affichees.length) % affichees.length);
+  };
   const clavier = (e: KeyboardEvent<HTMLDivElement>) => {
     setAstuce(false);
     if (e.target !== e.currentTarget) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); api.current?.aller(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); api.current?.aller(-1); }
-    if (e.key === 'Enter') { e.preventDefault(); api.current?.ouvrir(); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); tourner(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); tourner(-1); }
+    if (e.key === 'Enter' && I) { e.preventDefault(); if (api.current) api.current.ouvrir(); else location.hash = '#offre/' + I.o.id; }
   };
   const fleche = (sens: -1 | 1) => (
-    <button type="button" className="kami-fleche" onClick={() => api.current?.aller(sens)} aria-label={sens < 0 ? 'Offre précédente' : 'Offre suivante'}>
+    <button type="button" className="kami-fleche" onClick={() => tourner(sens)} aria-label={sens < 0 ? 'Offre précédente' : 'Offre suivante'}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={sens < 0 ? 'M14.5 5.5 8 12l6.5 6.5' : 'M9.5 5.5 16 12l-6.5 6.5'} /></svg>
     </button>
   );
 
-  if (repli) return <PlaneteRepli total={iles.length} />;
-  return (
-    <div className="kami-planete" data-parole={voixKami.etat} ref={boite} tabIndex={0} onKeyDown={clavier} onPointerDown={() => setAstuce(false)}
+  return (<>
+    <div className={'kami-planete' + (repli ? ' kami-sans-toile' : '')} data-parole={voixKami.etat} ref={boite} tabIndex={0} onKeyDown={clavier} onPointerDown={() => setAstuce(false)}
       aria-label={`Planète Kami : ${affichees.length} offres en manège. Flèches gauche et droite pour tourner, Entrée pour ouvrir l’offre de devant.`}>
       <canvas ref={toile} aria-hidden="true" />
       <div className="kami-grain" ref={grain} aria-hidden="true" />
@@ -1454,7 +1490,8 @@ function Planete({ offres, depuisVisite, profilCarnet, choisirCarnet, carnetOuve
         {affichees.map(i => <li key={i.o.id}><a href={`#offre/${i.o.id}`}>{i.nom} — {propre(i.o.titre)}</a></li>)}
       </ul>
     </div>
-  );
+    {onEscale && <div ref={escale} className="kami-escale" />}
+  </>);
 }
 
 function PlaneteRepli({ total }: { total: number }) {

@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Codex, voix et recette Chromium
+
+Les pauses de ponctuation ferment la bouche entre les énoncés. Un mot tardif pendant une pause est ignoré. Les sourcils, les yeux et le regard suivent les événements avec transition amortie. La boucle Canvas s’arrête hors écran et le compagnon se range sous la scène. Le dialogue fonctionne aussi sans Canvas. Les 360 tests Vitest passent avec TypeScript et Vite. Chromium a conservé Paris, utilisé la préférence pour neuf résultats storyboard, corrigé vers Lyon et confirmé l’oubli après actualisation. À 390 px, les rectangles de la scène et du compagnon se touchent sans recouvrement. Le carnet mesuré à 320 px a un débordement horizontal nul. JSON inspecté, réception du téléchargement non confirmée dans le cadre de recette. Aucune voix locale française disponible.
+
 ## 18 novembre 2026 — Genesis, conversation
 
 Une précision sur le lieu, un remerciement et une correction de métier conservent les autres critères. Le fil de cet onglet restaure le contexte des échanges terminés. Kami lit le contrat ou le salaire de la fiche affichée, avec la devise publiée. Les demandes ambiguës préservent la sélection. TypeScript et les 356 tests Vitest passent.

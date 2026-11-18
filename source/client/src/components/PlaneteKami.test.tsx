@@ -288,3 +288,16 @@ it('garde le métier entre une précision, un merci, une réouverture et une cor
   expect(dit()).toMatch(/montant publié|salaire publié/);
   expect(carte.getAttribute('href')).toBe('#offre/exemple-6');
 });
+
+it('préserve le dialogue, les fiches et le carnet quand le Canvas est indisponible', async () => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const v = await monter();
+  const fiche = () => v.container.querySelector('.kami-carte-corps')?.getAttribute('href');
+  const premiere = fiche();
+  fireEvent.click(v.getByLabelText('Offre suivante'));
+  expect(fiche()).not.toBe(premiere);
+  await envoyer(v, 'layout à Paris');
+  expect(fiche()).toBe('#offre/exemple-6');
+  fireEvent.click(v.getByRole('button', { name: 'Mon carnet' }));
+  expect(v.getByRole('dialog')).toBeTruthy();
+});

@@ -1,5 +1,5 @@
 import { isStudioSoundEnabled } from './sound';
-import { preparerParoleKami, prosodieKami, type EmotionKami, type RythmeKami, type SegmentKami } from '../../../shared/parole-kami';
+import { pauseEntreSegments, preparerParoleKami, prosodieKami, type EmotionKami, type RythmeKami, type SegmentKami } from '../../../shared/parole-kami';
 
 // Un seul canal de parole pour les deux planètes et Sakura.
 // Chaque appel reçoit son propre arrêt : démonter l'ancien locuteur ne coupe pas le suivant.
@@ -350,23 +350,28 @@ export function parlerReponseKami(texte: string, options: {
       u.voice = voix!; u.lang = voix!.lang; u.volume = 1;
       Object.assign(u, prosodieKami(segment.emotion, options.rythme));
       const actuel = () => !termine && arretCourant === arreter && enonce === u;
+      let enLecture = false;
       const lecture = () => {
         if (!actuel()) return;
         if (!autorise()) { finir(); return; }
+        enLecture = true;
         surveiller(Math.max(12000, u.text.length * 180 / u.rate));
         notifier('parle');
       };
       u.onstart = lecture;
       u.onresume = lecture;
-      u.onpause = () => { if (actuel()) { surveiller(60000); notifier('pause'); } };
+      u.onpause = () => { if (actuel()) { enLecture = false; surveiller(60000); notifier('pause'); } };
       u.onboundary = e => {
-        if (actuel() && autorise()) notifier('parle', undefined, segment!.debut + Math.max(0, Math.min(u.text.length, e.charIndex)));
+        if (actuel() && enLecture && autorise()) notifier('parle', undefined, segment!.debut + Math.max(0, Math.min(u.text.length, e.charIndex)));
       };
       u.onend = () => {
         if (!actuel()) return;
         clearTimeout(timer); nettoyerEnonce(); enonce = null;
-        notifier('attente'); // bouche fermée entre deux énoncés, jusqu'au vrai événement start
-        suivant();
+        if (position >= segments.length) { finir(); return; }
+        notifier('attente');
+        const silence = pauseEntreSegments(segment!, options.rythme);
+        if (silence) timer = setTimeout(suivant, silence);
+        else suivant();
       };
       u.onerror = e => {
         if (actuel()) finir('texte', e.error === 'not-allowed' ? 'bloquee' : 'erreur');

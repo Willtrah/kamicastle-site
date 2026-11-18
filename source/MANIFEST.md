@@ -1,5 +1,9 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Genesis — présence et interfaces
+
+La ponctuation française, les événements vocaux, les nuances du visage et la suspension des animations sont traités dans parole-kami, voix-kami, PlaneteKami et KamiBaladeuse. Le carnet propose une copie lisible et un lien JSON. Les deux captures Chromium se trouvent sous docs/recette.
+
 ## Genesis — dialogue, 18 novembre 2026
 
 Le dialogue partagé distingue précisions, corrections et questions sur la fiche. PlaneteKami restaure le contexte de son fil de session. Les scénarios sont dans dialogue-planete.test.ts et PlaneteKami.test.tsx.

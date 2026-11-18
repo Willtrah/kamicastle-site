@@ -723,3 +723,8 @@ html[data-sobre="true"] .kami-voix-onde i { --h: 0.6; }
 .kami-baladeuse-layer[data-anime="false"] * { animation: none !important; transition: none !important; }
 .kami-baladeuse-layer button:focus-visible { outline: 3px solid #fff1ba; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .kami-baladeuse-layer * { animation: none !important; transition: none !important; } }
+
+/* Au voisinage du manège, les contrôles du compagnon rejoignent le flux de la page. */
+.kami-baladeuse-layer.kami-en-escale { position: relative; inset: auto; z-index: auto; display: flex; justify-content: flex-end; overflow: visible; }
+.kami-en-escale .kami-roaming-actor { position: relative; transform: none !important; touch-action: pan-y; will-change: auto; }
+.kami-en-escale .kami-speech-toast { display: none; }

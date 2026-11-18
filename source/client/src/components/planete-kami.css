@@ -274,3 +274,8 @@
 html[data-nexus="true"] .kami-planete { opacity: 1; filter: none; mix-blend-mode: normal; color: #fff; }
 html[data-nexus="true"] .kami-legende, html[data-nexus="true"] .kami-bas,
 html[data-nexus="true"] .kami-fil, html[data-nexus="true"] .kami-fil-actions { filter: none; mix-blend-mode: normal; }
+
+.kami-sans-toile { cursor: default; height: auto; min-height: 20rem; }
+.kami-sans-toile .kami-bas { position: relative; inset: auto; margin: 5rem auto 1rem; transform: none; max-height: none; }
+.kami-sans-toile canvas, .kami-sans-toile .kami-grain, .kami-sans-toile .kami-astuce { display: none; }
+.kami-escale:empty { display: none; }
