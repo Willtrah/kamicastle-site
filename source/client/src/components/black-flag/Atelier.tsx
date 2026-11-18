@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { comprendre, lexiqueOffres, resume, type Demande } from '../../../../shared/dialogue-planete';
 import { jouerTourLocal, DIALOGUE_PLANETE, type PersonnageDialogue } from '../../../../shared/kami-soul/tour-local';
 import type { OffreAnalysee } from '../../../../shared/types';
-import { CoachCV } from './CoachCV';
+import { CoachCV, type Crayon } from './CoachCV';
 import { Decor } from './Decor';
 import { useVoixAtelier } from './voix-atelier';
 import { ARRIVEE, complimentDark, porteDark, type GestePorte } from './scenes-dark';
@@ -53,6 +53,7 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
   const [enScene, setEnScene] = useState(false);
   const sequence = useRef<Reaction | null>(null);
   const coups = useRef(0);
+  const crayon = useRef<Crayon>(null);
   const minuteries = useRef<ReturnType<typeof setTimeout>[]>([]);
   function arreter() { minuteries.current.forEach(clearTimeout); minuteries.current=[]; }
   function conclure() {
@@ -106,7 +107,7 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
     }
     const r = reactionScene(qui,geste);
     jouer(geste==='sommeil' && qui==='dark' ? {...r,scene:'sommeil',immobile:'ecoute'} : r);
-    if(geste==='cv' && qui==='dark') document.getElementById('bf-extrait')?.focus();
+    if(geste==='cv' && qui==='dark') crayon.current?.ouvrir();
   }
   function envoyer(e:FormEvent) {
     e.preventDefault();
@@ -114,9 +115,16 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
     if(!t) return;
     setMessage('');
     const geste=intentionScene(t);
+    if (qui==='dark' && geste==='cv') {
+      const extrait=t.match(/[:：]\s*([\s\S]+)$/u)?.[1]?.trim();
+      if (extrait) crayon.current?.ouvrir(extrait);
+      else reagir('cv');
+      return;
+    }
     const d=comprendre(t,demande.current,lexique);
     if (d.intention==='entretien-obtenu' && !d.criteres.length) { reagir('nouvelle'); return; }
-    const cherche=geste==='serieux' || (geste==='libre' && (d.suite || d.fiche || d.precision || d.tout || d.criteres.some(c=>c.type!=='mot')));
+    const ordreEmploi=/\b(?:cherche|trouve|montre|corrige (?:le métier|la recherche))\b/iu.test(t);
+    const cherche=(ordreEmploi && d.criteres.some(c=>c.type!=='mot')) || geste==='serieux' || (geste==='libre' && (d.suite || d.fiche || d.precision || d.tout || d.criteres.some(c=>c.type!=='mot')));
     if (!cherche) { reagir(geste);return; }
     setDernierGeste('serieux');
     if(!offres) {
@@ -125,7 +133,7 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
     const tour=qui==='dark'?jouerTourLocal(DARK_DIALOGUE,d,catalogue,selection[0]):jouerTourLocal(DIALOGUE_PLANETE,d,catalogue,selection[0]);
     if(d.tout) demande.current=null; else if(d.criteres.length) demande.current=d;
     if(!d.fiche && !d.precision && (d.criteres.length || d.tout)) setIds(d.tout?catalogue.map(o=>o.id):tour.references);
-    const amorce = qui !== 'dark' || d.precision ? '' : d.fiche ? 'On regarde la fiche. '
+    const amorce = qui !== 'dark' || d.precision ? '' : geste==='peine' ? 'On prend une piste à la fois. ' : d.fiche ? 'On regarde la fiche. '
       : d.suite ? 'Voyons ce que ça change. ' : 'Bon. J’ouvre les deux yeux. ';
     jouer({texte:amorce+tour.texte,poses:[{pose:d.precision?'ecoute':'concentre',ms:1000},{pose:tour.references.length?'clin':'ecoute',ms:650},{pose:'repos'}]});
   }
@@ -156,6 +164,6 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
       </details>
     </div></div>
     {qui==='dark' && <div className="bf-themes" role="group" aria-label="Palette de Dark Kami"><span>Palette</span>{PALETTES.map((label,i)=><button key={label} data-couleur={i} aria-pressed={palette===i} onClick={()=>setPalette(i)}><i aria-hidden="true"/>{label}</button>)}</div>}
-    {qui==='dark' && <CoachCV reagir={jouer}/>}
+    {qui==='dark' && <CoachCV ref={crayon} reagir={jouer}/>}
   </section>;
 }

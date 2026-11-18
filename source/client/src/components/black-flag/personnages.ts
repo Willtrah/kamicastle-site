@@ -10,13 +10,13 @@ const expression = (texte: string, ...poses: Etape[]): Reaction => ({ texte, pos
 
 export function intentionScene(texte: string): Geste {
   const s = normaliser(texte);
-  if (/\b(porte|ouvrir ton monde)\b/.test(s)) return 'porte';
-  if (/\b(cv|curriculum|reformule|corrige ma phrase)\b/.test(s)) return 'cv';
+  if (/\b((?:ta|la|cette|petite) porte|porte interdite|ouvrir ton monde)\b/.test(s) || s==='porte') return 'porte';
+  if (/\b(cv|curriculum|reformule|corrige ma phrase|relis (?:ma|cette) phrase|cette phrase est (?:bien|claire))\b/.test(s)) return 'cv';
   if (/\b(je suis fatiguee?|cette recherche m epuise)\b/.test(s)) return 'peine';
   if (/\b(dors|dormir|endormi|baille|sieste|fatigue|tu m ecoutes)\b/.test(s)) return 'sommeil';
   if (/\b(adorable|mignon|mignonne|joli|jolie|je t aime|tu rougis|tu m aimes bien)\b/.test(s)) return 'compliment';
   if (/\b(blague|rigole|taquine|poisson d avril|farce)\b/.test(s)) return 'blague';
-  if (/\b(decourage|decouragee|triste|difficile|aucune reponse)\b/.test(s)) return 'peine';
+  if (/\b(decourage|decouragee|triste|difficile|aucune reponse|refus|on m a refuse|perds espoir)\b/.test(s)) return 'peine';
   if (/\b(offres?|postes?|cherche|layout|storyboard|cdi|cdd|emploi|serieusement)\b/.test(s)) return 'serieux';
   if (/\b(merci|remercie)\b/.test(s)) return 'merci';
   if (/\b(salut|bonjour|coucou|bonsoir)\b/.test(s)) return 'bonjour';

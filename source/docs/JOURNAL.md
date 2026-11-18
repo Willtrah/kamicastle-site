@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Black Flag II, le crayon et le travail en équipe
+
+Une phrase adressée au coach passe du dialogue à l’atelier local. Le crayon souligne dans l’original chaque correction appliquée et protège titres, noms propres et qualifications de rôle. Chromium a conservé « aidé », les 12 décors et la cheffe de projet en reformulant la phrase. Les tests de correction ciblés et les types passent. Capture dans `docs/recette/black-flag-ii-crayon.jpg`.
+
 ## 18 novembre 2026 — Black Flag II, premier contact et porte fermée
 
 Dark peut jouer son arrivée sur demande, s’immobiliser avant de rougir ou défendre sa porte quand on tente la poignée et qu’on lui propose un marché. Chaque action remplace la scène précédente. Une pose et la réplique finale restent accessibles en mouvement réduit. Les types, le scénario expressif ciblé et l’export passent. Dans Chromium, le marché a abouti au refus, puis « Le laisser tranquille » a rendu la conversation. Capture dans `docs/recette/black-flag-ii-porte.jpg`.

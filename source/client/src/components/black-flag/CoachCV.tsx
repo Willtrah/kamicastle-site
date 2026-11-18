@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Fragment, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { EXEMPLES_CV, relireCV, type RelectureCV } from '../../../../shared/kami-soul/coach-cv';
 import { Visage } from './Visage';
 import type { Pose, Reaction } from './personnages';
@@ -8,13 +8,15 @@ type Decision = 'accepte' | 'refuse' | null;
 function noteDuCoach(lecture: RelectureCV, decision: Decision): { texte: string; pose: Pose } {
   if (decision === 'accepte') return { texte: 'Voilà. Ta proposition est prête à copier. Oui, j’avais relu jusqu’au bout.', pose: 'clin' };
   if (decision === 'refuse') return { texte: 'D’accord. Ta phrase reste la tienne. J’ai rangé mon stylo.', pose: 'ecoute' };
-  if (lecture.doublon) return { texte: '« '+lecture.doublon+' » ? Le deuxième attend le bus ? Allez, un seul suffit.', pose: 'concentre' };
+  if (lecture.doublon) return { texte: '« '+lecture.doublon+' » ? Le deuxième est venu accompagner le premier ? Allez, un seul suffit.', pose: 'concentre' };
+  if (lecture.corrections.some(c=>c.apres.includes('aidé') || c.apres.includes('contribué'))) return { texte:'Tu as travaillé en équipe. Ce petit mot-là, on le garde. Le reste peut voyager plus léger.', pose:'demi-sourire' };
   if (lecture.proposition) return { texte: 'Cette tournure fait le tour de ma planète. Bon. Mets plutôt ça.', pose: 'concentre' };
   if (lecture.question) return { texte: 'Même avec mes deux yeux ouverts, je ne vois pas la tâche. Donne-moi un détail vrai.', pose: 'ecoute' };
   return { texte: 'Hm. Ma règle n’a rien trouvé à corriger. Je range mon crayon.', pose: 'repos' };
 }
 
-export function CoachCV({ reagir }: { reagir: (r: Reaction) => void }) {
+export interface Crayon { ouvrir: (phrase?:string)=>void }
+export function CoachCV({ reagir, ref }: { reagir: (r: Reaction) => void; ref?:Ref<Crayon> }) {
   const [extrait, setExtrait] = useState('');
   const [lecture, setLecture] = useState<RelectureCV | null>(null);
   const [decision, setDecision] = useState<Decision>(null);
@@ -24,6 +26,10 @@ export function CoachCV({ reagir }: { reagir: (r: Reaction) => void }) {
   const version = useRef(0);
   const note = lecture && noteDuCoach(lecture, decision);
 
+  useImperativeHandle(ref,()=>({ouvrir(phrase) {
+    if (phrase) { editer(phrase); montrer(relireCV(phrase),null); }
+    entree.current?.focus();
+  }}));
   function editer(texte: string) {
     version.current++;
     setExtrait(texte); setLecture(null); setDecision(null); setCopie('');
@@ -35,7 +41,7 @@ export function CoachCV({ reagir }: { reagir: (r: Reaction) => void }) {
     const poses = !choix && resultat.proposition ?
       [{ pose, ms: 900 }, { pose: 'clin' as const, ms: 650 }, { pose: 'ecoute' as const }] :
       [{ pose, ms: 900 }, { pose: 'repos' as const }];
-    reagir({ texte, poses });
+    reagir({ texte, poses, scene:'crayon', immobile:pose });
   }
   async function copier() {
     if (!lecture?.proposition) return;
@@ -66,7 +72,9 @@ export function CoachCV({ reagir }: { reagir: (r: Reaction) => void }) {
       <div className={'bf-note-coach'+(lecture.doublon && !decision?' bf-gros-plan':'')}><span aria-hidden="true">
         <Visage qui="dark" pose={note.pose} mobile={false} cadrage={lecture.doublon && !decision?'regard':'planete'}/></span><p>{note.texte}</p></div>
       {lecture.proposition && <div className="bf-comparer">
-        <div><h3>Avant</h3><p>{lecture.original}</p></div>
+        <div><h3>Avant</h3><p className="bf-marques">{lecture.corrections.map((c,i)=><Fragment key={c.debut}>
+          {lecture.original.slice(i ? lecture.corrections[i-1]!.fin : 0,c.debut)}<mark>{lecture.original.slice(c.debut,c.fin)}</mark>
+        </Fragment>)}{lecture.original.slice(lecture.corrections.at(-1)?.fin ?? 0)}</p></div>
         <div><label htmlFor="bf-apres">Proposition</label><textarea id="bf-apres" ref={sortie} readOnly rows={3} value={lecture.proposition}/></div>
       </div>}
       {lecture.explications.length>0 && <ul>{lecture.explications.map(raison=><li key={raison}>{raison}</li>)}</ul>}

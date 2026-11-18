@@ -524,3 +524,10 @@
   @keyframes bf-poignee { 0%,100% {transform:rotate(0)} 35% {transform:rotate(21deg)} 72% {transform:rotate(-5deg)} }
 }
 .bf-atelier[data-mouvement=false] .bf-scene>.bf-planete { transition:none; }
+
+.bf-marques { white-space:pre-wrap; }
+.bf-marques mark { color:#482b42; background:#f6d8cb; border-bottom:2px solid #a05e67; border-radius:2px; }
+@media(prefers-reduced-motion:no-preference) {
+  .bf-atelier[data-mouvement=true] .bf-marques mark { animation:bf-crayon .42s ease-out both; }
+  @keyframes bf-crayon { from {background-color:transparent;border-color:transparent} }
+}
