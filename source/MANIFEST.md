@@ -2,6 +2,8 @@
 
 ## SoulSeed — observatoire local
 
+Le [guide et la recette SoulSeed](docs/SOULSEED.md) rassemblent le parcours de recherche, la récupération locale et le film des impulsions.
+
 Le registre et les opérations se trouvent dans `client/src/soulseed/`. La route `#soulseed` dans App relie dimensions, filtres et fichiers du site. L’hologramme conserve ses commandes artistiques. `client/soulseed.html` est l’entrée portable, `scripts/exporter-soulseed.mjs` produit le fichier autonome avec le même exporteur HTML que Black Flag.
 
 ## Black Flag — prototype de la PR Dark Kami

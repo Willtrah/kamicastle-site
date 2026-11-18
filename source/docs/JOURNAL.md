@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — SoulSeed, preuve de fonctionnement
+
+La recette de l’export a confirmé la relation Nexus → Dark Kami puis distingué une relation absente d’une erreur de format. Le film de 12,6 secondes suit le passage d’une vérification réelle aux commandes fictives et le retour au journal réel. Le guide `SOULSEED.md` rassemble les captures et les points d’entrée. Un bulletin partiellement lisible et une date de publication inconnue sont signalés explicitement.
+
 ## 18 novembre 2026 — SoulSeed, veille et continuité de la recherche
 
 Le graphe comporte maintenant 14 entités et 14 relations. La lecture habituelle du bulletin PHP décrit son résultat dans le journal. Dans le site de recette, sa réponse HTTP en erreur apparaît dans « À examiner ». Le catalogue de secours a tout de même donné 18 fiches au filtre « storyboard » et la preuve a identifié `data/offres.json`. Les corps de requête, requêtes de recherche et fiches restent en dehors de SoulSeed. Les quatre familles de la carte ont chacune un emblème.

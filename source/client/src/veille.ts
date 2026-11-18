@@ -55,7 +55,9 @@ export async function chargerVeille(signal?: AbortSignal, coeur = coeurReel): Pr
     if (!offres) { op.finir('rupture', undefined, 'format'); return null; }
     const sources = sourcesFichierSchema.safeParse(j.sources);
     const maj = Date.parse(j.maj);
-    if (offres.origine === 'exemple') op.finir('inconnu', undefined, 'exemple', maj);
+    const listeBrute = (j.offres as { offres?: unknown } | null)?.offres;
+    if (Array.isArray(listeBrute) && offres.offres.length < listeBrute.length) op.finir('inconnu', undefined, 'partiel', maj);
+    else if (offres.origine === 'exemple') op.finir('inconnu', undefined, 'exemple', maj);
     else op.finir('resolution', offres.offres.filter(o => o.origine === 'reelle').length, undefined, maj);
     return {
       offres,

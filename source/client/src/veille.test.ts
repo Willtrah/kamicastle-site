@@ -16,4 +16,7 @@ it('sépare l’historique des offres courantes et tolère son absence',async()=
  vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('',{status:503})));
  expect(await chargerVeille(undefined,coeur)).toBeNull();
  expect(coeur.lire().traces.at(-1)).toMatchObject({lien:'veille',phase:'rupture',motif:'http'});
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({...base,offres:{offres:[{}]}})}));
+ expect((await chargerVeille(undefined,coeur))?.offres.offres).toEqual([]);
+ expect(coeur.lire().traces.at(-1)).toMatchObject({phase:'inconnu',motif:'partiel'});
 });

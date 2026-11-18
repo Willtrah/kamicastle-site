@@ -5,7 +5,7 @@ export const CONSERVATION=30*60_000;
 export const FRAICHEUR=5*60_000;
 export const FRAICHEUR_FICHIER=24*60*60_000;
 export const PHASES=['debut','circulation','resolution','rupture','inconnu','interrompu'] as const;
-export const MOTIFS=['http','format','acces','exemple','absent','sortie','reprise'] as const;
+export const MOTIFS=['http','format','acces','exemple','absent','sortie','reprise','partiel'] as const;
 export const CATALOGUES=['veille','fichier','imports','veilleImports','fichierImports'] as const;
 export type Catalogue=typeof CATALOGUES[number];
 export const lienDate=(lien:Lien)=>lien==='offres'||lien==='bulletin'||lien==='veille';
@@ -69,7 +69,7 @@ export function activite(vue:Vue, maintenant:number, cible?:Entite) {
   const age=Math.max(0,maintenant-t.date);
   if(age>=FRAICHEUR) return 'incertitude';
   if(t.phase==='rupture') return 'rupture';
-  if(cible && t.publication!==undefined && (maintenant<t.publication || maintenant-t.publication>=FRAICHEUR_FICHIER)) return 'incertitude';
+  if(cible && lienDate(t.lien) && t.phase==='resolution' && (t.publication===undefined || maintenant<t.publication || maintenant-t.publication>=FRAICHEUR_FICHIER)) return 'incertitude';
   if(t.phase==='inconnu'||t.phase==='interrompu') return 'incertitude';
   if(active) return t.phase==='circulation'?'circulation':'eveil';
   return age<2200?'resolution':'repos';

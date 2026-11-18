@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { activite, Coeur, coeurReel, FRAICHEUR, FRAICHEUR_FICHIER, type Motif, type Operation, type Phase, type Trace } from './coeur';
+import { activite, Coeur, coeurReel, FRAICHEUR, FRAICHEUR_FICHIER, lienDate, type Motif, type Operation, type Phase, type Trace } from './coeur';
 import { Carte } from './Carte';
 import { ENTITES, LIENS, NOMS, ROUTES, verifierFragment, verifierRegistre, type Entite, type Famille } from './registre';
 import { lireCatalogue } from './lectures';
@@ -8,7 +8,7 @@ import './soulseed.css';
 
 const ETATS={repos:'Repos',eveil:'Éveil',circulation:'Circulation',resolution:'Résolution',incertitude:'Incertitude',rupture:'Rupture'};
 const PHRASES:Record<Phase,string>={debut:'Opération commencée',circulation:'Transmission observée',resolution:'Opération achevée',rupture:'Échec observé',inconnu:'Information insuffisante',interrompu:'Opération interrompue'};
-const PRECISIONS:Record<Motif,string>={http:'Réponse HTTP en erreur',format:'Format invalide',acces:'Ressource inaccessible',exemple:'Fichier d’exemples',absent:'Aucune preuve disponible',sortie:'Lecture annulée',reprise:'Interruption constatée à la réouverture'};
+const PRECISIONS:Record<Motif,string>={http:'Réponse HTTP en erreur',format:'Format invalide',acces:'Ressource inaccessible',exemple:'Fichier d’exemples',absent:'Aucune preuve disponible',sortie:'Lecture annulée',reprise:'Interruption constatée à la réouverture',partiel:'Bulletin partiellement lisible'};
 const CATALOGUE={veille:'Dernier bulletin reçu de la veille emploi',fichier:'Fichier du site · data/offres.json',imports:'Imports locaux',veilleImports:'Bulletin de veille et imports locaux',fichierImports:'Fichier du site et imports locaux'};
 const horloge=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 type Props={rejoindre?:(n:Entite)=>void;};
@@ -37,9 +37,9 @@ export default function Observatoire({rejoindre}:Props) {
   const etat=activite(vue,maintenant);
   useEffect(()=>{
     const maintenant=Date.now();
-    const echeances=vue.traces.flatMap(t=>[t.date+2200,t.date+FRAICHEUR,(t.publication??0)+FRAICHEUR_FICHIER]).filter(t=>t>maintenant);
+    const echeances=vue.traces.flatMap(t=>[t.date+2200,t.date+FRAICHEUR,t.publication===undefined?0:t.publication>maintenant?t.publication:t.publication+FRAICHEUR_FICHIER]).filter(t=>t>maintenant);
     if(!echeances.length)return;
-    const id=setTimeout(()=>setTemps(Date.now()),Math.min(...echeances)-maintenant+8);
+    const id=setTimeout(()=>setTemps(Date.now()),Math.min(2147483647,Math.min(...echeances)-maintenant+8));
     return ()=>clearTimeout(id);
   },[vue,temps]);
   useEffect(()=>{
@@ -113,6 +113,7 @@ export default function Observatoire({rejoindre}:Props) {
     </section><section className="ss-preuve" ref={preuve} tabIndex={-1}><h2>Origine du signal</h2>
       {examinee?<><p><strong>{ENTITES[LIENS[examinee.lien].de].nom} → {ENTITES[LIENS[examinee.lien].vers].nom}</strong></p><code>{LIENS[examinee.lien].source}</code><p>{demo?'Scénario fictif':examinee.relue?'Journal restauré':examinee.motif==='reprise'?'Reprise du journal':'Observation locale'} · {issue(examinee,demo)}</p>
         {!demo&&examinee.lien==='filtre'&&<p>{examinee.catalogue?`Catalogue filtré · ${CATALOGUE[examinee.catalogue]}.`:'Provenance détaillée du catalogue inconnue pour cette trace.'}</p>}
+        {!demo&&lienDate(examinee.lien)&&examinee.phase==='resolution'&&examinee.publication===undefined&&<p>Date de publication inconnue.</p>}
         {examinee.publication!==undefined&&<p>Fichier daté du {new Date(examinee.publication).toLocaleDateString('fr-FR')}. {maintenant-examinee.publication>=FRAICHEUR_FICHIER?'Fraîcheur incertaine au-delà de 24 h.':examinee.publication>maintenant?'Date de publication future. Fraîcheur inconnue.':''}</p>}
         {examinee.precedente&&<small>Nouvel essai après l’opération {examinee.precedente.slice(0,8)}</small>}
         <ol>{vue.traces.filter(t=>t.op===examinee.op).map(t=><li key={t.phase}><time>{horloge.format(t.date)}</time> {PHRASES[t.phase]}</li>)}</ol><small>Opération {examinee.op.slice(0,8)}</small></>:<p>Une opération apparaîtra ici avec sa provenance.</p>}
