@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Black Flag II, premier contact et porte fermée
+
+Dark peut jouer son arrivée sur demande, s’immobiliser avant de rougir ou défendre sa porte quand on tente la poignée et qu’on lui propose un marché. Chaque action remplace la scène précédente. Une pose et la réplique finale restent accessibles en mouvement réduit. Les types, le scénario expressif ciblé et l’export passent. Dans Chromium, le marché a abouti au refus, puis « Le laisser tranquille » a rendu la conversation. Capture dans `docs/recette/black-flag-ii-porte.jpg`.
+
 ## 18 novembre 2026 — Black Flag, un œil ouvert
 
 Quand Dark feint de dormir, il peut citer les critères de la recherche de cet échange. Il fronce les sourcils devant un doublon précis du CV. Le brouillon et la dernière recherche quittent la scène avec leur propriétaire. L’atelier autonome donne à Planète Kami ses îles fleuries et ses propres gestes. Dans le Nexus local, une demande de layout à Paris puis en Suisse a mené à la fiche « Layout Artist, 2D » de Kavaleer et à sa commande de candidature manuelle. Les détails de livraison figurent dans DARK_KAMI_PROTOTYPE.md.

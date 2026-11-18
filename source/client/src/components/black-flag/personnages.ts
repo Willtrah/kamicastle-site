@@ -1,9 +1,11 @@
+import { complimentDark, porteDark } from './scenes-dark';
 import { normaliser } from '../../../../collector/scoring/normaliser';
 export type Personnage = 'dark' | 'planete';
-export type Pose = 'repos' | 'vexe' | 'rose' | 'baille' | 'dort' | 'ecoute' | 'clin' | 'concentre' | 'porte' | 'sourit' | 'curieuse' | 'reconfort';
+export type Pose = 'arrive' | 'fige' | 'jauge' | 'lateral' | 'pudique' | 'demi-sourire' | 'retour' | 'toc' | 'garde' | 'repos' | 'vexe' | 'rose' | 'baille' | 'dort' | 'ecoute' | 'clin' | 'concentre' | 'porte' | 'sourit' | 'curieuse' | 'reconfort';
 export type Geste = 'nouvelle' | 'compliment' | 'sommeil' | 'blague' | 'serieux' | 'porte' | 'merci' | 'bonjour' | 'peine' | 'cv' | 'libre';
-export interface Etape { pose: Pose; ms?: number; }
-export interface Reaction { texte: string; poses: Etape[]; }
+export type Scene = 'conversation' | 'contact' | 'compliment' | 'porte' | 'sommeil' | 'crayon';
+export interface Etape { pose: Pose; ms?: number; replique?: string; conclusion?: boolean; }
+export interface Reaction { texte: string; poses: Etape[]; scene?: Scene; immobile?: Pose; }
 const expression = (texte: string, ...poses: Etape[]): Reaction => ({ texte, poses });
 
 export function intentionScene(texte: string): Geste {
@@ -24,11 +26,11 @@ export function intentionScene(texte: string): Geste {
 const DARK: Record<Geste, Reaction> = {
   nouvelle: expression('Un entretien ? Hm. J’ai presque souri. Bravo. Tu veux qu’on regarde la fiche ensemble ?', {pose:'ecoute',ms:700},{pose:'clin',ms:900},{pose:'repos'}),
   bonjour: expression('Bon. Tu veux quoi ? J’ai laissé une place à côté de moi.', {pose:'ecoute'}),
-  compliment: expression('Mignon, moi ? C’est la température de mon atmosphère. Regarde ailleurs deux secondes.', {pose:'vexe',ms:850},{pose:'rose',ms:2900},{pose:'repos'}),
-  sommeil: expression('Je dormais. Enfin… avec une oreille ouverte. Répète pas, j’ai entendu.', {pose:'baille',ms:950},{pose:'dort',ms:1200},{pose:'ecoute',ms:950},{pose:'clin',ms:550},{pose:'repos'}),
+  compliment: complimentDark(false),
+  sommeil: expression('Je dormais. Enfin… avec une oreille ouverte. Répète pas, j’ai entendu.', {pose:'baille',ms:1380},{pose:'dort',ms:1820},{pose:'ecoute',ms:1050},{pose:'clin',ms:600},{pose:'repos'}),
   blague: expression('Très drôle. Si mon orbite a tremblé, c’est absolument sans rapport.', {pose:'concentre',ms:700},{pose:'clin',ms:780},{pose:'repos'}),
   serieux: expression('Bon, au travail. Donne-moi le métier ou la ville, je regarde les annonces.', {pose:'concentre'}),
-  porte: expression('Deux semaines de tranquillité si je te laisse entrer ? … Non. Belle tentative.', {pose:'porte',ms:1700},{pose:'ecoute'}),
+  porte: porteDark('frapper'),
   merci: expression('Pfff. De rien. Et garde la bonne version cette fois.',{pose:'clin',ms:850},{pose:'repos'}),
   peine: expression('Les réponses qui tardent, c’est rude. On reprend juste une phrase ou une offre, ça suffit pour maintenant.', {pose:'ecoute'}),
   cv: expression('Passe-moi la phrase. Je râlerai après avoir trouvé ce qui coince.', {pose:'concentre'}),

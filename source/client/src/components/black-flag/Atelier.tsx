@@ -5,8 +5,9 @@ import type { OffreAnalysee } from '../../../../shared/types';
 import { CoachCV } from './CoachCV';
 import { Decor } from './Decor';
 import { useVoixAtelier } from './voix-atelier';
+import { ARRIVEE, complimentDark, porteDark, type GestePorte } from './scenes-dark';
 import { Visage } from './Visage';
-import { intentionScene, reactionScene, type Geste, type Personnage, type Pose, type Reaction } from './personnages';
+import { intentionScene, reactionScene, type Geste, type Personnage, type Pose, type Reaction, type Scene } from './personnages';
 import './black-flag.css';
 
 const PALETTES = ['Prune de lune', 'Bleu brume', 'Sauge dorée'];
@@ -48,41 +49,63 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
     return ()=>{media.removeEventListener('change',synchroniser);observer?.disconnect();document.removeEventListener('visibilitychange',afficher);};
   },[]);
   const anime=mouvement && !reduit;
+  const [chapitre, setChapitre] = useState<Scene>('conversation');
+  const [enScene, setEnScene] = useState(false);
+  const sequence = useRef<Reaction | null>(null);
+  const coups = useRef(0);
   const minuteries = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const arreter = () => { minuteries.current.forEach(clearTimeout); minuteries.current=[]; };
+  function arreter() { minuteries.current.forEach(clearTimeout); minuteries.current=[]; }
+  function conclure() {
+    arreter();
+    const r = sequence.current;
+    if (r) { setTexte(r.texte); setPose(r.immobile ?? r.poses.at(-1)?.pose ?? 'repos'); }
+    sequence.current=null; setEnScene(false);
+  }
   useEffect(()=>()=>arreter(),[]);
-  useEffect(()=>{
-    if (!anime || !visible) arreter();
-  },[anime,visible]);
+  useEffect(()=>{ if ((!anime || !visible) && sequence.current) conclure(); },[anime,visible]);
   function jouer(r: Reaction) {
-    arreter(); voix.interrompre(); setTexte(r.texte);
+    arreter(); voix.interrompre(); sequence.current=r;
+    setChapitre(r.scene ?? 'conversation');
     if (!anime || !visible) {
       const forte = r.poses.find(e=>e.pose==='rose'||e.pose==='ecoute'||e.pose==='clin') ?? r.poses[0];
-      setPose(forte?.pose ?? 'repos'); return;
+      setPose(r.immobile ?? forte?.pose ?? 'repos'); setTexte(r.texte);
+      setEnScene(false); sequence.current=null; return;
     }
+    setEnScene(r.poses.length>1);
+    setTexte(r.poses[0]?.replique ?? r.texte);
     let delai=0;
-    for (const etape of r.poses) {
-      if (!delai) setPose(etape.pose);
-      else minuteries.current.push(setTimeout(()=>setPose(etape.pose),delai));
-      delai+=etape.ms??0;
-    }
+    r.poses.forEach((etape,index)=>{
+      const appliquer=()=>{
+        setPose(etape.pose);
+        if (etape.conclusion) setTexte(r.texte);
+        else if (etape.replique) setTexte(etape.replique);
+        if (index===r.poses.length-1) {setEnScene(false);sequence.current=null;}
+      };
+      if (delai===0) appliquer();
+      else minuteries.current.push(setTimeout(appliquer,delai));
+      delai+=etape.ms ?? 0;
+    });
+  }
+  function porte(geste:GestePorte) {
+    const deja = coups.current>0;
+    if (geste==='frapper') coups.current++;
+    jouer(porteDark(geste,deja));
   }
   function reagir(geste:Geste) {
     setDernierGeste(geste);
+    if (qui==='dark' && geste==='compliment') { jouer(complimentDark(dernierGeste==='compliment')); return; }
+    if (qui==='dark' && geste==='porte') { porte('frapper'); return; }
     const recherche = demande.current;
     if (qui==='dark' && geste==='sommeil' && recherche) {
       const criteres = recherche.criteres.filter(c=>c.type!=='mot');
       if (criteres.length) {
         const sujet = resume({...recherche, criteres});
-        jouer({texte:'« '+sujet+' ». J’avais les yeux fermés, pas les oreilles.', poses:reactionScene('dark','sommeil').poses});
+        jouer({scene:'sommeil',immobile:'ecoute',texte:'« '+sujet+' ». J’avais les yeux fermés, pas les oreilles.', poses:reactionScene('dark','sommeil').poses});
         return;
       }
     }
-    if (qui==='dark' && dernierGeste==='compliment' && geste==='compliment') {
-      jouer({texte:'Tu recommences ? Ma couleur est un phénomène astronomique parfaitement normal.',poses:reactionScene('dark','compliment').poses});
-    } else if (qui==='dark' && dernierGeste==='sommeil' && geste==='porte') {
-      jouer({texte:'J’avais un œil ouvert. Et oui, elle est toujours fermée.',poses:reactionScene('dark','porte').poses});
-    } else jouer(reactionScene(qui,geste));
+    const r = reactionScene(qui,geste);
+    jouer(geste==='sommeil' && qui==='dark' ? {...r,scene:'sommeil',immobile:'ecoute'} : r);
     if(geste==='cv' && qui==='dark') document.getElementById('bf-extrait')?.focus();
   }
   function envoyer(e:FormEvent) {
@@ -109,23 +132,26 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
   const nom=qui==='dark'?'Dark Kami':'Planète Kami';
   return <section className="bf-atelier" data-palette={palette} data-mouvement={anime && visible} data-personnage={qui} aria-label={'Atelier de '+nom}>
     <header className="bf-entete"><div><span className="bf-marque">✧ Kami Castle</span><h1>{nom}<span aria-hidden="true">.</span></h1></div><a href={offres?'#offres':'https://kamicastle.art/#offres'} target={offres?undefined:'_blank'} rel="noreferrer">Les offres</a></header>
-    <div className="bf-grille"><div ref={scene} className="bf-scene" data-pose={pose}>
+    <div className="bf-grille"><div ref={scene} className="bf-scene" data-chapitre={chapitre} data-pose={pose}>
       <Decor personnage={qui}/>
       <div className="bf-ciel" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+      {qui==='dark' && <svg className="bf-trace" viewBox="0 0 300 245" aria-hidden="true"><path pathLength="1" d="M30 161C7 136 84 49 184 41S291 64 250 111"/><circle cx="30" cy="161" r="2.3"/></svg>}
       <Visage qui={qui} pose={pose} parle={voix.parle} mobile={anime && visible}/>
-      {qui==='dark' && <button type="button" className="bf-porte" aria-label="Frapper à la porte interdite" title="Frapper à la porte" onClick={()=>reagir('porte')}><i aria-hidden="true"/></button>}
+      {qui==='dark' && <button type="button" className="bf-porte" aria-label="Frapper à la porte interdite" title="Frapper à la porte" onClick={()=>reagir('porte')}><i aria-hidden="true"><b/></i></button>}
+      {qui==='dark' && <button type="button" className="bf-claquette" onClick={()=>{if(enScene) conclure();else jouer(ARRIVEE);}}><span aria-hidden="true">▷ </span>{enScene?'Passer la scène':'Jouer l’arrivée'}</button>}
       <button type="button" className="bf-pause" disabled={reduit} aria-pressed={!anime} onClick={()=>setMouvement(v=>!v)}>{reduit?'Mouvement réduit':mouvement?'Pause du décor':'Animer le décor'}</button>
     </div>
     <div className="bf-dialogue">
-      <h2>En conversation</h2>
+      <h2>{{conversation:'En conversation',contact:'Premier contact',compliment:'Pris sur le fait',porte:'La porte interdite',sommeil:'Un œil ouvert',crayon:'Le crayon de Dark Kami'}[chapitre]}</h2>
       <div className="bf-reponse" aria-live="polite"><span aria-hidden="true">“</span><p>{texte}</p></div>
+      {chapitre==='porte' && qui==='dark' && <div className="bf-choix-porte" role="group" aria-label="Que faire devant la porte ?"><button onClick={()=>porte('poignee')}>Essayer la poignée</button><button onClick={()=>porte('marche')}>Proposer un marché</button><button onClick={()=>porte('partir')}>Le laisser tranquille</button></div>}
       <div className="bf-raccourcis" aria-label="Réactions à essayer">{(qui==='dark'?GESTES_DARK:GESTES_PLANETE).map(([action,label])=><button key={action} onClick={()=>reagir(action)}>{label}</button>)}</div>
       <form onSubmit={envoyer}><label htmlFor="bf-message">Parler à {nom}</label><div className="bf-saisie"><input id="bf-message" maxLength={240} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Écris-lui quelque chose…"/><button aria-label="Envoyer le message" disabled={!message.trim()}>↑</button></div></form>
       {selection.length>0 && <div className="bf-fiches" aria-label="Fiches de la sélection">{selection.slice(0,3).map(o=><a key={o.id} href={'#offre/'+o.id}>{o.titre} · {o.entreprise}</a>)}{selection.length>3&&<a href="#offres">Explorer le catalogue</a>}</div>}
       <details className="bf-voix"  onToggle={e=>{if(e.currentTarget.open) voix.actualiser();}}><summary>Voix du personnage</summary>
         {voix.voix.length ? <label>Voix française locale<select value={voix.uri} onChange={e=>{voix.interrompre();voix.choisir(e.target.value);}}>
           <option value="">{qui==='dark'?'Choisir son timbre':'Voix de l’appareil'}</option>{voix.voix.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}</select></label> : <p>Aucune voix française locale disponible. Le dialogue reste écrit.</p>}
-        {voix.voix.length>0 && <button type="button" disabled={qui==='dark'&&!voix.uri} onClick={()=>{if(voix.enCours) voix.interrompre();else {arreter();voix.lire(texte,pose);}}}>{voix.enCours?'Arrêter la voix':'Lire la réponse'}</button>}
+        {voix.voix.length>0 && <button type="button" disabled={qui==='dark'&&!voix.uri} onClick={()=>{if(voix.enCours) voix.interrompre();else {arreter();sequence.current=null;setEnScene(false);voix.lire(texte,pose);}}}>{voix.enCours?'Arrêter la voix':'Lire la réponse'}</button>}
         <small role="status">{voix.statut}</small>
       </details>
     </div></div>

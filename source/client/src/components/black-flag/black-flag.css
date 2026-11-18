@@ -476,3 +476,51 @@
 }
 .bf-atelier[data-personnage=planete] .bf-scene { background:linear-gradient(165deg,#cde6e8,#f5e5eb 55%,#fdf2d8); }
 .bf-atelier[data-personnage=planete] .bf-reponse { background:#f7e8ef; border-radius:22px 22px 22px 6px; }
+
+/* Les poses suivent les répliques. Chaque accent a un début et une fin. */
+.bf-scene { box-shadow:inset 0 0 0 4px #fff6dc65,0 5px 0 #80607920; }
+.bf-atelier[data-personnage=dark] .bf-scene { background:radial-gradient(ellipse at 16% 23%,#fff1c9,transparent 47%),linear-gradient(148deg,#c5bedb,#ecd5de 57%,#e7bc96); }
+.bf-scene>.bf-planete { transition:transform .65s cubic-bezier(.22,.72,.17,1); }
+.bf-claquette { position:absolute; top:12px; left:12px; min-height:44px; padding:6px 12px; border:1px solid #b3a0ae; border-radius:14px; background:#fffaf0ed; color:#513e50; font:600 .78rem/1.2 system-ui; }
+.bf-claquette span { margin-right:.3em; }
+.bf-scene[data-pose=garde]>.bf-planete,.bf-scene[data-pose=porte]>.bf-planete { transform:translate(17%,5%) scale(.93); }
+.bf-scene[data-pose=arrive]>.bf-planete { transform:translate(-9%,3%) rotate(-7deg) scale(.9); }
+.bf-trace { pointer-events:none; position:absolute; inset:5% 0; height:90%; width:100%; opacity:0; }
+.bf-trace path { fill:none; stroke:#fff5ce; stroke-width:2; stroke-dasharray:1; }
+.bf-trace circle { fill:#ffe8b3; }
+.bf-scene[data-pose=arrive] .bf-trace { opacity:1; }
+.bf-ombre { transform-origin:151px 214px; }
+.bf-planete[data-qui=dark][data-pose=repos] .oeil-0 { transform:scaleY(.48); }
+.bf-planete[data-qui=dark][data-pose=repos] .sourcil-d { transform:translateY(-2px) rotate(-5deg); }
+.bf-planete[data-pose=jauge] .sourcil-d,.bf-planete[data-pose=fige] .sourcil-d { transform:translateY(-7px) rotate(-14deg); transition-duration:.48s; }
+.bf-planete[data-pose=lateral] .bf-regard,.bf-planete[data-pose=garde] .bf-regard { transform:translate(5px,1px); }
+.bf-planete[data-pose=lateral] .sourcil-g,.bf-planete[data-pose=toc] .sourcil-g { transform:rotate(12deg) translateY(-3px); }
+.bf-planete[data-pose=pudique] .bf-bascule,.bf-planete[data-pose=retour] .bf-bascule { transform:rotate(8deg) translateY(2px); }
+.bf-planete[data-pose=pudique] .bf-regard,.bf-planete[data-pose=retour] .bf-regard { transform:translate(-5px,4px); }
+.bf-planete[data-pose=pudique] .bf-fard { opacity:.44; }
+.bf-planete[data-pose=retour] .bf-fard { opacity:.23; }
+.bf-planete[data-pose=pudique] .bf-joues,.bf-planete[data-pose=retour] .bf-embarras { opacity:.91; }
+.bf-sourire-cache { opacity:0; transition:opacity .24s; }
+.bf-planete:is([data-pose=demi-sourire],[data-pose=pudique],[data-pose=clin]) .bf-sourire-cache { opacity:1; }
+.bf-planete:is([data-pose=demi-sourire],[data-pose=pudique],[data-pose=clin]) .bf-moue { opacity:0; }
+.bf-planete[data-pose=baille] .bf-bascule { transform:translateY(-3px) scale(.94,1.065) rotate(-6deg); }
+.bf-planete[data-pose=ecoute] .oeil-0 { transition-duration:.52s; }
+.bf-porte { width:clamp(47px,12%,73px); height:clamp(62px,22%,84px); bottom:17%; }
+.bf-porte i { width:100%; height:100%; border-radius:48% 48% 10% 10%; border:3px solid #b89081; background:repeating-linear-gradient(90deg,#9c7583 0 19%,#755569 20%,#9c7583 23%); box-shadow:inset 0 0 0 3px #f4d9ae, 3px 3px 0 #80637561; }
+.bf-porte i::after { content:''; position:absolute; left:13%; right:13%; bottom:4px; height:2px; border-radius:50%; background:#ffedbe; opacity:.35; }
+.bf-porte b { position:absolute; right:15%; top:56%; width:22%; height:5px; border-radius:9px; background:#ffe4a8; box-shadow:0 2px #715166; transform-origin:18% 50%; }
+.bf-scene:is([data-pose=toc],[data-pose=garde],[data-pose=porte]) .bf-porte i::after { opacity:1; box-shadow:0 2px 6px #ffd297; }
+.bf-choix-porte { display:flex; flex-wrap:wrap; gap:6px; padding:9px; background:#f3e6d6; border-inline-start:2px solid #a77361; border-radius:8px; }
+.bf-choix-porte button { color:#4c3548; background:#fff9ee; border:1px solid #baa5b0; border-radius:8px; padding:5px 9px; min-height:44px; }
+@media(prefers-reduced-motion:no-preference) {
+  .bf-atelier[data-mouvement=true] .bf-scene[data-pose=arrive] .bf-trace path { animation:bf-tracer .55s ease-out both; }
+  .bf-atelier[data-mouvement=true] .bf-planete[data-pose=fige] .bf-flotte { animation-play-state:paused; }
+  .bf-atelier[data-mouvement=true] .bf-planete[data-pose=vexe] .sourcil-d { animation:bf-hesite .38s ease-in-out 1; }
+  .bf-atelier[data-mouvement=true] .bf-planete[data-pose=dort] .bf-bascule { animation:bf-souffle 1.8s ease-in-out 1; }
+  .bf-atelier[data-mouvement=true] .bf-scene[data-pose=toc] .bf-porte b { animation:bf-poignee .45s ease-out 1; }
+  @keyframes bf-tracer { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
+  @keyframes bf-hesite { 35% {transform:translateY(-3px) rotate(-17deg)} 70% {transform:translateY(-1px) rotate(-9deg)} }
+  @keyframes bf-souffle { 0%,100% {transform:rotate(7deg) scale(1.01,.985)} 55% {transform:rotate(8deg) scale(.985,1.025)} }
+  @keyframes bf-poignee { 0%,100% {transform:rotate(0)} 35% {transform:rotate(21deg)} 72% {transform:rotate(-5deg)} }
+}
+.bf-atelier[data-mouvement=false] .bf-scene>.bf-planete { transition:none; }
