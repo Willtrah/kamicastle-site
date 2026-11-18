@@ -2,7 +2,7 @@ import { offresFichierSchema, sourcesFichierSchema, type OffresFichier } from '.
 import { coeurReel, type Coeur, type Motif } from './coeur';
 
 type Flux='offres'|'bulletin';
-async function lire<T>(flux:Flux, fichier:string, analyser:(v:unknown)=>T, compter:(v:T)=>number|null, signal:AbortSignal, coeur:Coeur, reprise=false) {
+async function lire<T extends {genereLe:string}>(flux:Flux, fichier:string, analyser:(v:unknown)=>T, compter:(v:T)=>number|null, signal:AbortSignal, coeur:Coeur, reprise=false) {
   async function essai(precedente?:string):Promise<T> {
     const operation=coeur.demarrer(flux,precedente);
     const arreter=()=>operation.finir('interrompu',undefined,'sortie');
@@ -15,8 +15,9 @@ async function lire<T>(flux:Flux, fichier:string, analyser:(v:unknown)=>T, compt
       operation.passage();motif='format';transitoire=false;
       const valide=analyser(await reponse.json());
       const nombre=compter(valide);
-      if(nombre===null) operation.finir('inconnu',undefined,'exemple');
-      else operation.finir('resolution',nombre);
+      const publication=Date.parse(valide.genereLe);
+      if(nombre===null) operation.finir('inconnu',undefined,'exemple',publication);
+      else operation.finir('resolution',nombre,undefined,publication);
       return valide;
     } catch(e) {
       if(signal.aborted) arreter(); else operation.finir('rupture',undefined,motif);

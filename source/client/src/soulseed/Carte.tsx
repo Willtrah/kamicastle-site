@@ -48,7 +48,7 @@ export function Carte({vue,maintenant,selection,choisir,famille,zoom,calme}:Prop
   const clavier=(e:KeyboardEvent,n:Entite)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choisir(n);}};
   const etat=activite(vue,maintenant);
   return <div ref={cadre} className="ss-carte" data-etat={etat}>
-    <svg viewBox={[vx,vy,largeur,hauteur].join(' ')} role="group" aria-label="Carte des composants et de leurs connexions">
+    <svg viewBox={[vx,vy,largeur,hauteur].join(' ')} role="group" aria-label="Carte des composants et de leurs connexions" data-calme={calme}>
       <defs>
         <radialGradient id={prefix+'lueur'}><stop stopColor="var(--signal)" stopOpacity=".45"/><stop offset=".43" stopColor="var(--signal)" stopOpacity=".12"/><stop offset="1" stopColor="var(--signal)" stopOpacity="0"/></radialGradient>
         <linearGradient id={prefix+'ambre'} x2="1" y2="1"><stop stopColor="#e2f4bb"/><stop offset=".4" stopColor="var(--signal)"/><stop offset="1" stopColor="#247e77"/></linearGradient>
@@ -62,11 +62,16 @@ export function Carte({vue,maintenant,selection,choisir,famille,zoom,calme}:Prop
           <path d={path}/>{actif && !calme && <circle key={depuis.op+depuis.phase} r="3.4" fill="var(--signal)"><animateMotion path={path} dur=".82s" repeatCount="1" fill="freeze"/></circle>}
         </g>;})}
       <g role="button" tabIndex={0} aria-label="Examiner SoulSeed" aria-pressed={selection==='coeur'} className="ss-noeud ss-graine" onClick={()=>choisir('coeur')} onKeyDown={e=>clavier(e,'coeur')} transform={'translate('+X+' '+Y+')'}>
-        <circle r="72" fill={'url(#'+prefix+'lueur)'}/><g className="ss-coque">
+        <circle r="77" fill={'url(#'+prefix+'lueur)'}/>
+        <g aria-hidden="true" className="ss-memoire-gravee">{vue.traces.slice(-16).map((t,i)=>{
+          const a=-Math.PI/2+tau*i/16;
+          return <path key={t.op+t.phase} data-phase={t.phase} d={'M'+point(53*Math.cos(a),57*Math.sin(a))+'l'+point(4*Math.cos(a),4*Math.sin(a))}/>;
+        })}</g>
+        <g key={depuis?depuis.op+depuis.phase:'silence'} className="ss-coque" data-impulsion={recente && !calme?etat:'repos'}>
           {gravures.map((d,i)=><path key={i} d={d} fill={i===0?'#0d302e':'none'} stroke={'url(#'+prefix+'ambre)'} strokeWidth={i===0?2.1:i%3===0?1.35:.7}/>)}
           <circle r="5" fill="#f3ffcf"/></g><text y="63" textAnchor="middle">SoulSeed</text></g>
       {satellites.map(n=>{const p=positions[n],e=ENTITES[n],filtre=famille&&famille!==e.famille;
-        return <g key={n} role="button" tabIndex={filtre?-1:0} aria-hidden={filtre?true:undefined} aria-label={'Examiner '+e.nom} aria-pressed={selection===n} className="ss-noeud" data-repere={selection===n} data-etat={activite(vue,maintenant,n)} opacity={filtre ? .12 : proche(n) ? 1 : .32} transform={'translate('+point(p.x,p.y)+')'} onClick={()=>{if(!filtre)choisir(n);}} onKeyDown={ev=>clavier(ev,n)}>
+        return <g key={n} role="button" tabIndex={filtre?-1:0} aria-hidden={filtre?true:undefined} aria-label={'Examiner '+e.nom} aria-pressed={selection===n} className="ss-noeud" data-repere={selection===n} data-etat={e.manquante?'rupture':activite(vue,maintenant,n)} opacity={filtre ? .12 : proche(n) ? 1 : .52} transform={'translate('+point(p.x,p.y)+')'} onClick={()=>{if(!filtre)choisir(n);}} onKeyDown={ev=>clavier(ev,n)}>
           <circle r="17" fill="transparent"/><circle className="ss-aureole" r="10" stroke={couleur[e.famille]} fill="#132624"/><path d={e.famille==='Métier'?'M-4-3H4V3H-4Z':e.famille==='Dimension'?'M0-5 4 0 0 5-4 0Z':e.famille==='Personnage'?'M-4 1Q0-7 4 1Q0 6-4 1Z':'M-4 0H4M0-4V4'} fill="none" stroke={couleur[e.famille]} strokeWidth="1.5"/>
           <text y={p.y<Y-62?-16:24} textAnchor="middle">{e.nom}</text>
         </g>;})}

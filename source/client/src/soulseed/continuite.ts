@@ -16,7 +16,8 @@ function decoder(brut:string,maintenant:number) {
       (t.motif!==undefined && !MOTIFS.includes(t.motif)) ||
       (t.nombre!==undefined && (!Number.isSafeInteger(t.nombre)||t.nombre<0||t.phase!=='resolution')) ||
       (t.precedente!==undefined && (!identifiant(t.precedente)||t.precedente===t.op)) ||
-      Object.keys(t).some(k=>!['op','lien','phase','date','nombre','motif','precedente'].includes(k))) { repare=true;continue; }
+      (t.publication!==undefined && (!Number.isSafeInteger(t.publication) || t.publication<0 || t.publication>8.64e15 || (t.lien!=='offres'&&t.lien!=='bulletin'))) ||
+      Object.keys(t).some(k=>!['op','lien','phase','date','nombre','motif','precedente','publication'].includes(k))) { repare=true;continue; }
     if(maintenant-t.date>=CONSERVATION)continue;
     const avant=dernieres.get(t.op);
     if(avant && (avant.lien!==t.lien || avant.date>t.date || (avant.phase!=='debut'&&avant.phase!=='circulation') || t.phase==='debut' || avant.phase===t.phase)) {repare=true;continue;}

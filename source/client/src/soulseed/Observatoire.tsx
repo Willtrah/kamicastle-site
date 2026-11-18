@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { activite, Coeur, coeurReel, FRAICHEUR, type Motif, type Operation, type Phase, type Trace } from './coeur';
+import { activite, Coeur, coeurReel, FRAICHEUR, FRAICHEUR_FICHIER, type Motif, type Operation, type Phase, type Trace } from './coeur';
 import { Carte } from './Carte';
 import { ENTITES, LIENS, NOMS, ROUTES, verifierFragment, verifierRegistre, type Entite, type Famille } from './registre';
 import { lireCatalogue } from './lectures';
@@ -11,10 +11,11 @@ const PHRASES:Record<Phase,string>={debut:'Opération commencée',circulation:'T
 const PRECISIONS:Record<Motif,string>={http:'Réponse HTTP en erreur',format:'Format invalide',acces:'Ressource inaccessible',exemple:'Fichier d’exemples',absent:'Aucune preuve disponible',sortie:'Lecture annulée',reprise:'Interruption constatée à la réouverture'};
 const horloge=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 type Props={rejoindre?:(n:Entite)=>void;};
-function issue(t:Trace) {
+function issue(t:Trace, fictif=false) {
   if(t.motif)return PRECISIONS[t.motif];
   if(t.nombre!==undefined) {
-    const unite=t.lien==='index'?'relations vérifiées':t.lien==='bulletin'?'sources décrites':t.lien==='fragment'?'relation confirmée':t.lien==='filtre'?'résultats du filtre':'offres de provenance réelle';
+    if(fictif)return t.nombre+' résultats fictifs';
+    const unite=t.lien==='index'?'relations vérifiées':t.lien==='bulletin'?'sources décrites':t.lien==='fragment'?'relation confirmée':t.lien==='filtre'?'résultats du filtre':'offres marquées réelles';
     return t.nombre+' '+unite;
   }
   return PHRASES[t.phase];
@@ -35,7 +36,7 @@ export default function Observatoire({rejoindre}:Props) {
   const etat=activite(vue,maintenant);
   useEffect(()=>{
     const maintenant=Date.now();
-    const echeances=vue.traces.flatMap(t=>[t.date+2200,t.date+FRAICHEUR]).filter(t=>t>maintenant);
+    const echeances=vue.traces.flatMap(t=>[t.date+2200,t.date+FRAICHEUR,(t.publication??0)+FRAICHEUR_FICHIER]).filter(t=>t>maintenant);
     if(!echeances.length)return;
     const id=setTimeout(()=>setTemps(Date.now()),Math.min(...echeances)-maintenant+8);
     return ()=>clearTimeout(id);
@@ -50,7 +51,7 @@ export default function Observatoire({rejoindre}:Props) {
     if(b===demo)return;
     scenario.current=null;simulation.effacer();setInspecter(null);setDemo(b);setTemps(Date.now());
   }
-  function choisir(id:Entite) {setSelection(id);setInspecter(null);}
+  function choisir(id:Entite) {if(famille && ENTITES[id].famille!==famille)setFamille('');setSelection(id);setInspecter(null);}
   function verifier() {
     const op=reel.demarrer('index');op.passage();
     if(verifierRegistre())op.finir('resolution',ROUTES.length);else op.finir('rupture',undefined,'format');
@@ -70,6 +71,7 @@ export default function Observatoire({rejoindre}:Props) {
     try {await lireCatalogue(c.signal,reel,true);} catch { /* le journal expose la cause vérifiée */ }
     finally {if(chargement.current===c){chargement.current=null;setCharge(false);}}
   }
+  const preuve=useRef<HTMLElement>(null);
   const connexions=selection?ROUTES.filter(k=>LIENS[k].de===selection||LIENS[k].vers===selection):[];
   const derniereParOp=new Map<string,Trace>();vue.traces.forEach(t=>derniereParOp.set(t.op,t));
   const journal=[...derniereParOp.values()].reverse().sort((a,b)=>b.date-a.date);
@@ -82,6 +84,8 @@ export default function Observatoire({rejoindre}:Props) {
     <div className="ss-atlas"><section className="ss-plateau" aria-label="Cartographie">
       <div className="ss-barre"><div className="ss-souffle" role="status"><i/>{ETATS[etat]}</div><span>{NOMS.length} entités · {ROUTES.length} relations</span></div>
       <Carte vue={vue} maintenant={maintenant} selection={selection} choisir={choisir} famille={famille} zoom={zoom} calme={calme}/>
+      <small className="ss-gravures">Une encoche par trace récente, jusqu’à 16. Les courbes centrales dessinent le relief du cœur.</small>
+      {recent&&<button className="ss-dernier" onClick={()=>{setInspecter(recent.op);preuve.current?.focus();}}><span>Dernier signal {demo?'fictif':''}</span><strong>{LIENS[recent.lien].nom}</strong><span>{issue(recent,demo)} ↗</span></button>}
       <div className="ss-navigation"><label>Afficher<select value={famille} onChange={e=>{setFamille(e.target.value as Famille|'');setSelection(null);setZoom(false);}}><option value="">Toutes les familles</option>{['Système','Métier','Dimension','Personnage'].map(v=><option key={v}>{v}</option>)}</select></label>
       <button disabled={!selection} onClick={()=>setZoom(v=>!v)}>{zoom?'Vue globale':'Rapprocher'}</button></div>
     </section><aside className="ss-feuillet">
@@ -89,7 +93,7 @@ export default function Observatoire({rejoindre}:Props) {
       <label className="ss-explorer">Explorer une entité<select value={selection??''} onChange={e=>{setSelection(e.target.value as Entite||null);setZoom(false);}}><option value="">Vue d’ensemble</option>{NOMS.filter(n=>!famille||ENTITES[n].famille===famille).map(n=><option key={n} value={n}>{ENTITES[n].nom}</option>)}</select></label>
       <h2>{focus?.nom??'Au cœur du Nexus'}</h2>
       <p>{focus?.fonction??'Touche un astre pour retrouver son rôle, ses voisins et le code qui les relie.'}</p>
-      {selection&&focus&&<><small>État observé · {ETATS[activite(vue,maintenant,selection)]}</small><code>{focus.source}</code>
+      {selection&&focus&&<><small>État observé · {focus.manquante?'Définition absente':ETATS[activite(vue,maintenant,selection)]}</small><code>{focus.source}</code>
         <ul className="ss-voisins">{connexions.map(k=>{const l=LIENS[k];const voisin=l.de===selection?l.vers:l.de;return <li key={k}><button onClick={()=>{setFamille('');choisir(voisin);}}>{ENTITES[voisin].nom} ↗</button><details><summary>{l.nom}</summary><code>{l.source}</code></details></li>;})}</ul>
         {rejoindre&&(focus.famille==='Dimension'||focus.famille==='Personnage'||selection==='recherche')&&<button className="ss-bouton" onClick={()=>rejoindre(selection)}>Rejoindre {focus.nom}</button>}
       </>}
@@ -101,9 +105,11 @@ export default function Observatoire({rejoindre}:Props) {
       <details className="ss-fragment"><summary>Vérifier un fragment de relation</summary><label>Relation au format JSON<textarea value={fragment} maxLength={320} spellCheck={false} onChange={e=>setFragment(e.target.value)}/></label><button onClick={lireFragment}>Vérifier le fragment</button><small>Seul le verdict entre dans le journal.</small></details></>}
     </section>
     <div className="ss-traces"><section><h2>Journal {demo?'fictif':'local'}</h2>
-      {!journal.length?<p>Aucune opération enregistrée dans ce mode.</p>:<ol>{journal.map(t=><li key={t.op}><button aria-pressed={examinee?.op===t.op} onClick={()=>setInspecter(t.op)}><time>{horloge.format(t.date)}</time><strong>{LIENS[t.lien].nom}</strong><span>{issue(t)}</span></button></li>)}</ol>}
-    </section><section className="ss-preuve"><h2>Origine du signal</h2>
-      {examinee?<><p><strong>{ENTITES[LIENS[examinee.lien].de].nom} → {ENTITES[LIENS[examinee.lien].vers].nom}</strong></p><code>{LIENS[examinee.lien].source}</code><p>{demo?'Scénario fictif':examinee.relue?'Journal restauré':examinee.motif==='reprise'?'Reprise du journal':'Observation locale'} · {issue(examinee)}</p>
+      {!journal.length?<p>Aucune opération enregistrée dans ce mode.</p>:<ol>{journal.map(t=><li key={t.op}><button aria-pressed={examinee?.op===t.op} onClick={()=>setInspecter(t.op)}><time>{horloge.format(t.date)}</time><strong>{LIENS[t.lien].nom}</strong><span>{issue(t,demo)}</span></button></li>)}</ol>}
+    </section><section className="ss-preuve" ref={preuve} tabIndex={-1}><h2>Origine du signal</h2>
+      {examinee?<><p><strong>{ENTITES[LIENS[examinee.lien].de].nom} → {ENTITES[LIENS[examinee.lien].vers].nom}</strong></p><code>{LIENS[examinee.lien].source}</code><p>{demo?'Scénario fictif':examinee.relue?'Journal restauré':examinee.motif==='reprise'?'Reprise du journal':'Observation locale'} · {issue(examinee,demo)}</p>
+        {!demo&&examinee.lien==='filtre'&&<p>Comptage des fiches affichées après filtrage du catalogue chargé et des éventuels imports locaux.</p>}
+        {examinee.publication!==undefined&&<p>Fichier daté du {new Date(examinee.publication).toLocaleDateString('fr-FR')}. {maintenant-examinee.publication>=FRAICHEUR_FICHIER?'Fraîcheur incertaine au-delà de 24 h.':examinee.publication>maintenant?'Date de publication future. Fraîcheur inconnue.':''}</p>}
         {examinee.precedente&&<small>Nouvel essai après l’opération {examinee.precedente.slice(0,8)}</small>}
         <ol>{vue.traces.filter(t=>t.op===examinee.op).map(t=><li key={t.phase}><time>{horloge.format(t.date)}</time> {PHRASES[t.phase]}</li>)}</ol><small>Opération {examinee.op.slice(0,8)}</small></>:<p>Une opération apparaîtra ici avec sa provenance.</p>}
     </section></div>

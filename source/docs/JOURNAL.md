@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — SoulSeed, remonter du filament à sa cause
+
+Le dernier signal ouvre sa preuve. La carte compte les traces récentes, indique les dépendances orphelines et distingue la date du fichier de l’heure de lecture. La recette couvre le filtre du tableau de bord, la rupture réelle, la répétition fictive, la reprise consentie et le fichier autonome hors ligne.
+
 ## 18 novembre 2026 — SoulSeed, continuité de l’onglet
 
 Le journal réel peut être conservé sur consentement dans le stockage de session. Les données sont bornées, validées à la reprise et séparées des deux personnages. Dans Chromium, une accolade isolée a produit « Format invalide ». Après consentement et actualisation, la même opération a porté la mention « Journal restauré ». Le diagnostic de lecture du catalogue réessaie une seule fois une panne transitoire, garde la cause initiale et relie les tentatives. Tests ciblés de récupération, annulation, péremption et causalité, et vérification TypeScript effectués.

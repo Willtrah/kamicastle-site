@@ -1,6 +1,6 @@
 export type Famille = 'Système' | 'Métier' | 'Dimension' | 'Personnage';
 function entite(nom:string, famille:Famille, fonction:string, source:string) { return {nom,famille,fonction,source}; }
-export const ENTITES = {
+const DEFINITIONS = {
   coeur: entite('SoulSeed','Système','Relie les opérations observées dans cette fenêtre.','soulseed/coeur.ts'),
   registre: entite('Registre','Système','Décrit les relations versionnées et vérifie les fragments proposés.','soulseed/registre.ts'),
   portail: entite('Portail','Système','Applique la dimension choisie au site.','App.tsx · choisirAmbiance'),
@@ -15,8 +15,7 @@ export const ENTITES = {
   planete: entite('Planète Kami','Personnage','Accompagne la recherche avec ses expressions et son carnet.','components/PlaneteKami.tsx'),
   dark: entite('Dark Kami','Personnage','Travaille sur les offres et la relecture locale des CV.','components/black-flag/Atelier.tsx'),
 };
-export type Entite = keyof typeof ENTITES;
-function relation(de:Entite, vers:Entite, nom:string, source:string) { return {de,vers,nom,source}; }
+function relation<D extends string,V extends string>(de:D, vers:V, nom:string, source:string) { return {de,vers,nom,source}; }
 export const LIENS = {
   montage: relation('coeur','portail','Interface montée','App.tsx · effet de montage'),
   index: relation('coeur','registre','Vérification des relations','soulseed/registre.ts · verifierRegistre'),
@@ -33,9 +32,19 @@ export const LIENS = {
   dark: relation('nexus','dark','Choix de Dark Kami','App.tsx · ChoixInterlocuteur'),
 };
 export type Lien = keyof typeof LIENS;
+export type Entite = keyof typeof DEFINITIONS | (typeof LIENS)[Lien]['de'|'vers'];
+type Fiche=ReturnType<typeof entite>&{manquante?:true};
+export function projeterRegistre(definitions:Readonly<Record<string,Fiche>>, liens:Readonly<Record<string,{de:string;vers:string;source:string}>>) {
+  const resultat:Record<string,Fiche>={...definitions};
+  for(const lien of Object.values(liens)) for(const id of [lien.de,lien.vers]) {
+    if(!Object.hasOwn(resultat,id)) resultat[id]={nom:id,famille:'Système',fonction:'Définition absente. Cette référence subsiste dans une relation versionnée.',source:lien.source,manquante:true};
+  }
+  return resultat;
+}
+export const ENTITES=projeterRegistre(DEFINITIONS,LIENS) as Record<Entite,Fiche>;
 export const NOMS = Object.keys(ENTITES) as Entite[];
 export const ROUTES = Object.keys(LIENS) as Lien[];
-export function verifierRegistre(entites:Readonly<Record<string,unknown>>=ENTITES, liens:Readonly<Record<string,{de:string;vers:string}>>=LIENS) {
+export function verifierRegistre(entites:Readonly<Record<string,unknown>>=DEFINITIONS, liens:Readonly<Record<string,{de:string;vers:string}>>=LIENS) {
   return Object.values(liens).every(r=>Object.hasOwn(entites,r.de) && Object.hasOwn(entites,r.vers));
 }
 export function verifierFragment(texte:string):'confirme'|'absent'|'invalide' {
