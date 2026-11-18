@@ -1,19 +1,19 @@
 import { useId, useRef, type PointerEvent } from 'react';
 import type { Personnage, Pose } from './personnages';
 
-export function Visage({ qui, pose }: {qui: Personnage; pose: Pose}) {
+export function Visage({ qui, pose, parle=false, mobile=true }: {qui: Personnage; pose: Pose; parle?: boolean; mobile?: boolean}) {
   const id = 'k' + useId().replace(/[^a-z0-9]/gi, '');
   const pupilles = useRef<SVGGElement>(null);
   const rose = qui === 'planete';
   function regarder(e: PointerEvent<SVGSVGElement>) {
-    if (!pupilles.current || e.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!mobile || !pupilles.current || e.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const r = e.currentTarget.getBoundingClientRect();
     const x = Math.max(-3, Math.min(3, ((e.clientX-r.left)/r.width-0.5)*9));
     const y = Math.max(-2, Math.min(2, ((e.clientY-r.top)/r.height-0.5)*7));
     pupilles.current.setAttribute('transform', 'translate('+x+' '+y+')');
   }
   const grad = (nom: string) => 'url(#'+id+nom+')';
-  return <svg className="bf-planete" viewBox="0 0 300 245" aria-hidden="true" data-qui={qui} data-pose={pose}
+  return <svg className="bf-planete" viewBox="0 0 300 245" aria-hidden="true" data-qui={qui} data-pose={pose} data-parle={parle}
     onPointerMove={regarder} onPointerLeave={()=>pupilles.current?.removeAttribute('transform')}>
     <defs>
       <radialGradient id={id+'corps'} cx="33%" cy="23%" r="82%"><stop stopColor="var(--astre-lumiere)"/><stop offset=".55" stopColor="var(--astre)"/><stop offset="1" stopColor="var(--astre-ombre)"/></radialGradient>
@@ -24,6 +24,7 @@ export function Visage({ qui, pose }: {qui: Personnage; pose: Pose}) {
     <ellipse cx="151" cy="214" rx="53" ry="6" fill="#624f72" opacity=".19"/>
     <g className="bf-flotte"><g className="bf-bascule">
       {!rose && <ellipse cx="150" cy="119" rx="108" ry="28" transform="rotate(-15 150 119)" fill="none" stroke={grad('anneau')} strokeWidth="8"/>}
+      <circle cx="150" cy="119" r="75" fill="#74596f" opacity=".2"/>
       <circle cx="150" cy="118" r="73" fill={grad(rose?'rose':'corps')} stroke="var(--astre-contour)" strokeWidth="2.4"/>
       <circle className="bf-fard" cx="150" cy="118" r="72" fill={grad('rose')}/>
       <g clipPath={grad('masque')} fill="none" strokeLinecap="round">
@@ -34,7 +35,8 @@ export function Visage({ qui, pose }: {qui: Personnage; pose: Pose}) {
       <g className="bf-joues" fill="#fa7caa"><ellipse cx="111" cy="137" rx="10" ry="5"/><ellipse cx="190" cy="137" rx="10" ry="5"/></g>
       <g ref={pupilles}><g className="bf-regard">
         {[127,173].map((x,i)=><g key={x} className={'bf-oeil oeil-'+i} style={{transformOrigin:x+'px 117px'}}>
-          <ellipse cx={x} cy="117" rx={rose?8:9} ry={rose?13:9} fill="#352b46"/>
+          {!rose && <path d={'M'+(x-12)+' 111q13 3 24-2 1 18-12 18-12-1-12-16z'} fill="#fff5e1" stroke="#533546" strokeWidth="1.5"/>}
+          <ellipse cx={x} cy="117" rx={rose?8:7} ry={rose?13:8.5} fill="#39283f"/>
           <circle cx={x-2.5} cy="113.5" r={rose?3.4:2.4} fill="#fff8f7"/>
         </g>)}
       </g></g>
@@ -42,8 +44,10 @@ export function Visage({ qui, pose }: {qui: Personnage; pose: Pose}) {
         <path className="sourcil-g" d={rose?'M118 99Q126 94 133 98':'M116 101Q125 100 136 105'} style={{transformOrigin:'126px 103px'}}/>
         <path className="sourcil-d" d={rose?'M165 98Q174 94 182 100':'M163 103Q174 97 184 97'} style={{transformOrigin:'175px 101px'}}/>
       </g>
+      <g className="bf-sommeil" fill="#55445f" fontFamily="Georgia,serif" fontStyle="italic"><text x="206" y="84" fontSize="17">z</text><text x="220" y="72" fontSize="24">z</text></g>
       <path className="bf-moue" d={rose?'M141 138q5 8 10 1 6 6 11-1':'M142 139q7 2 15-2'} fill="none" stroke="#513547" strokeWidth="3.2" strokeLinecap="round"/>
       <g className="bf-bouche"><ellipse cx="150" cy="140" rx="10" ry="11" fill="#633c51"/><path d="M144 145q6-4 12-1-5 7-12 1" fill="#ef97a6"/></g>
+      <g className="bf-embarras" fill="none" stroke="#b85e81" strokeWidth="1.6" strokeLinecap="round"><path d="m104 137 3-5m3 6 3-6m73 5 3-5m3 6 3-6"/></g>
       {rose ? <g transform="translate(191 67) rotate(24)" fill="#e7659d" stroke="#a74777" strokeWidth="2"><path d="M0 0Q-22-22-19 3T0 2Q23 21 19-5T0 0"/><circle r="4" fill="#ffe6a1"/></g> : <path d="M48 146C50 165 118 159 175 144S258 111 252 97" fill="none" stroke={grad('anneau')} strokeWidth="7" strokeLinecap="round"/>}
     </g></g>
   </svg>;

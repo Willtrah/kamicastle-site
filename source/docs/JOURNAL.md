@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Black Flag, le regard et la porte
+
+Le décor se compose de toits en papier et d’une petite porte fermée. La scène interrompt la chorégraphie précédente et suspend ses mouvements hors écran. Dark détourne le regard et rougit, bâille, ferme les yeux puis entrouvre un œil. La lecture est volontaire, son timbre doit être choisi dans le catalogue français local. Première comparaison visuelle dans docs/recette/dark-premier-contact.jpg et dark-rougissement.jpg.
+
 ## 18 novembre 2026 — Codex, premier contact Black Flag
 
 Prototype isolé sur la branche Dark Kami. La démo black-flag.html possède une sphère originale animée, des réactions à des phrases et des commandes, trois palettes et une commande de mouvement. Le fichier autonome se construit avec node scripts/exporter-black-flag.mjs. Construction, types et scénario d’expression ciblé vérifiés. La bible reste dans la PR 97.

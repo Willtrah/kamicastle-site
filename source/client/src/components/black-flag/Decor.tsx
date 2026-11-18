@@ -1,0 +1,21 @@
+/** Quatre plans de papier fixes. La lumière de la porte ne répond qu'à son propre gag. */
+export function Decor() {
+  return <svg className="bf-decor" viewBox="0 0 580 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#ad7e91" opacity=".36">
+      <path d="M-70 252Q160-90 668 65M-80 262Q146-74 676 75" strokeWidth=".9"/>
+      <path d="M60 57l37 19 29-33 35 8" strokeDasharray="2 4"/>
+      <g fill="#fff3d8">{[[60,57],[97,76],[126,43],[161,51]].map(([x,y])=><circle key={x} cx={x} cy={y} r="3"/>)}</g>
+    </g>
+    <g fill="#ffeed3"><path d="M0 119q9-11 20-6 13-13 27-1 13-2 17 7zM399 82q12-7 22-5 6-13 16-8 10 1 14 10 14-2 20 3zM475 151q14-14 25-9 15-16 27-1 15-1 25 10z"/></g>
+    <g fill="#b69cbe" opacity=".65"><path d="M0 222q50-14 88-33l30 7 50-26 27 9 48-15 50 24 38-17 46 22 39-12 40 7 38-20 18 10 68-28v130H0z"/></g>
+    <g fill="#927893" stroke="#78637c" strokeLinejoin="round" strokeWidth="1.4">
+      <path d="M0 239v-24l10-12 14 5v27h6v-37l15-12 16 12v26h9v-53l20-18 18 18v55l16-3v-41l16-13 20 13v25l21 8v60H0z"/>
+      <path d="M402 239v-32l13-12 14 9v19h10v-35l14-13 21 13v32h9v-56l19-18 23 18v42l12-4v-25l16-13 23 13v65z"/>
+    </g>
+    <g fill="#ffe8b5">{[[11,215],[42,200],[53,204],[83,178],[94,173],[82,190],[136,181],[449,190],[461,196],[493,168],[505,164],[504,181],[551,180]].map(([x,y])=><rect key={x+'-'+y} x={x} y={y} width="3" height="7" rx="1.5"/>)}</g>
+    <path d="M-18 284q164-38 320-22t305 9v100H-18z" fill="#b29aab"/>
+    <path d="M-10 281q157-38 324-18t299 2" stroke="#f6d9bb" strokeWidth="7" fill="none"/>
+    <g fill="#725e78"><path d="M-6 293q26-24 44-43l-12-23 22 12 9-25 4 27 18-9-12 18 19-3-23 13-42 38zM588 296q-34-22-50-49l2-28-13 18-17-22 6 25-21-4 19 15-24 2 27 6 38 45z"/></g>
+    <g fill="#eab4bd"><circle cx="44" cy="234" r="4"/><circle cx="57" cy="223" r="3"/><circle cx="521" cy="236" r="4"/><circle cx="536" cy="222" r="4"/></g>
+  </svg>;
+}
