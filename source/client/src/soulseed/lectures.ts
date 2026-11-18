@@ -23,4 +23,4 @@ async function lire<T>(flux:Flux, fichier:string, analyser:(v:unknown)=>T, compt
   } finally { signal.removeEventListener('abort',arreter); }
 }
 export const lireCatalogue=(signal:AbortSignal,coeur=coeurReel)=>lire('offres','offres.json',v=>offresFichierSchema.parse(v),(f:OffresFichier)=>f.origine==='exemple'?null:f.offres.filter(o=>o.origine==='reelle').length,signal,coeur);
-export const lireBulletin=(signal:AbortSignal,coeur=coeurReel)=>lire('bulletin','sources_status.json',v=>sourcesFichierSchema.parse(v),f=>f.sources.length,signal,coeur);
+export const lireBulletin=(signal:AbortSignal,coeur=coeurReel)=>lire('bulletin','sources_status.json',v=>sourcesFichierSchema.parse(v),f=>f.origine==='exemple'?null:f.sources.length,signal,coeur);

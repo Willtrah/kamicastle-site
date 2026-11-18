@@ -361,13 +361,14 @@ export function Hologramme999({
 
   return (
     <div className="holo-cadre">
+      <a className="text-link" href="#soulseed">Observer l’activité du Nexus ↗</a>
       <div className={`hologram-999-stage ${actif ? 'is-active est-nexus' : 'is-standby'} ${ice ? 'is-ice' : ''}`}>
         <div className="holo-principal">
           <canvas ref={canvasRef} aria-hidden="true" />
           <div className="holo-telemetry" aria-live="polite">
             <div><span>Nexus du site</span> <strong>{actif ? 'ouvert' : 'en veille'}</strong></div>
-            <div><span>Intensité</span> <strong className={fusionClass}>{nomFusion(fusion)}, {fusionPctLabel}{'\u00a0'}%</strong></div>
-            <div><span>Fréquence</span> <strong>{freqLabel}</strong></div>
+            <div><span>Fusion artistique</span> <strong className={fusionClass}>{nomFusion(fusion)}, {fusionPctLabel}{'\u00a0'}%</strong></div>
+            <div><span>Fréquence du décor</span> <strong>{freqLabel}</strong></div>
             <div><span>En orbite</span> <strong>{offres.length} annonce{offres.length > 1 ? 's' : ''}</strong></div>
           </div>
           {survol ? (

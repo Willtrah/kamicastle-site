@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — SoulSeed, carte et exploration
+
+Les filaments sont issus du registre. L’inspection donne le code source, les deux extrémités et les étapes de chaque opération. Dans Chromium, un filtre « storyboard » a produit 18 résultats dans le tableau de bord et la même observation sur la carte. La démonstration isolée, le typage et la construction du HTML autonome sont opérationnels.
+
 ## 18 novembre 2026 — SoulSeed, premier noyau (Codex Astra)
 
 Branche dédiée issue de la tête f7112438 de Black Flag. Le chargement des deux fichiers de veille, la résolution des filtres, les entrées en dimension et le changement d’interlocuteur émettent des observations locales. Une opération possède un identifiant, une source versionnée et une seule fin. Le test de causalité, de péremption et de références manquantes ainsi que les types passent. Prochain lot : rendre les relations explorables.
