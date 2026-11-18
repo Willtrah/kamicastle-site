@@ -2,7 +2,7 @@
 
 17 novembre 2026 · branche `feat/planete-kami-voix-vivante-phase1` · PR #99.
 
-**Statut au 18 novembre : première intégration légère, pas un moteur déployé.** Le module `shared/kami-soul/personnalite.ts` fournit l'identité permanente et les émotions contextuelles au dialogue et au visage ; la prosodie consomme la même émotion. Aucune mémoire relationnelle longue durée n'est encore activée, aucun fournisseur ajouté, aucune migration des conversations effectuée. Dark Kami reste hors de cette branche.
+**Statut au 18 novembre : première intégration légère, pas un moteur déployé.** Le module `shared/kami-soul/personnalite.ts` fournit l'identité permanente et les émotions contextuelles au dialogue et au visage ; la prosodie consomme la même émotion. Le dépôt mémoire isolé est implémenté et testé, sans collecte activée dans l'interface, aucun fournisseur ajouté, aucune migration des conversations effectuée. Dark Kami reste hors de cette branche.
 
 ## Ce que les archives nous apprennent
 
@@ -33,7 +33,7 @@ flowchart TD
 | Module | Responsabilité | Socle actuel / évolution ciblée |
 | --- | --- | --- |
 | Identité | Valeurs, style, limites relationnelles, exemples de réponses | `kami-soul/personnalite.ts`, consommé par le dialogue et le visage. Consignes PHP `PERSONNAGE_PLANETE` conservées ; pas encore de génération commune des prompts |
-| Mémoire | Préférences confirmées, provenance, révision, oubli | Aujourd'hui : préférences vocales locales et fil en sessionStorage. Futur dépôt indépendant, désactivé jusqu'à sa recette |
+| Mémoire | Préférences confirmées, provenance, révision, oubli | `kami-soul/memoire.ts` : dépôt versionné isolé et testé ; `utils/memoire-kami.ts` : adaptateur appareil avec verrou. Pas encore appelé par le produit |
 | Dialogue | Produire une réponse textuelle, son émotion et ses références d'offres | Moteur local et raisonnement avancé existants ; aucun remplacement général prévu |
 | Voix | Lire le texte, sélectionner une voix autorisée, signaler son état | `parole-kami.ts`, `voix-kami.ts`, `useParoleKami.ts` ; le moteur local est interchangeable |
 | Expressions | Traduire l'émotion et les événements réels en regard, sourcils et bouche | Boucle Canvas existante, mouvement réduit prioritaire, aucun moteur d'animation ajouté |
@@ -53,61 +53,59 @@ Les capacités renvoient `{ actionId, etat: 'reussi' | 'echoue' | 'annule', preu
 
 Intégration actuelle : les compliments et découragements explicites sont reconnus sans effacer une recherche en cours. « Adorable » reste un thème de recherche lorsqu'il qualifie un univers, pas Kami. Une nouvelle offre produit une légère surprise uniquement à partir du marqueur de nouveauté existant. En mode écrit, le visage présente la nuance pendant 3,2 secondes sans mouvement de bouche ; pendant la voix, les événements la maintiennent. Timidité et compassion ne deviennent pas arbitrairement joyeuses sur une phrase interrogative.
 
-## Mémoire relationnelle : proposition version 1
+## Mémoire : socle implémenté, intégration utilisateur différée
 
-La mémoire doit commencer **vide**. Aucun prénom, lien affectif, date de rencontre ou préférence n'est déduit des archives d'autres personnages ou du profil propriétaire. Le fil actuel reste une conversation de session, pas une preuve suffisante pour une nouvelle mémoire permanente.
+Le dépôt `shared/kami-soul/memoire.ts` et l'adaptateur `client/src/utils/memoire-kami.ts` sont du code exécutable et testé. Ils ne sont **pas encore appelés par Planète Kami**. Aucun historique existant n'est migré, aucun prénom ou événement tiré des archives n'est préchargé, aucun souvenir n'est envoyé au fournisseur de raisonnement. Le backend actuel ne fournit pas de dépôt de souvenirs avec profils, révisions et cycle d'oubli dédié ; cette première étape reste donc isolée.
 
-Contrat proposé, non encore branché au produit :
+| Couche | État actuel | Durée / origine |
+| --- | --- | --- |
+| Identité permanente | `IDENTITE_PLANETE`, version 1, valeurs du personnage | Configuration Git ; aucune identité personnelle de l'utilisateur |
+| Conversation active | Fil existant en sessionStorage, limité à 80 bulles ; contexte avancé limité aux derniers échanges | Session du navigateur ; pas une mémoire définitive et pas un consentement de conservation |
+| Préférences explicites | Réglages vocaux déjà conservés séparément ; dépôt isolé : style de dialogue concis/détaillé | Dépôt : 180 jours, message utilisateur et confirmation visible liée au fait |
+| Événements relationnels | Dépôt isolé : fiche consultée, identifiant de l'offre et événement d'ouverture réussi | 30 jours, preuve de l'interface et confirmation ; jamais « candidature envoyée » déduite d'un clic |
+| Informations professionnelles | Dépôt isolé : ville ou contrat recherché | 90 jours, préférence déclarée et confirmée ; pas une nouvelle compétence ni une donnée du CV |
+| Univers commun | Contrat `SouvenirUniversKami`, catalogue `UNIVERS_KAMI` vide | Futur contenu éditorial attribué à un chemin et une révision Git ; séparé des souvenirs personnels |
 
-```ts
-type SouvenirKami = {
-  version: 1;
-  id: string;
-  personnage: 'planete-kami';
-  profilLocal: string;
-  categorie: 'adresse-preferee' | 'preference-dialogue' | 'preference-recherche';
-  valeur: string;
-  source: { messageId: string; auteur: 'utilisateur'; extraitExact: string };
-  consentement: { messageId: string; confirmeLe: string };
-  creeLe: string;
-  modifieLe: string;
-  expireLe?: string;
-  remplace?: string;
-};
+Le dépôt est borné à 100 souvenirs et 128 000 caractères sérialisés par profil opaque. Les catégories et champs sont une liste fermée. Pas de CV, pièce d'identité, santé, adresse privée, contact ou transcription complète accepté comme champ libre. Un extrait de provenance est limité à 160 caractères ; l'interface future devra faire relire cet extrait avec la valeur à conserver. Une catégorie fermée ne remplace pas cette revue de minimisation.
 
-interface DepotMemoireKami {
-  lire(profilLocal: string): Promise<SouvenirKami[]>;
-  confirmer(souvenir: SouvenirKami, revisionAttendue: number): Promise<void>;
-  corriger(id: string, remplacement: SouvenirKami, revisionAttendue: number): Promise<void>;
-  oublier(id: string, revisionAttendue: number): Promise<void>;
-  exporter(profilLocal: string): Promise<string>;
-}
-```
+### Contrat réellement disponible
 
-### Acquisition, lecture et correction
+`creerDepotMemoireKami({ profil, stockage, preuve, maintenant? })` expose :
 
-1. L'utilisateur demande explicitement de retenir une préférence, ou confirme une proposition visible. Un texte généré par Kami n'est pas une source utilisateur. Les déductions ne sont jamais enregistrées comme faits.
-2. La source et le consentement doivent pointer vers des messages effectivement présents et correspondre au profil local. L'extrait exact permet la revue ; il ne vaut pas vérification du monde extérieur.
-3. Le dépôt valide version, limites de taille, catégorie, provenance et révision. Une écriture échouée ne reçoit pas « je m'en souviendrai » : Kami indique que la préférence n'a pas été conservée.
-4. Avant une réponse, récupérer les souvenirs confirmés, non expirés, du bon profil et pertinents pour la demande. La récupération fournit les identifiants utilisés avec la réponse.
-5. En cas de contradiction, demander quelle préférence garder. Une correction explicite remplace l'ancienne ; les anciennes variantes ne réapparaissent pas après export/import ou résumé.
-6. Permettre de voir, corriger, exporter et oublier chaque souvenir. L'oubli retire aussi ses références des résumés et index dérivés. « Tout oublier » ne conserve pas une copie cachée.
+- `lire()` : instantané versionné avec révision ; purge des expirés au prochain accès réussi.
+- `confirmer({ fait, sourceId, confirmationId, extrait?, remplaceId? }, revisionAttendue)` : ajout ou correction explicitement désignée.
+- `oublier(id, revisionAttendue)` et `toutOublier(revisionAttendue)` : retrait des contenus et de leur provenance.
+- `exporter()` : JSON avec portée réelle (`session` ou `appareil`), provenance et durées.
 
-Ne pas mémoriser les résultats d'emploi comme faits durables : annonces, contrats et disponibilités changent. Les préférences de recherche peuvent être retenues ; les annonces doivent venir de la source emploi actuelle. Pas de CV, pièce d'identité, donnée de santé ou message privé importé automatiquement dans ce module.
+Chaque appel retourne `{ ok: true, valeur, portee }` ou `{ ok: false, erreur }`. Un quota dépassé, une interdiction de stockage, un verrou absent ou une erreur de lecture ne deviennent jamais un succès temporaire présenté comme une sauvegarde.
 
-### Persistance à choisir au moment de l'implémentation
+Le port `preuve(id)` consulte un registre fourni par l'application : message de l'utilisateur, événement d'ouverture réussi, ou confirmation explicite du fait exact et de sa source. La réponse du modèle ne doit jamais pouvoir créer ces preuves. Le dépôt vérifie les identifiants, le profil, l'extrait exact, l'ordre chronologique, la concordance entre confirmation et fait et la fraîcheur de la confirmation (cinq minutes). Un message de Kami ne peut pas servir de source utilisateur. Cette provenance atteste le contexte enregistré dans l'application, pas la vérité externe d'une déclaration ni une signature inviolable contre la modification manuelle du stockage.
 
-Premier adaptateur recommandé pour le prototype : stockage local versionné, borné, exportable, sans compte et sans service payant. Prévoir l'échec de stockage et le mode session. Il ne doit jamais promettre une conservation sur un autre appareil ou après effacement du navigateur. IndexedDB pourra être retenu si le volume dépasse les préférences actuelles ; aucune base vectorielle ou dépendance lourde n'est nécessaire au premier lot.
+### Persistance et oubli
 
-Une éventuelle synchronisation serveur nécessitera un profil authentifié, une portée privée, une stratégie de conflit et de suppression ainsi qu'une revue dédiée. Ne pas envoyer automatiquement la mémoire au fournisseur de raisonnement existant : ne transmettre que les éléments autorisés et utiles, lorsque cette fonction sera explicitement introduite.
+L'adaptateur appareil reçoit explicitement un stockage compatible localStorage et un gestionnaire de verrous compatible Web Locks. Lecture, contrôle de révision et écriture ont lieu sous le même verrou par profil. Une révision ancienne ou une préférence contradictoire est refusée ; la correction doit identifier la valeur remplacée. Aucune éviction silencieuse à la limite de capacité.
 
-## Stabilisation avant extension
+Clé dédiée : `kami-soul-memoire-v1:<profil>`. Les clés de voix, les offres, les candidatures et les données de Joanna ne sont jamais effacées ou réécrites par ce module. Le profil est un identifiant technique de séparation, **pas une authentification**. Aucune protection entre utilisateurs du même navigateur n'est revendiquée.
 
-Ordre de passage :
+`creerStockageSessionKami()` reste explicitement de portée `session`. L'adaptateur appareil survit à une nouvelle instance grâce au stockage fourni ; cela ne garantit ni sauvegarde définitive, ni synchronisation entre appareils, ni conservation après effacement du navigateur. Aucun secours automatique de l'adaptateur appareil vers la session.
 
-1. Valider la voix disponible sur de vrais appareils : texte exact, timbre, débit, coupure, reprise, visibilité et panne. Conserver la matrice de recette dans `PLANETE_KAMI_PHASE2.md`.
-2. Confirmer le comportement mobile, le clavier, le lecteur d'écran et le mouvement réduit. L'absence de voix doit laisser toutes les fonctions emploi utilisables.
-3. Ajouter le dépôt de mémoire dans un lot autonome, avec interface de consentement et d'oubli. Tests essentiels : source absente refusée, autre profil exclu, contradiction, redémarrage, quota, export et oubli complet.
-4. Introduire les contrats de réponse et de capacité à mesure des besoins. Vérifier qu'aucun changement de personnalité ne donne une permission supplémentaire.
+La lecture/export supprime les expirés du document ; sans nouvel accès, les octets restent présents jusqu'à cet accès ou l'effacement du navigateur. Une erreur d'écriture de purge est signalée et ne restitue pas les souvenirs comme valides. Correction et oubli retirent la valeur et son extrait sans archive cachée. Après un oubli, seules la révision, la date du dernier oubli et les métadonnées du dépôt restent pour rejeter un ancien onglet ou consentement. Les autres souvenirs encore voulus sont préservés. Aucun index dérivé n'existe dans ce prototype ; tout futur résumé ou index devra participer à l'oubli.
 
-Pas de refonte générale, d'autonomie hors session, de voix distante payante ni de Dark Kami dans cette phase. Les critères sont des comportements observables, pas un pourcentage abstrait de « conscience » ou de « vie ».
+Un document inconnu, corrompu ou appartenant à un autre profil est refusé **sans être remplacé par du vide**. Pas d'import automatique ni de migration destructive.
+
+### Validation et prochaines intégrations
+
+28 tests de mémoire couvrent source absente/inventée/émise par Kami, autre profil, confirmation périmée ou divergente, événement échoué, relecture dans une autre instance de l'adaptateur appareil, concurrence, révision, contradiction/correction, expiration, export, oubli, quotas, verrous, document invalide, catégories interdites et capacité. Les adaptateurs de stockage et verrous sont simulés dans ces tests ; ce n'est pas une validation Web Locks sur iOS/Android.
+
+Suite progressive :
+
+1. Terminer l'écoute sur des appareils possédant une voix française locale, et la recette lecteur d'écran/mouvement réduit.
+2. Ajouter une interface « Ce que tu me demandes de retenir » : aperçu du fait et de l'extrait, choix volontaire, consulter/corriger/exporter/oublier. Créer le registre de preuves depuis les vrais événements de cette interface. Afficher la portée et les échecs, sans promesse de mémoire définitive.
+3. Brancher uniquement les souvenirs confirmés pertinents au dialogue, avec leurs références. Ne pas persister automatiquement les recherches, consultations ou sentiments. Relire les annonces dans la source emploi actuelle.
+4. Évaluer une synchronisation privée authentifiée côté serveur dans un lot distinct : profils, conflits, conservation, suppression, accès. Aucune nouvelle dépense n'est impliquée par ce socle.
+
+## Capacités et validations
+
+Les fonctions emploi existantes restent les exécuteurs. Les contrats de réponse et de résultat présentés plus haut sont une direction d'architecture, pas une nouvelle couche d'orchestration déjà installée. Ajouter des références de preuve à mesure des besoins, sans transférer les permissions à la personnalité et sans lancer une refonte générale. Un souvenir « fiche consultée » ne permet aucune candidature ni modification du site.
+
+Aucune autonomie hors session, aucun service de voix distant payant, aucun déploiement et aucun Dark Kami dans cette phase. Les résultats sont des comportements observables, pas une mesure abstraite de conscience.

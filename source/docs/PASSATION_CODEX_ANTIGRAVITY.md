@@ -2,6 +2,8 @@
 
 ## Reprise active — 18 novembre 2026
 
+Dernier lot : dépôt `shared/kami-soul/memoire.ts`, adaptateur `client/src/utils/memoire-kami.ts`, 28 tests spécifiques ; suite complète **351/351 au délai normal**, TypeScript/build réussis. Module isolé, pas de collecte activée dans l'interface et pas de mémoire serveur. Lire le statut et le contrat exact dans `KAMI_SOUL_ENGINE.md`. Le lot expressions `aa90804` a sa CI verte. Le compagnon flottant peut recouvrir le panneau en recette : à traiter avant validation tactile finale.
+
 Lot voix sauvegardé : `a64fea3`, CI réussie. Lot expressions : identité et réactions dans `shared/kami-soul/personnalite.ts`, intégration légère au dialogue, au visage et à la prosodie. 323 tests passent avec le délai local de 15 s. Suite : dépôt mémoire isolé avec provenance, révision et suppression ; ne pas annoncer une mémoire utilisateur active avant son interface de consentement.
 
 PR #99, branche `feat/planete-kami-voix-vivante-phase1` : socle distant `9844e76` conservé, puis lot segmentation/rythme/chargement des voix récupéré et testé (319 tests avec délai local de 15 s). Lire [la recette et ses limites](PLANETE_KAMI_PHASE2.md) et [l'architecture préparatoire](KAMI_SOUL_ENGINE.md). La CI du socle réussit avec son délai normal, PHP compris. Toujours vérifier la tête distante avant de continuer ; ne pas pousser l'historique synthétique du workspace reconstruit. Les commits distants sont créés à partir de la tête vérifiée, sans réécriture.

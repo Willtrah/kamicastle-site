@@ -25,6 +25,10 @@ Les événements `boundary` dépendent du moteur ; la bouche suit les événemen
 
 ## Tests automatisés
 
+Passage complet du 18 novembre après émotions et module mémoire : **351/351, 37 fichiers, `npm test` avec son délai normal**, TypeScript et build réussis. Les CI de `a64fea3` (voix) et `aa90804` (expressions) sont vertes. Le timeout antérieur décrit ci-dessous est conservé comme historique, non reproduit sur ce passage.
+
+Recette complémentaire : les compliments et découragements explicites reçoivent leurs réponses tendres sans modifier les offres sélectionnées. Recherche Paris/layout/CDI : trois approchantes et CDI manquant. Réglage Plus enjoué sélectionné, retour écrit sans voix française confirmé, panneau à 320 px mesuré sans débordement horizontal (208/208 px). [Capture réelle](recette/planete-kami-soul-phase2.jpg). Le compagnon flottant historique peut chevaucher la scène et des commandes ; la recette tactile globale n'est donc pas déclarée complète.
+
 - Socle `9844e76` : CI GitHub réussie, 314 tests, TypeScript, build et contrôles PHP existants, dont syntaxe de l'API Planète Kami.
 - Lot rythme/chargement : 319 tests sur 35 fichiers avec `npm test -- --testTimeout=15000`, TypeScript et build réussis. 32 tests ciblés voix/segmentation/intégration réussis.
 - Limite locale connue : le test préexistant de sélection de 28 candidatures dépassait 5 secondes (313/314 au lot précédent). Il réussit avec 15 secondes ; aucun test métier ni réglage CI modifié pour masquer ce délai. La CI conserve son délai normal.
