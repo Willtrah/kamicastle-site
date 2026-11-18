@@ -476,7 +476,10 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
   const [astuce, setAstuce] = useState(true);
   const [recherche, setRecherche] = useState<Recherche<OffreAnalysee> | null>(null);
   const [parole, setParole] = useState(ACCUEIL);
-  const voixKami = useParoleKami();
+  const reposRef = useRef(false);
+  const [reposDoux, setReposDoux] = useState(false);
+  const voixKami = useParoleKami(reposRef);
+  const debutPhrase = voixKami.debutPhrase;
   const { dire, arreter: arreterParole, expression } = voixKami;
   const [saisie, setSaisie] = useState('');
   const [pense, setPense] = useState(false);
@@ -918,7 +921,8 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
       let lx = 0, ly = 0.8;
       const voix = expression.current;
       const nuance = pense ? null : visageParoleKami(voix, maintenantMs);
-      if (pense) { lx = -0.55; ly = -1; }
+      if (reposRef.current) { lx=0; ly=0.3; }
+      else if (pense) { lx = -0.55; ly = -1; }
       else if (nuance?.regard) { [lx, ly] = nuance.regard; }
       else if (filante) { const k = (t - filante.t0) / filante.d; lx = (filante.x + filante.dx * k - cx) / W * 2; ly = (filante.y + filante.dy * k - cy) / H * 2; }
       else if (pointeur) { lx = (pointeur.x - cx) / (W * 0.5); ly = (pointeur.y - cy) / (H * 0.5); }
@@ -933,8 +937,20 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
       sourcil += ((nuance?.sourcil ?? 0) - sourcil) * lissage;
       rougeur += ((nuance?.rougeur ?? 0) - rougeur) * lissage;
       yeux += ((nuance?.yeux ?? 1) - yeux) * lissage;
-      dessinerVisage(g, 0, 0, R, regardX, regardY, cligne, joieVoix, N === 0 && !pense && !parle && !nuance, pense, souciVoix, ouvertureBoucheKami(voix, maintenantMs, reduit), rougeur, yeux, sourcil);
-      if (N === 0 && !pense && !parle && !nuance && !reduit) {
+      dessinerVisage(g, 0, 0, R, regardX, regardY, cligne, joieVoix, reposRef.current || (N === 0 && !pense && !parle && !nuance), pense, souciVoix, ouvertureBoucheKami(voix, maintenantMs, reduit), rougeur, yeux, sourcil);
+      const ageReponse = maintenantMs - debutPhrase.current;
+      if (!reposRef.current && !pense && ageReponse<1800 && (voix.emotion==='joyeuse' || voix.emotion==='timide')) {
+        const k = reduit ? 1 : Math.min(1, ageReponse/480);
+        const taille = R*(voix.emotion==='timide'?.093:.14);
+        g.save(); g.translate(-.68*R, -.63*R); g.scale(.54+.46*k,.54+.46*k);
+        g.globalAlpha=reduit ? 1 : Math.min(1,(1800-ageReponse)/360);
+        for (let i=0;i<5;i++) {
+          g.rotate(TAU/5); g.beginPath(); g.ellipse(0,-taille*.56,taille*.33,taille*.61,0,0,TAU);
+          g.fillStyle='#ffeaf3';g.fill();g.strokeStyle='#a76399';g.lineWidth=R*.009;g.stroke();
+        }
+        rond(g,0,0,taille*.28,'#ffd68b');g.restore();
+      }
+      if (!reposRef.current && N === 0 && !pense && !parle && !nuance && !reduit) {
         g.fillStyle = 'rgba(255,255,255,0.8)'; g.font = `700 ${Math.round(R * 0.18)}px "Space Grotesk", sans-serif`;
         for (let i = 0; i < 3; i++) { const k = (t * 0.4 + i / 3) % 1; g.globalAlpha = 1 - k; g.fillText('z', R * (0.55 + k * 0.4), -R * (0.55 + k * 0.6)); }
         g.globalAlpha = 1;
@@ -984,7 +1000,7 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
   }, []);
 
   // Nouvelle réponse : la meilleure offre vient devant ; pas de tournée automatique pendant qu'on lit les résultats.
-  useEffect(() => { setCourant(0); api.current?.recentrer(); api.current?.tournee(!recherche); }, [affichees, recherche]);
+  useEffect(() => { setCourant(0); api.current?.recentrer(); api.current?.tournee(!recherche && !reposRef.current); }, [affichees, recherche]);
   useEffect(() => () => {
     const dictee = dicteeRef.current;
     dicteeRef.current = null;
@@ -1015,9 +1031,28 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
    * On parle à la planète : elle réfléchit, comprend, cherche, répond, et amène les offres devant.
    * En mode avancé, la question part vers Claude ; si la réponse n'arrive pas (réseau, quota, erreur), le moteur local répond.
    */
+  const changerRepos = (actif: boolean) => {
+    if (reposRef.current===actif) return;
+    reposRef.current=actif; setReposDoux(actif);
+    arreterParole(); window.clearTimeout(minuteur.current); window.clearTimeout(minuteurCommentaire.current);
+    enCours.current?.abort(); enCours.current=null;
+    if (actif && dicteeRef.current) {
+      const dictee=dicteeRef.current;
+      dictee.onresult=dictee.onend=dictee.onerror=null; dicteeRef.current=null; setEcoute(false);
+      try { dictee.stop(); } catch { /* dictée déjà arrêtée */ }
+    }
+    api.current?.tournee(!actif && !recherche); api.current?.humeur('neutre');
+    setPense(false); setParAvance(false); setAConfier(null); setIdees(false);
+    setParole(actif ? 'On se pose un petit moment. Tes pistes restent là, je te laisse respirer.' : 'Je suis là. Tu peux reprendre la fiche ou me donner un autre critère.');
+  };
   const envoyer = (texte: string) => {
     const t = texte.trim().slice(0, 200);
     if (!t) return;
+    if (/^(?:on fait une (?:petite )?pause|petite pause|faisons une pause)[.!… ]*$/iu.test(t)) { setSaisie(''); changerRepos(true); return; }
+    if (reposRef.current) {
+      changerRepos(false);
+      if (/^(?:on reprend|reprendre)[.!… ]*$/iu.test(t)) { setSaisie(''); return; }
+    }
     arreterParole();
     setSaisie(''); setIdees(false); setAstuce(false);
     champ.current?.blur();
@@ -1173,7 +1208,7 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
   // Après un geste qui fait tourner le manège, la planète commente l'annonce de devant (une fois le manège posé).
   penseRef.current = pense;
   useEffect(() => {
-    if (performance.now() - rotationUtilisateur.current > 4000) return;
+    if (reposRef.current || performance.now() - rotationUtilisateur.current > 4000) return;
     window.clearTimeout(minuteurCommentaire.current);
     const ile = affichees[courant];
     if (!ile) return;
@@ -1192,7 +1227,7 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
       }
     }
     minuteurCommentaire.current = window.setTimeout(() => {
-      if (penseRef.current || expression.current.active) return;
+      if (reposRef.current || penseRef.current || expression.current.active) return;
       arreterParole();
       const n = nbCommentaires.current++;
       const ia = commentairesIA.current.get(ile.o.id);
@@ -1375,7 +1410,7 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
       {iles.length > 1 && <p className={`kami-astuce${astuce ? '' : ' est-cachee'}`} aria-hidden="true">{tactileRendu ? '← Glisse pour visiter les studios →' : 'Glisse ou clique une île pour visiter les studios'}</p>}
       <div className="kami-bas" ref={bas}>
         <div className={`kami-dit${pense ? ' est-pensif' : ''}`}>
-          <span className="kami-portrait"><PortraitPlanete emotion={pense ? 'curieuse' : parole === ACCUEIL ? 'douce' : voixKami.emotionAffichee} parle={!pense && voixKami.etat === 'parle'} /></span>
+          <span className="kami-portrait"><PortraitPlanete calme={reposDoux} emotion={reposDoux ? 'douce' : pense ? 'curieuse' : parole === ACCUEIL ? 'douce' : voixKami.emotionAffichee} parle={!pense && voixKami.etat === 'parle'} /></span>
           <p aria-live="polite">
             {pense ? <span className="kami-points" role="img" aria-label="La planète réfléchit"><i /><i /><i /></span> : parole}
             {parAvance && !pense ? <span className="kami-source" title="Réponse de Claude (Anthropic), à partir des annonces affichées">Raisonnement avancé</span> : null}
@@ -1386,12 +1421,13 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
               type="button"
               className="vi-pastille kami-voix-btn"
               onClick={() => voixKami.etat === 'parle' || voixKami.etat === 'attente' || voixKami.etat === 'pause' ? arreterParole() : dire(parole)}
-              disabled={!voixKami.son}
+              disabled={!voixKami.son || reposDoux}
               aria-label={voixKami.etat === 'parle' || voixKami.etat === 'attente' || voixKami.etat === 'pause' ? 'Arrêter la lecture de Kami' : 'Écouter la réponse de Kami'}
             >
               <IconeVoix />{voixKami.etat === 'parle' || voixKami.etat === 'attente' || voixKami.etat === 'pause' ? 'Arrêter' : 'Écouter'}
             </button>
           )}
+          <button type="button" className="kami-dit-tout" aria-pressed={reposDoux} onClick={()=>changerRepos(!reposDoux)}>{reposDoux?'Reprendre avec Kami':'Petite pause'}</button>
           <button type="button" className="kami-dit-tout" ref={boutonCarnet} aria-haspopup="dialog"
             onClick={() => { arreterParole(); ouvrirCarnet(true); }}>Mon carnet</button>
           {aConfier && !pense ? (

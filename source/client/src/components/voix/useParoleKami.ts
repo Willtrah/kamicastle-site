@@ -13,7 +13,8 @@ function preference(): Preference {
 }
 
 /** Les événements de mots mettent à jour une ref lue par le Canvas, sans rendu React par mot. */
-export function useParoleKami() {
+export function useParoleKami(silence?: { readonly current: boolean }) {
+  const debutPhrase = useRef(-Infinity);
   const [preferences, setPreferences] = useState(preference);
   const preferencesRef = useRef(preferences);
   preferencesRef.current = preferences;
@@ -29,12 +30,13 @@ export function useParoleKami() {
   const arreter = useCallback(() => { arret.current?.(); arret.current = null; }, []);
   const dire = useCallback((texte: string, humeur: EmotionKami = emotion.current, automatique = false) => {
     arreter();
+    debutPhrase.current = performance.now();
     emotion.current = humeur;
     setEmotionAffichee(humeur);
     expression.current = { active: false, emotion: humeur, impulsion: performance.now() };
     setRaison(undefined);
     setEtat('termine');
-    if (automatique && !preferencesRef.current.automatique) return;
+    if (automatique && (silence?.current || !preferencesRef.current.automatique)) return;
     arret.current = parlerReponseKami(texte, {
       emotion: humeur, voixURI: preferencesRef.current.voixURI, rythme: preferencesRef.current.rythme,
       onEtat: e => {
@@ -45,7 +47,7 @@ export function useParoleKami() {
         setRaison(e.raison);
       },
     });
-  }, [arreter]);
+  }, [arreter, silence]);
   const regler = (p: Partial<Preference>) => {
     arreter();
     const valeur = { ...preferencesRef.current, ...p };
@@ -74,5 +76,5 @@ export function useParoleKami() {
       : raison === 'sans-voix' || raison === 'indisponible' ? 'Pas de voix française locale disponible. On continue à l’écrit.'
       : 'La lecture s’est interrompue. Ma réponse reste écrite, tu peux réessayer.'
     : '';
-  return { dire, arreter, expression, emotionAffichee, etat, statut, son, voix, preferences, regler, actualiserVoix };
+  return { dire, arreter, expression, debutPhrase, emotionAffichee, etat, statut, son, voix, preferences, regler, actualiserVoix };
 }

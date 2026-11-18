@@ -1,5 +1,9 @@
 # Planète Kami — phase 1 : voix fidèle et présence douce
 
+## Black Flag II — une petite pause
+
+« Petite pause » met la voix, les commentaires automatiques et la tournée des offres en repos. Une demande suivante conserve les critères et reprend la conversation. La confirmation et la reprise se lisent en silence. En cas de joie ou de timidité, une fleur à cinq pétales accompagne une réponse et le portrait la garde dans le fil. Le mouvement réduit utilise une fleur fixe.
+
 ## 18 novembre — le visage de la bulle
 
 La bouche du portrait s’ouvre pendant la parole et se ferme entre les segments. Une bulle du fil reprend l’émotion de son propre message. Six visages distinguent notamment timidité, curiosité et réconfort à petite largeur. Les mouvements suivent la préférence système. Quand une personne annonce avoir obtenu un entretien, Kami accueille la nouvelle avec joie et conserve la sélection. Les questions, souhaits et négations suivent le dialogue habituel.

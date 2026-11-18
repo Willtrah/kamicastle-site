@@ -14,6 +14,9 @@ async function dire(page: Page, texte: string) {
 }
 
 test('du Nexus à une fiche, avec carnet confirmé, export, voix simulée et oubli après réouverture', async ({ page, context, baseURL }) => {
+  // Le parcours complet inclut deux navigations et un téléchargement. Une action bloquée reste bornée.
+  test.setTimeout(60_000);
+  page.setDefaultTimeout(7_000);
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== new URL(baseURL!).origin) return route.abort();
@@ -41,6 +44,9 @@ test('du Nexus à une fiche, avec carnet confirmé, export, voix simulée et oub
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ouvrirPlanete(page);
+  await page.getByRole('button', {name:'Petite pause',exact:true}).click();
+  await expect(page.getByRole('button', {name:'Reprendre avec Kami'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button', {name:'Reprendre avec Kami'}).click();
   const bouton = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
   const profil = (p: Page) => p.getByRole('combobox', { name: 'Carnet sur cet appareil' });
   await bouton(page, 'Mon carnet').click();
