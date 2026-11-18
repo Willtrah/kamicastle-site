@@ -306,7 +306,10 @@ export default function App() {
     if(!op)return;
     filtreEnCours.current=null;
     op.passage();
-    if(offresVeille!==null || donnees?.origine==='reelle' || local.imports.length) op.finir('resolution',visibles.length);
+    const imports=local.imports.length>0;
+    const catalogue=offresVeille!==null?(imports?'veilleImports':'veille'):
+      donnees?.origine==='reelle'?(imports?'fichierImports':'fichier'):imports?'imports':null;
+    if(catalogue) op.finir('resolution',visibles.length,undefined,undefined,catalogue);
     else op.finir('inconnu',undefined,donnees?.origine==='exemple'?'exemple':'absent');
   },[f,visibles,offresVeille,donnees,local.imports]);
   useEffect(()=>()=>filtreEnCours.current?.finir('interrompu',undefined,'sortie'),[]);

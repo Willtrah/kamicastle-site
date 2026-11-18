@@ -22,6 +22,14 @@ function coque(couche:number) {
   return 'M'+points.join(' L')+'Z';
 }
 const gravures=Array.from({length:15},(_,i)=>coque(i));
+function Embleme({famille}:{famille:Famille}) {
+  switch(famille) {
+    case 'Dimension': return <><path d="M0-9 7-3 6 5 0 9-6 5-7-3Z" fill="currentColor" fillOpacity=".25"/><path d="m0-9 3 7-3 11-3-11ZM-7-3l7 4 7-4" fill="none" stroke="currentColor" strokeWidth="1.1"/></>;
+    case 'Personnage': return <><circle r="5.2" fill="currentColor" fillOpacity=".5"/><ellipse rx="10.2" ry="3.1" transform="rotate(-25)" fill="none" stroke="currentColor" strokeWidth="1.3"/><circle cx="-1.9" cy="-1.8" r="1.4" fill="currentColor"/></>;
+    case 'Métier': return <><path d="m-7 1 7 4 7-4m-14 4 7 4 7-4" fill="none" stroke="currentColor" strokeWidth="1.3"/><path d="m-7-3 7-4 7 4-7 4Z" fill="currentColor" fillOpacity=".65" stroke="currentColor"/></>;
+    case 'Système': return <><path d="M-7 0q3-9 7 0t7 0M0-7q9 3 0 7t0 7" fill="none" stroke="currentColor" strokeWidth="1.3"/><circle r="2" fill="currentColor"/></>;
+  }
+}
 type Props={vue:Vue;maintenant:number;selection:Entite|null;choisir:(n:Entite)=>void;famille:Famille|'';zoom:boolean;calme:boolean};
 export function Carte({vue,maintenant,selection,choisir,famille,zoom,calme}:Props) {
   const id=useId().replace(/[^a-z0-9]/gi,''); const prefix='ss'+id;
@@ -51,6 +59,7 @@ export function Carte({vue,maintenant,selection,choisir,famille,zoom,calme}:Prop
     <svg viewBox={[vx,vy,largeur,hauteur].join(' ')} role="group" aria-label="Carte des composants et de leurs connexions" data-calme={calme}>
       <defs>
         <radialGradient id={prefix+'lueur'}><stop stopColor="var(--signal)" stopOpacity=".45"/><stop offset=".43" stopColor="var(--signal)" stopOpacity=".12"/><stop offset="1" stopColor="var(--signal)" stopOpacity="0"/></radialGradient>
+        <radialGradient id={prefix+'pierre'} cx=".32" cy=".25" r=".84"><stop stopColor="var(--signal)" stopOpacity=".75"/><stop offset=".38" stopColor="#3c7762"/><stop offset=".74" stopColor="#143b39"/><stop offset="1" stopColor="#061b21"/></radialGradient>
         <linearGradient id={prefix+'ambre'} x2="1" y2="1"><stop stopColor="#e2f4bb"/><stop offset=".4" stopColor="var(--signal)"/><stop offset="1" stopColor="#247e77"/></linearGradient>
       </defs>
       <g aria-hidden="true" className="ss-engrave"><ellipse cx={X} cy={Y} rx={etroit?151:301} ry={etroit?196:163}/><ellipse cx={X} cy={Y} rx={etroit?142:288} ry={etroit?189:158} strokeDasharray="1 7"/>
@@ -59,7 +68,7 @@ export function Carte({vue,maintenant,selection,choisir,famille,zoom,calme}:Prop
       {routesUniques.map(k=>{const l=LIENS[k],a=positions[l.de],b=positions[l.vers];const path='M'+point(a.x,a.y)+' Q'+point((a.x+b.x)*.40+X*.20,(a.y+b.y)*.40+Y*.20)+' '+point(b.x,b.y);
         const actif=recente&&depuis&&LIENS[depuis.lien].de===l.de&&LIENS[depuis.lien].vers===l.vers;
         return <g key={k} aria-hidden="true" className="ss-fil" data-relie={Boolean(selection&&(selection===l.de||selection===l.vers))} data-actif={Boolean(actif)}>
-          <path d={path}/>{actif && !calme && <circle key={depuis.op+depuis.phase} r="3.4" fill="var(--signal)"><animateMotion path={path} dur=".82s" repeatCount="1" fill="freeze"/></circle>}
+          {actif&&<path className="ss-champ" d={path}/>}<path d={path}/>{actif && !calme && <circle key={depuis.op+depuis.phase} r="3.4" fill="var(--signal)"><animateMotion path={path} dur=".82s" repeatCount="1" fill="freeze"/></circle>}
         </g>;})}
       <g role="button" tabIndex={0} aria-label="Examiner SoulSeed" aria-pressed={selection==='coeur'} className="ss-noeud ss-graine" onClick={()=>choisir('coeur')} onKeyDown={e=>clavier(e,'coeur')} transform={'translate('+X+' '+Y+')'}>
         <circle r="77" fill={'url(#'+prefix+'lueur)'}/>
@@ -68,12 +77,12 @@ export function Carte({vue,maintenant,selection,choisir,famille,zoom,calme}:Prop
           return <path key={t.op+t.phase} data-phase={t.phase} d={'M'+point(53*Math.cos(a),57*Math.sin(a))+'l'+point(4*Math.cos(a),4*Math.sin(a))}/>;
         })}</g>
         <g key={depuis?depuis.op+depuis.phase:'silence'} className="ss-coque" data-impulsion={recente && !calme?etat:'repos'}>
-          {gravures.map((d,i)=><path key={i} d={d} fill={i===0?'#0d302e':'none'} stroke={'url(#'+prefix+'ambre)'} strokeWidth={i===0?2.1:i%3===0?1.35:.7}/>)}
-          <circle r="5" fill="#f3ffcf"/></g><text y="63" textAnchor="middle">SoulSeed</text></g>
+          {gravures.map((d,i)=><path key={i} d={d} fill={i===0?'url(#'+prefix+'pierre)':'none'} stroke={'url(#'+prefix+'ambre)'} strokeWidth={i===0?2.1:i%3===0?1.35:.7}/>)}
+          <ellipse rx="10" ry="13" fill={'url(#'+prefix+'pierre)'} stroke="var(--signal)" strokeOpacity=".75"/><ellipse cx="-1.6" cy="-2.8" rx="3.7" ry="5" fill="#f3ffcf"/></g><text y="63" textAnchor="middle">SoulSeed</text></g>
       {satellites.map(n=>{const p=positions[n],e=ENTITES[n],filtre=famille&&famille!==e.famille;
-        return <g key={n} role="button" tabIndex={filtre?-1:0} aria-hidden={filtre?true:undefined} aria-label={'Examiner '+e.nom} aria-pressed={selection===n} className="ss-noeud" data-repere={selection===n} data-etat={e.manquante?'rupture':activite(vue,maintenant,n)} opacity={filtre ? .12 : proche(n) ? 1 : .52} transform={'translate('+point(p.x,p.y)+')'} onClick={()=>{if(!filtre)choisir(n);}} onKeyDown={ev=>clavier(ev,n)}>
-          <circle r="17" fill="transparent"/><circle className="ss-aureole" r="10" stroke={couleur[e.famille]} fill="#132624"/><path d={e.famille==='Métier'?'M-4-3H4V3H-4Z':e.famille==='Dimension'?'M0-5 4 0 0 5-4 0Z':e.famille==='Personnage'?'M-4 1Q0-7 4 1Q0 6-4 1Z':'M-4 0H4M0-4V4'} fill="none" stroke={couleur[e.famille]} strokeWidth="1.5"/>
-          <text y={p.y<Y-62?-16:24} textAnchor="middle">{e.nom}</text>
+        return <g key={n} role="button" tabIndex={filtre?-1:0} aria-hidden={filtre?true:undefined} aria-label={'Examiner '+e.nom} aria-pressed={selection===n} className="ss-noeud" data-repere={selection===n} data-etat={e.manquante?'rupture':activite(vue,maintenant,n)} opacity={filtre ? .12 : proche(n) ? 1 : .71} transform={'translate('+point(p.x,p.y)+')'} onClick={()=>{if(!filtre)choisir(n);}} onKeyDown={ev=>clavier(ev,n)}>
+          <circle r="21" fill="transparent"/><circle className="ss-aureole" r="13" stroke={couleur[e.famille]} fill="#112b2c"/><g color={couleur[e.famille]} aria-hidden="true"><Embleme famille={e.famille}/></g>
+          <text y={p.y<Y-62?-19:27} textAnchor="middle">{e.nom}</text>
         </g>;})}
     </svg>
   </div>;

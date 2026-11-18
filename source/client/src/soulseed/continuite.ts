@@ -1,4 +1,4 @@
-import { CONSERVATION, LIMITE, MOTIFS, PHASES, Coeur, coeurReel, type Trace } from './coeur';
+import { CATALOGUES, lienDate, CONSERVATION, LIMITE, MOTIFS, PHASES, Coeur, coeurReel, type Trace } from './coeur';
 import { LIENS } from './registre';
 const CLE='kami-soulseed-onglet-v1';
 const identifiant=(v:unknown):v is string=>typeof v==='string' && /^(?:[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.test(v);
@@ -16,8 +16,9 @@ function decoder(brut:string,maintenant:number) {
       (t.motif!==undefined && !MOTIFS.includes(t.motif)) ||
       (t.nombre!==undefined && (!Number.isSafeInteger(t.nombre)||t.nombre<0||t.phase!=='resolution')) ||
       (t.precedente!==undefined && (!identifiant(t.precedente)||t.precedente===t.op)) ||
-      (t.publication!==undefined && (!Number.isSafeInteger(t.publication) || t.publication<0 || t.publication>8.64e15 || (t.lien!=='offres'&&t.lien!=='bulletin'))) ||
-      Object.keys(t).some(k=>!['op','lien','phase','date','nombre','motif','precedente','publication'].includes(k))) { repare=true;continue; }
+      (t.publication!==undefined && (!Number.isSafeInteger(t.publication) || t.publication<0 || t.publication>8.64e15 || !lienDate(t.lien))) ||
+      (t.catalogue!==undefined && (t.lien!=='filtre'||t.phase!=='resolution'||!CATALOGUES.includes(t.catalogue))) ||
+      Object.keys(t).some(k=>!['op','lien','phase','date','nombre','motif','precedente','publication','catalogue'].includes(k))) { repare=true;continue; }
     if(maintenant-t.date>=CONSERVATION)continue;
     const avant=dernieres.get(t.op);
     if(avant && (avant.lien!==t.lien || avant.date>t.date || (avant.phase!=='debut'&&avant.phase!=='circulation') || t.phase==='debut' || avant.phase===t.phase)) {repare=true;continue;}

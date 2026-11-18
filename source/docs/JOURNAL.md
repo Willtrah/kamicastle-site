@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — SoulSeed, veille et continuité de la recherche
+
+Le graphe comporte maintenant 14 entités et 14 relations. La lecture habituelle du bulletin PHP décrit son résultat dans le journal. Dans le site de recette, sa réponse HTTP en erreur apparaît dans « À examiner ». Le catalogue de secours a tout de même donné 18 fiches au filtre « storyboard » et la preuve a identifié `data/offres.json`. Les corps de requête, requêtes de recherche et fiches restent en dehors de SoulSeed. Les quatre familles de la carte ont chacune un emblème.
+
 ## 18 novembre 2026 — SoulSeed, remonter du filament à sa cause
 
 Le dernier signal ouvre sa preuve. La carte compte les traces récentes, indique les dépendances orphelines et distingue la date du fichier de l’heure de lecture. La recette couvre le filtre du tableau de bord, la rupture réelle, la répétition fictive, la reprise consentie et le fichier autonome hors ligne.

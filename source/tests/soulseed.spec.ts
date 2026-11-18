@@ -8,7 +8,9 @@ test('relie le filtre affiché au Nexus et isole les répétitions du journal re
   await page.goto('/');
   const offres=page.getByRole('heading',{name:/À l’affiche/});
   await expect(offres).toContainText(/[1-9]/);
+  const initial=await offres.innerText();
   await page.getByRole('searchbox',{name:'Rechercher un studio, poste ou logiciel'}).fill('storyboard');
+  await expect(offres).not.toHaveText(initial);
   const nombre=(await offres.innerText()).match(/\d+/)?.[0];
   expect(nombre).toBeDefined();
   await page.getByRole('link',{name:/Explorer le Nexus vivant/}).click();
@@ -16,6 +18,7 @@ test('relie le filtre affiché au Nexus et isole les répétitions du journal re
   const bouton=(nom:string)=>app.getByRole('button',{name:nom,exact:true});
   const preuve=app.locator('.ss-preuve');
   await expect(preuve).toContainText(nombre+' résultats du filtre');
+  await expect(preuve).toContainText('data/offres.json');
   await bouton('Démonstration').click();
   await bouton('Commencer une lecture fictive').click();await bouton('Transmettre').click();
   await expect(app.locator('.ss-souffle')).toHaveText('Circulation');

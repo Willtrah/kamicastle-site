@@ -6,12 +6,15 @@ export const FRAICHEUR=5*60_000;
 export const FRAICHEUR_FICHIER=24*60*60_000;
 export const PHASES=['debut','circulation','resolution','rupture','inconnu','interrompu'] as const;
 export const MOTIFS=['http','format','acces','exemple','absent','sortie','reprise'] as const;
+export const CATALOGUES=['veille','fichier','imports','veilleImports','fichierImports'] as const;
+export type Catalogue=typeof CATALOGUES[number];
+export const lienDate=(lien:Lien)=>lien==='offres'||lien==='bulletin'||lien==='veille';
 export type Phase=typeof PHASES[number];
 export type Motif=typeof MOTIFS[number];
 export type Fin=Exclude<Phase,'debut'|'circulation'>;
 export type Mode='reel'|'demo';
-export interface Trace { op:string; lien:Lien; phase:Phase; date:number; nombre?:number; motif?:Motif; precedente?:string; publication?:number; relue?:true }
-export interface Operation { id:string; passage:()=>void; finir:(phase?:Fin,nombre?:number,motif?:Motif,publication?:number)=>void }
+export interface Trace { op:string; lien:Lien; phase:Phase; date:number; nombre?:number; motif?:Motif; precedente?:string; publication?:number; catalogue?:Catalogue; relue?:true }
+export interface Operation { id:string; passage:()=>void; finir:(phase?:Fin,nombre?:number,motif?:Motif,publication?:number,catalogue?:Catalogue)=>void }
 export interface Vue { traces:readonly Trace[]; ouvertes:readonly string[]; mode:Mode }
 export class Coeur {
   private ecouteurs=new Set<()=>void>();
@@ -27,18 +30,19 @@ export class Coeur {
   demarrer(lien:Lien, apres?:string):Operation {
     const op=crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
     const precedente=apres && this.vue.traces.some(t=>t.op===apres && t.lien===lien && t.phase==='rupture') ? apres : undefined;
-    const ajouter=(phase:Phase,nombre?:number,motif?:Motif,publication?:number)=>{
+    const ajouter=(phase:Phase,nombre?:number,motif?:Motif,publication?:number,catalogue?:Catalogue)=>{
       const t:Trace={op,lien,phase,date:this.heure()};
       if(precedente)t.precedente=precedente;
       if (nombre!==undefined && Number.isSafeInteger(nombre) && nombre>=0) t.nombre=nombre;
       if (motif) t.motif=motif;
-      if(Number.isSafeInteger(publication) && (lien==='offres'||lien==='bulletin'))t.publication=publication;
+      if(Number.isSafeInteger(publication) && lienDate(lien))t.publication=publication;
+      if(catalogue && lien==='filtre' && phase==='resolution')t.catalogue=catalogue;
       this.publier([...this.vue.traces,t]);
     };
     this.actives.set(op,this.heure()); ajouter('debut');
     let passe=false;
     return {id:op, passage:()=>{if(!passe && this.actives.has(op)){passe=true;ajouter('circulation');}},
-      finir:(phase='resolution',nombre,motif,publication)=>{if(this.actives.delete(op)) ajouter(phase,nombre,motif,publication);} };
+      finir:(phase='resolution',nombre,motif,publication,catalogue)=>{if(this.actives.delete(op)) ajouter(phase,nombre,motif,publication,catalogue);} };
   }
   constater(lien:Lien) { this.demarrer(lien).finir(); }
   effacer() { this.actives.clear(); this.publier([]); }
