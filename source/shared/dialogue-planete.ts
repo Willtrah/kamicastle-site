@@ -45,7 +45,7 @@ export interface Critere {
 }
 
 /** Petites phrases sans critère : la planète répond, puis ramène aux annonces. */
-export type Intention = 'salut' | 'forme' | 'merci' | 'aide' | 'qui' | 'revoir' | 'compliment' | 'decouragement';
+export type Intention = 'salut' | 'forme' | 'merci' | 'aide' | 'qui' | 'revoir' | 'compliment' | 'decouragement' | 'entretien-obtenu';
 export interface Correction { de: string; vers: string }
 
 export interface Demande {
@@ -364,6 +364,10 @@ function analyserTexte(texte: string, lexique?: ReadonlySet<string>): Analyse {
   const dec = (declencheurs ??= construire());
   const n = normaliser(texte);
   const ecrits = n.split(' ').filter(Boolean);
+  // Une déclaration positive entière. Une question, un souhait ou une négation reste analysé normalement.
+  if (!texte.includes('?') && /^(?:bonne nouvelle )?(?:j ai (?:eu|obtenu|decroche) un entretien|on m a propose un entretien)$/.test(n)) {
+    return { criteres: [], libres: [], tout: false, recommencer: false, mots: ecrits, intention: 'entretien-obtenu', corrections: [] };
+  }
   const affiches = motsAffiches(texte, ecrits);
   // 1. Fautes et pluriels : « lilles » → « lille », « storybord » → « storyboard ».
   const mots = [...ecrits];
@@ -688,6 +692,7 @@ export function emotionRecherche(r: Recherche): EmotionKami {
 export function petitePhrase(i: Intention, total: number): string {
   switch (i) {
     case 'salut': return 'Coucou ! On cherche ensemble ? Dis-moi ce que tu cherches : un métier, une ville, un contrat ou un thème.';
+    case 'entretien-obtenu': return 'Oh, un entretien ! Je suis contente pour toi. Tu veux reprendre la fiche ensemble ou savourer un peu la nouvelle ?';
     case 'compliment': return 'Oh… merci, c’est tout doux ! On continue à regarder les pistes ensemble ?';
     case 'decouragement': return 'Ça peut être décourageant. On peut avancer tout doucement, un critère à la fois. Tu veux essayer une autre ville ou un autre contrat ?';
     case 'forme': return 'Mes petites îles tournent tout doucement. Et toi, comment vas-tu ? On peut chercher ensemble.';

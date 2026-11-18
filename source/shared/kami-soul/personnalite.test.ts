@@ -37,3 +37,12 @@ it('présente une émotion aussi sans voix, bouche fermée ; garde le contexte d
     expect(prosodieKami(emotion, 'vivant').rate).toBeLessThan(1.15);
   }
 });
+
+it('accueille une nouvelle annoncée et garde les négations, souhaits et questions distincts', () => {
+  const recherche = chercher([], comprendre('Bonne nouvelle, on m’a proposé un entretien !'));
+  expect(emotionRecherche(recherche)).toBe('joyeuse');
+  expect(reponse(recherche)).toContain('un entretien');
+  for (const texte of ['Je n’ai pas eu un entretien', 'Si j’ai eu un entretien ?', 'Je voudrais un entretien', 'J’ai eu un entretien ?']) {
+    expect(comprendre(texte).intention).not.toBe('entretien-obtenu');
+  }
+});

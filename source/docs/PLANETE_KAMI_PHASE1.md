@@ -1,12 +1,16 @@
 # Planète Kami — phase 1 : voix fidèle et présence douce
 
+## 18 novembre — le visage de la bulle
+
+La bouche du portrait s’ouvre pendant la parole et se ferme entre les segments. Une bulle du fil reprend l’émotion de son propre message. Six visages distinguent notamment timidité, curiosité et réconfort à petite largeur. Les mouvements suivent la préférence système. Quand une personne annonce avoir obtenu un entretien, Kami accueille la nouvelle avec joie et conserve la sélection. Les questions, souhaits et négations suivent le dialogue habituel.
+
 ## Reprise Genesis du 18 novembre
 
 En recette Chromium, une recherche de storyboard avec la préférence Paris a affiché neuf annonces du catalogue local. Le carnet confirme son origine, l’exporte, permet de la corriger puis de l’oublier. Le phonème exact, le timbre et les appareils physiques restent à contrôler. Captures dans docs/recette et contrats dans KAMI_SOUL_ENGINE.md.
 
 Date : 17 novembre 2026. Base : `8243f9dcee5f8b129069b366024d9cf121db571c`.
 Branche : `feat/planete-kami-voix-vivante-phase1`. Revue uniquement ; aucune fusion ni publication autorisée.
-Dark Kami reste exclusivement sur la PR #97 ; aucun développement de ce personnage ici.
+La PR #97 conserve la bible de Dark Kami. Son prototype applicatif possède sa propre PR #100.
 
 Sauvegarde initiale : [`bf338a3`](https://github.com/Willtrah/kamicastle-site/commit/bf338a3b83572f348418a9247355fe57c2d02faf), [PR #99](https://github.com/Willtrah/kamicastle-site/pull/99). La reprise phase 2 conserve ce socle et stabilise les interruptions et les petites largeurs avant de préparer le futur moteur modulaire.
 

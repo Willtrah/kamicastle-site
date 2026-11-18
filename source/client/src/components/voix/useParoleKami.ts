@@ -22,6 +22,7 @@ export function useParoleKami() {
   const [son, setSon] = useState(isStudioSoundEnabled);
   const [etat, setEtat] = useState<EtatParoleKami>('termine');
   const [raison, setRaison] = useState<RepliParoleKami>();
+  const [emotionAffichee, setEmotionAffichee] = useState<EmotionKami>('douce');
   const expression = useRef<ExpressionParoleKami>({ active: false, emotion: 'douce', impulsion: -Infinity });
   const arret = useRef<(() => void) | null>(null);
   const emotion = useRef<EmotionKami>('douce');
@@ -29,6 +30,7 @@ export function useParoleKami() {
   const dire = useCallback((texte: string, humeur: EmotionKami = emotion.current, automatique = false) => {
     arreter();
     emotion.current = humeur;
+    setEmotionAffichee(humeur);
     expression.current = { active: false, emotion: humeur, impulsion: performance.now() };
     setRaison(undefined);
     setEtat('termine');
@@ -36,7 +38,9 @@ export function useParoleKami() {
     arret.current = parlerReponseKami(texte, {
       emotion: humeur, voixURI: preferencesRef.current.voixURI, rythme: preferencesRef.current.rythme,
       onEtat: e => {
+        const expressionPrecedente = expression.current.emotion;
         expression.current = { active: e.etat === 'parle', emotion: e.emotion, impulsion: performance.now() };
+        if (e.emotion !== expressionPrecedente) setEmotionAffichee(e.emotion);
         setEtat(e.etat); // React ignore la même valeur pour les mots suivants.
         setRaison(e.raison);
       },
@@ -70,5 +74,5 @@ export function useParoleKami() {
       : raison === 'sans-voix' || raison === 'indisponible' ? 'Pas de voix française locale disponible. On continue à l’écrit.'
       : 'La lecture s’est interrompue. Ma réponse reste écrite, tu peux réessayer.'
     : '';
-  return { dire, arreter, expression, etat, statut, son, voix, preferences, regler, actualiserVoix };
+  return { dire, arreter, expression, emotionAffichee, etat, statut, son, voix, preferences, regler, actualiserVoix };
 }
