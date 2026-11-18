@@ -2,6 +2,8 @@
 
 ## Essayer Black Flag sur la PR empilée
 
+Pour rejouer Black Flag II, commencer par « Jouer l’arrivée », adresser deux compliments à Dark, puis essayer la poignée ou lui proposer un marché. Le crayon accepte aussi un extrait directement après « Relis ma phrase : ». Vérifier le passage surligné, les nombres et le rôle de la personne avant de choisir la proposition. Pour reprendre côté Planète, essayer « Petite pause » entre une recherche de storyboard à Paris et « Et en Suisse ? ». Le guide DARK_KAMI_PROTOTYPE.md donne accès au film et aux images de la recette.
+
 Depuis `source`, exécuter `node scripts/exporter-black-flag.mjs`, puis ouvrir `dist-recette/Kami_Black_Flag.html`. Dans le site en développement, accéder à Planète Kami depuis le Nexus et choisir Dark. La démo exportée ne contient ni annonces ni données de candidature. Dans le site, Dark utilise le catalogue chargé et renvoie aux fiches existantes. Le brouillon de Dark disparaît dès que sa scène est quittée. La copie, l’acceptation et le refus sont des actions distinctes. Le parcours de recette et les commandes d’export sont décrits dans DARK_KAMI_PROTOTYPE.md. Seul le choix de planète peut être conservé sur l’appareil.
 
 ## Lancer le parcours Genesis

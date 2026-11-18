@@ -26,6 +26,7 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
   const lexique=useMemo(()=>lexiqueOffres(catalogue),[catalogue]);
   const demande=useRef<Demande|null>(null);
   const [ids,setIds]=useState<string[]>([]);
+  const [nbFiches,setNbFiches]=useState(3);
   const selection=useMemo(()=>{const carte=new Map(catalogue.map(o=>[o.id,o]));return ids.map(id=>carte.get(id)).filter((o):o is OffreAnalysee=>Boolean(o));},[ids,catalogue]);
   const [dernierGeste,setDernierGeste]=useState<Geste|null>(null);
   const [pose, setPose] = useState<Pose>('repos');
@@ -127,13 +128,15 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
     const cherche=(ordreEmploi && d.criteres.some(c=>c.type!=='mot')) || geste==='serieux' || (geste==='libre' && (d.suite || d.fiche || d.precision || d.tout || d.criteres.some(c=>c.type!=='mot')));
     if (!cherche) { reagir(geste);return; }
     setDernierGeste('serieux');
+    if(d.tout) demande.current=null; else if(d.criteres.length && !d.fiche && !d.precision) demande.current=d;
     if(!offres) {
-      jouer({texte:qui==='dark'?'J’ai la phrase, mais pas le catalogue dans cette copie hors ligne. Les offres du site sont juste en haut.':'Cette copie fonctionne hors ligne. Tu peux retrouver les annonces à jour avec « Les offres ». ',poses:[{pose:'ecoute'}]});return;
+      const sujet = resume(d);
+      const rappel = sujet ? 'Ta recherche : « '+sujet+' ». ' : '';
+      jouer({texte:rappel+(qui==='dark'?'Le catalogue est sur le site. Ouvre « Les offres » quand tu seras en ligne.':'Cette copie fonctionne hors ligne. Tu peux retrouver les annonces à jour avec « Les offres ».'),poses:[{pose:'ecoute'}]});return;
     }
     const tour=qui==='dark'?jouerTourLocal(DARK_DIALOGUE,d,catalogue,selection[0]):jouerTourLocal(DIALOGUE_PLANETE,d,catalogue,selection[0]);
-    if(d.tout) demande.current=null; else if(d.criteres.length) demande.current=d;
-    if(!d.fiche && !d.precision && (d.criteres.length || d.tout)) setIds(d.tout?catalogue.map(o=>o.id):tour.references);
-    const amorce = qui !== 'dark' || d.precision ? '' : geste==='peine' ? 'On prend une piste à la fois. ' : d.fiche ? 'On regarde la fiche. '
+    if(!d.fiche && !d.precision && (d.criteres.length || d.tout)) { setIds(d.tout?catalogue.map(o=>o.id):tour.references); setNbFiches(3); }
+    const amorce = qui !== 'dark' || d.precision ? '' : geste==='peine' || geste==='refus' ? 'On prend une piste à la fois. ' : d.fiche ? 'On regarde la fiche. '
       : d.suite ? 'Voyons ce que ça change. ' : 'Bon. J’ouvre les deux yeux. ';
     jouer({texte:amorce+tour.texte,poses:[{pose:d.precision?'ecoute':'concentre',ms:1000},{pose:tour.references.length?'clin':'ecoute',ms:650},{pose:'repos'}]});
   }
@@ -150,16 +153,16 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
       <button type="button" className="bf-pause" disabled={reduit} aria-pressed={!anime} onClick={()=>setMouvement(v=>!v)}>{reduit?'Mouvement réduit':mouvement?'Pause du décor':'Animer le décor'}</button>
     </div>
     <div className="bf-dialogue">
-      <h2>{{conversation:'En conversation',contact:'Premier contact',compliment:'Pris sur le fait',porte:'La porte interdite',sommeil:'Un œil ouvert',crayon:'Le crayon de Dark Kami'}[chapitre]}</h2>
-      <div className="bf-reponse" aria-live="polite"><span aria-hidden="true">“</span><p>{texte}</p></div>
+      <h2>{{conversation:'En conversation',contact:'Premier contact',compliment:'Pris sur le fait',porte:'La porte interdite',sommeil:'Un œil ouvert',crayon:'Le crayon de Dark Kami',calme:'Une petite pause'}[chapitre]}</h2>
+      <div className="bf-reponse" aria-live="polite">{!visible && <span className="bf-visage-proche" aria-hidden="true"><Visage qui={qui} pose={pose} parle={voix.parle} mobile={false}/></span>}<span aria-hidden="true">“</span><p>{texte}</p></div>
       {chapitre==='porte' && qui==='dark' && <div className="bf-choix-porte" role="group" aria-label="Que faire devant la porte ?"><button onClick={()=>porte('poignee')}>Essayer la poignée</button><button onClick={()=>porte('marche')}>Proposer un marché</button><button onClick={()=>porte('partir')}>Le laisser tranquille</button></div>}
-      <div className="bf-raccourcis" aria-label="Réactions à essayer">{(qui==='dark'?GESTES_DARK:GESTES_PLANETE).map(([action,label])=><button key={action} onClick={()=>reagir(action)}>{label}</button>)}</div>
+      <div className="bf-raccourcis" aria-label="Réactions à essayer">{qui==='planete' && <button onClick={()=>chapitre==='calme' ? reagir('bonjour') : jouer({scene:'calme',texte:'On se pose un petit moment. Je te laisse respirer.',immobile:'recueillie',poses:[{pose:'recueillie'}]})}>{chapitre==='calme'?'Reprendre avec Kami':'Petite pause'}</button>}{(qui==='dark'?GESTES_DARK:GESTES_PLANETE).map(([action,label])=><button key={action} onClick={()=>reagir(action)}>{label}</button>)}</div>
       <form onSubmit={envoyer}><label htmlFor="bf-message">Parler à {nom}</label><div className="bf-saisie"><input id="bf-message" maxLength={240} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Écris-lui quelque chose…"/><button aria-label="Envoyer le message" disabled={!message.trim()}>↑</button></div></form>
-      {selection.length>0 && <div className="bf-fiches" aria-label="Fiches de la sélection">{selection.slice(0,3).map(o=><a key={o.id} href={'#offre/'+o.id}>{o.titre} · {o.entreprise}</a>)}{selection.length>3&&<a href="#offres">Explorer le catalogue</a>}</div>}
+      {selection.length>0 && <div className="bf-fiches" aria-label="Fiches de la sélection">{selection.slice(0,nbFiches).map(o=><a key={o.id} href={'#offre/'+o.id}>{o.titre} · {o.entreprise}</a>)}{selection.length>nbFiches&&<button type="button" onClick={()=>setNbFiches(n=>n+3)}>Afficher {Math.min(3,selection.length-nbFiches)} fiche{selection.length-nbFiches>1?'s':''} de plus</button>}</div>}
       <details className="bf-voix"  onToggle={e=>{if(e.currentTarget.open) voix.actualiser();}}><summary>Voix du personnage</summary>
         {voix.voix.length ? <label>Voix française locale<select value={voix.uri} onChange={e=>{voix.interrompre();voix.choisir(e.target.value);}}>
           <option value="">{qui==='dark'?'Choisir son timbre':'Voix de l’appareil'}</option>{voix.voix.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}</select></label> : <p>Aucune voix française locale disponible. Le dialogue reste écrit.</p>}
-        {voix.voix.length>0 && <button type="button" disabled={qui==='dark'&&!voix.uri} onClick={()=>{if(voix.enCours) voix.interrompre();else {arreter();sequence.current=null;setEnScene(false);voix.lire(texte,pose);}}}>{voix.enCours?'Arrêter la voix':'Lire la réponse'}</button>}
+        {voix.voix.length>0 && <button type="button" disabled={chapitre==='calme' || (qui==='dark'&&!voix.uri)} onClick={()=>{if(voix.enCours) voix.interrompre();else {arreter();sequence.current=null;setEnScene(false);voix.lire(texte,pose);}}}>{voix.enCours?'Arrêter la voix':'Lire la réponse'}</button>}
         <small role="status">{voix.statut}</small>
       </details>
     </div></div>

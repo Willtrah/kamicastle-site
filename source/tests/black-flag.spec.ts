@@ -16,6 +16,26 @@ test('ouvrir le fichier hors ligne, relire un extrait et changer de planète', a
   const choix = (nom:string) => page.getByRole('radio', { name:nom });
   await expect(choix('Dark Kami')).toBeChecked();
   await expect(bouton('Mouvement réduit')).toBeDisabled();
+  const reponse = page.locator('.bf-reponse');
+  await bouton('Jouer l’arrivée').click();
+  await expect(reponse).toContainText('en pleine sieste');
+  await bouton('Frapper à la porte interdite').click();
+  await bouton('Proposer un marché').click();
+  await expect(reponse).toContainText('Je garde ma porte');
+  await bouton('Le laisser tranquille').click();
+  await expect(page.getByRole('heading',{name:'En conversation'})).toBeVisible();
+  const message = page.getByRole('textbox',{name:'Parler à Dark Kami'});
+  for (const phrase of ['Trouve-moi du layout en Suisse.', 'Non, je voulais dire storyboard.']) {
+    await message.fill(phrase);
+    await bouton('Envoyer le message').click();
+  }
+  await bouton('Tu dors ?').click();
+  await expect(reponse).toContainText(/Suisse/i);
+  await expect(reponse).toContainText(/storyboard/i);
+  await expect(page.locator('.bf-fiches a')).toHaveCount(0);
+  await message.fill('J’ai reçu plusieurs refus.');
+  await bouton('Envoyer le message').click();
+  await expect(reponse).toContainText('Recevoir un refus');
   await bouton('T’es adorable').click();
   await expect(page.locator('.bf-scene')).toHaveAttribute('data-pose','rose');
   await page.locator('.bf-grille').screenshot({path:path.join(captures,'rougissement-'+info.project.name+'.png')});

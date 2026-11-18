@@ -38,6 +38,7 @@ export function Visage({ qui, pose, parle=false, mobile=true, cadrage='planete' 
         <path d="M98 154q43 43 102 2M108 164q25 20 62 16" stroke="#513747" strokeOpacity=".12" strokeWidth="3"/>
         <g fill="#493451" stroke="none" opacity=".14"><ellipse cx="94" cy="116" rx="5" ry="8"/><circle cx="103" cy="103" r="2.8"/><ellipse cx="200" cy="85" rx="7" ry="4" transform="rotate(38 200 85)"/><circle cx="206" cy="97" r="2.3"/></g>
       </g>
+      {rose && <g className="bf-fleur-reponse" transform="translate(101 72)"><g>{[0,72,144,216,288].map(a=><ellipse key={a} cx="0" cy="-6.2" rx="3" ry="5" transform={'rotate('+a+')'} fill="#ffedf3" stroke="#a7587c" strokeWidth=".9"/>)}<circle r="3" fill="#ffda91"/></g></g>}
       <g className="bf-joues" fill="#fa7caa"><ellipse cx="111" cy="137" rx="10" ry="5"/><ellipse cx="190" cy="137" rx="10" ry="5"/></g>
       <g ref={pupilles}><g className="bf-regard">
         {[127,173].map((x,i)=><g key={x} className={'bf-oeil oeil-'+i} style={{transformOrigin:x+'px 117px'}}>

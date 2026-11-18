@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Black Flag II, les fiches restent sur la table
+
+Dans le Nexus, Dark conserve le pays lorsqu’on corrige le métier et garde la sélection quand on parle d’un refus. Le bouton de suite a affiché six fiches du catalogue à partir des trois premières. Dans l’export hors ligne, Dark peut citer « Suisse, storyboard » après avoir fait semblant de dormir. Sur petit écran, une miniature reprend l’expression près du texte quand la scène sort du cadre. Planète Kami dispose d’une petite pause et d’une fleur dans sa propre scène. Les trois palettes ont été comparées dans Chromium. L’atelier s’ouvre sur Prune de lune et laisse les autres teintes au choix.
+
 ## 18 novembre 2026 — Black Flag II, le crayon et le travail en équipe
 
 Une phrase adressée au coach passe du dialogue à l’atelier local. Le crayon souligne dans l’original chaque correction appliquée et protège titres, noms propres et qualifications de rôle. Chromium a conservé « aidé », les 12 décors et la cheffe de projet en reformulant la phrase. Les tests de correction ciblés et les types passent. Capture dans `docs/recette/black-flag-ii-crayon.jpg`.

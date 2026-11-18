@@ -531,3 +531,21 @@
   .bf-atelier[data-mouvement=true] .bf-marques mark { animation:bf-crayon .42s ease-out both; }
   @keyframes bf-crayon { from {background-color:transparent;border-color:transparent} }
 }
+
+.bf-fleur-reponse { opacity:0; }
+.bf-planete[data-qui=planete]:is([data-pose=sourit],[data-pose=vexe]) .bf-fleur-reponse { opacity:1; }
+.bf-planete[data-qui=planete][data-pose=recueillie] .bf-oeil { transform:scale(1.04,.16); }
+.bf-planete[data-qui=planete]:is([data-pose=recueillie],[data-pose=reconfort]) .bf-bascule { transform:rotate(4deg) translateY(2px); }
+.bf-scene[data-pose=recueillie] .bf-flotte { animation-play-state:paused; }
+.bf-visage-proche { display:none; }
+.bf-fiches button { border:1px solid var(--trait); border-radius:9px; background:#fffaf1; color:var(--encre); padding:6px 12px; min-height:44px; }
+@media(max-width:700px) {
+  .bf-reponse:has(.bf-visage-proche) { padding-inline-start:65px; }
+  .bf-reponse>.bf-visage-proche { display:block; position:absolute; inset:7px auto auto 3px; width:60px; height:52px; }
+  .bf-visage-proche+.bf-citation,.bf-visage-proche+span { display:none; }
+  .bf-visage-proche .bf-flotte { animation:none; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .bf-atelier[data-mouvement=true] .bf-planete[data-qui=planete][data-pose=sourit] .bf-fleur-reponse>g { animation:bf-fleur .55s ease-out both; }
+  @keyframes bf-fleur { from {transform:rotate(-20deg) scale(.55)} to {transform:rotate(0) scale(1)} }
+}

@@ -2,7 +2,7 @@
 
 ## Black Flag II — une petite pause
 
-« Petite pause » met la voix, les commentaires automatiques et la tournée des offres en repos. Une demande suivante conserve les critères et reprend la conversation. La confirmation et la reprise se lisent en silence. En cas de joie ou de timidité, une fleur à cinq pétales accompagne une réponse et le portrait la garde dans le fil. Le mouvement réduit utilise une fleur fixe.
+« Petite pause » met la voix, les commentaires automatiques et la tournée des offres en repos. Une demande suivante conserve les critères et reprend la conversation. La confirmation et la reprise se lisent en silence. En cas de joie ou de timidité, une fleur à cinq pétales accompagne une réponse et le portrait la garde dans le fil. Le mouvement réduit utilise une fleur fixe. La colonne du portrait suit sa largeur réelle, y compris à 44 pixels, pour préserver l’espace avant la première lettre.
 
 ## 18 novembre — le visage de la bulle
 
