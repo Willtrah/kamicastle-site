@@ -15,6 +15,7 @@ import { THEMES, THEME_PAR_CLE } from './themes-planete';
 import { LIBELLE_CONTRAT, type Contrat, type OffreAnalysee, type Specialite } from './types';
 import { typo } from './texte-fr';
 import type { EmotionKami } from './parole-kami';
+import { emotionContexteKami } from './kami-soul/personnalite';
 
 export { typo };
 
@@ -43,7 +44,7 @@ export interface Critere {
 }
 
 /** Petites phrases sans critère : la planète répond, puis ramène aux annonces. */
-export type Intention = 'salut' | 'forme' | 'merci' | 'aide' | 'qui' | 'revoir';
+export type Intention = 'salut' | 'forme' | 'merci' | 'aide' | 'qui' | 'revoir' | 'compliment' | 'decouragement';
 export interface Correction { de: string; vers: string }
 
 export interface Demande {
@@ -112,6 +113,8 @@ const TOUT = ['tout', 'toutes', 'tous', 'tout voir', 'tout afficher', 'toutes le
 const TOUT_FORTS = ['tout voir', 'tout afficher', 'toutes les offres', 'toutes les annonces', 'tout montrer', 'montre tout', 'montre moi tout', 'affiche tout', 'reinitialise', 'reinitialiser', 'annule', 'annuler', 'efface tout'];
 /** Dans l'ordre : « salut, ça va ? » est une question sur la forme, « merci, au revoir » un au revoir. */
 const INTENTIONS: Array<[Intention, string[]]> = [
+  ['decouragement', ['je suis decourage', 'je suis decouragee', 'je perds espoir', 'c est decourageant']],
+  ['compliment', ['tu es adorable', 'tu es mignonne', 'tu es trop chou', 't es adorable']],
   ['revoir', ['au revoir', 'bye', 'a plus', 'a plus tard', 'a bientot', 'bonne nuit', 'bonne soiree', 'a demain', 'see you', 'ciao', 'tchao']],
   ['forme', ['ca va', 'ca roule', 'comment vas tu', 'comment tu vas', 'comment allez vous', 'tu vas bien', 'la forme', 'quoi de neuf', 'how are you']],
   ['qui', ['qui es tu', 'tu es qui', 't es qui', 'c est qui', 'tu sers a quoi', 'tu fais quoi', 'que fais tu', 'que sais tu faire', 'tu sais faire quoi', 'who are you', 'presente toi']],
@@ -366,6 +369,18 @@ function analyserTexte(texte: string, lexique?: ReadonlySet<string>): Analyse {
     if (c) { mots[i] = c.vers; corriges.set(i, c.libre); }
   });
   const pris = new Array<boolean>(mots.length).fill(false);
+  // Une phrase adressée à Kami n'est pas un thème d'annonce : « tu es adorable »
+  // diffère de « un univers adorable ». Les critères qui suivent restent analysés.
+  for (const [, phrases] of INTENTIONS.filter(([i]) => i === 'compliment' || i === 'decouragement')) {
+    for (const phrase of phrases) {
+      const partie = phrase.split(' ');
+      for (let i = 0; i <= ecrits.length - partie.length; i++) {
+        if (partie.every((mot, j) => ecrits[i + j] === mot)) {
+          for (let j = 0; j < partie.length; j++) pris[i + j] = true;
+        }
+      }
+    }
+  }
   const criteres: Critere[] = [];
   const recommencer = RECOMMENCER.some(r => contient(n, r));
   const etiquette = (i: number, long: number) =>
@@ -644,15 +659,16 @@ export function resume(d: Demande): string {
 export function emotionRecherche(r: Recherche): EmotionKami {
   const d = r.demande;
   // Un « merci » ou un « tout voir » n'est pas une recherche sans résultat.
-  if (d.intention && !d.criteres.length && !d.tout) return d.intention === 'aide' ? 'douce' : 'joyeuse';
+  if (d.intention && !d.criteres.length && !d.tout) return emotionContexteKami({ type: d.intention });
   if (d.tout) return 'douce';
-  if (r.proches.length || !r.complets.length) return 'rassurante';
-  return 'joyeuse';
+  return emotionContexteKami({ type: 'recherche', nombre: r.complets.length + r.proches.length, exacte: r.complets.length > 0 });
 }
 
 function petitePhrase(i: Intention, total: number): string {
   switch (i) {
-    case 'salut': return 'Coucou ! Je suis contente de te retrouver. Dis-moi ce que tu cherches : un métier, une ville, un contrat ou un thème.';
+    case 'salut': return 'Coucou ! On cherche ensemble ? Dis-moi ce que tu cherches : un métier, une ville, un contrat ou un thème.';
+    case 'compliment': return 'Oh… merci, c’est tout doux ! On continue à regarder les pistes ensemble ?';
+    case 'decouragement': return 'Ça peut être décourageant. On peut avancer tout doucement, un critère à la fois. Tu veux essayer une autre ville ou un autre contrat ?';
     case 'forme': return 'Mes petites îles tournent tout doucement. Et toi, comment vas-tu ? On peut chercher ensemble.';
     case 'qui': return `Je suis la Planète Kami : je trie les ${total} annonces. Dis-moi un métier, une ville, un contrat ou un thème.`;
     case 'aide': return 'Écris ce que tu cherches : « layout à Paris », « pas de 3D » ou « chevalier ». Je classe les annonces et je dis ce qui manque.';

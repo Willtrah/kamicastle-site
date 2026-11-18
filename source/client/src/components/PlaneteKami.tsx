@@ -4,7 +4,8 @@ import { emotionRecherche, chercher, comprendre, lexiqueOffres, reponse, typo, t
 import { profil } from '../../../shared/profil-joanna';
 import { isStudioSoundEnabled, playPlaneteBulleSound } from '../utils/sound';
 import { arreterVoixKami } from '../utils/voix-kami';
-import { normaliserRythmeKami, ouvertureBoucheKami, type EmotionKami } from '../../../shared/parole-kami';
+import { normaliserRythmeKami, ouvertureBoucheKami, visageParoleKami, type EmotionKami } from '../../../shared/parole-kami';
+import { emotionContexteKami, estEmotionKami } from '../../../shared/kami-soul/personnalite';
 import { useParoleKami } from './voix/useParoleKami';
 import { commentairesEnSession, commenterAvance, compacter, demanderAvance, modeAvanceDisponible, resumeProfil, type Echange } from './planete-avancee';
 import { comprendreChambre } from '../../../shared/assistant-chambre';
@@ -303,7 +304,7 @@ function dessinerCorps(R: number, dpr: number): HTMLCanvasElement {
 }
 
 /** Le visage : yeux brillants qui suivent, clignements, joie (yeux ^ ^), réflexion, inquiétude, sommeil s'il n'y a aucune offre. */
-function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: number, rx: number, ry: number, cligne: number, joie: number, dort: boolean, pense = false, souci = 0, bouche = 0) {
+function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: number, rx: number, ry: number, cligne: number, joie: number, dort: boolean, pense = false, souci = 0, bouche = 0, rougeur = 0, yeux = 1) {
   g.save();
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (const sx of [-1, 1]) {
@@ -321,7 +322,7 @@ function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: 
       g.stroke();
       continue;
     }
-    const hy = 0.135 * R * Math.max(0.08, 1 - cligne);
+    const hy = 0.135 * R * yeux * Math.max(0.08, 1 - cligne);
     const ir = g.createRadialGradient(ex, ey + 0.06 * R, 0.01 * R, ex, ey, 0.15 * R);
     ir.addColorStop(0, '#8a6be0'); ir.addColorStop(0.55, '#3e2a7c'); ir.addColorStop(1, '#22163f');
     g.fillStyle = ir; g.beginPath(); g.ellipse(ex, ey, 0.1 * R, hy, 0, 0, TAU); g.fill();
@@ -338,7 +339,7 @@ function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: 
   for (const sx of [-1, 1]) {
     const bx = cx + sx * 0.52 * R, by = cy + 0.03 * R;
     const b = g.createRadialGradient(bx, by, 0, bx, by, 0.16 * R);
-    b.addColorStop(0, `rgba(255,105,168,${0.55 + 0.3 * joie})`); b.addColorStop(1, 'rgba(255,105,168,0)');
+    b.addColorStop(0, `rgba(255,105,168,${Math.min(1, 0.55 + 0.3 * joie + rougeur)})`); b.addColorStop(1, 'rgba(255,105,168,0)');
     g.fillStyle = b; g.beginPath(); g.ellipse(bx, by, 0.16 * R, 0.1 * R, 0, 0, TAU); g.fill();
     g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 0.012 * R;
     for (const d of [-0.05, 0, 0.05]) { g.beginPath(); g.moveTo(bx + d * R - 0.012 * R, by + 0.02 * R); g.lineTo(bx + d * R + 0.012 * R, by - 0.02 * R); g.stroke(); }
@@ -392,6 +393,7 @@ interface Bulle {
   de: 'toi' | 'kami';
   texte: string;
   heure: string;
+  emotion?: EmotionKami;
   avance?: boolean;
   exact?: boolean;
   annonces?: Array<{ id: string; raison?: string }>;
@@ -667,8 +669,8 @@ function Planete({ offres, depuisVisite }: Props) {
         }
         const repliques = [
           'Hihi, ça chatouille ! Dis-moi quel studio ou quelle ville te fait rêver ✨',
-          'Je brille à 24 images par seconde ! Fais tourner mes îles ou parle-moi au micro 💖',
-          `J’ai ${ilesRef.current.length} offres vérifiées en orbite autour de moi aujourd’hui 🪐`,
+          'Mes petites îles tournent avec toi. On regarde les pistes ensemble ?',
+          `Il y a ${ilesRef.current.length} offres en orbite autour de moi. On les regarde ?`,
         ];
         const phrase = typo(repliques[nbChatouilles++ % repliques.length]!);
         setParole(phrase);
@@ -881,18 +883,19 @@ function Planete({ offres, depuisVisite }: Props) {
       g.globalAlpha = 1; g.restore();
       // Regard : l'étoile filante, sinon le pointeur, sinon l'île de devant.
       let lx = 0, ly = 0.8;
+      const voix = expression.current;
+      const nuance = pense ? null : visageParoleKami(voix, maintenantMs);
       if (pense) { lx = -0.55; ly = -1; }
-      else if (expression.current.active && expression.current.emotion === 'curieuse') { lx = 0.2; ly = -0.35; }
+      else if (nuance?.regard) { [lx, ly] = nuance.regard; }
       else if (filante) { const k = (t - filante.t0) / filante.d; lx = (filante.x + filante.dx * k - cx) / W * 2; ly = (filante.y + filante.dy * k - cy) / H * 2; }
       else if (pointeur) { lx = (pointeur.x - cx) / (W * 0.5); ly = (pointeur.y - cy) / (H * 0.5); }
       else if (survol >= 0) { const v = visibles.find(w => w.k === survol); if (v) { lx = (v.x - cx) / (W * 0.5); ly = (v.y - cy) / (H * 0.5); } }
       const ln = Math.hypot(lx, ly) || 1, lk = Math.min(1, ln);
-      const voix = expression.current;
       const parle = voix.active;
-      const joieVoix = parle ? voix.emotion === 'joyeuse' ? 0.7 : 0.2 : joie;
-      const souciVoix = parle ? voix.emotion === 'rassurante' ? 0.4 : 0 : souci;
-      dessinerVisage(g, 0, 0, R, (lx / ln) * lk, (ly / ln) * lk, cligne, joieVoix, N === 0 && !pense && !parle, pense, souciVoix, ouvertureBoucheKami(voix, maintenantMs, reduit));
-      if (N === 0 && !parle && !reduit) {
+      const joieVoix = nuance?.joie ?? joie;
+      const souciVoix = nuance?.souci ?? souci;
+      dessinerVisage(g, 0, 0, R, (lx / ln) * lk, (ly / ln) * lk, cligne, joieVoix, N === 0 && !pense && !parle && !nuance, pense, souciVoix, ouvertureBoucheKami(voix, maintenantMs, reduit), nuance?.rougeur, nuance?.yeux);
+      if (N === 0 && !pense && !parle && !nuance && !reduit) {
         g.fillStyle = 'rgba(255,255,255,0.8)'; g.font = `700 ${Math.round(R * 0.18)}px "Space Grotesk", sans-serif`;
         for (let i = 0; i < 3; i++) { const k = (t * 0.4 + i / 3) % 1; g.globalAlpha = 1 - k; g.fillText('z', R * (0.55 + k * 0.4), -R * (0.55 + k * 0.6)); }
         g.globalAlpha = 1;
@@ -976,7 +979,7 @@ function Planete({ offres, depuisVisite }: Props) {
       playPlaneteBulleSound();
       dire(phrase, emotion, true);
       histoire.current = [...histoire.current, { question: t, reponse: phrase, annonces: annonces.map(a => a.id).slice(0, 8) }].slice(-10);
-      ajouterBulle({ de: 'kami', texte: phrase, annonces: annonces.slice(0, 12), ...extra });
+      ajouterBulle({ de: 'kami', texte: phrase, emotion, annonces: annonces.slice(0, 12), ...extra });
     };
     const local = () => {
       const r = chercher(offresDispo, d);
@@ -1031,7 +1034,9 @@ function Planete({ offres, depuisVisite }: Props) {
           setRecherche(null); setRaisons(null);
         }
         setParAvance(true);
-        finir(phrase, choisies.length ? rep.exact ? 'joyeuse' : 'rassurante' : rep.sujet === 'annonces' ? 'rassurante' : 'douce',
+        finir(phrase, rep.sujet === 'annonces'
+          ? emotionContexteKami({ type: 'recherche', nombre: choisies.length, exacte: rep.exact })
+          : emotionContexteKami({ type: !d.criteres.length && d.intention ? d.intention : 'neutre' }),
           choisies.length || rep.sujet !== 'annonces' ? 'contente' : 'desolee', choisies, { avance: true, exact: rep.exact });
       }, Math.max(0, (reduit ? 120 : 700) - (Date.now() - debut)));
     });
@@ -1077,7 +1082,7 @@ function Planete({ offres, depuisVisite }: Props) {
       const ia = commentairesIA.current.get(ile.o.id);
       const phrase = typo(ia ?? commenter(ile.o, { neuve: ile.neuve, variante: n + hachageEntier(ile.o.id), seuil: profil.score.seuil_pose_cle }));
       setParole(phrase);
-      dire(phrase, 'douce', true);
+      dire(phrase, emotionContexteKami({ type: 'offre', nouvelle: ile.neuve }), true);
       setParAvance(Boolean(ia));
       if (ile.o.analyse.poseCle || ile.neuve) api.current?.humeur('contente');
     }, 420);
@@ -1120,7 +1125,7 @@ function Planete({ offres, depuisVisite }: Props) {
     setRaisons(avecRaison.length ? new Map(avecRaison.map(a => [a.id, a.raison!])) : null);
     setParAvance(Boolean(b.avance));
     setParole(b.texte);
-    dire(b.texte, b.exact === false ? 'rassurante' : 'joyeuse', true);
+    dire(b.texte, estEmotionKami(b.emotion) ? b.emotion : b.exact === false ? 'rassurante' : 'joyeuse', true);
     setFilOuvert(false);
     api.current?.humeur('contente');
   };

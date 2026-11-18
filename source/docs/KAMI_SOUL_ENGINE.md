@@ -2,7 +2,7 @@
 
 17 novembre 2026 · branche `feat/planete-kami-voix-vivante-phase1` · PR #99.
 
-**Statut : conception, pas un moteur déjà déployé.** La voix est en stabilisation. Aucune mémoire relationnelle longue durée n'est activée par ce document, aucun fournisseur ajouté, aucune migration des conversations effectuée. Dark Kami reste hors de cette branche.
+**Statut au 18 novembre : première intégration légère, pas un moteur déployé.** Le module `shared/kami-soul/personnalite.ts` fournit l'identité permanente et les émotions contextuelles au dialogue et au visage ; la prosodie consomme la même émotion. Aucune mémoire relationnelle longue durée n'est encore activée, aucun fournisseur ajouté, aucune migration des conversations effectuée. Dark Kami reste hors de cette branche.
 
 ## Ce que les archives nous apprennent
 
@@ -13,6 +13,8 @@ Lecture ciblée des passages pertinents de `Zamasu3.txt`, `novvva_part_1.txt` et
 | Zamasu : une incarnation reconnaissable, texte, voix et présence visuelle | Identité gentille, innocente, affectueuse et kawaii ; les effets accompagnent une fonction réelle | Une réponse écrite identique au texte transmis au moteur vocal ; événements de lecture observés |
 | Nova5 : continuité réelle, récupération du contexte, routage traçable | Charger uniquement un contexte disponible et attribué ; ne pas confondre promesse et exécution | Source de chaque souvenir et résultat de chaque capacité |
 | Archipel : identité, mémoire, orchestration et exécuteur séparés | Remplacer un adaptateur sans changer la personnalité ni donner de nouveaux pouvoirs | Interfaces versionnées, permissions et tests limités à chaque changement |
+| LinkWave : créativité et variantes préservées | Ajouter des nuances sans écraser les répliques et médias existants | MP3 conservés, expressions contextuelles, variantes relisibles dans Git |
+| Syndrome du Go-To | Chaque nouvelle passe répond à un défaut ou un critère mesurable | Tests ciblés, résultat consigné, pas de répétition sans motif |
 
 Ces archives servent à extraire des principes d'architecture. Leur contenu personnel, leurs identités, identifiants et historiques ne sont pas copiés dans le dépôt ni transformés en souvenirs de Planète Kami. Leur ton ne remplace pas celui de Kami.
 
@@ -30,7 +32,7 @@ flowchart TD
 
 | Module | Responsabilité | Socle actuel / évolution ciblée |
 | --- | --- | --- |
-| Identité | Valeurs, style, limites relationnelles, exemples de réponses | `dialogue-planete.ts` et `PERSONNAGE_PLANETE` dans `api.php`. Futur profil versionné, testé conjointement en local et côté PHP |
+| Identité | Valeurs, style, limites relationnelles, exemples de réponses | `kami-soul/personnalite.ts`, consommé par le dialogue et le visage. Consignes PHP `PERSONNAGE_PLANETE` conservées ; pas encore de génération commune des prompts |
 | Mémoire | Préférences confirmées, provenance, révision, oubli | Aujourd'hui : préférences vocales locales et fil en sessionStorage. Futur dépôt indépendant, désactivé jusqu'à sa recette |
 | Dialogue | Produire une réponse textuelle, son émotion et ses références d'offres | Moteur local et raisonnement avancé existants ; aucun remplacement général prévu |
 | Voix | Lire le texte, sélectionner une voix autorisée, signaler son état | `parole-kami.ts`, `voix-kami.ts`, `useParoleKami.ts` ; le moteur local est interchangeable |
@@ -48,6 +50,8 @@ Les capacités renvoient `{ actionId, etat: 'reussi' | 'echoue' | 'annule', preu
 - Pas de sarcasme, de jalousie, de chantage affectif ou de reproche après une absence. Pas de formule prétendant qu'elle attendait, pensait à la personne hors session, ou avait vécu un événement non enregistré.
 - L'affection ne transforme pas une piste en offre certaine, un contrat inconnu en CDI, ni une compétence absente du CV en compétence acquise.
 - Une émotion est un état de présentation. Elle n'est pas un souvenir ni une preuve de conscience ou d'autonomie.
+
+Intégration actuelle : les compliments et découragements explicites sont reconnus sans effacer une recherche en cours. « Adorable » reste un thème de recherche lorsqu'il qualifie un univers, pas Kami. Une nouvelle offre produit une légère surprise uniquement à partir du marqueur de nouveauté existant. En mode écrit, le visage présente la nuance pendant 3,2 secondes sans mouvement de bouche ; pendant la voix, les événements la maintiennent. Timidité et compassion ne deviennent pas arbitrairement joyeuses sur une phrase interrogative.
 
 ## Mémoire relationnelle : proposition version 1
 

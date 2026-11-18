@@ -22,13 +22,14 @@ export function useParoleKami() {
   const [son, setSon] = useState(isStudioSoundEnabled);
   const [etat, setEtat] = useState<EtatParoleKami>('termine');
   const [raison, setRaison] = useState<RepliParoleKami>();
-  const expression = useRef<ExpressionParoleKami>({ active: false, emotion: 'douce', impulsion: 0 });
+  const expression = useRef<ExpressionParoleKami>({ active: false, emotion: 'douce', impulsion: -Infinity });
   const arret = useRef<(() => void) | null>(null);
   const emotion = useRef<EmotionKami>('douce');
   const arreter = useCallback(() => { arret.current?.(); arret.current = null; }, []);
   const dire = useCallback((texte: string, humeur: EmotionKami = emotion.current, automatique = false) => {
     arreter();
     emotion.current = humeur;
+    expression.current = { active: false, emotion: humeur, impulsion: performance.now() };
     setRaison(undefined);
     setEtat('termine');
     if (automatique && !preferencesRef.current.automatique) return;

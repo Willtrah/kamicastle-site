@@ -86,6 +86,21 @@ it('un merci après zéro résultat reste affectueux et reçoit une nouvelle ém
   expect(voix.lire).toHaveBeenLastCalledWith(expect.stringContaining('Avec plaisir'), expect.objectContaining({ emotion: 'joyeuse' }));
 });
 
+it('exprime la timidité puis la compassion sans perdre la sélection de recherche', async () => {
+  const v = await monter();
+  await envoyer(v, 'layout à Paris en CDI');
+  const lien = v.container.querySelector('.kami-carte-corps')?.getAttribute('href');
+  await envoyer(v, 'tu es adorable');
+  expect(voix.lire).not.toHaveBeenCalled();
+  fireEvent.click(v.getByRole('button', { name: 'Écouter la réponse de Kami' }));
+  expect(voix.lire).toHaveBeenLastCalledWith(v.container.querySelector('.kami-dit p')?.textContent, expect.objectContaining({ emotion: 'timide' }));
+  expect(v.container.querySelector('.kami-carte-corps')?.getAttribute('href')).toBe(lien);
+  await envoyer(v, 'je suis découragée');
+  fireEvent.click(v.getByRole('button', { name: 'Écouter la réponse de Kami' }));
+  expect(voix.lire).toHaveBeenLastCalledWith(expect.stringContaining('un critère à la fois'), expect.objectContaining({ emotion: 'rassurante' }));
+  expect(v.container.querySelector('.kami-carte-corps')?.getAttribute('href')).toBe(lien);
+});
+
 it('lit la réponse avancée entière sans ajout oral caché et garde ses annonces', async () => {
   avance.disponible = true;
   const texte = 'Coucou ! Studio Cadre propose 1 piste à Paris. On la regarde ensemble ?';

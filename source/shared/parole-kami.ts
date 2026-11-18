@@ -1,5 +1,5 @@
-/** Une palette volontairement tendre : aucune humeur sarcastique ni agressive. */
-export type EmotionKami = 'douce' | 'joyeuse' | 'rassurante' | 'curieuse';
+import { VISAGES_KAMI, type EmotionKami } from './kami-soul/personnalite';
+export type { EmotionKami } from './kami-soul/personnalite';
 export interface SegmentKami { texte: string; debut: number; emotion: EmotionKami }
 export type RythmeKami = 'pose' | 'naturel' | 'vivant';
 export function normaliserRythmeKami(valeur: unknown): RythmeKami {
@@ -29,7 +29,7 @@ export function preparerParoleKami(texte: string, emotion: EmotionKami = 'douce'
       longueur = espace > 0 ? espace + 1 : (reste.indexOf(' ') + 1 || reste.length);
     }
     const morceau = reste.slice(0, longueur);
-    if (morceau.trim()) segments.push({ texte: morceau, debut, emotion: /\?[»”"']*\s*$/.test(morceau) && emotion !== 'rassurante' ? 'curieuse' : emotion });
+    if (morceau.trim()) segments.push({ texte: morceau, debut, emotion: /\?[»”"']*\s*$/.test(morceau) && (emotion === 'douce' || emotion === 'joyeuse') ? 'curieuse' : emotion });
     else if (segments.length) segments[segments.length - 1]!.texte += morceau;
     debut += longueur;
   }
@@ -42,6 +42,8 @@ export const PROSODIE_KAMI: Readonly<Record<EmotionKami, { rate: number; pitch: 
   joyeuse: { rate: 1.03, pitch: 1.12 },
   rassurante: { rate: 0.9, pitch: 1.02 },
   curieuse: { rate: 0.98, pitch: 1.09 },
+  timide: { rate: 0.94, pitch: 1.07 },
+  surprise: { rate: 1.01, pitch: 1.1 },
 };
 
 /** Le réglage personnel ajuste le débit ; il ne change pas le timbre à chaque réponse. */
@@ -56,6 +58,11 @@ export interface ExpressionParoleKami {
   emotion: EmotionKami;
   /** Instant du dernier début/mot, sur l'horloge performance.now(). */
   impulsion: number;
+}
+
+/** Présence aussi à l'écrit ; une pause vocale ferme la bouche sans effacer l'émotion. */
+export function visageParoleKami(etat: ExpressionParoleKami, maintenant: number) {
+  return etat.active || maintenant - etat.impulsion < 3200 ? VISAGES_KAMI[etat.emotion] : null;
 }
 
 /** Utilise la boucle Canvas existante. Aucun timer, analyseur audio ou rendu React par syllabe. */

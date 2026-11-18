@@ -1,5 +1,11 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Codex — émotions contextuelles, premier module Soul Engine
+- Le lot vocal est poussé dans `a64fea3` ; sa CI a réussi (exécution 44209550881). Le module `shared/kami-soul/personnalite.ts` sépare identité stable, événements de contexte et paramètres du visage.
+- Timidité pour un compliment explicite, compassion pour un découragement déclaré, surprise légère pour une offre marquée nouvelle. Les critères emploi restent prioritaires. Une expression existe aussi en mode écrit, puis revient au repos sans nouvelle boucle d'animation ; la bouche reste liée à la lecture réelle. Historique : émotion de la réponse conservée si présente, anciennes sessions compatibles.
+- Défaut détecté par les nouveaux tests : « tu es adorable » était pris comme thème d'annonce. Corrigé en réservant cette phrase adressée à Kami, tout en conservant la recherche « un univers adorable » et les critères qui suivent un compliment. Suppression de deux affirmations gratuites dans les chatouilles (« vérifiées », cadence de 24 images/s) et de l'accueil supposant une rencontre passée.
+- TypeScript, 323 tests/36 fichiers (délai local 15 s), build et contrôle du diff réussis. Quatre tests contextuels/intégrés ajoutés. Aucun changement de score, de collecte, de données personnelles ou de permission technique. Recette visuelle des nouvelles nuances à compléter ; aucune validation audio ou mobile physique ajoutée.
+
 ## 18 novembre 2026 — Codex — lot voix récupéré et stabilisé
 - Vérification de reprise : GitHub reste sur `9844e76`, PR #99 ouverte, non fusionnée. Les sept fichiers de code/tests locaux et la conception du Soul Engine ont survécu ; aucune reconstruction ni écrasement d'une version distante plus récente.
 - Segmentation plus naturelle (titres, initiales, propositions longues), trois rythmes conservés, bouton d'écoute de la réponse affichée et actualisation des voix. Chargement tardif sans événement et moteur resté en pause couverts ; délais nettoyés après arrêt.
