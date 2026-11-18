@@ -1,0 +1,61 @@
+import { LIENS, type Entite, type Lien } from './registre';
+
+export const LIMITE=48;
+export const CONSERVATION=30*60_000;
+export const FRAICHEUR=5*60_000;
+export const PHASES=['debut','circulation','resolution','rupture','inconnu','interrompu'] as const;
+export const MOTIFS=['http','format','acces','exemple','absent','sortie','reprise'] as const;
+export type Phase=typeof PHASES[number];
+export type Motif=typeof MOTIFS[number];
+export type Fin=Exclude<Phase,'debut'|'circulation'>;
+export type Mode='reel'|'demo';
+export interface Trace { op:string; lien:Lien; phase:Phase; date:number; nombre?:number; motif?:Motif }
+export interface Operation { passage:()=>void; finir:(phase?:Fin,nombre?:number,motif?:Motif)=>void }
+export interface Vue { traces:readonly Trace[]; ouvertes:readonly string[]; mode:Mode }
+export class Coeur {
+  private ecouteurs=new Set<()=>void>();
+  private actives=new Set<string>();
+  private vue:Vue;
+  constructor(mode:Mode='reel', private heure=Date.now) { this.vue={mode,traces:[],ouvertes:[]}; }
+  lire=()=>this.vue;
+  ecouter=(f:()=>void)=>{ this.ecouteurs.add(f); return ()=>{this.ecouteurs.delete(f);}; };
+  private publier(traces:readonly Trace[]) {
+    this.vue={mode:this.vue.mode,traces:traces.slice(-LIMITE),ouvertes:[...this.actives]};
+    this.ecouteurs.forEach(f=>f());
+  }
+  demarrer(lien:Lien):Operation {
+    const op=crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+    const ajouter=(phase:Phase,nombre?:number,motif?:Motif)=>{
+      const t:Trace={op,lien,phase,date:this.heure()};
+      if (nombre!==undefined && Number.isSafeInteger(nombre) && nombre>=0) t.nombre=nombre;
+      if (motif) t.motif=motif;
+      this.publier([...this.vue.traces,t]);
+    };
+    this.actives.add(op); ajouter('debut');
+    let passe=false;
+    return {passage:()=>{if(!passe && this.actives.has(op)){passe=true;ajouter('circulation');}},
+      finir:(phase='resolution',nombre,motif)=>{if(this.actives.delete(op)) ajouter(phase,nombre,motif);} };
+  }
+  constater(lien:Lien) { this.demarrer(lien).finir(); }
+  effacer() { this.actives.clear(); this.publier([]); }
+  reprendre(traces:Trace[]) {
+    if(this.vue.mode!=='reel' || this.vue.traces.length) return;
+    const dernieres=new Map<string,Trace>(); traces.forEach(t=>dernieres.set(t.op,t));
+    const coupees:Trace[]=[];
+    for(const t of dernieres.values()) if(t.phase==='debut'||t.phase==='circulation') coupees.push({...t,phase:'interrompu',motif:'reprise',date:this.heure()});
+    this.publier([...traces,...coupees]);
+  }
+}
+export const coeurReel=new Coeur();
+export function activite(vue:Vue, maintenant:number, cible?:Entite) {
+  const traces=cible?vue.traces.filter(t=>LIENS[t.lien].vers===cible || (cible==='coeur'&&LIENS[t.lien].de==='coeur')):vue.traces;
+  const active=traces.findLast(t=>vue.ouvertes.includes(t.op));
+  const t=active ?? traces.at(-1);
+  if (!t) return cible?'incertitude':'repos';
+  const age=Math.max(0,maintenant-t.date);
+  if(age>=FRAICHEUR) return 'incertitude';
+  if(t.phase==='rupture') return 'rupture';
+  if(t.phase==='inconnu'||t.phase==='interrompu') return 'incertitude';
+  if(active) return t.phase==='circulation'?'circulation':'eveil';
+  return age<2200?'resolution':'repos';
+}

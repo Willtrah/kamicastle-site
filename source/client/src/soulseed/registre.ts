@@ -1,0 +1,48 @@
+export type Famille = 'Système' | 'Métier' | 'Dimension' | 'Personnage';
+function entite(nom:string, famille:Famille, fonction:string, source:string) { return {nom,famille,fonction,source}; }
+export const ENTITES = {
+  coeur: entite('SoulSeed','Système','Relie les opérations observées dans cette fenêtre.','soulseed/coeur.ts'),
+  registre: entite('Registre','Système','Décrit les relations versionnées et vérifie les fragments proposés.','soulseed/registre.ts'),
+  portail: entite('Portail','Système','Applique la dimension choisie au site.','App.tsx · choisirAmbiance'),
+  catalogue: entite('Catalogue','Métier','Lit et valide le fichier des offres disponible dans le navigateur.','shared/types.ts · offresFichierSchema'),
+  sources: entite('Sources','Métier','Lit le bulletin publié des connecteurs de veille.','shared/types.ts · sourcesFichierSchema'),
+  recherche: entite('Recherche','Métier','Filtre les annonces chargées dans le tableau de bord.','App.tsx · visibles / shared/offres.ts · filtrer'),
+  nuit: entite('Nuit étoilée','Dimension','Ambiance de départ du tableau de bord.','App.tsx · ambianceV2'),
+  nexus: entite('Nexus','Dimension','Accueille les planètes et l’hologramme de fusion.','App.tsx · sceneMode / components/NexusCanvas.tsx'),
+  glace: entite('Glace','Dimension','Ouvre le décor de glace et donne accès à l’igloo.','App.tsx · basculerGlace'),
+  sakura: entite('Sakura','Dimension','Donne accès au sanctuaire et à son arbre.','App.tsx · basculerEden'),
+  bureau: entite('Bureau','Dimension','Présente les indicateurs professionnels dans le bureau.','App.tsx · enBureau'),
+  planete: entite('Planète Kami','Personnage','Accompagne la recherche avec ses expressions et son carnet.','components/PlaneteKami.tsx'),
+  dark: entite('Dark Kami','Personnage','Travaille sur les offres et la relecture locale des CV.','components/black-flag/Atelier.tsx'),
+};
+export type Entite = keyof typeof ENTITES;
+function relation(de:Entite, vers:Entite, nom:string, source:string) { return {de,vers,nom,source}; }
+export const LIENS = {
+  montage: relation('coeur','portail','Interface montée','App.tsx · effet de montage'),
+  index: relation('coeur','registre','Vérification des relations','soulseed/registre.ts · verifierRegistre'),
+  fragment: relation('coeur','registre','Lecture du fragment','soulseed/registre.ts · verifierFragment'),
+  offres: relation('coeur','catalogue','Lecture du catalogue','App.tsx · data/offres.json / offresFichierSchema'),
+  bulletin: relation('coeur','sources','Lecture du bulletin','App.tsx · data/sources_status.json / sourcesFichierSchema'),
+  filtre: relation('catalogue','recherche','Filtrage des offres','App.tsx · filtre → visibles'),
+  nuit: relation('portail','nuit','Entrée en Nuit étoilée','App.tsx · ambianceV2'),
+  nexus: relation('portail','nexus','Entrée dans le Nexus','App.tsx · ambianceV2'),
+  glace: relation('portail','glace','Entrée dans Glace','App.tsx · ambianceV2'),
+  sakura: relation('portail','sakura','Entrée dans Sakura','App.tsx · ambianceV2'),
+  bureau: relation('portail','bureau','Entrée dans le Bureau','App.tsx · ambianceV2'),
+  planete: relation('nexus','planete','Choix de Planète Kami','App.tsx · ChoixInterlocuteur'),
+  dark: relation('nexus','dark','Choix de Dark Kami','App.tsx · ChoixInterlocuteur'),
+};
+export type Lien = keyof typeof LIENS;
+export const NOMS = Object.keys(ENTITES) as Entite[];
+export const ROUTES = Object.keys(LIENS) as Lien[];
+export function verifierRegistre(entites:Readonly<Record<string,unknown>>=ENTITES, liens:Readonly<Record<string,{de:string;vers:string}>>=LIENS) {
+  return Object.values(liens).every(r=>Object.hasOwn(entites,r.de) && Object.hasOwn(entites,r.vers));
+}
+export function verifierFragment(texte:string):'confirme'|'absent'|'invalide' {
+  try {
+    const v:unknown=JSON.parse(texte);
+    if (!v || typeof v!=='object' || Array.isArray(v) || !('de' in v) || !('vers' in v) ||
+      typeof v.de!=='string' || typeof v.vers!=='string' || Object.keys(v).length!==2) return 'invalide';
+    return Object.values(LIENS).some(r=>r.de===v.de && r.vers===v.vers)?'confirme':'absent';
+  } catch { return 'invalide'; }
+}

@@ -17,6 +17,8 @@ import { etatVide, lireEtat, ecrireEtat, avecImport, avecStatut } from './state'
 import { Kami, KamiStatique } from './components/Kami';
 import { Planete } from './components/Planete';
 import { Hologramme999 } from './components/Hologramme999';
+import { coeurReel, type Operation } from './soulseed/coeur';
+import { lireCatalogue, lireBulletin } from './soulseed/lectures';
 import { ActionsCandidature } from './components/Candidature';
 import { OffreCarte, Score, dateLisible } from './components/Offre';
 import { Pellicule } from './components/Pellicule';
@@ -255,8 +257,8 @@ export default function App() {
     if(!lecture.erreur){try{const e={...lecture.etat,derniereVisite:new Date().toISOString()};ecrireEtat(localStorage,e);setLocal(e);}catch{setStorageError('Stockage indisponible : changements non conservés.');}}
     const c=new AbortController();
     void Promise.allSettled([
-      fetch(`${import.meta.env.BASE_URL}data/offres.json`,{signal:c.signal,cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('offres');return offresFichierSchema.parse(await r.json());}),
-      fetch(`${import.meta.env.BASE_URL}data/sources_status.json`,{signal:c.signal,cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('sources');return sourcesFichierSchema.parse(await r.json());}),
+      lireCatalogue(c.signal),
+      lireBulletin(c.signal),
     ]).then(([a,b])=>{if(c.signal.aborted)return;if(a.status==='fulfilled'){setDonnees(a.value);setDemo(a.value.origine==='exemple');}else if(!offresVeille?.length)setDataError('Fichier des offres absent ou invalide. Seuls les exemples et imports locaux restent consultables.');if(b.status==='fulfilled')setSources(b.value);else setDataError(s=>`${s} État des sources indisponible.`.trim());});
     return()=>c.abort();
   },[lecture]);
@@ -291,7 +293,21 @@ export default function App() {
   const salairesDuMoment=useMemo(()=>toutes.flatMap(o=>{const s=o.origine!=='exemple'?salaireDeOffre(o):null;return s?[{o,s}]:[];}).sort((a,b)=>comparerSalaires(a.s,b.s)||ordrePublication(a.o,b.o)).slice(0,3),[toutes]);
   const nbSalairesPublies=useMemo(()=>toutes.filter(o=>o.origine!=='exemple'&&salaireDeOffre(o)).length,[toutes]);
   const nouvelles=toutes.filter(o=>o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)).length, pertinentes=toutes.filter(o=>o.analyse.poseCle).length, sauvees=toutes.filter(o=>local.statuts[o.id]==='a_regarder').length;
-  const filtre=<K extends keyof Filtres>(k:K,v:Filtres[K])=>setF(current=>({...current,[k]:v}));
+  const filtreEnCours=useRef<Operation|null>(null);
+  const filtre=<K extends keyof Filtres>(k:K,v:Filtres[K])=>{
+    filtreEnCours.current?.finir('interrompu',undefined,'sortie');
+    filtreEnCours.current=coeurReel.demarrer('filtre');
+    setF(current=>({...current,[k]:v}));
+  };
+  useEffect(()=>{
+    const op=filtreEnCours.current;
+    if(!op)return;
+    filtreEnCours.current=null;
+    op.passage();
+    if(offresVeille!==null || donnees?.origine==='reelle' || local.imports.length) op.finir('resolution',visibles.length);
+    else op.finir('inconnu',undefined,donnees?.origine==='exemple'?'exemple':'absent');
+  },[f,visibles,offresVeille,donnees,local.imports]);
+  useEffect(()=>()=>filtreEnCours.current?.finir('interrompu',undefined,'sortie'),[]);
   const detailId=route.startsWith('offre/')?route.slice(6):null, detail=detailId?[...toutes,...archives].find(o=>o.id===detailId):null;
   // Une offre ouverte rejoint « Vues récemment » (igloo de la Glace) : on la retrouve sans chercher parmi les cubes.
   useEffect(()=>{if(detail&&detail.origine!=='exemple')noterConsultee(detail.id);},[detail?.id]);
@@ -309,6 +325,18 @@ export default function App() {
   // Chaque scène 3D appartient à sa dimension : en la quittant, on revient à la planète orbitale.
   useEffect(()=>{setSceneMode(m=>(m==='kami'&&!nexus)||(m==='sanctuaire'&&!eden)||(m==='igloo'&&!ice)?'planete':m);},[nexus,eden,ice]);
   const ambianceV2:AmbianceDecor=ice?'glace':eden?'sakura':nexus?'nexus':bureau?'bureau':'nuit';
+  const dimensionVue=useRef<AmbianceDecor|null>(null);
+  useEffect(()=>{
+    if(dimensionVue.current===ambianceV2)return;
+    if(dimensionVue.current===null)coeurReel.constater('montage');
+    dimensionVue.current=ambianceV2;
+    coeurReel.constater(ambianceV2);
+  },[ambianceV2]);
+  const dernierChoix=useRef(interlocuteur.qui);
+  useEffect(()=>{
+    if(dernierChoix.current!==interlocuteur.qui) coeurReel.constater(interlocuteur.qui);
+    dernierChoix.current=interlocuteur.qui;
+  },[interlocuteur.qui]);
   const enBureau=immersif&&ambianceV2==='bureau';
   const nbAccueil=enBureau?4:5;
   /** Un seul décor à la fois : on éteint l'ancien mode et on allume le nouveau avec ses bascules existantes. */

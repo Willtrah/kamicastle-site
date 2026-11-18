@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — SoulSeed, premier noyau (Codex Astra)
+
+Branche dédiée issue de la tête f7112438 de Black Flag. Le chargement des deux fichiers de veille, la résolution des filtres, les entrées en dimension et le changement d’interlocuteur émettent des observations locales. Une opération possède un identifiant, une source versionnée et une seule fin. Le test de causalité, de péremption et de références manquantes ainsi que les types passent. Prochain lot : rendre les relations explorables.
+
 ## 18 novembre 2026 — Dark, le regard et la voix de sa réplique
 
 Les iris glissent derrière les paupières au lieu d’emporter le contour de l’œil. Une demande de lecture en pleine scène affiche d’abord sa conclusion et lit le même texte. L’intention de cette réplique guide le débit même une fois le visage revenu au repos. Le réglage utilise la voix locale choisie.
