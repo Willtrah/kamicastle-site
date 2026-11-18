@@ -1,5 +1,11 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Codex — lot voix récupéré et stabilisé
+- Vérification de reprise : GitHub reste sur `9844e76`, PR #99 ouverte, non fusionnée. Les sept fichiers de code/tests locaux et la conception du Soul Engine ont survécu ; aucune reconstruction ni écrasement d'une version distante plus récente.
+- Segmentation plus naturelle (titres, initiales, propositions longues), trois rythmes conservés, bouton d'écoute de la réponse affichée et actualisation des voix. Chargement tardif sans événement et moteur resté en pause couverts ; délais nettoyés après arrêt.
+- Validation : TypeScript, 319 tests/35 fichiers avec délai CLI de 15 s, build et diff sans erreur. La limite du test candidatures local à 5 s reste documentée ; la CI du socle `9844e76` réussit avec son délai normal et ses contrôles PHP.
+- Recette Chromium et limites appareils/audio consignées dans `PLANETE_KAMI_PHASE2.md`. Aucun moteur français local disponible : qualité sonore non certifiée. Conception préparatoire dans `KAMI_SOUL_ENGINE.md`, pas encore une mémoire branchée au produit. Recherche d'emploi et données de Joanna préservées.
+
 ## 17 novembre 2026 — Codex — reprise phase 2, stabilisation sauvegardée
 - Point de départ distant vérifié : `bf338a3b83572f348418a9247355fe57c2d02faf`, PR [#99](https://github.com/Willtrah/kamicastle-site/pull/99), ouverte et non fusionnée. Le code local correspondait au premier commit ; les documents ont été restaurés depuis ce commit. Un lot non poussé ayant disparu de l'environnement a été reconstruit avant toute nouvelle fonctionnalité.
 - Une réponse avancée arrivée après fermeture, retour à l'historique ou nouvelle discussion ne peut plus réactiver la voix. Les callbacks de dictée sont détachés avant l'abandon du micro. Les pistes approchantes restent rassurantes ; « Tout voir », historique et commentaires ne réutilisent plus une émotion périmée.

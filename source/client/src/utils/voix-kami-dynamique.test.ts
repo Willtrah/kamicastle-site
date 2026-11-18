@@ -19,7 +19,7 @@ const locale = { name: 'Camille', lang: 'fr-FR', localService: true, default: tr
 const distante = { ...locale, name: 'Distante', localService: false, voiceURI: 'distant-fr' };
 const anglais = { ...locale, lang: 'en-US', voiceURI: 'local-en' };
 let voix: SpeechSynthesisVoice[];
-let synth: EventTarget & { getVoices: () => SpeechSynthesisVoice[]; speak: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn> };
+let synth: EventTarget & { getVoices: () => SpeechSynthesisVoice[]; speak: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn>; paused: boolean; resume: ReturnType<typeof vi.fn> };
 let enonces: Enonce[];
 let etats: EvenementParoleKami[];
 const etat = () => etats.at(-1);
@@ -29,7 +29,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   voix = [distante, anglais, locale]; enonces = []; etats = [];
-  synth = Object.assign(new EventTarget(), { getVoices: () => voix, speak: vi.fn((u: Enonce) => enonces.push(u)), cancel: vi.fn() });
+  synth = Object.assign(new EventTarget(), { getVoices: () => voix, speak: vi.fn((u: Enonce) => enonces.push(u)), cancel: vi.fn(), paused: false, resume: vi.fn(() => { synth.paused = false; }) });
   vi.stubGlobal('speechSynthesis', synth);
   vi.stubGlobal('SpeechSynthesisUtterance', Enonce);
   vi.stubGlobal('Audio', vi.fn(class { preload = ''; currentTime = 0; pause = vi.fn(); play = vi.fn(() => Promise.resolve()); }));
@@ -58,6 +58,26 @@ it('attend les voix tardives puis se désabonne après le démarrage', () => {
   voix = [locale]; synth.dispatchEvent(new Event('voiceschanged'));
   expect(enonces).toHaveLength(1);
   synth.dispatchEvent(new Event('voiceschanged')); expect(enonces).toHaveLength(1);
+});
+
+it('retrouve une voix tardive sans événement, avec une attente bornée et nettoyée', () => {
+  voix = []; const stop = lire();
+  vi.advanceTimersByTime(500); expect(enonces).toHaveLength(0);
+  voix = [locale]; vi.advanceTimersByTime(250);
+  expect(enonces).toHaveLength(1);
+  vi.advanceTimersByTime(250); expect(enonces).toHaveLength(1);
+  stop(); vi.advanceTimersByTime(0); expect(vi.getTimerCount()).toBe(0);
+});
+
+it('relance un moteur resté en pause et applique le rythme sans changer la phrase', () => {
+  synth.paused = true;
+  parlerReponseKami('Je suis là. On regarde ensemble ?', { emotion: 'douce', rythme: 'pose' });
+  expect(synth.resume).toHaveBeenCalledOnce();
+  expect(enonces[0]?.text).toBe('Je suis là. ');
+  expect(enonces[0]?.rate).toBeCloseTo(0.864);
+  enonces[0]!.onstart?.(); enonces[0]!.onend?.();
+  expect(enonces[1]?.rate).toBeCloseTo(0.882);
+  expect(synth.resume).toHaveBeenCalledOnce();
 });
 
 it('refuse la voix distante, y compris si elle était sélectionnée, sans inventer un MP3', () => {

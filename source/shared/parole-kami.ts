@@ -1,6 +1,10 @@
 /** Une palette volontairement tendre : aucune humeur sarcastique ni agressive. */
 export type EmotionKami = 'douce' | 'joyeuse' | 'rassurante' | 'curieuse';
 export interface SegmentKami { texte: string; debut: number; emotion: EmotionKami }
+export type RythmeKami = 'pose' | 'naturel' | 'vivant';
+export function normaliserRythmeKami(valeur: unknown): RythmeKami {
+  return valeur === 'pose' || valeur === 'vivant' ? valeur : 'naturel';
+}
 
 /** Découpe sans réécrire, résumer ni perdre les chiffres, accents ou noms de studios. */
 export function preparerParoleKami(texte: string, emotion: EmotionKami = 'douce'): SegmentKami[] {
@@ -9,10 +13,18 @@ export function preparerParoleKami(texte: string, emotion: EmotionKami = 'douce'
   while (debut < texte.length) {
     const reste = texte.slice(debut);
     // Une ponctuation suivie d'une espace : ne coupe pas les décimaux ni les URL.
-    const phrase = /[.!?…](?:[»”"']*)\s+/.exec(reste);
+    // Conserve les titres et initiales avec le nom qui suit : pas de pause après « M. ».
+    const fins = /[.!?…](?:[»”"']*)\s+/g;
+    let phrase: RegExpExecArray | null;
+    do {
+      phrase = fins.exec(reste);
+    } while (phrase && /(?:\b(?:M|Mme|Mlle|Dr|Pr|Me|St|Ste|etc)|\b[A-ZÀ-ÖØ-Þ])\.$/.test(reste.slice(0, phrase.index + 1)));
     let longueur = phrase ? phrase.index + phrase[0].length : reste.length;
     if (longueur > 180) {
-      const espace = reste.slice(0, 180).lastIndexOf(' ');
+      const fenetre = reste.slice(0, 180);
+      const propositions = [...fenetre.matchAll(/[,;:]\s+/g)];
+      const pause = propositions.at(-1);
+      const espace = pause && pause.index! >= 90 ? pause.index! + pause[0].length - 1 : fenetre.lastIndexOf(' ');
       // Un mot/URL très long reste entier (pas de coupure de paire Unicode).
       longueur = espace > 0 ? espace + 1 : (reste.indexOf(' ') + 1 || reste.length);
     }
@@ -31,6 +43,13 @@ export const PROSODIE_KAMI: Readonly<Record<EmotionKami, { rate: number; pitch: 
   rassurante: { rate: 0.9, pitch: 1.02 },
   curieuse: { rate: 0.98, pitch: 1.09 },
 };
+
+/** Le réglage personnel ajuste le débit ; il ne change pas le timbre à chaque réponse. */
+export function prosodieKami(emotion: EmotionKami, rythme: RythmeKami = 'naturel') {
+  const base = PROSODIE_KAMI[emotion];
+  const facteur = rythme === 'pose' ? 0.9 : rythme === 'vivant' ? 1.08 : 1;
+  return { rate: base.rate * facteur, pitch: base.pitch };
+}
 
 export interface ExpressionParoleKami {
   active: boolean;

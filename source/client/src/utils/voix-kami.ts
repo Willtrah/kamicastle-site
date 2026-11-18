@@ -1,5 +1,5 @@
 import { isStudioSoundEnabled } from './sound';
-import { preparerParoleKami, PROSODIE_KAMI, type EmotionKami, type SegmentKami } from '../../../shared/parole-kami';
+import { preparerParoleKami, prosodieKami, type EmotionKami, type RythmeKami, type SegmentKami } from '../../../shared/parole-kami';
 
 // Un seul canal de parole pour les deux planètes et Sakura.
 // Chaque appel reçoit son propre arrêt : démonter l'ancien locuteur ne coupe pas le suivant.
@@ -296,6 +296,7 @@ export function voixFrancaisesLocales(): SpeechSynthesisVoice[] {
 export function parlerReponseKami(texte: string, options: {
   emotion?: EmotionKami;
   voixURI?: string;
+  rythme?: RythmeKami;
   onEtat?: (evenement: EvenementParoleKami) => void;
 } = {}): () => void {
   arreterVoixKami();
@@ -308,6 +309,7 @@ export function parlerReponseKami(texte: string, options: {
   let position = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let voix: SpeechSynthesisVoice | undefined;
+  let verificationVoix: ReturnType<typeof setInterval> | undefined;
   const notifier = (etat: EtatParoleKami, raison?: RepliParoleKami, index = segment?.debut ?? 0) =>
     options.onEtat?.({ etat, emotion: segment?.emotion ?? emotion, index, ...(raison ? { raison } : {}) });
   const nettoyerEnonce = () => {
@@ -319,6 +321,7 @@ export function parlerReponseKami(texte: string, options: {
     if (termine) return;
     termine = true;
     clearTimeout(timer);
+    clearInterval(verificationVoix);
     synth?.removeEventListener('voiceschanged', choisir);
     if (typeof window !== 'undefined') window.removeEventListener('kami-studio-sound-change', surSon);
     if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', surVisibilite);
@@ -345,12 +348,12 @@ export function parlerReponseKami(texte: string, options: {
       const u = new SpeechSynthesisUtterance(segment.texte);
       enonce = u;
       u.voice = voix!; u.lang = voix!.lang; u.volume = 1;
-      Object.assign(u, PROSODIE_KAMI[segment.emotion]);
+      Object.assign(u, prosodieKami(segment.emotion, options.rythme));
       const actuel = () => !termine && arretCourant === arreter && enonce === u;
       const lecture = () => {
         if (!actuel()) return;
         if (!autorise()) { finir(); return; }
-        surveiller(Math.max(12000, u.text.length * 180));
+        surveiller(Math.max(12000, u.text.length * 180 / u.rate));
         notifier('parle');
       };
       u.onstart = lecture;
@@ -370,6 +373,8 @@ export function parlerReponseKami(texte: string, options: {
       };
       surveiller(6000); // voix qui ne démarre jamais, notamment après une réponse asynchrone sur mobile
       synth!.speak(u);
+      // cancel() ne réinitialise pas l'état paused du moteur (Web Speech API).
+      if (synth!.paused) synth!.resume();
     } catch { finir('texte', 'erreur'); }
   };
   const choisir = () => {
@@ -378,6 +383,7 @@ export function parlerReponseKami(texte: string, options: {
     voix = disponibles.find(v => v.voiceURI === options.voixURI) ?? disponibles[0];
     if (!voix) return;
     clearTimeout(timer);
+    clearInterval(verificationVoix);
     synth?.removeEventListener('voiceschanged', choisir);
     suivant();
   };
@@ -394,6 +400,8 @@ export function parlerReponseKami(texte: string, options: {
     synth.addEventListener('voiceschanged', choisir);
     notifier('attente');
     timer = setTimeout(() => finir('texte', 'sans-voix'), 1500);
+    // Attente bornée si le moteur fournit ses voix sans signaler voiceschanged.
+    verificationVoix = setInterval(choisir, 250);
     choisir(); // synchrone pour conserver le geste utilisateur sur les navigateurs mobiles
   } catch { finir('texte', 'indisponible'); }
   return arreter;

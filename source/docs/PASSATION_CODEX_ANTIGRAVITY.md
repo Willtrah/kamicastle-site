@@ -1,5 +1,11 @@
 # Passation — site de veille emploi Joanna Albert
 
+## Reprise active — 18 novembre 2026
+
+PR #99, branche `feat/planete-kami-voix-vivante-phase1` : socle distant `9844e76` conservé, puis lot segmentation/rythme/chargement des voix récupéré et testé (319 tests avec délai local de 15 s). Lire [la recette et ses limites](PLANETE_KAMI_PHASE2.md) et [l'architecture préparatoire](KAMI_SOUL_ENGINE.md). La CI du socle réussit avec son délai normal, PHP compris. Toujours vérifier la tête distante avant de continuer ; ne pas pousser l'historique synthétique du workspace reconstruit. Les commits distants sont créés à partir de la tête vérifiée, sans réécriture.
+
+Prochaine étape autorisée : émotions contextuelles puis module mémoire isolé, sourcé et testé. Aucune mémoire relationnelle durable n'est encore activée. Voix française réelle, Android/iOS et lecteur d'écran restent à valider sur des environnements disponibles. Ne pas fusionner, publier ni implémenter Dark Kami.
+
 ## Reprise active — 17 novembre 2026
 
 La [PR #99](https://github.com/Willtrah/kamicastle-site/pull/99) conserve le premier prototype (`bf338a3`). La phase 2 commence par l'annulation des réponses périmées, les émotions des pistes approchantes et la lisibilité mobile. Vérifier la tête distante avant toute reprise : cet environnement local peut revenir à un ancien état. Ne jamais remplacer les fichiers distants à partir d'une copie locale sans comparaison.

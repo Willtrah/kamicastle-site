@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { ouvertureBoucheKami, preparerParoleKami } from './parole-kami';
+import { normaliserRythmeKami, ouvertureBoucheKami, preparerParoleKami, prosodieKami } from './parole-kami';
 import { chercher, comprendre, emotionRecherche, reponse } from './dialogue-planete';
 
 it('préserve mot pour mot noms, négations, chiffres, pourcentages et réponse longue', () => {
@@ -29,4 +29,27 @@ it('ferme la bouche au repos, en pause et en mouvement réduit, même pendant la
   expect(ouvertureBoucheKami(e, 500, false)).toBe(0.25);
   expect(ouvertureBoucheKami(e, 100, true)).toBe(0);
   expect(ouvertureBoucheKami({ ...e, active: false }, 100, false)).toBe(0);
+});
+
+it('conserve les titres et initiales avec les noms et préfère une pause de proposition', () => {
+  const texte = 'M. A. Dupont et Mme. Martin proposent 3 pistes. On regarde ensemble ?';
+  const segments = preparerParoleKami(texte);
+  expect(segments[0]?.texte).toBe('M. A. Dupont et Mme. Martin proposent 3 pistes. ');
+  expect(segments.map(s => s.texte).join('')).toBe(texte);
+  const longue = 'Une piste très douce '.repeat(6) + '; ' + 'nous pouvons la regarder ensemble '.repeat(5);
+  const suite = preparerParoleKami(longue);
+  expect(suite[0]?.texte).toMatch(/;\s$/);
+  expect(suite.map(s => s.texte).join('')).toBe(longue);
+});
+
+it('garde des rythmes mesurés sans changer le timbre et tolère une ancienne préférence', () => {
+  expect(normaliserRythmeKami(undefined)).toBe('naturel');
+  expect(normaliserRythmeKami('ultra')).toBe('naturel');
+  for (const emotion of ['douce', 'joyeuse', 'rassurante', 'curieuse'] as const) {
+    const naturel = prosodieKami(emotion);
+    expect(prosodieKami(emotion, 'pose').rate).toBeLessThan(naturel.rate);
+    expect(prosodieKami(emotion, 'vivant').rate).toBeGreaterThan(naturel.rate);
+    expect(prosodieKami(emotion, 'vivant').rate).toBeLessThan(1.15);
+    expect(prosodieKami(emotion, 'pose').pitch).toBe(naturel.pitch);
+  }
 });

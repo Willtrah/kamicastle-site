@@ -394,6 +394,8 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | client/public/veille/veille.php (adresses publiées), tests/adresses_publiees.php, studio/CandidaturesGroupe.tsx (rafale) | Plus d’adresses de candidature publiées trouvées ; rafale guidée des formulaires. | 7 nov. 2026 |
 # Planète Kami — ajout de passation du 17 novembre 2026
 
+Lot du 18 novembre : `shared/parole-kami.ts` et tests (segmentation et rythmes), `utils/voix-kami.ts` et tests (catalogue tardif et reprise), `useParoleKami.ts`, `PlaneteKami.tsx` et tests (réglages conservés), `docs/PLANETE_KAMI_PHASE2.md` (recette réelle et limites), `docs/KAMI_SOUL_ENGINE.md` (conception modulaire préparatoire). Journal et passation actualisés.
+
 | Fichier | Rôle de la phase 1 |
 | --- | --- |
 | `shared/parole-kami.ts` | Segments fidèles, palette émotionnelle et ouverture de bouche sans nouvelle boucle |

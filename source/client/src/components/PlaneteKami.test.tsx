@@ -180,3 +180,17 @@ it('ne renvoie pas la dictée finale lors de la fermeture', async () => {
   expect(micro.abort).toHaveBeenCalledOnce();
   expect(voix.lire).not.toHaveBeenCalled();
 });
+
+it('essaie le rythme sur la réponse visible et le conserve sans activer la lecture automatique', async () => {
+  localStorage.setItem('kami-planete-voix-v1', JSON.stringify({ automatique: false, rythme: 'invalide' }));
+  const v = await monter();
+  expect((v.getByLabelText('Rythme de la voix') as HTMLSelectElement).value).toBe('naturel');
+  fireEvent.change(v.getByLabelText('Rythme de la voix'), { target: { value: 'pose' } });
+  expect(voix.lire).not.toHaveBeenCalled();
+  fireEvent.click(v.getByRole('button', { name: 'Écouter avec ces réglages' }));
+  expect(voix.lire).toHaveBeenLastCalledWith(v.container.querySelector('.kami-dit p')?.textContent, expect.objectContaining({ rythme: 'pose' }));
+  v.unmount();
+  const suivant = await monter();
+  expect((suivant.getByLabelText('Rythme de la voix') as HTMLSelectElement).value).toBe('pose');
+  expect((suivant.getByLabelText('Lire les réponses à voix haute') as HTMLInputElement).checked).toBe(false);
+});

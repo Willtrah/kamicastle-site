@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { EmotionKami, ExpressionParoleKami } from '../../../../shared/parole-kami';
+import { normaliserRythmeKami, type EmotionKami, type ExpressionParoleKami, type RythmeKami } from '../../../../shared/parole-kami';
 import { isStudioSoundEnabled } from '../../utils/sound';
 import { parlerReponseKami, voixFrancaisesLocales, type EtatParoleKami, type RepliParoleKami } from '../../utils/voix-kami';
 
 const CLE = 'kami-planete-voix-v1';
-interface Preference { automatique: boolean; voixURI: string }
+interface Preference { automatique: boolean; voixURI: string; rythme: RythmeKami }
 function preference(): Preference {
   try {
     const p = JSON.parse(localStorage.getItem(CLE) ?? '{}') as Partial<Preference> | null;
-    return { automatique: p?.automatique === true, voixURI: typeof p?.voixURI === 'string' ? p.voixURI : '' };
-  } catch { return { automatique: false, voixURI: '' }; }
+    return { automatique: p?.automatique === true, voixURI: typeof p?.voixURI === 'string' ? p.voixURI : '', rythme: normaliserRythmeKami(p?.rythme) };
+  } catch { return { automatique: false, voixURI: '', rythme: 'naturel' }; }
 }
 
 /** Les événements de mots mettent à jour une ref lue par le Canvas, sans rendu React par mot. */
@@ -18,6 +18,7 @@ export function useParoleKami() {
   const preferencesRef = useRef(preferences);
   preferencesRef.current = preferences;
   const [voix, setVoix] = useState(voixFrancaisesLocales);
+  const actualiserVoix = useCallback(() => setVoix(voixFrancaisesLocales()), []);
   const [son, setSon] = useState(isStudioSoundEnabled);
   const [etat, setEtat] = useState<EtatParoleKami>('termine');
   const [raison, setRaison] = useState<RepliParoleKami>();
@@ -32,7 +33,7 @@ export function useParoleKami() {
     setEtat('termine');
     if (automatique && !preferencesRef.current.automatique) return;
     arret.current = parlerReponseKami(texte, {
-      emotion: humeur, voixURI: preferencesRef.current.voixURI,
+      emotion: humeur, voixURI: preferencesRef.current.voixURI, rythme: preferencesRef.current.rythme,
       onEtat: e => {
         expression.current = { active: e.etat === 'parle', emotion: e.emotion, impulsion: performance.now() };
         setEtat(e.etat); // React ignore la même valeur pour les mots suivants.
@@ -48,17 +49,18 @@ export function useParoleKami() {
     try { localStorage.setItem(CLE, JSON.stringify(valeur)); } catch { /* mémoire seule */ }
   };
   useEffect(() => {
-    const actualiser = () => setVoix(voixFrancaisesLocales());
     const surSon = () => setSon(isStudioSoundEnabled());
     const synth = window.speechSynthesis;
-    synth?.addEventListener('voiceschanged', actualiser);
+    synth?.addEventListener('voiceschanged', actualiserVoix);
+    window.addEventListener('focus', actualiserVoix);
     window.addEventListener('kami-studio-sound-change', surSon);
     return () => {
-      synth?.removeEventListener('voiceschanged', actualiser);
+      synth?.removeEventListener('voiceschanged', actualiserVoix);
+      window.removeEventListener('focus', actualiserVoix);
       window.removeEventListener('kami-studio-sound-change', surSon);
       arreter();
     };
-  }, [arreter]);
+  }, [arreter, actualiserVoix]);
   const statut = !son ? 'Le son du site est coupé.'
     : etat === 'attente' ? 'Je prépare ma voix…'
     : etat === 'parle' ? 'Je te lis ma réponse.'
@@ -67,5 +69,5 @@ export function useParoleKami() {
       : raison === 'sans-voix' || raison === 'indisponible' ? 'Pas de voix française locale disponible. On continue à l’écrit.'
       : 'La lecture s’est interrompue. Ma réponse reste écrite, tu peux réessayer.'
     : '';
-  return { dire, arreter, expression, etat, statut, son, voix, preferences, regler };
+  return { dire, arreter, expression, etat, statut, son, voix, preferences, regler, actualiserVoix };
 }

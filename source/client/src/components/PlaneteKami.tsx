@@ -4,7 +4,7 @@ import { emotionRecherche, chercher, comprendre, lexiqueOffres, reponse, typo, t
 import { profil } from '../../../shared/profil-joanna';
 import { isStudioSoundEnabled, playPlaneteBulleSound } from '../utils/sound';
 import { arreterVoixKami } from '../utils/voix-kami';
-import { ouvertureBoucheKami, type EmotionKami } from '../../../shared/parole-kami';
+import { normaliserRythmeKami, ouvertureBoucheKami, type EmotionKami } from '../../../shared/parole-kami';
 import { useParoleKami } from './voix/useParoleKami';
 import { commentairesEnSession, commenterAvance, compacter, demanderAvance, modeAvanceDisponible, resumeProfil, type Echange } from './planete-avancee';
 import { comprendreChambre } from '../../../shared/assistant-chambre';
@@ -1271,7 +1271,7 @@ function Planete({ offres, depuisVisite }: Props) {
         </div>
         <div className="kami-reglages-voix">
           <p className="kami-statut-voix" role="status">{voixKami.statut}</p>
-          <details>
+          <details onToggle={e => { if (e.currentTarget.open) voixKami.actualiserVoix(); }}>
             <summary>Réglages de voix</summary>
             <label><input type="checkbox" checked={voixKami.preferences.automatique} onChange={e => voixKami.regler({ automatique: e.target.checked })} /> Lire les réponses à voix haute</label>
             <label>Voix française sur cet appareil
@@ -1280,7 +1280,18 @@ function Planete({ offres, depuisVisite }: Props) {
                 {voixKami.voix.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}
               </select>
             </label>
-            <p>Voix locale en essai. Tu peux toujours lire mes réponses et arrêter ma voix.</p>
+            <label>Rythme de la voix
+              <select value={voixKami.preferences.rythme} onChange={e => voixKami.regler({ rythme: normaliserRythmeKami(e.target.value) })}>
+                <option value="pose">Plus posé</option>
+                <option value="naturel">Naturel</option>
+                <option value="vivant">Plus enjoué</option>
+              </select>
+            </label>
+            <div className="kami-dit-actions">
+              <button type="button" className="kami-dit-tout" onClick={voixKami.actualiserVoix}>Actualiser les voix</button>
+              <button type="button" className="kami-dit-tout" disabled={!voixKami.son || pense} onClick={() => dire(parole)}>Écouter avec ces réglages</button>
+            </div>
+            <p>Voix locale en essai. Le timbre dépend de ton appareil. Tu peux toujours lire mes réponses et arrêter ma voix.</p>
           </details>
         </div>
         {I ? (
