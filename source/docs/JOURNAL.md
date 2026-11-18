@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Dark, le regard et la voix de sa réplique
+
+Les iris glissent derrière les paupières au lieu d’emporter le contour de l’œil. Une demande de lecture en pleine scène affiche d’abord sa conclusion et lit le même texte. L’intention de cette réplique guide le débit même une fois le visage revenu au repos. Le réglage utilise la voix locale choisie.
+
 ## 18 novembre 2026 — Black Flag II, les fiches restent sur la table
 
 Dans le Nexus, Dark conserve le pays lorsqu’on corrige le métier et garde la sélection quand on parle d’un refus. Le bouton de suite a affiché six fiches du catalogue à partir des trois premières. Dans l’export hors ligne, Dark peut citer « Suisse, storyboard » après avoir fait semblant de dormir. Sur petit écran, une miniature reprend l’expression près du texte quand la scène sort du cadre. Planète Kami dispose d’une petite pause et d’une fleur dans sa propre scène. Les trois palettes ont été comparées dans Chromium. L’atelier s’ouvre sur Prune de lune et laisse les autres teintes au choix.

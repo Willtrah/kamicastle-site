@@ -53,6 +53,7 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
   const [chapitre, setChapitre] = useState<Scene>('conversation');
   const [enScene, setEnScene] = useState(false);
   const sequence = useRef<Reaction | null>(null);
+  const poseReplique = useRef<Pose>('repos');
   const coups = useRef(0);
   const crayon = useRef<Crayon>(null);
   const minuteries = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -67,6 +68,7 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
   useEffect(()=>{ if ((!anime || !visible) && sequence.current) conclure(); },[anime,visible]);
   function jouer(r: Reaction) {
     arreter(); voix.interrompre(); sequence.current=r;
+    poseReplique.current=r.immobile ?? r.poses[0]?.pose ?? 'repos';
     setChapitre(r.scene ?? 'conversation');
     if (!anime || !visible) {
       const forte = r.poses.find(e=>e.pose==='rose'||e.pose==='ecoute'||e.pose==='clin') ?? r.poses[0];
@@ -87,6 +89,12 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
       else minuteries.current.push(setTimeout(appliquer,delai));
       delai+=etape.ms ?? 0;
     });
+  }
+  function lireReplique() {
+    if (voix.enCours) { voix.interrompre(); return; }
+    const ligne = sequence.current?.texte ?? texte;
+    if (sequence.current) conclure();
+    voix.lire(ligne,poseReplique.current);
   }
   function porte(geste:GestePorte) {
     const deja = coups.current>0;
@@ -162,7 +170,7 @@ export function Atelier({ qui = 'dark', offres }: AtelierProps) {
       <details className="bf-voix"  onToggle={e=>{if(e.currentTarget.open) voix.actualiser();}}><summary>Voix du personnage</summary>
         {voix.voix.length ? <label>Voix française locale<select value={voix.uri} onChange={e=>{voix.interrompre();voix.choisir(e.target.value);}}>
           <option value="">{qui==='dark'?'Choisir son timbre':'Voix de l’appareil'}</option>{voix.voix.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}</select></label> : <p>Aucune voix française locale disponible. Le dialogue reste écrit.</p>}
-        {voix.voix.length>0 && <button type="button" disabled={chapitre==='calme' || (qui==='dark'&&!voix.uri)} onClick={()=>{if(voix.enCours) voix.interrompre();else {arreter();sequence.current=null;setEnScene(false);voix.lire(texte,pose);}}}>{voix.enCours?'Arrêter la voix':'Lire la réponse'}</button>}
+        {voix.voix.length>0 && <button type="button" disabled={chapitre==='calme' || (qui==='dark'&&!voix.uri)} onClick={lireReplique}>{voix.enCours?'Arrêter la voix':'Lire la réponse'}</button>}
         <small role="status">{voix.statut}</small>
       </details>
     </div></div>

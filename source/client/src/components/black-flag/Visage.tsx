@@ -10,11 +10,11 @@ export function Visage({ qui, pose, parle=false, mobile=true, cadrage='planete' 
     const r = e.currentTarget.getBoundingClientRect();
     const x = Math.max(-3, Math.min(3, ((e.clientX-r.left)/r.width-0.5)*9));
     const y = Math.max(-2, Math.min(2, ((e.clientY-r.top)/r.height-0.5)*7));
-    pupilles.current.setAttribute('transform', 'translate('+x+' '+y+')');
+    pupilles.current.style.setProperty('--bf-visee', 'translate('+x+'px,'+y+'px)');
   }
   const grad = (nom: string) => 'url(#'+id+nom+')';
   return <svg className="bf-planete" viewBox={cadrage==='regard'?'99 94 101 36':'0 0 300 245'} aria-hidden="true" data-qui={qui} data-pose={pose} data-parle={parle}
-    onPointerMove={regarder} onPointerLeave={()=>pupilles.current?.removeAttribute('transform')}>
+    onPointerMove={regarder} onPointerLeave={()=>pupilles.current?.style.removeProperty('--bf-visee')}>
     <defs>
       <radialGradient id={id+'corps'} cx="33%" cy="23%" r="82%"><stop stopColor="var(--astre-lumiere)"/><stop offset=".55" stopColor="var(--astre)"/><stop offset="1" stopColor="var(--astre-ombre)"/></radialGradient>
       <radialGradient id={id+'rose'} cx="32%" cy="24%" r="78%"><stop stopColor="#ffe5ef"/><stop offset=".6" stopColor="#ff9fc7"/><stop offset="1" stopColor="#cc628f"/></radialGradient>
@@ -41,12 +41,17 @@ export function Visage({ qui, pose, parle=false, mobile=true, cadrage='planete' 
       {rose && <g className="bf-fleur-reponse" transform="translate(101 72)"><g>{[0,72,144,216,288].map(a=><ellipse key={a} cx="0" cy="-6.2" rx="3" ry="5" transform={'rotate('+a+')'} fill="#ffedf3" stroke="#a7587c" strokeWidth=".9"/>)}<circle r="3" fill="#ffda91"/></g></g>}
       <g className="bf-joues" fill="#fa7caa"><ellipse cx="111" cy="137" rx="10" ry="5"/><ellipse cx="190" cy="137" rx="10" ry="5"/></g>
       <g ref={pupilles}><g className="bf-regard">
-        {[127,173].map((x,i)=><g key={x} className={'bf-oeil oeil-'+i} style={{transformOrigin:x+'px 117px'}}>
-          {!rose && <path d={'M'+(x-12)+' 111q13 3 24-2 1 18-12 18-12-1-12-16z'} fill="#fff5e1" stroke="#533546" strokeWidth="1.5"/>}
+        {[127,173].map((x,i)=>{
+          const ouverture='M'+(x-12)+' 111q13 3 24-2 1 18-12 18-12-1-12-16z';
+          return <g key={x} className={'bf-oeil oeil-'+i} style={{transformOrigin:x+'px 117px'}}>
+          {!rose && <><clipPath id={id+'oeil'+i}><path d={ouverture}/></clipPath>
+            <path d={ouverture} fill="#fff5e1" stroke="#533546" strokeWidth="1.5"/></>}
+          <g clipPath={rose?undefined:grad('oeil'+i)}><g className="bf-iris-pose"><g className="bf-pupille">
+            <ellipse cx={x} cy="117" rx={rose?8:7} ry={rose?13:8.5} fill="#39283f"/>
+            <circle cx={x-2.5} cy="113.5" r={rose?3.4:2.4} fill="#fff8f7"/>
+          </g></g></g>
           {!rose && <path d={'M'+(x-12)+' 111q13 2 24-2'} fill="none" stroke="#4b344b" strokeWidth="2.2" strokeLinecap="round"/>}
-          <ellipse cx={x} cy="117" rx={rose?8:7} ry={rose?13:8.5} fill="#39283f"/>
-          <circle cx={x-2.5} cy="113.5" r={rose?3.4:2.4} fill="#fff8f7"/>
-        </g>)}
+        </g>;})}
       </g></g>
       <g className="bf-sourcils" fill="none" stroke="#463347" strokeWidth={rose?2.5:4.5} strokeLinecap="round">
         <path className="sourcil-g" d={rose?'M118 99Q126 94 133 98':'M116 101Q125 100 136 105'} style={{transformOrigin:'126px 103px'}}/>

@@ -493,10 +493,15 @@
 .bf-planete[data-qui=dark][data-pose=repos] .oeil-0 { transform:scaleY(.48); }
 .bf-planete[data-qui=dark][data-pose=repos] .sourcil-d { transform:translateY(-2px) rotate(-5deg); }
 .bf-planete[data-pose=jauge] .sourcil-d,.bf-planete[data-pose=fige] .sourcil-d { transform:translateY(-7px) rotate(-14deg); transition-duration:.48s; }
-.bf-planete[data-pose=lateral] .bf-regard,.bf-planete[data-pose=garde] .bf-regard { transform:translate(5px,1px); }
+.bf-pupille { transform:var(--bf-visee, none); }
+.bf-planete[data-qui=dark] .bf-regard { transform:none; }
+.bf-planete[data-qui=dark] .bf-iris-pose { transition:transform .34s ease-out; }
+.bf-planete[data-qui=dark]:is([data-pose=lateral],[data-pose=garde],[data-pose=porte]) .bf-iris-pose { transform:translate(5px,1px); }
+.bf-planete[data-qui=dark]:is([data-pose=vexe],[data-pose=rose],[data-pose=pudique],[data-pose=retour]) .bf-iris-pose { transform:translate(-4px,2px); }
+.bf-atelier[data-mouvement=false] .bf-pupille { transform:none; }
+.bf-atelier[data-mouvement=false] .bf-iris-pose { transition:none; }
 .bf-planete[data-pose=lateral] .sourcil-g,.bf-planete[data-pose=toc] .sourcil-g { transform:rotate(12deg) translateY(-3px); }
 .bf-planete[data-pose=pudique] .bf-bascule,.bf-planete[data-pose=retour] .bf-bascule { transform:rotate(8deg) translateY(2px); }
-.bf-planete[data-pose=pudique] .bf-regard,.bf-planete[data-pose=retour] .bf-regard { transform:translate(-5px,4px); }
 .bf-planete[data-pose=pudique] .bf-fard { opacity:.44; }
 .bf-planete[data-pose=retour] .bf-fard { opacity:.23; }
 .bf-planete[data-pose=pudique] .bf-joues,.bf-planete[data-pose=retour] .bf-embarras { opacity:.91; }

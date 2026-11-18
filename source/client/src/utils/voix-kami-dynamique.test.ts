@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { act, fireEvent, render } from '@testing-library/react';
+import { Atelier } from '../components/black-flag/Atelier';
 import { parlerTexteLocal, arreterVoixKami, arreterVoixKamiSi, parlerReponseKami, parlerVoixKami, voixFrancaisesLocales } from './voix-kami';
 import { setStudioSoundEnabled } from './sound';
 import type { EvenementParoleKami } from './voix-kami';
@@ -36,6 +39,24 @@ beforeEach(() => {
   setStudioSoundEnabled(true);
 });
 afterEach(() => { arreterVoixKami(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+it('lit la conclusion visible de Dark si la lecture interrompt le compliment', () => {
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches:false }));
+  const atelier = render(createElement(Atelier));
+  try {
+    fireEvent.click(atelier.getByText('Voix du personnage'));
+    fireEvent.change(atelier.getByLabelText(/Voix française locale/), { target:{value:locale.voiceURI} });
+    fireEvent.click(atelier.getByRole('button',{name:'T’es adorable'}));
+    expect(atelier.getByText('Adorable. Moi ?')).toBeTruthy();
+    fireEvent.click(atelier.getByRole('button',{name:'Lire la réponse'}));
+    const visible = atelier.getByText(/C’est la température de mon atmosphère/).textContent;
+    expect(enonces[0]?.voice).toBe(locale);
+    expect(enonces[0]?.rate).toBe(1.01);
+    act(()=>{ for (let i=0;i<enonces.length;i++) { enonces[i]!.onstart?.(); enonces[i]!.onend?.(); vi.advanceTimersByTime(200); } });
+    expect(enonces.map(u=>u.text).join('')).toBe(visible);
+    expect(atelier.queryByText('Adorable. Moi ?')).toBeNull();
+  } finally { atelier.unmount(); }
+});
 
 it('ne lit que le texte reçu, avec une voix locale française et une prosodie douce', () => {
   const texte = '3 annonces à Paris. Aucun CDI ; Studio Éclat, 72,5 %.';
