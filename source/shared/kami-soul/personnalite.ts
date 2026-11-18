@@ -15,7 +15,7 @@ export function estEmotionKami(valeur: unknown): valeur is EmotionKami {
 export type ContexteEmotionKami =
   | { type: 'recherche'; nombre: number; exacte: boolean }
   | { type: 'offre'; nouvelle: boolean }
-  | { type: 'salut' | 'forme' | 'merci' | 'aide' | 'qui' | 'revoir' | 'compliment' | 'decouragement' | 'neutre' };
+  | { type: 'salut' | 'forme' | 'merci' | 'aide' | 'qui' | 'revoir' | 'compliment' | 'decouragement' | 'precision' | 'neutre' };
 
 /** L'émotion dépend d'un événement constaté, jamais d'un tirage aléatoire ou d'un souvenir supposé. */
 export function emotionContexteKami(contexte: ContexteEmotionKami): EmotionKami {
@@ -25,7 +25,7 @@ export function emotionContexteKami(contexte: ContexteEmotionKami): EmotionKami 
     case 'compliment': return 'timide';
     case 'decouragement': return 'rassurante';
     case 'merci': return 'joyeuse';
-    case 'forme': return 'curieuse';
+    case 'forme': case 'precision': return 'curieuse';
     default: return 'douce';
   }
 }

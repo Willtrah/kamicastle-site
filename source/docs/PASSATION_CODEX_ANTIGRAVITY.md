@@ -1,5 +1,9 @@
 # Passation — site de veille emploi Joanna Albert
 
+## Lancer le parcours Genesis
+
+Depuis source, npm run test:e2e -- tests/kami-genesis.spec.ts lance les deux tailles sur Chrome. Les données et la synthèse vocale sont simulées dans ce parcours, les contrôles DOM, le téléchargement et le stockage sont ceux du navigateur. Le test CPU et le parcours Chromium manuel sont complémentaires.
+
 ## Recette de la présence de Kami
 
 Les captures de cette session figurent dans docs/recette/kami-genesis-carnet.jpg et kami-genesis-recherche.jpg. Le composant du compagnon reste monté entre la scène et son escale. Conserver le nettoyage de la parole, des requêtes de commentaires et des animations au changement de dimension. Le timbre, VoiceOver et TalkBack demandent une recette sur appareil.

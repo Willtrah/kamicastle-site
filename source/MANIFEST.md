@@ -1,5 +1,9 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Genesis — contrats de personnages
+
+shared/kami-soul/tour-local.ts et son test relient les identités au moteur métier. tests/kami-genesis.spec.ts exerce le parcours depuis l’accueil jusqu’à la fiche, à la voix et au carnet. La vérification de PR conserve ses tests PHP et sa construction.
+
 ## Genesis — présence et interfaces
 
 La ponctuation française, les événements vocaux, les nuances du visage et la suspension des animations sont traités dans parole-kami, voix-kami, PlaneteKami et KamiBaladeuse. Le carnet propose une copie lisible et un lien JSON. Les deux captures Chromium se trouvent sous docs/recette.

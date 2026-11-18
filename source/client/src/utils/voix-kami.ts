@@ -293,12 +293,25 @@ export function voixFrancaisesLocales(): SpeechSynthesisVoice[] {
  * Aucun service distant, aucun choix par mots-clés : sans voix locale, le texte est le secours.
  * Le MP3 historique reste disponible pour les appels explicites par clé, jamais comme réponse inventée.
  */
-export function parlerReponseKami(texte: string, options: {
+export interface ReglagesParoleLocale {
   emotion?: EmotionKami;
   voixURI?: string;
   rythme?: RythmeKami;
   onEtat?: (evenement: EvenementParoleKami) => void;
-} = {}): () => void {
+}
+export interface InterpretationLocale {
+  choisir: (catalogue: readonly SpeechSynthesisVoice[], uri?: string) => SpeechSynthesisVoice | undefined;
+  prosodie: (emotion: EmotionKami, rythme?: RythmeKami) => { rate: number; pitch: number };
+}
+const INTERPRETATION_PLANETE: InterpretationLocale = {
+  choisir: (catalogue, uri) => catalogue.find(v => v.voiceURI === uri) ?? catalogue[0],
+  prosodie: prosodieKami,
+};
+export function parlerReponseKami(texte: string, options: ReglagesParoleLocale = {}): () => void {
+  return parlerTexteLocal(texte, options, INTERPRETATION_PLANETE);
+}
+
+export function parlerTexteLocal(texte: string, options: ReglagesParoleLocale, interpretation: InterpretationLocale): () => void {
   arreterVoixKami();
   const emotion = options.emotion ?? 'douce';
   const segments = preparerParoleKami(texte, emotion);
@@ -348,7 +361,7 @@ export function parlerReponseKami(texte: string, options: {
       const u = new SpeechSynthesisUtterance(segment.texte);
       enonce = u;
       u.voice = voix!; u.lang = voix!.lang; u.volume = 1;
-      Object.assign(u, prosodieKami(segment.emotion, options.rythme));
+      Object.assign(u, interpretation.prosodie(segment.emotion, options.rythme));
       const actuel = () => !termine && arretCourant === arreter && enonce === u;
       let enLecture = false;
       const lecture = () => {
@@ -385,7 +398,8 @@ export function parlerReponseKami(texte: string, options: {
   const choisir = () => {
     if (termine || enonce) return;
     const disponibles = voixFrancaisesLocales();
-    voix = disponibles.find(v => v.voiceURI === options.voixURI) ?? disponibles[0];
+    const proposee = interpretation.choisir(disponibles, options.voixURI);
+    voix = disponibles.find(v => v === proposee);
     if (!voix) return;
     clearTimeout(timer);
     clearInterval(verificationVoix);

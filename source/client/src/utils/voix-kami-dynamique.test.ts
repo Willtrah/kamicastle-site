@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { arreterVoixKami, arreterVoixKamiSi, parlerReponseKami, parlerVoixKami, voixFrancaisesLocales } from './voix-kami';
+import { parlerTexteLocal, arreterVoixKami, arreterVoixKamiSi, parlerReponseKami, parlerVoixKami, voixFrancaisesLocales } from './voix-kami';
 import { setStudioSoundEnabled } from './sound';
 import type { EvenementParoleKami } from './voix-kami';
 
@@ -173,4 +173,12 @@ it('annule le silence entre phrases sans lancer un ancien énoncé après la nou
   lire('Une autre piste.');
   vi.advanceTimersByTime(300);
   expect(enonces.map(e => e.text)).toEqual(['Tu veux regarder ? ', 'Une autre piste.']);
+});
+
+it('respecte une distribution de voix explicite sans emprunter la voix de la planète', () => {
+  const direction = { choisir: (catalogue: readonly SpeechSynthesisVoice[], uri?: string) => catalogue.find(v => v.voiceURI === uri), prosodie: () => ({ pitch: 1, rate: 0.93 }) };
+  parlerTexteLocal('Une piste.', {}, direction);
+  vi.advanceTimersByTime(1500); expect(enonces).toHaveLength(0);
+  parlerTexteLocal('La même piste.', { voixURI: locale.voiceURI }, direction);
+  expect(enonces[0]).toMatchObject({ voice: locale, text: 'La même piste.', pitch: 1, rate: 0.93 });
 });

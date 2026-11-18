@@ -1,5 +1,9 @@
 # Planète Kami — phase 1 : voix fidèle et présence douce
 
+## Reprise Genesis du 18 novembre
+
+En recette Chromium, une recherche de storyboard avec la préférence Paris a affiché neuf annonces du catalogue local. Le carnet confirme son origine, l’exporte, permet de la corriger puis de l’oublier. Le phonème exact, le timbre et les appareils physiques restent à contrôler. Captures dans docs/recette et contrats dans KAMI_SOUL_ENGINE.md.
+
 Date : 17 novembre 2026. Base : `8243f9dcee5f8b129069b366024d9cf121db571c`.
 Branche : `feat/planete-kami-voix-vivante-phase1`. Revue uniquement ; aucune fusion ni publication autorisée.
 Dark Kami reste exclusivement sur la PR #97 ; aucun développement de ce personnage ici.

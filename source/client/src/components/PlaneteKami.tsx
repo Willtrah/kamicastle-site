@@ -1,10 +1,11 @@
 import { Component, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LIBELLE_CONTRAT, type OffreAnalysee, type Specialite } from '../../../shared/types';
-import { emotionRecherche, chercher, comprendre, lexiqueOffres, repondreSurFiche, reponse, typo, type Demande, type Recherche } from '../../../shared/dialogue-planete';
+import { emotionRecherche, chercher, comprendre, lexiqueOffres, reponse, typo, type Demande, type Recherche } from '../../../shared/dialogue-planete';
 import { profil } from '../../../shared/profil-joanna';
 import { isStudioSoundEnabled, playPlaneteBulleSound } from '../utils/sound';
 import { arreterVoixKami } from '../utils/voix-kami';
 import { normaliserRythmeKami, ouvertureBoucheKami, visageParoleKami, type EmotionKami } from '../../../shared/parole-kami';
+import { jouerTourLocal, DIALOGUE_PLANETE } from '../../../shared/kami-soul/tour-local';
 import { emotionContexteKami, estEmotionKami } from '../../../shared/kami-soul/personnalite';
 import { appliquerCarnet, intentionCarnet, libelleFait } from '../../../shared/kami-soul/dialogue-carnet';
 import { CarnetKami, type OubliCarnet } from './memoire/CarnetKami';
@@ -1106,19 +1107,15 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
       ajouterBulle({ de: 'kami', texte: phrase, emotion, annonces: annonces.slice(0, 12), ...extra });
     };
     const local = () => {
-      if (d.fiche) {
-        setParAvance(false);
-        finir(repondreSurFiche(d.fiche, (affichees[courant] ?? affichees[0])?.o), 'douce', 'contente', [], { avance: false, exact: true, recherche: false });
-        return;
-      }
-      const r = chercher(offresDispo, d);
+      const tour = jouerTourLocal(DIALOGUE_PLANETE, d, offresDispo, (affichees[courant] ?? affichees[0])?.o);
+      const r = tour.recherche;
       const trouve = r.complets.length + r.proches.length > 0;
       // Une petite phrase seule (« merci ») laisse la recherche en cours telle quelle.
       if (d.tout) { demandeRef.current = null; setRecherche(null); setRaisons(null); }
       else if (d.criteres.length) { demandeRef.current = d; setRecherche(r); setRaisons(null); }
       setParAvance(false);
-      finir(reponse(r), emotionRecherche(r), d.tout || trouve || Boolean(d.intention) ? 'contente' : 'desolee',
-        [...r.complets, ...r.proches].map(x => ({ id: x.offre.id })), { avance: false, exact: r.complets.length > 0 });
+      finir(tour.texte, tour.emotion, d.tout || trouve || d.intention || d.fiche || d.precision ? 'contente' : 'desolee',
+        tour.references.map(id => ({ id })), { avance: false, exact: r.complets.length > 0, recherche: Boolean(d.tout || d.criteres.length) });
     };
     // Chambre ouverte : une demande nette de changement du site part tout de suite vers Kami ; sans raisonnement
     // avancé, les demandes à composer (« une palette vert sapin ») et les idées de structure aussi.
@@ -1127,7 +1124,7 @@ function Planete({ onEscale, offres, depuisVisite, profilCarnet, choisirCarnet, 
       if ((c.genre === 'modification' && c.confiance === 'haute') || (!avance && (c.genre === 'composer' || (c.genre === 'idee' && c.idee)))) {
         minuteur.current = window.setTimeout(() => {
           setAConfier(t);
-          finir('C’est pour ton site : je m’en occupe avec toi, avant et après sous les yeux.', 'douce', 'contente', [], { avance: false, exact: true });
+          finir('C’est pour ton site : je m’en occupe avec toi, avant et après sous les yeux.', 'douce', 'contente', [], { avance: false, exact: true, recherche: false });
         }, reduit ? 120 : 500);
         return;
       }

@@ -34,14 +34,16 @@ flowchart TD
 | --- | --- | --- |
 | Identité | Valeurs, style, limites relationnelles, exemples de réponses | `kami-soul/personnalite.ts`, consommé par le dialogue et le visage. Consignes PHP `PERSONNAGE_PLANETE` conservées ; pas encore de génération commune des prompts |
 | Mémoire | Préférences confirmées, provenance, révision, oubli | `kami-soul/memoire.ts` : dépôt versionné isolé et testé ; `utils/memoire-kami.ts` : adaptateur appareil avec verrou. Intégré dans le panneau « Mon carnet » et les demandes locales du dialogue |
-| Dialogue | Produire une réponse textuelle, son émotion et ses références d'offres | Moteur local et raisonnement avancé existants ; aucun remplacement général prévu |
+| Dialogue | Produire une réponse textuelle, son émotion et ses références d'offres | Le moteur local partagé joue un tour par `jouerTourLocal`. Le fournisseur avancé conserve sa validation des identifiants de fiches. |
 | Voix | Lire le texte, sélectionner une voix autorisée, signaler son état | `parole-kami.ts`, `voix-kami.ts`, `useParoleKami.ts` ; le moteur local est interchangeable |
 | Expressions | Traduire l'émotion et les événements réels en regard, sourcils et bouche | Boucle Canvas existante, mouvement réduit prioritaire, aucun moteur d'animation ajouté |
 | Capacités | Rechercher, filtrer, ouvrir une fiche ; rendre un résultat vérifiable | Adaptateurs vers les fonctions emploi existantes. La personnalité ne modifie jamais leurs autorisations |
 
-Une réponse future transporte `{ id, texte, emotion, referencesOffres, referencesSouvenirs }`. La voix consomme `texte` sans le réécrire. Ses événements portent `{ reponseId, etat, index, emotion, raison? }`. Les callbacks d'un autre `reponseId` sont ignorés. La phase actuelle applique déjà l'équivalent par propriétaire de session et AbortController ; aucune réécriture générale n'est nécessaire pour préparer ces interfaces.
+Le contrat implémenté dans `shared/kami-soul/tour-local.ts` renvoie le personnage, le texte affiché, l’émotion, l’événement, la recherche et les identifiants des fiches concernées. Une fiche conserve ses valeurs de contrat et de salaire publiées. Une identité fournit ses répliques sociales et sa réponse émotionnelle. Un test applique deux identités à la même recherche puis à un remerciement.
 
-Les capacités renvoient `{ actionId, etat: 'reussi' | 'echoue' | 'annule', preuve }`. « J'ai ouvert la fiche » exige un résultat de navigation ; « je peux t'aider à la regarder » n'en exige pas. Une tâche proposée ne devient jamais une tâche accomplie dans le dialogue.
+Le transport local `parlerTexteLocal` reçoit une direction vocale. Celle de Planète Kami conserve la voix française locale choisie et son rythme. Une autre identité peut exiger un choix explicite. Le transport garde le canal unique, les indices, les silences, les délais et les annulations. Le visage lit l’émotion, le début et les frontières de mots dans la boucle existante.
+
+Les actions restent dans leurs composants propriétaires. Une fiche est ouverte par son identifiant présent dans le catalogue. Le carnet valide la provenance et la confirmation avant écriture. Les pouvoirs de la chambre nécessitent son accès habituel. L’historique du dialogue est borné à 80 bulles dans cet onglet. Le dialogue privé du carnet en est exclu.
 
 ## Identité relationnelle
 
@@ -89,7 +91,7 @@ Le port `preuve(id)` consulte le registre temporaire du carnet : message de l'ut
 
 L'adaptateur appareil reçoit explicitement un stockage compatible localStorage et un gestionnaire de verrous compatible Web Locks. Lecture, contrôle de révision et écriture ont lieu sous le même verrou par profil. Une révision ancienne ou une préférence contradictoire est refusée ; la correction doit identifier la valeur remplacée. Aucune éviction silencieuse à la limite de capacité.
 
-Clé dédiée : `kami-soul-memoire-v1:<profil>`. Les clés de voix, les offres, les candidatures et les données de Joanna ne sont jamais effacées ou réécrites par ce module. Le profil est un identifiant technique de séparation, **pas une authentification**. Aucune protection entre utilisateurs du même navigateur n'est revendiquée.
+L’espace historique de Planète Kami est `kami-soul-memoire-v1:<profil>`. Les autres personnages ont un espace `kami-soul-memoire-v1:<personnage>:<profil>`. Les clés de voix, les offres, les candidatures et les données de Joanna ne sont jamais effacées ou réécrites par ce module. Le profil est un identifiant technique de séparation, **pas une authentification**. Aucune protection entre utilisateurs du même navigateur n'est revendiquée.
 
 `creerStockageSessionKami()` reste explicitement de portée `session`. L'adaptateur appareil survit à une nouvelle instance grâce au stockage fourni ; cela ne garantit ni sauvegarde définitive, ni synchronisation entre appareils, ni conservation après effacement du navigateur. Aucun secours automatique de l'adaptateur appareil vers la session.
 

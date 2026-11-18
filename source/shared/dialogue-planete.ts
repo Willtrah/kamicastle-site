@@ -16,7 +16,7 @@ import { LIBELLE_CONTRAT, type Contrat, type OffreAnalysee, type Specialite } fr
 import { formaterSalaire, salaireDeOffre } from './salaires';
 import { typo } from './texte-fr';
 import type { EmotionKami } from './parole-kami';
-import { emotionContexteKami } from './kami-soul/personnalite';
+import { emotionContexteKami, type ContexteEmotionKami } from './kami-soul/personnalite';
 
 export { typo };
 
@@ -673,16 +673,19 @@ export function resume(d: Demande): string {
 
 
 /** Réponse à une petite phrase : courte, puis retour aux annonces. */
-export function emotionRecherche(r: Recherche): EmotionKami {
+export function contexteRecherche(r: Recherche): ContexteEmotionKami {
   const d = r.demande;
-  // Un « merci » ou un « tout voir » n'est pas une recherche sans résultat.
-  if (d.precision) return 'curieuse';
-  if (d.intention && !d.criteres.length && !d.tout) return emotionContexteKami({ type: d.intention });
-  if (d.tout) return 'douce';
-  return emotionContexteKami({ type: 'recherche', nombre: r.complets.length + r.proches.length, exacte: r.complets.length > 0 });
+  if (d.precision) return { type: 'precision' };
+  if (d.fiche || d.tout) return { type: 'neutre' };
+  if (d.intention && !d.criteres.length) return { type: d.intention };
+  return { type: 'recherche', nombre: r.complets.length + r.proches.length, exacte: r.complets.length > 0 };
 }
 
-function petitePhrase(i: Intention, total: number): string {
+export function emotionRecherche(r: Recherche): EmotionKami {
+  return emotionContexteKami(contexteRecherche(r));
+}
+
+export function petitePhrase(i: Intention, total: number): string {
   switch (i) {
     case 'salut': return 'Coucou ! On cherche ensemble ? Dis-moi ce que tu cherches : un métier, une ville, un contrat ou un thème.';
     case 'compliment': return 'Oh… merci, c’est tout doux ! On continue à regarder les pistes ensemble ?';
