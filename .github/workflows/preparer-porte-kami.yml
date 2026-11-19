@@ -1,0 +1,111 @@
+name: Préparer la porte KAMI sur l’hébergement
+on:
+  push:
+    branches: [ops/genesis-iv-sauvegarde]
+    paths: ['.github/workflows/preparer-porte-kami.yml']
+permissions:
+  contents: read
+jobs:
+  preparer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 188216e0b9170f1567470cca2619988894efd87e
+          persist-credentials: false
+      - name: Emballer le kit Apache testé
+        run: |
+          set -eu
+          git archive --format=tar HEAD source/porte | gzip -n > "$RUNNER_TEMP/porte.tar.gz"
+      - name: Vérifier le serveur et déposer le kit dans la sauvegarde privée
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, os, re, secrets, urllib.parse, urllib.request
+          from pathlib import Path
+
+          class SansRedirection(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          client = urllib.request.build_opener(SansRedirection())
+          host = "https://server702.web-hosting.com:2083"
+          auth = {"Authorization": "cpanel jaunbxbm:" + os.environ["CPANEL_TOKEN"]}
+          home = "/home/jaunbxbm"
+          prive = home + "/.kami-sauvegarde-20261119T212944Z-17b72a5d"
+          domaine = "kamicastle.art"
+
+          def api(method, **fields):
+              req = urllib.request.Request(host + "/execute/" + method, data=urllib.parse.urlencode(fields).encode(), headers=auth)
+              with client.open(req, timeout=35) as r:
+                  result = json.load(r)
+              if result.get("status") != 1:
+                  raise ValueError("cPanel a refusé " + method)
+              return result["data"]
+
+          def contenu(dossier, fichier):
+              return api("Fileman/get_file_content", dir=dossier, file=fichier, from_charset="iso-8859-1",
+                         to_charset="utf-8", update_html_document_encoding=0)["content"].encode("latin-1")
+
+          def noms(dossier):
+              fichiers = api("Fileman/list_files", dir=dossier, show_hidden=1)
+              return {e["file"] for e in fichiers if e["file"] not in (".", "..")}
+
+          ancien = contenu(prive, "configuration-kami.json")
+          if hashlib.sha256(ancien).hexdigest() != "81853f2461610cbcb829f4ca5d595bc6b181e2248a394be179527142cc5b16cc":
+              raise SystemExit("La sauvegarde de référence a changé.")
+          config = json.loads(ancien)
+          if config["domaine"] != domaine or config["racine"] != home + "/public_html":
+              raise SystemExit("La sauvegarde ne décrit pas le site attendu.")
+          root = config["racine"]
+          sources = noms(root)
+          for attendu in ("index.html", "assets", "sw.js", "data", "veille", "chambre"):
+              if attendu not in sources:
+                  raise SystemExit("Fichier ou répertoire du château absent : " + attendu)
+          print("Fichiers et dossiers au premier niveau de la racine KAMI :", len(sources))
+          connu = {".htaccess", ".well-known", "cgi-bin", "assets", "data", "veille", "chambre", "planete", "index.html", "sw.js"}
+          print("Répertoires et fichiers reconnus :", ", ".join(sorted(sources & connu)))
+          domaines = api("DomainInfo/list_domains")
+          autres = {domaines["main_domain"], *domaines["addon_domains"], *domaines["sub_domains"]} - {domaine}
+          racines = {api("DomainInfo/single_domain_data", domain=nom)["documentroot"] for nom in autres}
+          cible = home + "/" + domaine
+          print("Autres racines distinctes sous la racine actuelle :", sum(r.startswith(root + "/") for r in racines))
+          if any(cible == r or cible.startswith(r + "/") or r.startswith(cible + "/") for r in racines):
+              raise SystemExit("Le dossier proposé croise une autre racine.")
+          entrees = noms(cible) if domaine in noms(home) else set()
+          print("Dossier de destination :", "vide ou absent" if not entrees else str(len(entrees)) + " entrées existantes")
+          for method, opts in [("Email/list_pops", {"domain":domaine}), ("Ftp/list_ftp", {})]:
+              try:
+                  lignes = api(method, **opts)
+                  if method.startswith("Email"):
+                      comptes = [l for l in lignes if str(l.get("email","")).lower().endswith("@" + domaine)]
+                      print("Boîtes mail KAMI recensées :", len(comptes))
+                  else:
+                      comptes = [l for l in lignes if any(str(l.get(k,"")).lower() == "claude@" + domaine for k in ("login","user"))]
+                      print("Compte FTP de publication reconnu :", len(comptes))
+                      for l in comptes:
+                          racine_ftp = str(l.get("homedir") or l.get("dir") or "")
+                          if re.fullmatch(r"/[a-zA-Z0-9_./-]+", racine_ftp):
+                              print("Racine FTP de publication :",racine_ftp)
+              except (ValueError, KeyError, OSError):
+                  print("Inventaire facultatif indisponible :", method)
+
+          fichier = "porte-188216e.tar.gz.b64"
+          paquet = (Path(os.environ["RUNNER_TEMP"])/"porte.tar.gz").read_bytes()
+          texte = base64.b64encode(paquet)
+          if fichier not in noms(prive):
+              limite = "Kami" + secrets.token_hex(20)
+              formulaire = (f"--{limite}\r\nContent-Disposition: form-data; name=\"dir\"\r\n\r\n{prive}\r\n"
+                            f"--{limite}\r\nContent-Disposition: form-data; name=\"file-1\"; filename=\"{fichier}\"\r\n"
+                            f"Content-Type: text/plain\r\n\r\n").encode() + texte + f"\r\n--{limite}--\r\n".encode()
+              req = urllib.request.Request(host + "/execute/Fileman/upload_files", data=formulaire,
+                                           headers={**auth,"Content-Type":"multipart/form-data; boundary="+limite})
+              with client.open(req, timeout=35) as rep:
+                  if json.load(rep).get("status") != 1:
+                      raise SystemExit("Transfert du kit refusé.")
+          if contenu(prive, fichier) != texte:
+              raise SystemExit("Le kit présent sur le serveur diffère du commit testé.")
+          print("KIT KAMI VÉRIFIÉ", len(paquet), "octets", hashlib.sha256(paquet).hexdigest())
+          PY
