@@ -1,0 +1,94 @@
+.dk-epreuve {
+  margin: .65rem 0 .9rem;
+  padding: .8rem .9rem .72rem;
+  border: 1px solid #604959;
+  border-radius: .75rem;
+  background: #241e31;
+  color: #fff3e1;
+}
+.dk-epreuve figcaption {
+  margin: 0 0 .55rem;
+  font: 500 1.16rem/1.25 Georgia, serif;
+  color: #ffead4;
+}
+.dk-tirage {
+  display: grid;
+  place-items: center;
+  padding: .45rem .7rem .7rem;
+  background: radial-gradient(ellipse at 50% 90%, #61465a, #322637 68%);
+  border-radius: .45rem;
+}
+.dk-feuille {
+  position: relative;
+  width: min(100%, 15.5rem);
+  height: 3.8rem;
+  background: var(--dk-papier);
+  border-radius: 2px;
+  box-shadow: 0 2px #946f85, 1px 4px #564359, 2px 6px #392d44;
+  overflow: hidden;
+}
+.dk-feuille::before {
+  content: "";
+  position: absolute;
+  inset: .32rem auto auto .42rem;
+  width: 1.8rem;
+  height: 4px;
+  background: radial-gradient(circle at 2px 2px, #574553 1.6px, transparent 2px),
+              linear-gradient(90deg, transparent 9px, #574553 9px 15px, transparent 15px 20px, #574553 20px 26px, transparent 26px);
+}
+.dk-impression {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 1.85rem/1 Georgia, serif;
+  letter-spacing: -.035em;
+}
+.dk-esquisse { color: var(--dk-crayon); }
+.dk-tirage-final {
+  color: var(--dk-encre);
+  background: var(--dk-papier);
+  clip-path: inset(0 0 0 calc(100% - var(--dk-part)));
+}
+.dk-feuille::before { z-index: 1; }
+.dk-coupe {
+  position: absolute;
+  inset: 0 auto 0 calc(100% - var(--dk-part));
+  width: 1px;
+  background: #604955;
+  pointer-events: none;
+}
+.dk-reglage { display: grid; gap: .05rem; margin-top: .45rem; color: #fff3e1; font-size: .87rem; }
+.dk-reglage input { margin: 0; width: 100%; min-height: 44px; cursor: ew-resize; accent-color: #f7beae; }
+.dk-reglage input:focus-visible { outline: 2px solid #ffe6c4; outline-offset: 2px; }
+.dk-mesures { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin: 0; }
+.dk-mesures dt { font-size: .78rem; color: #e0c1d0; }
+.dk-mesures dd, .dk-epreuve .dk-accord-encre { margin: .15rem 0 0; color: #fff3e1; font-size: .85rem; font-variant-numeric: tabular-nums; }
+
+/* L’anneau accompagne le moment où Dark examine l’encre. Les gestes du Nexus gardent leur cadence. */
+.gi-corps[data-phase="expertise"] .dk .gi-masse::before,
+.gi-corps[data-phase="accord"] .dk .gi-masse::before {
+  content: "";
+  position: absolute;
+  inset: 23% 0 17%;
+  border: 1px solid #f3bcb2;
+  border-inline-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-24deg) scaleY(.62);
+  opacity: .8;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gi-corps[data-phase="expertise"][data-pause="false"] .dk .gi-masse::before {
+    animation: dk-convergence .64s ease-out both;
+  }
+  .dk-epreuve[data-pause="false"] .dk-feuille { animation: dk-levee .45s ease-out both; }
+}
+@keyframes dk-convergence {
+  from { opacity: 0; transform: rotate(-52deg) scale(1.22, .85); }
+  to { opacity: .8; transform: rotate(-24deg) scale(1, .62); }
+}
+@keyframes dk-levee {
+  from { transform: perspective(18rem) rotateX(12deg) translateY(3px); }
+  to { transform: none; }
+}

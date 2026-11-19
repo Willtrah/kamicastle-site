@@ -1,5 +1,14 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Dark Kami · Épreuve d’encre
+
+| Fichier | Intervention |
+| --- | --- |
+| client/src/beta/incarnation/EpreuveDarkKami.tsx et epreuve-dark-kami.css | Comparaison tactile et clavier des encres, pose d’expertise et prise en charge du mouvement réduit |
+| client/src/beta/incarnation/Liaison.tsx | Affichage de l’épreuve lors de la décision SoulSeed |
+| scripts/recette-genesis-iii.mjs | Contrôle des extrémités du curseur avant l’autorisation |
+
+
 Chaque agent ajoute ou met à jour une ligne pour tout fichier qu’il crée ou modifie de façon importante.
 
 ## JOA-012 — RELAIS 1 — 17 octobre 2026
