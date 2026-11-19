@@ -41,6 +41,17 @@ export function coffre(dossier) {
       try { return (await readdir(docs)).filter(n => /^[a-f0-9]{64}\.json$/.test(n)).map(n => n.slice(0, -5)).sort(); }
       catch (e) { if (e.code === 'ENOENT') return []; throw e; }
     },
+    async consigner(recu) {
+      const nom=String(recu.fin).padStart(13,'0')+'-'+randomUUID()+'.json';
+      await immuable(join(base,'journal'),nom,Buffer.from(canonique(recu)+'\n'));
+    },
+    async journal() {
+      const dir=join(base,'journal');
+      let noms;
+      try { noms=await readdir(dir); } catch(e) { if(e.code==='ENOENT') return []; throw e; }
+      return Promise.all(noms.filter(n=>/^\d{13}-[a-f0-9-]{36}\.json$/.test(n)).sort().slice(-40)
+        .map(async n=>JSON.parse(await readFile(join(dir,n),'utf8'))));
+    },
     async garderCle(der) {
       await immuable(base, 'identite-privee.pk8', der);
     },

@@ -1,7 +1,7 @@
 import { mkdir, readFile, rmdir, unlink, writeFile, stat } from 'node:fs/promises';
 import { resolve, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { coffre, identifiant } from './coffre.mjs';
+import { coffre, estId, identifiant } from './coffre.mjs';
 import { creerCle, signer, controler } from './signatures.mjs';
 import { exporter, importer } from './passation.mjs';
 import { eprouver } from './contrat.mjs';
@@ -134,6 +134,7 @@ async function cli(args) {
       if ((await stat(a[0])).size>2_000_000) throw Error('Passation trop grande.');
       return importer(c,JSON.parse(await readFile(a[0],'utf8')));
     }
+    case 'journal': return c.journal();
     case 'lire': return c.lire(a[0]);
     case 'lister': return c.liste();
     case 'verifier-exemples': {
@@ -147,8 +148,26 @@ async function cli(args) {
     default: throw Error('Commande inconnue.');
   }
 }
+const operations = new Set(['rejouer','observer','brouillon','proposer','eprouver','conserver',
+  'exporter','importer','restituer','verifier','verifier-exemples','cle','signer','controler']);
+async function lancement(args) {
+  const [commande,dossier]=args, debut=Date.now();
+  let resultat, issue='echec';
+  try { resultat=await cli(args); issue='achevee'; return resultat; }
+  finally {
+    if (dossier && operations.has(commande)) {
+      const trace={v:1,origine:'processus-cli-local',commande,debut,fin:Date.now(),issue};
+      const id=typeof resultat==='string' ? resultat : resultat?.id ?? resultat?.objet ?? resultat?.edition;
+      if(estId(id)) trace.objet=id;
+      if (Array.isArray(resultat?.racines)) trace.racines=resultat.racines;
+      if(Number.isSafeInteger(resultat?.objets)) trace.nombre=resultat.objets;
+      try { await coffre(dossier).consigner(trace); }
+      catch { console.error('Journal local indisponible. Le résultat de la commande est indiqué séparément.'); }
+    }
+  }
+}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  cli(process.argv.slice(2)).then(resultat=>console.log(JSON.stringify(resultat,null,2))).catch(e=>{
+  lancement(process.argv.slice(2)).then(resultat=>console.log(JSON.stringify(resultat,null,2))).catch(e=>{
     console.error(e instanceof Error ? e.message : 'Échec de l’opération.'); process.exitCode=1;
   });
 }
