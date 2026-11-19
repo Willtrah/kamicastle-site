@@ -3,6 +3,8 @@ function entite(nom:string, famille:Famille, fonction:string, source:string) { r
 const DEFINITIONS = {
   coeur: entite('SoulSeed','Système','Relie les opérations observées dans cette fenêtre.','soulseed/coeur.ts'),
   registre: entite('Registre','Système','Décrit les relations versionnées et vérifie les fragments proposés.','soulseed/registre.ts'),
+  indexeur: entite('Indexeur','Système','Construit un index dans un Web Worker lancé à la demande.','soulseed/releve/indexeur.worker.ts'),
+  comparateur: entite('Comparateur','Système','Reçoit l’index sur un port et vérifie le lot indépendamment.','soulseed/releve/comparateur.worker.ts'),
   portail: entite('Portail','Système','Applique la dimension choisie au site.','App.tsx · choisirAmbiance'),
   catalogue: entite('Catalogue','Métier','Lit et valide le fichier des offres disponible dans le navigateur.','shared/types.ts · offresFichierSchema'),
   sources: entite('Sources','Métier','Lit le bulletin publié des connecteurs de veille.','shared/types.ts · sourcesFichierSchema'),
@@ -18,6 +20,9 @@ const DEFINITIONS = {
 };
 function relation<D extends string,V extends string>(de:D, vers:V, nom:string, source:string) { return {de,vers,nom,source}; }
 export const LIENS = {
+  registreIndex: relation('registre','indexeur','Indexation du registre','soulseed/releve/projection.ts · fichesRegistre'),
+  catalogueIndex: relation('catalogue','indexeur','Indexation des annonces publiées','soulseed/releve/catalogue.ts · projeterOffres'),
+  transmission: relation('indexeur','comparateur','Remise du relevé','soulseed/releve/execution.ts · MessageChannel'),
   montage: relation('coeur','portail','Interface montée','App.tsx · effet de montage'),
   index: relation('coeur','registre','Vérification des relations','soulseed/registre.ts · verifierRegistre'),
   chemin: relation('coeur','registre','Recherche d’un chemin','soulseed/parcours.ts · chercherChemin'),
