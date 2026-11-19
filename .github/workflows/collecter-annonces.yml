@@ -21,7 +21,7 @@ jobs:
       - name: Lancer la veille publique et contrôler son résultat
         run: |
           python3 - <<'PY'
-          import json, time, urllib.request
+          import json, time, urllib.request, urllib.error
           BASE = 'https://kamicastle.art/veille/veille.php?a='
           def lire(action):
               req = urllib.request.Request(BASE + action, headers={'User-Agent': 'KamiVeille-Schedule/1.0'})
@@ -29,7 +29,13 @@ jobs:
                   data = json.load(r)
               if not data.get('ok'): raise RuntimeError('Réponse de veille invalide')
               return data
-          avant = lire('etat')
+          try:
+              avant = lire('etat')
+          except urllib.error.HTTPError as e:
+              if e.code == 401 and e.headers.get('X-Kami-Porte') == '1':
+                  print('Porte privée observée. La collecte est programmée dans le compte cPanel.')
+                  raise SystemExit(0)
+              raise
           # Le garde-fou serveur impose encore 15 minutes entre deux collectes forcées.
           demande = lire('rafraichir&force=1')
           print('Collecte demandée :', demande)
