@@ -42,3 +42,20 @@ jobs:
           php tests/salaires.php
           php tests/google_jobs.php
           php tests/adresses_publiees.php
+
+
+      - name: Scène des deux Kami sous Chromium
+        if: github.head_ref == 'feat/genesis-iii-kami-incarnes'
+        working-directory: source
+        run: |
+          node scripts/exporter-genesis-iii.mjs
+          npx playwright install --with-deps chromium
+          node scripts/recette-genesis-iii.mjs --site
+      - uses: actions/upload-artifact@v4
+        if: always() && github.head_ref == 'feat/genesis-iii-kami-incarnes'
+        with:
+          name: Les-deux-Kami
+          path: |
+            source/dist-recette/Les_deux_Kami.html
+            source/dist-recette/genesis-iii/*.png
+          retention-days: 14

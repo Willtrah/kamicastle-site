@@ -323,7 +323,7 @@ export default function Constellation() {
   const [tri, setTri] = useState<'score' | 'recent'>('score');
   const [fiche, setFiche] = useState<{ id: string; onglet: 'exposition' | 'preparer' } | null>(null);
   const [annonce, setAnnonce] = useState('');
-  const [ice, setIce] = useState(() => { try { return localStorage.getItem('kami-ice-v1') === 'true'; } catch { return false; } });
+  const [ice, setIce] = useState(false);
   const [gel, setGel] = useState(false);
   const [nexus, setNexus] = useState(lireNexus);
 

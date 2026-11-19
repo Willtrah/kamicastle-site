@@ -1,0 +1,16 @@
+import { build } from 'esbuild';
+import { fileURLToPath } from 'node:url';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+const root=fileURLToPath(new URL('..',import.meta.url));
+const cible=resolve(process.argv[2] || resolve(root,'dist-recette/Les_deux_Kami.html'));
+const fichier=JSON.parse(await readFile(resolve(root,'client/public/data/offres.json'),'utf8'));
+const offres=fichier.offres.filter(o=>o.origine==='reelle').slice(0,3).map(o=>({titre:o.titre,lieu:o.lieu?.ville||o.lieu?.pays||'Lieu à vérifier'}));
+const date=String(fichier.genereLe||'').slice(0,10);
+const bundle=await build({entryPoints:[resolve(root,'client/src/beta/incarnation/portable.tsx')],bundle:true,minify:true,format:'iife',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},write:false,outfile:'atelier.js'});
+const css=bundle.outputFiles.find(f=>f.path.endsWith('.css')).text;
+const js=bundle.outputFiles.find(f=>f.path.endsWith('.js')).text;
+const meta=JSON.stringify({date,offres}).replaceAll('<','\\u003c');
+const document='<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les deux Kami · Genesis III</title><style>html{background:#e9ddcd;color:#30243d;font:16px/1.5 system-ui}body{margin:0}.terrain{max-width:500px;margin:0 auto;padding:0 12px 3rem}.navigation{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;background:#f8f0e4;border-bottom:1px solid #c3ad9d;margin:0 -12px;padding:.55rem 1rem}.navigation strong{font:italic 1.4rem Georgia}.navigation a{color:#45344a;padding:.4rem .85rem;text-decoration:none;border-radius:.6rem;border:1px solid #9b8293}.gi-dimension{margin:.75rem 0;display:flex;justify-content:flex-end}.gi-dimension select{padding:.5rem;background:#fff7e9;border-radius:.5rem}.gi-autonome .gi-lanceur{margin-bottom:.65rem}#offres{scroll-margin-top:4rem;padding:1rem}#offres ul{padding-left:1.15rem}'+css+'</style><div id="atelier"></div><script>window.KAMI_EXTRAIT='+meta+';<\/script><script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script></html>';
+await mkdir(dirname(cible),{recursive:true});await writeFile(cible,document);
+console.log(cible);

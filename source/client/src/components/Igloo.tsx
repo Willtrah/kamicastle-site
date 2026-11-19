@@ -2,7 +2,7 @@ import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { dprScene, enDefilement, pasScene } from '../utils/sobriete';
+import { dprScene, enDefilement, pasScene, niveauGraphique } from '../utils/sobriete';
 import type { OffreAnalysee } from '../../../shared/types';
 import { playIceCrackClickSound, playIceCrackHoverSound } from '../utils/sound';
 import { EVENEMENT_CONSULTEES, depuisQuand, lireConsultees, type Consultee } from '../utils/consultees';
@@ -229,6 +229,7 @@ function Igloo({ offres, depuisVisite }: Props) {
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tactile = !window.matchMedia('(hover: hover)').matches;
     const petit = Math.min(window.innerWidth, window.innerHeight) < 700 || (navigator.hardwareConcurrency ?? 8) <= 4;
+    const leger = petit || niveauGraphique() !== 'riche';
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: !petit, powerPreference: 'high-performance' });
@@ -236,7 +237,7 @@ function Igloo({ offres, depuisVisite }: Props) {
       setRepli(true);
       return;
     }
-    renderer.setPixelRatio(dprScene(petit ? 1.5 : 1.75));
+    renderer.setPixelRatio(dprScene(leger ? 1.1 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
@@ -248,10 +249,14 @@ function Igloo({ offres, depuisVisite }: Props) {
     const jetables: Array<{ dispose: () => void }> = [];
     const garder = <T extends { dispose: () => void }>(o: T): T => { jetables.push(o); return o; };
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = env;
-    garder(env); garder(pmrem);
+    // Préfiltrage HDR coûteux : utile uniquement pour la glace transmissive riche.
+    if (!leger) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const piece = new RoomEnvironment();
+      const cibleEnv = pmrem.fromScene(piece, 0.04);
+      scene.environment = cibleEnv.texture;
+      piece.dispose(); pmrem.dispose(); garder(cibleEnv);
+    }
 
     // Ciel : dégradé de nuit et aurore qui ondule, juste au-dessus des montagnes.
     const ciel = new THREE.Mesh(
@@ -331,13 +336,15 @@ function Igloo({ offres, depuisVisite }: Props) {
     // Les blocs de glace.
     const blocs = blocsIgloo(R);
     const N = blocs.length;
-    // Verre à transmission partout (qualité d'origine, demande du propriétaire, 7 novembre 2026) : la fluidité
-    // sur téléphone vient du plafond de cadence et de la pause pendant le défilement, pas d'une glace au rabais.
-    const glace = garder(new THREE.MeshPhysicalMaterial({
-      color: '#ffffff', transmission: 1, thickness: 0.5, ior: 1.31, roughness: 0.1, metalness: 0,
-      attenuationColor: new THREE.Color('#6cc6ff'), attenuationDistance: 0.85, clearcoat: 1, clearcoatRoughness: 0.08,
-      envMapIntensity: 0.75, specularIntensity: 1,
-    }));
+    // La transmission physique redessine la scène et sature certains GPU de téléphone.
+    // Sur appareil économe : reflets + transparence simples ; sur PC : rendu originel intégral.
+    const glace = garder(leger
+      ? new THREE.MeshPhongMaterial({ color: '#b9e9ff', transparent: true, opacity: 0.66, shininess: 85, specular: '#e8fbff', depthWrite: false })
+      : new THREE.MeshPhysicalMaterial({
+          color: '#ffffff', transmission: 1, thickness: 0.5, ior: 1.31, roughness: 0.1, metalness: 0,
+          attenuationColor: new THREE.Color('#6cc6ff'), attenuationDistance: 0.85, clearcoat: 1, clearcoatRoughness: 0.08,
+          envMapIntensity: 0.75, specularIntensity: 1,
+        }));
     const geoBloc = garder(new RoundedBoxGeometry(1, 1, 1, petit ? 1 : 2, 0.1));
     const murs = new THREE.InstancedMesh(geoBloc, glace, N);
     murs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -716,17 +723,16 @@ function Igloo({ offres, depuisVisite }: Props) {
     };
 
     // N'animer que lorsque la scène se voit.
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => { visible = Boolean(e?.isIntersecting); }, { threshold: 0.01 });
-    io.observe(el);
+    let visible = false;
 
     const m = new THREE.Matrix4(), pDest = new THREE.Vector3(), qDest = new THREE.Quaternion(), sDest = new THREE.Vector3();
     let raf = 0, derniereImage = 0, precedent = 0, dernierRayon = 0, cumul = 0, nbImages = 0, bilan = 0;
     let dpr = renderer.getPixelRatio();
     const el0 = (v: number) => Math.max(0.04, Math.min(0.5, v));
     const image = () => {
+      raf = 0;
+      if (!actif || !visible || document.hidden) return;
       raf = requestAnimationFrame(image);
-      if (!visible || document.hidden) return;
       // Cadence plafonnée sur téléphone (30 images/s), et scène figée pendant que le doigt fait défiler la page.
       const ms = performance.now();
       if (ms - derniereImage < pasScene(60) || (derniereImage > 0 && enDefilement(ms))) return;
@@ -831,12 +837,23 @@ function Igloo({ offres, depuisVisite }: Props) {
       placerBulle();
       renderer.render(scene, camera);
     };
-    raf = requestAnimationFrame(image);
+    const cadence = () => {
+      if (actif && visible && !document.hidden) {
+        if (!raf) { precedent = maintenant(); derniereImage = 0; raf = requestAnimationFrame(image); }
+      } else { cancelAnimationFrame(raf); raf = 0; }
+    };
+    const io = new IntersectionObserver(([entree]) => {
+      visible = Boolean(entree?.isIntersecting);
+      cadence();
+    }, {threshold: 0.01});
+    io.observe(el);
+    document.addEventListener('visibilitychange', cadence);
 
     return () => {
       actif = false;
       cancelAnimationFrame(raf);
       ro.disconnect(); io.disconnect();
+      document.removeEventListener('visibilitychange', cadence);
       el.removeEventListener('pointerdown', surDown);
       window.removeEventListener('pointermove', surMove);
       window.removeEventListener('pointerup', surUp);
