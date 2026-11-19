@@ -1,5 +1,9 @@
 # Passation — site de veille emploi Joanna Albert
 
+## Reprise SoulSeed mobile — 19 novembre
+
+Sur la PR #101, les commits `9fa650a4` et `de2ff17e` apportent le parcours orienté et la preuve d’origine du filtre. La livraison `docs/recette/SoulSeed-mobile-20261119.zip` conserve le HTML autonome et son lecteur vidéo sans dépendre de la durée des artefacts de CI. Le guide [SoulSeed](SOULSEED.md) détaille les commandes. Le parcours tactile automatisé ouvre le fichier local hors connexion. La manipulation sur un appareil Android physique reste à faire.
+
 ## Reprendre SoulSeed sur la PR #101
 
 Branche `feat/soulseed-nexus-vivant`, empilée sur la PR #100 pour accéder aux deux personnages. Dans la version de revue, ouvrir « Explorer le Nexus vivant ». Le fichier autonome et les essais à effectuer figurent dans [le guide SoulSeed](SOULSEED.md). Pour vérifier une régression, commencer par la cause affichée sous « Origine du signal ». La santé distante, la fraîcheur du fichier et le succès du filtrage sont trois observations distinctes. La validation de la veille hébergée et les appareils physiques demeurent à vérifier avant toute décision de publication.

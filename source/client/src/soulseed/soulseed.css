@@ -18,7 +18,7 @@
 .ss-parcours>small{display:block;padding:.35rem 0 .65rem;line-height:1.4}
 .ss-itineraire{padding:.55rem .85rem;border-left:3px solid #e9d39a;background:#142b2a}
 .ss-route-noms{font-weight:650}
-.ss-pas{display:flex;gap:8px;margin:.55rem 0 0}
+.ss-revenir{margin:0 12px 8px;min-height:44px}.ss-cible-carte{scroll-margin-top:8px}.ss-pas{display:flex;flex-wrap:wrap;gap:6px;margin:.55rem 0 0}
 .ss-fil path.ss-piste{stroke:#f0d69b;opacity:1;stroke-width:2.6;stroke-dasharray:2 6;stroke-linecap:round}
 .ss-fil[data-etape=true] path.ss-piste{stroke:#ffde88;stroke-width:4;stroke-dasharray:4 5}
 @media(max-width:460px){.ss-parcours form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ss-parcours form>button{grid-column:1/-1}.ss-parcours label{font-size:.8rem}.ss-parcours .ss-itineraire code{font-size:.75rem}}

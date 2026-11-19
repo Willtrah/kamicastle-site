@@ -24,6 +24,13 @@ function issue(t:Trace, fictif=false) {
   return PHRASES[t.phase];
 }
 export default function Observatoire({rejoindre}:Props) {
+  const carteCible=useRef<HTMLDivElement>(null);
+  const controlesChemin=useRef<HTMLDivElement>(null);
+  function rejoindreZone(zone:HTMLElement|null) {
+    if(!zone) return;
+    zone.focus({preventScroll:true});
+    zone.scrollIntoView({block:'start',behavior:'instant'});
+  }
   const [dessin,setDessin]=useState<Dessin|null>(null);
   const [simulation]=useState(()=>new Coeur('demo'));
   const [demo,setDemo]=useState(false),[selection,setSelection]=useState<Entite|null>(null);
@@ -92,8 +99,9 @@ export default function Observatoire({rejoindre}:Props) {
     <p className="ss-scope">{demo?'Démonstration · Les signaux sont fictifs et effacés en quittant ce mode.':rejoindre?'Mode réel · Observations de ce navigateur. La santé du serveur reste inconnue.':'Mode réel · Ce fichier observe son registre. Les dimensions et les personnages sont référencés depuis le site.'}</p>
     <div className="ss-atlas"><section className="ss-plateau" aria-label="Cartographie">
       <div className="ss-barre"><div className="ss-souffle" role="status"><i/>{ETATS[etat]}</div><span>{NOMS.length} entités · {ROUTES.length} relations</span></div>
-      {!demo&&<Parcours dessiner={d=>{setDessin(d);if(d){setFamille('');setSelection(null);setZoom(false);}}} observer={setInspecter}/>}
-      <Carte dessin={dessin} vue={vue} maintenant={maintenant} selection={selection} choisir={choisir} famille={famille} zoom={zoom} calme={calme}/>
+      {!demo&&<div ref={controlesChemin} tabIndex={-1}><Parcours voirCarte={()=>rejoindreZone(carteCible.current)} ouvertAuDepart={!rejoindre} dessiner={d=>{setDessin(d);if(d){setFamille('');setSelection(null);setZoom(false);}}} observer={setInspecter}/></div>}
+      <div className="ss-cible-carte" ref={carteCible} tabIndex={-1} role="region" aria-label="Tracé sur la carte"><Carte dessin={dessin} vue={vue} maintenant={maintenant} selection={selection} choisir={choisir} famille={famille} zoom={zoom} calme={calme}/></div>
+      {dessin&&<button className="ss-revenir" onClick={()=>rejoindreZone(controlesChemin.current?.querySelector('summary')??null)}>Revenir aux étapes</button>}
       <small className="ss-gravures">Une encoche par trace récente, jusqu’à 16. Les courbes centrales dessinent le relief du cœur.</small>
       {recent&&<button className="ss-dernier" onClick={()=>{setInspecter(recent.op);preuve.current?.focus();}}><span>Dernier signal {demo?'fictif':''}</span><strong>{LIENS[recent.lien].nom}</strong><span>{issue(recent,demo)} ↗</span></button>}
       <div className="ss-navigation"><label>Afficher<select value={famille} onChange={e=>{setFamille(e.target.value as Famille|'');setSelection(null);setZoom(false);}}><option value="">Toutes les familles</option>{['Système','Métier','Dimension','Personnage'].map(v=><option key={v}>{v}</option>)}</select></label>

@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 19 novembre 2026 — SoulSeed, livraison mobile (Codex Astra)
+
+Le HTML autonome présente le parcours dès l’ouverture et embarque sa capture MP4. À largeur portrait, les couples Nexus / Planète Kami et Catalogue / Veille emploi se chevauchaient. Après étagement des libellés, la mesure du navigateur ne trouve plus de collision. Sur le site intégré, la recherche « storyboard » a affiché 18 fiches. Son origine a ouvert la lecture du fichier daté du 25 octobre, puis « Revenir au filtre » a retrouvé les 18 résultats. Le fichier ZIP, la capture et le film restent dans `docs/recette`. Compilation TypeScript, export et lecture intégrale du MP4 effectués. Les appareils physiques restent à essayer.
+
 ## 19 novembre 2026 — SoulSeed, remonter à la lecture utilisée (Codex Astra)
 
 La preuve du filtrage renvoie à l’opération qui a fourni le lot effectivement utilisé. Une simple relecture de diagnostic ne remplace pas cette origine. La référence technique est bornée par la rétention du journal. Le test ciblé distingue deux lots successifs puis vérifie l’effacement.

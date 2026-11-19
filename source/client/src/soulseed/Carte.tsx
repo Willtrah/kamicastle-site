@@ -83,10 +83,13 @@ export function Carte({dessin,vue,maintenant,selection,choisir,famille,zoom,calm
         <g key={depuis?depuis.op+depuis.phase:'silence'} className="ss-coque" data-impulsion={recente && !calme?etat:'repos'}>
           {gravures.map((d,i)=><path key={i} d={d} fill={i===0?'url(#'+prefix+'pierre)':'none'} stroke={'url(#'+prefix+'ambre)'} strokeWidth={i===0?2.1:i%3===0?1.35:.7}/>)}
           <ellipse rx="10" ry="13" fill={'url(#'+prefix+'pierre)'} stroke="var(--signal)" strokeOpacity=".75"/><ellipse cx="-1.6" cy="-2.8" rx="3.7" ry="5" fill="#f3ffcf"/></g><text y="63" textAnchor="middle">SoulSeed</text></g>
-      {satellites.map(n=>{const p=positions[n],e=ENTITES[n],filtre=famille&&famille!==e.famille;
+      {satellites.map((n,i)=>{const p=positions[n],e=ENTITES[n],filtre=famille&&famille!==e.famille;
+        const dessus=p.y<Y-62;
+        const decale=etroit && Math.abs(p.y-Y)>125 && i%2===1;
+        const ligne= dessus ? (decale?-37:-19) : (decale?45:27);
         return <g key={n} role="button" tabIndex={filtre?-1:0} aria-hidden={filtre?true:undefined} aria-label={'Examiner '+e.nom} aria-pressed={selection===n} className="ss-noeud" data-repere={selection===n} data-etat={e.manquante?'rupture':activite(vue,maintenant,n)} opacity={filtre ? .12 : proche(n) ? 1 : .71} transform={'translate('+point(p.x,p.y)+')'} onClick={()=>{if(!filtre)choisir(n);}} onKeyDown={ev=>clavier(ev,n)}>
-          <circle r="21" fill="transparent"/><circle className="ss-aureole" r="13" stroke={couleur[e.famille]} fill="#112b2c"/><g color={couleur[e.famille]} aria-hidden="true"><Embleme famille={e.famille}/></g>
-          <text y={p.y<Y-62?-19:27} textAnchor="middle">{e.nom}</text>
+          <circle r={etroit?24:21} fill="transparent"/><circle className="ss-aureole" r="13" stroke={couleur[e.famille]} fill="#112b2c"/><g color={couleur[e.famille]} aria-hidden="true"><Embleme famille={e.famille}/></g>
+          <text y={ligne} textAnchor="middle">{e.nom}</text>
         </g>;})}
     </svg>
   </div>;

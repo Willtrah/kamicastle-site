@@ -2,6 +2,14 @@
 
 Dans le tableau de bord de la branche SoulSeed, ouvrir **Explorer le Nexus vivant** ou suivre `#soulseed`. Dans l’hologramme, le lien donne accès à la même carte. La fusion et les palettes règlent le décor artistique.
 
+## Essayer sur téléphone
+
+Le [paquet de la version du 19 novembre](recette/SoulSeed-mobile-20261119.zip) contient **SoulSeed_Mobile.html**. Télécharger le ZIP, extraire le HTML, puis ouvrir ce fichier dans un navigateur. Le réseau peut être coupé. La capture portrait de 13 secondes possède un lecteur natif dans le même fichier, sous la carte. Le [MP4 séparé](recette/soulseed-parcours-mobile.mp4) et la [capture du trajet](recette/soulseed-parcours-mobile.jpg) accompagnent cette version.
+
+Au démarrage, toucher **Tracer le chemin** avec Portail et Dark Kami. **Suivante** expose la source du choix d’interlocuteur. **Voir la carte** montre cette liaison en pointillés dorés. **Revenir aux étapes** ramène le clavier ou l’écran tactile aux commandes. Choisir ensuite Glace comme départ et relancer pour observer **Incertitude**. Les références des deux extrémités et le verdict sont conservés avec l’opération de lecture du registre. La navigation entre étapes consulte la structure versionnée. La circulation des événements possède son propre signal.
+
+Dans le site intégré, une preuve de filtrage dispose de **Voir la lecture d’origine** si l’observation est encore retenue. Cette action retrouve le fichier ou le bulletin dont provient le tableau effectivement filtré. Une relecture de diagnostic, même plus récente, ne remplace pas cette référence. Les imports seuls et les lectures sorties du journal ont un affichage distinct.
+
 ## Trois gestes pour explorer
 
 1. Dans le tableau de bord, saisir un terme dans la recherche, relever le nombre de fiches puis ouvrir la carte. **Dernier signal** retrouve la relation Catalogue → Recherche, la source des fiches et les étapes du filtre. Seul le compteur entre dans le journal.
@@ -32,7 +40,7 @@ Chaque opération a un identifiant aléatoire, des phases horodatées et au plus
 
 L’historique est en mémoire par défaut. **Retrouver le journal après actualisation** autorise `sessionStorage` sur cet onglet. La limite est de 48 traces pendant 30 minutes. À la reprise, les champs et transitions sont validés, une opération ouverte devient interrompue, et l’interface identifie les observations restaurées. Une copie illisible est écartée. **Effacer le journal local** vide l’historique. Décocher la reprise supprime sa copie. Un refus du navigateur laisse un avis visible. La persistance du graphe de relations relève du code versionné dans Git.
 
-Les seuls détails métier admis sont des compteurs, une date de publication et une catégorie de provenance du catalogue. Le journal ne recueille aucune saisie, annonce, URL personnelle, conversation, identité de profil ou extrait de CV. Il ne dispose d’aucun transport réseau. Les carnets des personnages sont indépendants.
+Les détails admis sont des compteurs, une date de publication, une catégorie de catalogue, des identifiants techniques d’opération et les deux identifiants du registre pour une demande de chemin. Le journal ne recueille aucune saisie, annonce, URL personnelle, conversation, identité de profil ou extrait de CV. Il ne dispose d’aucun transport réseau. Les carnets des personnages sont indépendants.
 
 Pour inscrire un composant, ajouter sa fiche dans `DEFINITIONS`, déclarer son lien avec sa source dans `LIENS` et instrumenter l’opération dans le composant qui connaît le résultat. Les emplacements de la carte et les voisins sont recalculés à partir du registre.
 

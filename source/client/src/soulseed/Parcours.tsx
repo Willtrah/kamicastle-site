@@ -6,10 +6,13 @@ import { ENTITES, LIENS, NOMS, type Entite, type Lien } from './registre';
 type Resultat = { de: Entite; vers: Entite; liens: readonly Lien[] | null };
 export type Dessin = { liens: readonly Lien[]; etape?: Lien };
 
-export function Parcours({ dessiner, observer }: {
+export function Parcours({ dessiner, observer, ouvertAuDepart, voirCarte }: {
+  voirCarte: () => void;
+  ouvertAuDepart: boolean;
   dessiner: (dessin: Dessin | null) => void;
   observer: (id: string) => void;
 }) {
+  const [ouvert, setOuvert] = useState(ouvertAuDepart);
   const [de, setDe] = useState<Entite>('portail');
   const [vers, setVers] = useState<Entite>('dark');
   const [resultat, setResultat] = useState<Resultat | null>(null);
@@ -42,7 +45,8 @@ export function Parcours({ dessiner, observer }: {
     dessiner({ liens, etape: liens[index] });
   }
 
-  return <details className="ss-parcours" onToggle={event => {
+  return <details className="ss-parcours" open={ouvert} onToggle={event => {
+    setOuvert(event.currentTarget.open);
     if (!event.currentTarget.open) invalider();
   }}>
     <summary>Explorer un chemin</summary>
@@ -60,9 +64,10 @@ export function Parcours({ dessiner, observer }: {
           <code>{LIENS[etape].source}</code>
         </>}
     </div>}
-    {liens && liens.length > 1 && <div className="ss-pas" aria-label="Étapes du chemin">
-      <button type="button" disabled={indice === 0} onClick={() => avancer(indice - 1)}>Précédente</button>
-      <button type="button" disabled={indice === liens.length - 1} onClick={() => avancer(indice + 1)}>Suivante</button>
+    {liens && liens.length > 0 && <div className="ss-pas" aria-label="Étapes du chemin">
+      {liens.length > 1 && <><button type="button" disabled={indice === 0} onClick={() => avancer(indice - 1)}>Précédente</button>
+      <button type="button" disabled={indice === liens.length - 1} onClick={() => avancer(indice + 1)}>Suivante</button></>}
+      <button type="button" onClick={voirCarte}>Voir la carte</button>
     </div>}
     <small>Les pointillés dorés suivent les relations déclarées. Une impulsion indique une opération observée.</small>
   </details>;
