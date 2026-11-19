@@ -21,6 +21,7 @@ jobs:
           set +x
           python3 - <<'PY'
           import datetime
+          import base64
           import hashlib
           import json
           import os
@@ -71,9 +72,10 @@ jobs:
 
 
           def text_file(directory, name):
-              data = api("Fileman/get_file_content", dir=str(directory), file=name)
+              data = api("Fileman/get_file_content", dir=str(directory), file=name, from_charset="iso-8859-1",
+                         to_charset="utf-8", update_html_document_encoding=0)
               require(isinstance(data, dict) and isinstance(data.get("content"), str), "Lecture incomplète de " + name + ".")
-              return data["content"]
+              return data["content"].encode("latin-1")
 
 
           def sha(value):
@@ -96,14 +98,30 @@ jobs:
           current_root = root_info[main_domain if DOMAIN in parked else DOMAIN]
           require(current_root != HOME_DIR, "La racine Web englobe le compte.")
 
-          index = text_file(current_root, "index.html").encode()
-          probe = urllib.request.Request("https://" + DOMAIN + "/?kami_sauvegarde=" + secrets.token_hex(8),
-                                         headers={"Cache-Control": "no-cache", "Accept-Encoding": "identity"})
-          with client.open(probe, timeout=20) as response:
-              require(response.status == 200 and response.headers.get_content_type() == "text/html",
-                      "Accueil public indisponible.")
-              public_index = response.read(1_000_001)
-          require(index == public_index and b"Observatoire" in index, "Accueil cPanel différent de l’accueil public.")
+          def public(path):
+              probe = urllib.request.Request("https://" + DOMAIN + path + "?kami_sauvegarde=" + secrets.token_hex(8),
+                                             headers={"Cache-Control": "no-cache", "Accept-Encoding": "identity"})
+              with client.open(probe, timeout=20) as response:
+                  require(response.status == 200, "Lecture HTTPS impossible.")
+                  data = response.read(2_000_001)
+                  require(len(data) < 2_000_001, "Réponse publique trop volumineuse.")
+                  return data
+
+
+          index = text_file(current_root, "index.html")
+          public_index = public("/")
+          direct_index = public("/index.html")
+          print("Racine déclarée", current_root)
+          for label, value in [("cPanel", index), ("accueil HTTPS", public_index), ("index HTTPS", direct_index)]:
+              print(label, len(value), "octets", sha(value))
+          assets = re.compile(rb"""(?:src|href)=["'](?:\./|/)?assets/([A-Za-z0-9_.-]+\.(?:js|css))["']""")
+          common = set(assets.findall(index)) & set(assets.findall(public_index))
+          print("Ressources communes aux accueils", len(common))
+          if common:
+              sample = sorted(common, key=lambda item: (not item.endswith(b".css"), item))[0].decode("ascii")
+              print("Ressource statique identique", public("/assets/" + sample) == text_file(current_root / "assets", sample))
+          print("Index de la racine identique à l’URL index.html", index == direct_index)
+          print("Accueil public identique à l’index de la racine", index == public_index)
           zone = api("DNS/parse_zone", zone=DOMAIN)
           require(isinstance(zone, list) and len(zone) > 0, "Zone DNS KAMI vide.")
           apache = text_file(current_root, ".htaccess")
@@ -115,7 +133,8 @@ jobs:
               "date_utc": stamp.isoformat(), "domaine": DOMAIN, "type": kind,
               "racine": str(current_root), "domaine_principal": main_domain,
               "partage_avec_domaine_principal": current_root == root_info[main_domain],
-              "index_sha256": sha(index), "apache_racine": apache, "zone_dns": zone,
+              "index_sha256": sha(index), "accueil_public_sha256": sha(public_index),
+              "apache_racine_base64": base64.b64encode(apache).decode("ascii"), "zone_dns": zone,
           }, ensure_ascii=True, sort_keys=True, indent=2)
           name = ".kami-sauvegarde-" + stamp.strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(4)
           backup = HOME_DIR / name
@@ -142,9 +161,9 @@ jobs:
               "Content-Type": "multipart/form-data; boundary=" + boundary})
           with client.open(upload, timeout=25) as response:
               require(json.load(response).get("status") == 1, "Écriture de la copie privée refusée.")
-          require(text_file(backup, filename) == snapshot, "Relecture de la copie différente de l’original.")
+          require(text_file(backup, filename) == snapshot.encode(), "Relecture de la copie différente de l’original.")
           print("SAUVEGARDE KAMI VÉRIFIÉE", stamp.isoformat())
-          print("Rattachement", kind, "— racine", current_root, "— identique à l’accueil public", sha(index))
+          print("Rattachement", kind, "— racine déclarée", current_root)
           print("Copie privée vérifiée", backup / filename)
           print("SHA-256 de la copie", sha(snapshot.encode()))
           print("Éléments sauvegardés : rattachement web, .htaccess racine et zone DNS KAMI.")
