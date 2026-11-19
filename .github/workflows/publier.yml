@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['source/**', '.github/workflows/publier.yml']
+    paths: ['source/**']
 permissions:
   contents: read
 concurrency: serveur
@@ -52,16 +52,90 @@ jobs:
           name: site
           path: .
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Identifier le dossier isolé de KAMI avant tout transfert
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.parse, urllib.request
+          from pathlib import PurePosixPath
+
+          class SansRedirection(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          client = urllib.request.build_opener(SansRedirection())
+          domaine = 'kamicastle.art'
+          compte = 'jaunbxbm'
+          def api(methode, **parametres):
+              req = urllib.request.Request('https://server702.web-hosting.com:2083/execute/' + methode,
+                  data=urllib.parse.urlencode(parametres).encode(),
+                  headers={'Authorization':'cpanel ' + compte + ':' + os.environ['CPANEL_TOKEN']})
+              with client.open(req, timeout=25) as rep:
+                  resultat = json.load(rep)
+              if resultat.get('status') != 1:
+                  raise SystemExit('Lecture cPanel refusée pour ' + methode)
+              return resultat['data']
+
+          def chemin(valeur):
+              if not isinstance(valeur, str) or not re.fullmatch(r'/[A-Za-z0-9_./-]+', valeur):
+                  raise SystemExit('Chemin de publication non reconnu.')
+              p = PurePosixPath(valeur)
+              if '..' in p.parts or not p.is_relative_to(PurePosixPath('/home') / compte):
+                  raise SystemExit('Chemin de publication hors du compte.')
+              return p
+
+          domaines = api('DomainInfo/list_domains')
+          if domaine not in domaines['addon_domains']:
+              raise SystemExit('Publication suspendue. KAMI doit avoir son propre rattachement cPanel.')
+          racine = chemin(api('DomainInfo/single_domain_data', domain=domaine)['documentroot'])
+          for nom in {domaines['main_domain'], *domaines['addon_domains'], *domaines['sub_domains']} - {domaine, 'www.' + domaine}:
+              autre = chemin(api('DomainInfo/single_domain_data', domain=nom)['documentroot'])
+              if racine.is_relative_to(autre) or autre.is_relative_to(racine):
+                  raise SystemExit('Publication suspendue. Une autre racine chevauche celle de KAMI.')
+          ftp = 'claude@' + domaine
+          comptes = [e for e in api('Ftp/list_ftp') if any(str(e.get(k, '')).lower() == ftp for k in ('login','user'))]
+          if len(comptes) != 1:
+              raise SystemExit('Compte FTP de KAMI non confirmé.')
+          limite = chemin(comptes[0].get('homedir') or comptes[0].get('dir'))
+          if not racine.is_relative_to(limite):
+              raise SystemExit('La racine KAMI est hors du compte FTP dédié.')
+          racine_ftp = PurePosixPath('/') / racine.relative_to(limite)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as f:
+              print('KAMI_RACINE_FTP=' + str(racine_ftp), file=f)
+          PY
       - name: Mettre en ligne
         env:
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: |
-          set -eu
+          set -euo pipefail
           P="K$(openssl rand -hex 16)!a"; echo "::add-mask::$P"
           curl -sS -H "Authorization: cpanel jaunbxbm:$CPANEL_TOKEN" --get "https://server702.web-hosting.com:2083/execute/Ftp/passwd" --data-urlencode "user=Claude" --data-urlencode "domain=kamicastle.art" --data-urlencode "pass=$P" | grep -q '"status":1'
-          O="set ftp:ssl-allow yes; set ssl:verify-certificate no; set net:max-retries 2"
+          O="set cmd:fail-exit yes; set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate yes; set net:max-retries 2"
+          # Le .htaccess du serveur inclut les réglages PHP de cPanel et, après activation, la porte.
+          # Le laisser en place sur toute publication automatique, même lors de la première activation.
+          rm -f source/dist/.htaccess source/dist/porte-kami.php
+          lftp -u "Claude@kamicastle.art,$P" server702.web-hosting.com -e "$O; cd $KAMI_RACINE_FTP; cls -1a; bye" > "$RUNNER_TEMP/kami-racine.txt"
+          prive=0
+          if grep -Eq '(^|/)porte-kami[.]php$' "$RUNNER_TEMP/kami-racine.txt"; then
+            prive=1
+            # Le PHP privé republie atomiquement le dernier catalogue filtré.
+            rm -f source/dist/data/offres.json source/dist/sw.js
+            verifier_porte() {
+              local statut
+              statut=$(curl --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' -D "$RUNNER_TEMP/kami-entetes" -o /dev/null -w '%{http_code}' "https://kamicastle.art/$1?kami_publication=$GITHUB_RUN_ID-$RANDOM")
+              test "$statut" = 401 && grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$' "$RUNNER_TEMP/kami-entetes"
+            }
+            verifier_porte index.html
+          fi
           # Les dossiers geres par le serveur (veille, chambre) gardent leurs donnees : on n'envoie que le code
-          lftp -u "Claude@kamicastle.art,$P" server702.web-hosting.com -e "$O; mirror -R --verbose source/dist /public_html; bye" | tee publication.txt
+          lftp -u "Claude@kamicastle.art,$P" server702.web-hosting.com -e "$O; mirror -R --verbose source/dist $KAMI_RACINE_FTP; bye" | tee publication.txt
+          if [ "$prive" = 1 ]; then
+            verifier_porte index.html
+            verifier_porte data/offres.json
+            echo 'Publication terminée. La veille et son catalogue sont gérés sur le serveur privé.'
+            exit 0
+          fi
           # Le nouveau filtre est maintenant en ligne : le secours doit utiliser son résultat public.
           curl --fail --silent --show-error --max-time 30 'https://kamicastle.art/veille/veille.php?a=etat' -o /tmp/etat-public.json
           python3 - <<'PY'
@@ -71,7 +145,7 @@ jobs:
           json.dump(s['offres'], open('source/dist/data/offres.json', 'w'), ensure_ascii=False)
           print(len(s['offres']['offres']), 'offres après filtre, dans le secours')
           PY
-          lftp -u "Claude@kamicastle.art,$P" server702.web-hosting.com -e "$O; put source/dist/data/offres.json -o /public_html/data/offres.json; bye"
+          lftp -u "Claude@kamicastle.art,$P" server702.web-hosting.com -e "$O; cd $KAMI_RACINE_FTP; put source/dist/data/offres.json -o data/offres.json; bye"
       - name: Journal
         run: |
           mkdir -p verif && mv publication.txt verif/ || true; mv types.txt verif/ || true; rm -rf verif/dist && cp -r source/dist verif/dist
