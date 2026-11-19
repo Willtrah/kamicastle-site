@@ -8,3 +8,16 @@
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
+
+# Défense en profondeur : fichiers de sauvegarde, configurations et données
+# privées ne doivent jamais être servis par HTTP, même par erreur de copie.
+<IfModule mod_authz_core.c>
+  <FilesMatch "(?i)(^\.|\.(?:env|ini|log|bak|backup|old|orig|sql|sqlite|db|yml|yaml|pem|key|p12|pfx|zip|tar|gz)$|(?:^|[._-])(?:secret|credential|password|token|private|prive|backup|sauvegarde)(?:[._-]|$))">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
