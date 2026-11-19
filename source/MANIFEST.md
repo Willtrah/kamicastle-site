@@ -1,5 +1,13 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## SoulSeed — observatoire local
+
+Le fichier autonome mobile de référence figure dans [le paquet du 19 novembre](docs/recette/SoulSeed-mobile-20261119.zip). Le même fichier contient le lecteur de sa capture portrait.
+
+Le [guide et la recette SoulSeed](docs/SOULSEED.md) rassemblent le parcours de recherche, la récupération locale et le film des impulsions.
+
+Le registre et les opérations se trouvent dans `client/src/soulseed/`. La route `#soulseed` dans App relie dimensions, filtres et fichiers du site. L’hologramme conserve ses commandes artistiques. `client/soulseed.html` est l’entrée portable, `scripts/exporter-soulseed.mjs` produit le fichier autonome avec le même exporteur HTML que Black Flag.
+
 ## Black Flag — prototype de la PR Dark Kami
 
 Le répertoire `client/src/components/black-flag` contient les deux portraits de l’atelier, les poses, les scènes, le sélecteur et le coach. `shared/kami-soul/coach-cv.ts` décrit les corrections expliquées. Le point d’entrée autonome passe par `client/black-flag.html` et `scripts/exporter-black-flag.mjs`. Les captures de travail figurent dans `docs/recette/dark-*.jpg`. Le parcours du HTML exporté, ses captures et son téléchargement sont décrits dans `docs/DARK_KAMI_PROTOTYPE.md`.

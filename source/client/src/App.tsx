@@ -12,11 +12,14 @@ const ANALYSES=new Map<string,{cle:string;a:ReturnType<typeof analyserOffre>}>()
 const analyseMemo=(o:Offre)=>{const cle=`${o.titre}|${o.description.length}|${o.description.slice(0,60)}|${o.contrat}|${o.lieu.ville??''}|${o.teletravail}`;const d=ANALYSES.get(o.id);if(d&&d.cle===cle)return d.a;const a=analyserOffre(o,profil);ANALYSES.set(o.id,{cle,a});return a;};
 import { preparerImport, type ImportSaisie } from '../../shared/import-manuel';
 import { dedoublonner, estOffreEnFrance, filtrer, filtresInitiaux, indexOffres, memeOffre, repartitionVillesFrance, villeOffreEnFrance, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
-import { offresFichierSchema, sourcesFichierSchema, SPECIALITES, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_CONTRAT, LIBELLE_TELETRAVAIL, type Offre, type SourcesFichier, type OffresFichier, type Statut } from '../../shared/types';
+import { offresFichierSchema, SPECIALITES, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_CONTRAT, LIBELLE_TELETRAVAIL, type Offre, type SourcesFichier, type OffresFichier, type Statut } from '../../shared/types';
 import { etatVide, lireEtat, ecrireEtat, avecImport, avecStatut } from './state';
 import { Kami, KamiStatique } from './components/Kami';
 import { Planete } from './components/Planete';
 import { Hologramme999 } from './components/Hologramme999';
+import { coeurReel, type Operation } from './soulseed/coeur';
+import { lireCatalogue, lireBulletin } from './soulseed/lectures';
+import './soulseed/continuite';
 import { ActionsCandidature } from './components/Candidature';
 import { OffreCarte, Score, dateLisible } from './components/Offre';
 import { Pellicule } from './components/Pellicule';
@@ -25,6 +28,7 @@ import { ordrePublication } from './ordre-publication';
 const Igloo = lazy(() => import('./components/Igloo'));
 // La Planète Kami (dessin 2D) et le Sanctuaire Sakura.
 import { ChoixInterlocuteur, useChoixInterlocuteur } from './components/black-flag/Choix';
+const Observatoire = lazy(()=>import('./soulseed/Observatoire'));
 const DarkPrincipal = lazy(() => import('./components/black-flag/Atelier').then(m=>({default:m.Atelier})));
 const PlaneteKami = lazy(() => import('./components/PlaneteKami'));
 const SanctuaireKami = lazy(() => import('./components/SanctuaireKami'));
@@ -255,8 +259,8 @@ export default function App() {
     if(!lecture.erreur){try{const e={...lecture.etat,derniereVisite:new Date().toISOString()};ecrireEtat(localStorage,e);setLocal(e);}catch{setStorageError('Stockage indisponible : changements non conservés.');}}
     const c=new AbortController();
     void Promise.allSettled([
-      fetch(`${import.meta.env.BASE_URL}data/offres.json`,{signal:c.signal,cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('offres');return offresFichierSchema.parse(await r.json());}),
-      fetch(`${import.meta.env.BASE_URL}data/sources_status.json`,{signal:c.signal,cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('sources');return sourcesFichierSchema.parse(await r.json());}),
+      lireCatalogue(c.signal),
+      lireBulletin(c.signal),
     ]).then(([a,b])=>{if(c.signal.aborted)return;if(a.status==='fulfilled'){setDonnees(a.value);setDemo(a.value.origine==='exemple');}else if(!offresVeille?.length)setDataError('Fichier des offres absent ou invalide. Seuls les exemples et imports locaux restent consultables.');if(b.status==='fulfilled')setSources(b.value);else setDataError(s=>`${s} État des sources indisponible.`.trim());});
     return()=>c.abort();
   },[lecture]);
@@ -291,12 +295,30 @@ export default function App() {
   const salairesDuMoment=useMemo(()=>toutes.flatMap(o=>{const s=o.origine!=='exemple'?salaireDeOffre(o):null;return s?[{o,s}]:[];}).sort((a,b)=>comparerSalaires(a.s,b.s)||ordrePublication(a.o,b.o)).slice(0,3),[toutes]);
   const nbSalairesPublies=useMemo(()=>toutes.filter(o=>o.origine!=='exemple'&&salaireDeOffre(o)).length,[toutes]);
   const nouvelles=toutes.filter(o=>o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)).length, pertinentes=toutes.filter(o=>o.analyse.poseCle).length, sauvees=toutes.filter(o=>local.statuts[o.id]==='a_regarder').length;
-  const filtre=<K extends keyof Filtres>(k:K,v:Filtres[K])=>setF(current=>({...current,[k]:v}));
+  const filtreEnCours=useRef<Operation|null>(null);
+  const filtre=<K extends keyof Filtres>(k:K,v:Filtres[K])=>{
+    filtreEnCours.current?.finir('interrompu',undefined,'sortie');
+    filtreEnCours.current=coeurReel.demarrer('filtre');
+    setF(current=>({...current,[k]:v}));
+  };
+  useEffect(()=>{
+    const op=filtreEnCours.current;
+    if(!op)return;
+    filtreEnCours.current=null;
+    op.passage();
+    const imports=local.imports.length>0;
+    const catalogue=offresVeille!==null?(imports?'veilleImports':'veille'):
+      donnees?.origine==='reelle'?(imports?'fichierImports':'fichier'):imports?'imports':null;
+    const fiches=offresVeille ?? (donnees?.origine==='reelle' ? donnees.offres : undefined);
+    if(catalogue) op.finir('resolution',visibles.length,undefined,undefined,{catalogue,fiches});
+    else op.finir('inconnu',undefined,donnees?.origine==='exemple'?'exemple':'absent');
+  },[f,visibles,offresVeille,donnees,local.imports]);
+  useEffect(()=>()=>filtreEnCours.current?.finir('interrompu',undefined,'sortie'),[]);
   const detailId=route.startsWith('offre/')?route.slice(6):null, detail=detailId?[...toutes,...archives].find(o=>o.id===detailId):null;
   // Une offre ouverte rejoint « Vues récemment » (igloo de la Glace) : on la retrouve sans chercher parmi les cubes.
   useEffect(()=>{if(detail&&detail.origine!=='exemple')noterConsultee(detail.id);},[detail?.id]);
   const [routeBase='',sousRoute='']=route.split('/');
-  const page=detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:seulementFrance?'offres':navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
+  const page=route==='soulseed'?'soulseed':detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:seulementFrance?'offres':navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
   const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementFrance?(villeSelection==='__sans_ville__'?'Offres sans ville précisée':villeDemandee?`Offres à ${villeDemandee}`:'Offres en France'):'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
   const analyser=(e:FormEvent)=>{e.preventDefault();setImportError('');try{setApercu(preparerImport(saisie,new Date().toISOString()));}catch(e){setApercu(null);setImportError(e instanceof Error&&!e.message.startsWith('[')?e.message:'Vérifiez le lien HTTP(S), le titre et le texte.');}};
   const importer=()=>{if(!apercu)return;if(toutes.some(o=>memeOffre(o,apercu))){setImportError('Cette annonce est déjà présente. Aucun doublon ajouté.');return;}if(enregistrer(avecImport(local,apercu))){location.hash=`offre/${apercu.id}`;setApercu(null);setSaisie({titre:'',entreprise:'',url:'',texte:''});setNotice('Annonce enregistrée localement, non vérifiée. Aucun envoi.');}};
@@ -309,6 +331,18 @@ export default function App() {
   // Chaque scène 3D appartient à sa dimension : en la quittant, on revient à la planète orbitale.
   useEffect(()=>{setSceneMode(m=>(m==='kami'&&!nexus)||(m==='sanctuaire'&&!eden)||(m==='igloo'&&!ice)?'planete':m);},[nexus,eden,ice]);
   const ambianceV2:AmbianceDecor=ice?'glace':eden?'sakura':nexus?'nexus':bureau?'bureau':'nuit';
+  const dimensionVue=useRef<AmbianceDecor|null>(null);
+  useEffect(()=>{
+    if(dimensionVue.current===ambianceV2)return;
+    if(dimensionVue.current===null)coeurReel.constater('montage');
+    dimensionVue.current=ambianceV2;
+    coeurReel.constater(ambianceV2);
+  },[ambianceV2]);
+  const dernierChoix=useRef(interlocuteur.qui);
+  useEffect(()=>{
+    if(dernierChoix.current!==interlocuteur.qui) coeurReel.constater(interlocuteur.qui);
+    dernierChoix.current=interlocuteur.qui;
+  },[interlocuteur.qui]);
   const enBureau=immersif&&ambianceV2==='bureau';
   const nbAccueil=enBureau?4:5;
   /** Un seul décor à la fois : on éteint l'ancien mode et on allume le nouveau avec ses bascules existantes. */
@@ -334,7 +368,7 @@ export default function App() {
       ?<FondPhoto src={urlMedia(contenu.theme.photo)} dark={dark}/>
       :<DecorPeint ambiance={ambianceV2} pause={decorPause}/>}
     {/* Le vivant de chaque dimension, par-dessus le tableau peint (pause : le tableau seul reste). */}
-    <CouchesVivantes ambiance={ambianceV2} pause={decorPause} suspendu={portailOuvert} dark={dark} gel={freezing} ouvertureNexus={nexusActivating}
+    <CouchesVivantes ambiance={ambianceV2} pause={decorPause} suspendu={portailOuvert||page==='soulseed'} dark={dark} gel={freezing} ouvertureNexus={nexusActivating}
       etiquettes={[...toutes].sort((a,b)=>b.dateCollecte.localeCompare(a.dateCollecte)).slice(0,6).map(o=>o.entreprise.replace(/\s*\(fictif\)/gi,''))}/>
     {/* Au téléphone, le bouton Pause vit dans les réglages du portail : quand le décor est en pause, on le dit
         et on propose de reprendre en un geste (sinon le site semble figé sans raison visible). */}
@@ -388,6 +422,7 @@ export default function App() {
               </div>
             </dl>}
             <VeilleLigne vue={veille} actualiser={actualiserVeille}/>
+            <a className="text-link" href="#soulseed">Explorer le Nexus vivant ↗</a>
             <div className="hero-search-hub" role="search" aria-label="Recherche rapide studio">
               <div className="hub-input-wrap">
                 <span className="hub-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></span>
@@ -458,7 +493,7 @@ export default function App() {
         </section>}
       </div>
       {presentation!=='lecture'&&!enBureau&&<Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/>}
-      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{seulementFrance&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres</a>}{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
+      </>:(page==='atelier'||page==='chambre'||page==='soulseed')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{seulementFrance&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres</a>}{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
       {seulementFrance&&<VillesFrance villes={repartitionFrance.villes} sansVille={repartitionFrance.sansVille} selection={villeSelection}/>}
       {page==='atelier'&&<Atelier sous={sousRoute} headingRef={heading}/>}
       {page==='chambre'&&<Chambre headingRef={heading} offres={toutes}/>}
@@ -537,10 +572,17 @@ export default function App() {
       </>}
       {page==='ajouter'&&<><p className="intro">Collez le texte d’une annonce studio (LinkedIn, site de production, AFCA) pour calculer instantanément sa concordance 24 ips.</p><form className="panel import-form" onSubmit={analyser}><Perforations/><label>Lien de l’annonce<input type="url" required value={saisie.url} onChange={e=>saisir('url',e.target.value)} placeholder="https://…"/></label><label>Intitulé du poste<input required minLength={4} value={saisie.titre} onChange={e=>saisir('titre',e.target.value)}/></label><label>Studio ou entreprise<input value={saisie.entreprise} onChange={e=>saisir('entreprise',e.target.value)}/></label><label>Texte complet de l’annonce<textarea required minLength={30} rows={8} value={saisie.texte} onChange={e=>saisir('texte',e.target.value)} placeholder="Poste, exigences, lieu et contacts publiés…"/></label><button className="btn primary" type="submit">Analyser le texte</button>{importError&&<p className="error" role="alert">{importError}</p>}</form>{apercu&&<section className="panel"><h2>Vérifier avant d’enregistrer</h2><h3>{apercu.titre}</h3><p>{apercu.entreprise}, {apercu.lieu.ville??'Ville non détectée'}</p><Score offre={{...apercu,analyse:analyserOffre(apercu,profil)}}/><ContactsPublies offre={apercu} copier={s=>void copier(s)}/><button className="btn primary" onClick={importer}>Enregistrer l’annonce</button></section>}</>}
       {page==='sources'&&<><a className="text-link back" href="#profil">Retour au profil</a><p className="intro">État des connecteurs et flux de veille.</p>{sources?<div className="sources-grid">{sources.sources.map(s=><section className="panel source-panel" key={s.id}><div><h2>{s.nom}</h2><p className="badge">{s.statut==='ok'?'Actif':s.statut==='erreur'?'En pause':s.statut==='import_manuel'?'Manuel':'Pas encore branchée'}</p></div><p>{s.message}</p><p className="muted">{s.couverture} / {s.nbOffres} offre(s){s.derniereVerification?` / relue le ${new Date(s.derniereVerification).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:''}</p>{s.prerequis.length>0&&<ul>{s.prerequis.map(p=><li key={p}>{p}</li>)}</ul>}</section>)}</div>:<section className="empty panel"><p>État des sources.</p></section>}</>}
+      {page==='soulseed'&&<Suspense fallback={<p role="status">Ouverture de la carte…</p>}><Observatoire rejoindre={id=>{
+        if(id==='recherche'){location.hash='offres';return;}
+        if(!immersif)setPresentation('immersif');
+        if(id==='dark'||id==='planete'){interlocuteur.definir(id,interlocuteur.garder);choisirAmbiance('nexus');setSceneMode('kami');}
+        else if(id==='nuit'||id==='glace'||id==='sakura'||id==='bureau'||id==='nexus')choisirAmbiance(id);
+        location.hash='today';
+      }}/></Suspense>}
       {page==='inconnue'&&<a className="btn primary" href="#today">Revenir à l’accueil</a>}
       <footer><p><strong><Ed k="site.nom" def="Kami"/></strong> · <Ed k="footer.ligne1" def="Observatoire Animation 2D, Layout Posing & Vidéo Mapping — Joanna Albert"/></p><p><Ed k="footer.ligne2" def="Cadence 24 ips · France & Europe"/></p><a href="constellation.html">✦ Ouvrir Kami Studio</a><a className="etoile-secrete" href="#chambre" aria-label="Entrée privée" title="✦">✦</a></footer>
     </main>
     {page!=='chambre'&&<Dock/>}
-    {interlocuteur.qui==='planete'&&immersif&&nexus&&!enBureau&&page!=='chambre'&&<KamiBaladeuse escale={escaleKami} pause={decorPause||portailOuvert} nexus={nexus} ice={ice} eden={eden} dark={dark} teinte={teinte} offres={toutes} onToggleNexus={a=>{if(a!==nexus)basculerNexus(true);}} onToggleIce={a=>{if(a!==ice)basculerGlace();}} onToggleEden={a=>{if(a!==eden)basculerEden();}} onToggleDark={choisirTheme} onChangeTeinte={ecrireTeinteVisiteur} onSelectSpecialite={s=>filtre('specialites',s?[s]:[])} onFilterMot={q=>filtre('lieu',q)}/>}
+    {interlocuteur.qui==='planete'&&immersif&&nexus&&!enBureau&&page!=='chambre'&&page!=='soulseed'&&<KamiBaladeuse escale={escaleKami} pause={decorPause||portailOuvert} nexus={nexus} ice={ice} eden={eden} dark={dark} teinte={teinte} offres={toutes} onToggleNexus={a=>{if(a!==nexus)basculerNexus(true);}} onToggleIce={a=>{if(a!==ice)basculerGlace();}} onToggleEden={a=>{if(a!==eden)basculerEden();}} onToggleDark={choisirTheme} onChangeTeinte={ecrireTeinteVisiteur} onSelectSpecialite={s=>filtre('specialites',s?[s]:[])} onFilterMot={q=>filtre('lieu',q)}/>}
   </>;
 }

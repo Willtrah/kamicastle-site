@@ -60,3 +60,19 @@ jobs:
           path: source/dist-recette/
           if-no-files-found: error
           retention-days: 14
+
+      - name: SoulSeed — suivre le filtre et ouvrir le fichier hors ligne
+        if: github.head_ref == 'feat/soulseed-nexus-vivant'
+        working-directory: source
+        run: |
+          node scripts/exporter-soulseed.mjs
+          npm run test:e2e -- tests/soulseed.spec.ts
+
+      - name: Joindre SoulSeed à la revue
+        if: github.head_ref == 'feat/soulseed-nexus-vivant'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoulSeed
+          path: source/dist-recette/SoulSeed.html
+          if-no-files-found: error
+          retention-days: 14

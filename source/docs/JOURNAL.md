@@ -1,5 +1,41 @@
 # JOURNAL DE PASSATION
 
+## 19 novembre 2026 — SoulSeed, livraison mobile (Codex Astra)
+
+Le HTML autonome présente le parcours dès l’ouverture et embarque sa capture MP4. À largeur portrait, les couples Nexus / Planète Kami et Catalogue / Veille emploi se chevauchaient. Après étagement des libellés, la mesure du navigateur ne trouve plus de collision. Sur le site intégré, la recherche « storyboard » a affiché 18 fiches. Son origine a ouvert la lecture du fichier daté du 25 octobre, puis « Revenir au filtre » a retrouvé les 18 résultats. Le fichier ZIP, la capture et le film restent dans `docs/recette`. Compilation TypeScript, export et lecture intégrale du MP4 effectués. Les appareils physiques restent à essayer.
+
+## 19 novembre 2026 — SoulSeed, remonter à la lecture utilisée (Codex Astra)
+
+La preuve du filtrage renvoie à l’opération qui a fourni le lot effectivement utilisé. Une simple relecture de diagnostic ne remplace pas cette origine. La référence technique est bornée par la rétention du journal. Le test ciblé distingue deux lots successifs puis vérifie l’effacement.
+
+## 19 novembre 2026 — SoulSeed, chemins du registre (Codex Astra)
+
+La PR #101 reprend à c7ba7d6a. « Explorer un chemin » calcule un trajet orienté entre deux fiches. Chaque étape affiche sa déclaration et sa source. La recherche du trajet produit une observation locale. Un chemin absent reste inconnu et les deux mémoires de personnages sont indépendantes. La recette ciblée compare Portail → Nexus → Dark Kami, le sens inverse et une arrivée identique au départ.
+
+## 18 novembre 2026 — SoulSeed, preuve de fonctionnement
+
+La recette de l’export a confirmé la relation Nexus → Dark Kami puis distingué une relation absente d’une erreur de format. Le film de 12,6 secondes suit le passage d’une vérification réelle aux commandes fictives et le retour au journal réel. Le guide `SOULSEED.md` rassemble les captures et les points d’entrée. Un bulletin partiellement lisible et une date de publication inconnue sont signalés explicitement.
+
+## 18 novembre 2026 — SoulSeed, veille et continuité de la recherche
+
+Le graphe comporte maintenant 14 entités et 14 relations. La lecture habituelle du bulletin PHP décrit son résultat dans le journal. Dans le site de recette, sa réponse HTTP en erreur apparaît dans « À examiner ». Le catalogue de secours a tout de même donné 18 fiches au filtre « storyboard » et la preuve a identifié `data/offres.json`. Les corps de requête, requêtes de recherche et fiches restent en dehors de SoulSeed. Les quatre familles de la carte ont chacune un emblème.
+
+## 18 novembre 2026 — SoulSeed, remonter du filament à sa cause
+
+Le dernier signal ouvre sa preuve. La carte compte les traces récentes, indique les dépendances orphelines et distingue la date du fichier de l’heure de lecture. La recette couvre le filtre du tableau de bord, la rupture réelle, la répétition fictive, la reprise consentie et le fichier autonome hors ligne.
+
+## 18 novembre 2026 — SoulSeed, continuité de l’onglet
+
+Le journal réel peut être conservé sur consentement dans le stockage de session. Les données sont bornées, validées à la reprise et séparées des deux personnages. Dans Chromium, une accolade isolée a produit « Format invalide ». Après consentement et actualisation, la même opération a porté la mention « Journal restauré ». Le diagnostic de lecture du catalogue réessaie une seule fois une panne transitoire, garde la cause initiale et relie les tentatives. Tests ciblés de récupération, annulation, péremption et causalité, et vérification TypeScript effectués.
+
+## 18 novembre 2026 — SoulSeed, carte et exploration
+
+Les filaments sont issus du registre. L’inspection donne le code source, les deux extrémités et les étapes de chaque opération. Dans Chromium, un filtre « storyboard » a produit 18 résultats dans le tableau de bord et la même observation sur la carte. La démonstration isolée, le typage et la construction du HTML autonome sont opérationnels.
+
+## 18 novembre 2026 — SoulSeed, premier noyau (Codex Astra)
+
+Branche dédiée issue de la tête f7112438 de Black Flag. Le chargement des deux fichiers de veille, la résolution des filtres, les entrées en dimension et le changement d’interlocuteur émettent des observations locales. Une opération possède un identifiant, une source versionnée et une seule fin. Le test de causalité, de péremption et de références manquantes ainsi que les types passent. Prochain lot : rendre les relations explorables.
+
 ## 18 novembre 2026 — Dark, le regard et la voix de sa réplique
 
 Les iris glissent derrière les paupières au lieu d’emporter le contour de l’œil. Une demande de lecture en pleine scène affiche d’abord sa conclusion et lit le même texte. L’intention de cette réplique guide le débit même une fois le visage revenu au repos. Le réglage utilise la voix locale choisie.

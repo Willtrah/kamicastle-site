@@ -5,6 +5,8 @@
  */
 import { offreSchema, offresFichierSchema, sourcesFichierSchema, type Offre, type OffresFichier, type SourcesFichier } from '../../shared/types';
 
+import { coeurReel, type Motif } from './soulseed/coeur';
+
 export interface EtatVeille {
   offres: OffresFichier;
   sources: SourcesFichier | null;
@@ -35,15 +37,29 @@ function lireOffres(brut: unknown, maj: string): OffresFichier | null {
 }
 
 /** Dernier état connu de la veille ; null si le serveur ne répond pas ou n'a encore rien lu. */
-export async function chargerVeille(signal?: AbortSignal): Promise<EtatVeille | null> {
+export async function chargerVeille(signal?: AbortSignal, coeur = coeurReel): Promise<EtatVeille | null> {
+  const op = coeur.demarrer('veille');
+  const interrompre = () => op.finir('interrompu', undefined, 'sortie');
+  if (signal?.aborted) { interrompre(); return null; }
+  signal?.addEventListener('abort', interrompre, { once: true });
+  let motif: Motif = 'acces';
   try {
     const r = await fetch(adresse('etat'), { signal, cache: 'no-store' });
-    if (!r.ok) return null;
+    if (!r.ok) { op.finir('rupture', undefined, 'http'); return null; }
+    op.passage();
+    motif = 'format';
     const j = (await r.json()) as Record<string, unknown>;
-    if (!j || j.ok !== true || j.vide || typeof j.maj !== 'string') return null;
+    if (j?.ok === true && j.vide) { op.finir('inconnu', undefined, 'absent'); return null; }
+    if (!j || j.ok !== true || typeof j.maj !== 'string') { op.finir('rupture', undefined, 'format'); return null; }
     const offres = lireOffres(j.offres, j.maj);
-    if (!offres) return null;
+    if (!offres) { op.finir('rupture', undefined, 'format'); return null; }
     const sources = sourcesFichierSchema.safeParse(j.sources);
+    const maj = Date.parse(j.maj);
+    const listeBrute = (j.offres as { offres?: unknown } | null)?.offres;
+    if (Array.isArray(listeBrute) && offres.offres.length < listeBrute.length) op.finir('inconnu', undefined, 'partiel', maj);
+    else if (offres.origine === 'exemple') op.finir('inconnu', undefined, 'exemple', maj);
+    else op.finir('resolution', offres.offres.filter(o => o.origine === 'reelle').length, undefined, maj);
+    coeur.associerLecture(offres.offres, op.id);
     return {
       offres,
       historique: lireOffres(j.historique, j.maj) ?? undefined,
@@ -54,7 +70,10 @@ export async function chargerVeille(signal?: AbortSignal): Promise<EtatVeille | 
       enCours: j.enCours === true,
     };
   } catch {
+    if (signal?.aborted) interrompre(); else op.finir('rupture', undefined, motif);
     return null;
+  } finally {
+    signal?.removeEventListener('abort', interrompre);
   }
 }
 

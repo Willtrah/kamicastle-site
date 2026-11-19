@@ -1,5 +1,13 @@
 # Passation — site de veille emploi Joanna Albert
 
+## Reprise SoulSeed mobile — 19 novembre
+
+Sur la PR #101, les commits `9fa650a4` et `de2ff17e` apportent le parcours orienté et la preuve d’origine du filtre. La livraison `docs/recette/SoulSeed-mobile-20261119.zip` conserve le HTML autonome et son lecteur vidéo sans dépendre de la durée des artefacts de CI. Le guide [SoulSeed](SOULSEED.md) détaille les commandes. Le parcours tactile automatisé ouvre le fichier local hors connexion. La manipulation sur un appareil Android physique reste à faire.
+
+## Reprendre SoulSeed sur la PR #101
+
+Branche `feat/soulseed-nexus-vivant`, empilée sur la PR #100 pour accéder aux deux personnages. Dans la version de revue, ouvrir « Explorer le Nexus vivant ». Le fichier autonome et les essais à effectuer figurent dans [le guide SoulSeed](SOULSEED.md). Pour vérifier une régression, commencer par la cause affichée sous « Origine du signal ». La santé distante, la fraîcheur du fichier et le succès du filtrage sont trois observations distinctes. La validation de la veille hébergée et les appareils physiques demeurent à vérifier avant toute décision de publication.
+
 ## Essayer Black Flag sur la PR empilée
 
 Pour rejouer Black Flag II, commencer par « Jouer l’arrivée », adresser deux compliments à Dark, puis essayer la poignée ou lui proposer un marché. Le crayon accepte aussi un extrait directement après « Relis ma phrase : ». Vérifier le passage surligné, les nombres et le rôle de la personne avant de choisir la proposition. Pour reprendre côté Planète, essayer « Petite pause » entre une recherche de storyboard à Paris et « Et en Suisse ? ». Le guide DARK_KAMI_PROTOTYPE.md donne accès au film et aux images de la recette.
