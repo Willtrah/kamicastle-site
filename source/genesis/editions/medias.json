@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "type": "edition",
+  "origine": {
+    "mode": "git",
+    "revision": "8a0fd18db6a978d29234e21ab9d56c908d85a1ae"
+  },
+  "dessin": {
+    "chemin": "source/client/src/beta/ChateauPapier.tsx",
+    "blob": "8e5318e3c56c132079cc15716a20708f19c3bbf0",
+    "racine": "chateau-papier-plateau"
+  },
+  "style": {
+    "chemin": "source/client/src/beta/chateau-papier.css",
+    "blob": "4f935a19d8d9554a2ff67676e40be9678870512b",
+    "cibles": [
+      "chateau-papier-plateau",
+      "chateau-portes-nav",
+      "chateau-svg",
+      "disque-lumineux",
+      "oblong",
+      "pantin-marche",
+      "papier-base",
+      "papier-creneaux",
+      "papier-detail",
+      "papier-ombre",
+      "papier-toit",
+      "porte-battant",
+      "porte-cadre",
+      "porte-carte",
+      "porte-carte-desc",
+      "porte-carte-titre",
+      "porte-interactive",
+      "porte-lueur",
+      "reglette-tenons",
+      "rond",
+      "tenon"
+    ],
+    "incomplet": false
+  },
+  "catalogue": {
+    "chemin": "source/docs/medias/production-20261112.json",
+    "blob": "f6c29d70b779a95688568df5e0e444790e623e4c",
+    "inventoriees": 29,
+    "suivi": 45
+  }
+}
