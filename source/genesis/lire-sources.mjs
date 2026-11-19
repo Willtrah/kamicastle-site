@@ -103,5 +103,12 @@ export async function lireBrouillon(depot) {
     return readFile(p);
   }
   const revision = git(base, ['rev-parse', '--verify', 'HEAD^{commit}']).toString().trim();
-  return { origine: { mode: 'brouillon', revision }, octets: [await lire(CHEMINS.dessin), await lire(CHEMINS.style), null] };
+  const instantane = () => Promise.all([lire(CHEMINS.dessin),lire(CHEMINS.style)]);
+  const [dessin,style] = await instantane();
+  const [finDessin,finStyle] = await instantane();
+  if (!dessin.equals(finDessin) || !style.equals(finStyle) ||
+      revision !== git(base, ['rev-parse','--verify','HEAD^{commit}']).toString().trim()) {
+    throw Error('Le brouillon a changé pendant la capture. Relancer après la sauvegarde.');
+  }
+  return { origine: { mode: 'brouillon', revision }, octets: [dessin, style, null] };
 }

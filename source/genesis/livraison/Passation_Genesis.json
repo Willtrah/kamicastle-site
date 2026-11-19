@@ -1,0 +1,168 @@
+{
+  "format": "kami-genesis/1",
+  "racines": [
+    "b4d1aba9b54b363803818586e1043bdf7b4c343c8eac644b2f4a7599a9b398fb"
+  ],
+  "objets": {
+    "2548b624302fe5dfb75a350280b4d0ebbf138e18f35f195af638ae85abc3b30d": {
+      "contrat": "ancrage-css/1",
+      "dessin": "d41e1f32344b71570f17a9c166ad314ec079d4535116808f1bdd5dd0d9bf06e4",
+      "style": "d41e1f32344b71570f17a9c166ad314ec079d4535116808f1bdd5dd0d9bf06e4",
+      "type": "epreuve",
+      "v": 1,
+      "verdict": {
+        "etat": "raccorde",
+        "raison": "La feuille contient un sélecteur qui cible la classe racine.",
+        "temoin": "chateau-papier-plateau"
+      }
+    },
+    "70b7f5b31938016291df4359c22dc94fd3cfb520f02c4da057e5911e9f2e38b6": {
+      "catalogue": null,
+      "dessin": {
+        "blob": "36ed7960f149fa991b1013f4dba470c03502b0db",
+        "chemin": "source/client/src/beta/ChateauPapier.tsx",
+        "racine": "chateau-papier"
+      },
+      "origine": {
+        "mode": "git",
+        "revision": "e08cd0db69492787fdc348d9375f0a8cda7e4217"
+      },
+      "style": {
+        "blob": "f6b4ac8a250991ca3ee1d83d1e4362bd80809b56",
+        "chemin": "source/client/src/beta/chateau-papier.css",
+        "cibles": [
+          "chateau-papier",
+          "chateau-svg",
+          "cp-anneau",
+          "cp-botte",
+          "cp-bras",
+          "cp-cheveux",
+          "cp-collant",
+          "cp-coupole",
+          "cp-crayon",
+          "cp-ecran",
+          "cp-faisceau",
+          "cp-fanion",
+          "cp-halo",
+          "cp-haut",
+          "cp-kraft",
+          "cp-ombre",
+          "cp-pantin",
+          "cp-papier",
+          "cp-papier-2",
+          "cp-planete",
+          "cp-pont",
+          "cp-porte",
+          "cp-porte-cadre",
+          "cp-porte-lueur",
+          "cp-projecteur",
+          "cp-ruban",
+          "cp-serrure",
+          "cp-short",
+          "cp-tete",
+          "cp-toit",
+          "cp-trait"
+        ],
+        "incomplet": false
+      },
+      "type": "edition",
+      "v": 1
+    },
+    "a698ecfcf3160540a104374a0dbd8aaefe18db969f5ae2945bab5c3217386435": {
+      "contrat": "ancrage-css/1",
+      "dessin": "70b7f5b31938016291df4359c22dc94fd3cfb520f02c4da057e5911e9f2e38b6",
+      "style": "d41e1f32344b71570f17a9c166ad314ec079d4535116808f1bdd5dd0d9bf06e4",
+      "type": "epreuve",
+      "v": 1,
+      "verdict": {
+        "etat": "incompatible",
+        "raison": "La feuille ne cible pas la classe racine requise.",
+        "temoin": "chateau-papier"
+      }
+    },
+    "b4d1aba9b54b363803818586e1043bdf7b4c343c8eac644b2f4a7599a9b398fb": {
+      "autresEssais": [
+        "a698ecfcf3160540a104374a0dbd8aaefe18db969f5ae2945bab5c3217386435",
+        "eca56d532236214a57515028d4fbac0db3fbd01ba0826a63d1c210a1a173ba26"
+      ],
+      "essais": [
+        "2548b624302fe5dfb75a350280b4d0ebbf138e18f35f195af638ae85abc3b30d",
+        "e85cca15497fa255edaec6fe665cf1157543a61d259c6b613dc7d096f932d6f1"
+      ],
+      "media": "d41e1f32344b71570f17a9c166ad314ec079d4535116808f1bdd5dd0d9bf06e4",
+      "type": "collection",
+      "v": 1
+    },
+    "d41e1f32344b71570f17a9c166ad314ec079d4535116808f1bdd5dd0d9bf06e4": {
+      "catalogue": {
+        "blob": "f6c29d70b779a95688568df5e0e444790e623e4c",
+        "chemin": "source/docs/medias/production-20261112.json",
+        "inventoriees": 29,
+        "suivi": 45
+      },
+      "dessin": {
+        "blob": "8e5318e3c56c132079cc15716a20708f19c3bbf0",
+        "chemin": "source/client/src/beta/ChateauPapier.tsx",
+        "racine": "chateau-papier-plateau"
+      },
+      "origine": {
+        "mode": "git",
+        "revision": "8a0fd18db6a978d29234e21ab9d56c908d85a1ae"
+      },
+      "style": {
+        "blob": "4f935a19d8d9554a2ff67676e40be9678870512b",
+        "chemin": "source/client/src/beta/chateau-papier.css",
+        "cibles": [
+          "chateau-papier-plateau",
+          "chateau-portes-nav",
+          "chateau-svg",
+          "disque-lumineux",
+          "oblong",
+          "pantin-marche",
+          "papier-base",
+          "papier-creneaux",
+          "papier-detail",
+          "papier-ombre",
+          "papier-toit",
+          "porte-battant",
+          "porte-cadre",
+          "porte-carte",
+          "porte-carte-desc",
+          "porte-carte-titre",
+          "porte-interactive",
+          "porte-lueur",
+          "reglette-tenons",
+          "rond",
+          "tenon"
+        ],
+        "incomplet": false
+      },
+      "type": "edition",
+      "v": 1
+    },
+    "e85cca15497fa255edaec6fe665cf1157543a61d259c6b613dc7d096f932d6f1": {
+      "contrat": "ancrage-css/1",
+      "dessin": "70b7f5b31938016291df4359c22dc94fd3cfb520f02c4da057e5911e9f2e38b6",
+      "style": "70b7f5b31938016291df4359c22dc94fd3cfb520f02c4da057e5911e9f2e38b6",
+      "type": "epreuve",
+      "v": 1,
+      "verdict": {
+        "etat": "raccorde",
+        "raison": "La feuille contient un sélecteur qui cible la classe racine.",
+        "temoin": "chateau-papier"
+      }
+    },
+    "eca56d532236214a57515028d4fbac0db3fbd01ba0826a63d1c210a1a173ba26": {
+      "contrat": "ancrage-css/1",
+      "dessin": "d41e1f32344b71570f17a9c166ad314ec079d4535116808f1bdd5dd0d9bf06e4",
+      "style": "70b7f5b31938016291df4359c22dc94fd3cfb520f02c4da057e5911e9f2e38b6",
+      "type": "epreuve",
+      "v": 1,
+      "verdict": {
+        "etat": "incompatible",
+        "raison": "La feuille ne cible pas la classe racine requise.",
+        "temoin": "chateau-papier-plateau"
+      }
+    }
+  }
+}

@@ -2,11 +2,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { link, lstat, mkdir, open, readFile, readdir, realpath, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-export function canonique(v) {
-  if (Array.isArray(v)) return '[' + v.map(canonique).join(',') + ']';
-  if (v !== null && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonique(v[k])).join(',') + '}';
-  return JSON.stringify(v);
-}
+import { canonique } from './contrat.mjs';
+export { canonique } from './contrat.mjs';
 export const identifiant = doc => createHash('sha256').update(canonique(doc)).digest('hex');
 export const estId = s => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
 
@@ -43,6 +40,14 @@ export function coffre(dossier) {
     async liste() {
       try { return (await readdir(docs)).filter(n => /^[a-f0-9]{64}\.json$/.test(n)).map(n => n.slice(0, -5)).sort(); }
       catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+    },
+    async garderCle(der) {
+      await immuable(base, 'identite-privee.pk8', der);
+    },
+    async ouvrirCle() {
+      const chemin = join(base,'identite-privee.pk8');
+      if (await realpath(chemin) !== chemin || !(await lstat(chemin)).isFile()) throw Error('Clé locale inaccessible.');
+      return readFile(chemin);
     },
     async garderSource(blob, octets) {
       if (!/^[0-9a-f]{40}$/.test(blob)) throw Error('Empreinte Git invalide.');

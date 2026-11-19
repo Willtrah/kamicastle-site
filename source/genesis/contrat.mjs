@@ -15,3 +15,9 @@ export function matrice(a, b) {
     dessin: i, style: j, ...eprouver(dessin.dessin, style.style),
   })));
 }
+
+export function canonique(v) {
+  if (Array.isArray(v)) return '[' + v.map(canonique).join(',') + ']';
+  if (v !== null && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonique(v[k])).join(',') + '}';
+  return JSON.stringify(v);
+}
