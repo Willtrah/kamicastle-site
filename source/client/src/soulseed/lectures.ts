@@ -4,7 +4,7 @@ import { coeurReel, type Coeur, type Motif } from './coeur';
 type Flux='offres'|'bulletin';
 async function lire<T extends {genereLe:string}>(flux:Flux, fichier:string, analyser:(v:unknown)=>T, compter:(v:T)=>number|null, signal:AbortSignal, coeur:Coeur, reprise=false) {
   async function essai(precedente?:string):Promise<T> {
-    const operation=coeur.demarrer(flux,precedente);
+    const operation=coeur.demarrer(flux,{apres:precedente});
     const arreter=()=>operation.finir('interrompu',undefined,'sortie');
     if(signal.aborted) arreter();
     signal.addEventListener('abort',arreter,{once:true});

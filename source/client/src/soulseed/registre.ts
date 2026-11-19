@@ -20,6 +20,7 @@ function relation<D extends string,V extends string>(de:D, vers:V, nom:string, s
 export const LIENS = {
   montage: relation('coeur','portail','Interface montée','App.tsx · effet de montage'),
   index: relation('coeur','registre','Vérification des relations','soulseed/registre.ts · verifierRegistre'),
+  chemin: relation('coeur','registre','Recherche d’un chemin','soulseed/parcours.ts · chercherChemin'),
   fragment: relation('coeur','registre','Lecture du fragment','soulseed/registre.ts · verifierFragment'),
   offres: relation('coeur','catalogue','Lecture du catalogue','soulseed/lectures.ts · lireCatalogue → data/offres.json → offresFichierSchema'),
   bulletin: relation('coeur','sources','Lecture du bulletin','soulseed/lectures.ts · lireBulletin → data/sources_status.json → sourcesFichierSchema'),

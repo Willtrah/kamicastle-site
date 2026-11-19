@@ -1,5 +1,7 @@
 import { LIENS, type Entite, type Lien } from './registre';
 
+import { sontExtremites, type Extremites } from './parcours';
+
 export const LIMITE=48;
 export const CONSERVATION=30*60_000;
 export const FRAICHEUR=5*60_000;
@@ -13,7 +15,7 @@ export type Phase=typeof PHASES[number];
 export type Motif=typeof MOTIFS[number];
 export type Fin=Exclude<Phase,'debut'|'circulation'>;
 export type Mode='reel'|'demo';
-export interface Trace { op:string; lien:Lien; phase:Phase; date:number; nombre?:number; motif?:Motif; precedente?:string; publication?:number; catalogue?:Catalogue; relue?:true }
+export interface Trace { op:string; lien:Lien; phase:Phase; date:number; nombre?:number; motif?:Motif; precedente?:string; publication?:number; catalogue?:Catalogue; extremites?:Extremites; relue?:true }
 export interface Operation { id:string; passage:()=>void; finir:(phase?:Fin,nombre?:number,motif?:Motif,publication?:number,catalogue?:Catalogue)=>void }
 export interface Vue { traces:readonly Trace[]; ouvertes:readonly string[]; mode:Mode }
 export class Coeur {
@@ -27,12 +29,14 @@ export class Coeur {
     this.vue={mode:this.vue.mode,traces:traces.slice(-LIMITE),ouvertes:[...this.actives.keys()]};
     this.ecouteurs.forEach(f=>f());
   }
-  demarrer(lien:Lien, apres?:string):Operation {
+  demarrer(lien:Lien, contexte:{apres?:string; extremites?:Extremites}={}):Operation {
+    const {apres, extremites}=contexte;
     const op=crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
     const precedente=apres && this.vue.traces.some(t=>t.op===apres && t.lien===lien && t.phase==='rupture') ? apres : undefined;
     const ajouter=(phase:Phase,nombre?:number,motif?:Motif,publication?:number,catalogue?:Catalogue)=>{
       const t:Trace={op,lien,phase,date:this.heure()};
       if(precedente)t.precedente=precedente;
+      if(lien==='chemin' && sontExtremites(extremites))t.extremites=[...extremites];
       if (nombre!==undefined && Number.isSafeInteger(nombre) && nombre>=0) t.nombre=nombre;
       if (motif) t.motif=motif;
       if(Number.isSafeInteger(publication) && lienDate(lien))t.publication=publication;

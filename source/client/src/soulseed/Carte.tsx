@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { activite, type Vue } from './coeur';
+import type { Dessin } from './Parcours';
 import { ENTITES, LIENS, NOMS, ROUTES, type Entite, type Famille } from './registre';
 
 const ordre:Entite[]=[];
@@ -30,8 +31,8 @@ function Embleme({famille}:{famille:Famille}) {
     case 'Système': return <><path d="M-7 0q3-9 7 0t7 0M0-7q9 3 0 7t0 7" fill="none" stroke="currentColor" strokeWidth="1.3"/><circle r="2" fill="currentColor"/></>;
   }
 }
-type Props={vue:Vue;maintenant:number;selection:Entite|null;choisir:(n:Entite)=>void;famille:Famille|'';zoom:boolean;calme:boolean};
-export function Carte({vue,maintenant,selection,choisir,famille,zoom,calme}:Props) {
+type Props={dessin:Dessin|null;vue:Vue;maintenant:number;selection:Entite|null;choisir:(n:Entite)=>void;famille:Famille|'';zoom:boolean;calme:boolean};
+export function Carte({dessin,vue,maintenant,selection,choisir,famille,zoom,calme}:Props) {
   const id=useId().replace(/[^a-z0-9]/gi,''); const prefix='ss'+id;
   const cadre=useRef<HTMLDivElement>(null);
   const [etroit,setEtroit]=useState(false);
@@ -67,8 +68,11 @@ export function Carte({vue,maintenant,selection,choisir,famille,zoom,calme}:Prop
       </g>
       {routesUniques.map(k=>{const l=LIENS[k],a=positions[l.de],b=positions[l.vers];const path='M'+point(a.x,a.y)+' Q'+point((a.x+b.x)*.40+X*.20,(a.y+b.y)*.40+Y*.20)+' '+point(b.x,b.y);
         const actif=recente&&depuis&&LIENS[depuis.lien].de===l.de&&LIENS[depuis.lien].vers===l.vers;
-        return <g key={k} aria-hidden="true" className="ss-fil" data-relie={Boolean(selection&&(selection===l.de||selection===l.vers))} data-actif={Boolean(actif)}>
-          {actif&&<path className="ss-champ" d={path}/>}<path d={path}/>{actif && !calme && <circle key={depuis.op+depuis.phase} r="3.4" fill="var(--signal)"><animateMotion path={path} dur=".82s" repeatCount="1" fill="freeze"/></circle>}
+        const memePaire=(id:typeof k)=>LIENS[id].de===l.de && LIENS[id].vers===l.vers;
+        const surChemin=dessin?.liens.some(memePaire);
+        const etape=Boolean(dessin?.etape && memePaire(dessin.etape));
+        return <g key={k} aria-hidden="true" className="ss-fil" data-etape={etape} data-relie={Boolean(selection&&(selection===l.de||selection===l.vers))} data-actif={Boolean(actif)}>
+          {actif&&<path className="ss-champ" d={path}/>}<path d={path}/>{surChemin&&<path d={path} className="ss-piste"/>}{actif && !calme && <circle key={depuis.op+depuis.phase} r="3.4" fill="var(--signal)"><animateMotion path={path} dur=".82s" repeatCount="1" fill="freeze"/></circle>}
         </g>;})}
       <g role="button" tabIndex={0} aria-label="Examiner SoulSeed" aria-pressed={selection==='coeur'} className="ss-noeud ss-graine" onClick={()=>choisir('coeur')} onKeyDown={e=>clavier(e,'coeur')} transform={'translate('+X+' '+Y+')'}>
         <circle r="77" fill={'url(#'+prefix+'lueur)'}/>

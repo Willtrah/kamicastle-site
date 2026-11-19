@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 19 novembre 2026 — SoulSeed, chemins du registre (Codex Astra)
+
+La PR #101 reprend à c7ba7d6a. « Explorer un chemin » calcule un trajet orienté entre deux fiches. Chaque étape affiche sa déclaration et sa source. La recherche du trajet produit une observation locale. Un chemin absent reste inconnu et les deux mémoires de personnages sont indépendantes. La recette ciblée compare Portail → Nexus → Dark Kami, le sens inverse et une arrivée identique au départ.
+
 ## 18 novembre 2026 — SoulSeed, preuve de fonctionnement
 
 La recette de l’export a confirmé la relation Nexus → Dark Kami puis distingué une relation absente d’une erreur de format. Le film de 12,6 secondes suit le passage d’une vérification réelle aux commandes fictives et le retour au journal réel. Le guide `SOULSEED.md` rassemble les captures et les points d’entrée. Un bulletin partiellement lisible et une date de publication inconnue sont signalés explicitement.

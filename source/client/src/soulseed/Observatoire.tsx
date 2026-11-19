@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { activite, Coeur, coeurReel, FRAICHEUR, FRAICHEUR_FICHIER, lienDate, type Motif, type Operation, type Phase, type Trace } from './coeur';
 import { Carte } from './Carte';
+import { Parcours, type Dessin } from './Parcours';
 import { ENTITES, LIENS, NOMS, ROUTES, verifierFragment, verifierRegistre, type Entite, type Famille } from './registre';
 import { lireCatalogue } from './lectures';
 import { continuite } from './continuite';
@@ -16,12 +17,14 @@ function issue(t:Trace, fictif=false) {
   if(t.motif)return PRECISIONS[t.motif];
   if(t.nombre!==undefined) {
     if(fictif)return t.nombre+' résultats fictifs';
+    if(t.lien==='chemin')return t.nombre+(t.nombre===1?' liaison sur le chemin':' liaisons sur le chemin');
     const unite=t.lien==='index'?'relations vérifiées':t.lien==='bulletin'?'sources décrites':t.lien==='veille'?'offres marquées réelles dans le bulletin':t.lien==='fragment'?'relation confirmée':t.lien==='filtre'?'résultats du filtre':'offres marquées réelles';
     return t.nombre+' '+unite;
   }
   return PHRASES[t.phase];
 }
 export default function Observatoire({rejoindre}:Props) {
+  const [dessin,setDessin]=useState<Dessin|null>(null);
   const [simulation]=useState(()=>new Coeur('demo'));
   const [demo,setDemo]=useState(false),[selection,setSelection]=useState<Entite|null>(null);
   const [famille,setFamille]=useState<Famille|''>(''),[zoom,setZoom]=useState(false);
@@ -50,7 +53,7 @@ export default function Observatoire({rejoindre}:Props) {
   },[]);
   function changerMode(b:boolean) {
     if(b===demo)return;
-    scenario.current=null;simulation.effacer();setInspecter(null);setDemo(b);setTemps(Date.now());
+    setDessin(null);scenario.current=null;simulation.effacer();setInspecter(null);setDemo(b);setTemps(Date.now());
   }
   function choisir(id:Entite) {if(famille && ENTITES[id].famille!==famille)setFamille('');setSelection(id);setInspecter(null);}
   function verifier() {
@@ -86,7 +89,8 @@ export default function Observatoire({rejoindre}:Props) {
     <p className="ss-scope">{demo?'Démonstration · Les signaux sont fictifs et effacés en quittant ce mode.':rejoindre?'Mode réel · Observations de ce navigateur. La santé du serveur reste inconnue.':'Mode réel · Ce fichier observe son registre. Les dimensions et les personnages sont référencés depuis le site.'}</p>
     <div className="ss-atlas"><section className="ss-plateau" aria-label="Cartographie">
       <div className="ss-barre"><div className="ss-souffle" role="status"><i/>{ETATS[etat]}</div><span>{NOMS.length} entités · {ROUTES.length} relations</span></div>
-      <Carte vue={vue} maintenant={maintenant} selection={selection} choisir={choisir} famille={famille} zoom={zoom} calme={calme}/>
+      {!demo&&<Parcours dessiner={d=>{setDessin(d);if(d){setFamille('');setSelection(null);setZoom(false);}}} observer={setInspecter}/>}
+      <Carte dessin={dessin} vue={vue} maintenant={maintenant} selection={selection} choisir={choisir} famille={famille} zoom={zoom} calme={calme}/>
       <small className="ss-gravures">Une encoche par trace récente, jusqu’à 16. Les courbes centrales dessinent le relief du cœur.</small>
       {recent&&<button className="ss-dernier" onClick={()=>{setInspecter(recent.op);preuve.current?.focus();}}><span>Dernier signal {demo?'fictif':''}</span><strong>{LIENS[recent.lien].nom}</strong><span>{issue(recent,demo)} ↗</span></button>}
       <div className="ss-navigation"><label>Afficher<select value={famille} onChange={e=>{setFamille(e.target.value as Famille|'');setSelection(null);setZoom(false);}}><option value="">Toutes les familles</option>{['Système','Métier','Dimension','Personnage'].map(v=><option key={v}>{v}</option>)}</select></label>
@@ -112,6 +116,7 @@ export default function Observatoire({rejoindre}:Props) {
       {!journal.length?<p>Aucune opération enregistrée dans ce mode.</p>:<ol>{journal.map(t=><li key={t.op}><button aria-pressed={examinee?.op===t.op} onClick={()=>setInspecter(t.op)}><time>{horloge.format(t.date)}</time><strong>{LIENS[t.lien].nom}</strong><span>{issue(t,demo)}</span></button></li>)}</ol>}
     </section><section className="ss-preuve" ref={preuve} tabIndex={-1}><h2>Origine du signal</h2>
       {examinee?<><p><strong>{ENTITES[LIENS[examinee.lien].de].nom} → {ENTITES[LIENS[examinee.lien].vers].nom}</strong></p><code>{LIENS[examinee.lien].source}</code><p>{demo?'Scénario fictif':examinee.relue?'Journal restauré':examinee.motif==='reprise'?'Reprise du journal':'Observation locale'} · {issue(examinee,demo)}</p>
+        {examinee.extremites&&<p>Parcours demandé · {ENTITES[examinee.extremites[0]].nom} → {ENTITES[examinee.extremites[1]].nom}</p>}
         {!demo&&examinee.lien==='filtre'&&<p>{examinee.catalogue?`Catalogue filtré · ${CATALOGUE[examinee.catalogue]}.`:'Provenance détaillée du catalogue inconnue pour cette trace.'}</p>}
         {!demo&&lienDate(examinee.lien)&&examinee.phase==='resolution'&&examinee.publication===undefined&&<p>Date de publication inconnue.</p>}
         {examinee.publication!==undefined&&<p>Fichier daté du {new Date(examinee.publication).toLocaleDateString('fr-FR')}. {maintenant-examinee.publication>=FRAICHEUR_FICHIER?'Fraîcheur incertaine au-delà de 24 h.':examinee.publication>maintenant?'Date de publication future. Fraîcheur inconnue.':''}</p>}
