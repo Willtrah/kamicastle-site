@@ -1,0 +1,22 @@
+name: Recette HTTPS de la porte du château
+on:
+  pull_request:
+    paths:
+      - 'source/porte/**'
+      - 'source/tests/*porte*'
+      - '.github/workflows/recette-porte.yml'
+permissions:
+  contents: read
+jobs:
+  porte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Connexion, contrôle des ressources et retour arrière dans Apache
+        run: bash source/tests/recette-porte.sh
+      - name: Empreinte publique de l’hébergement en lecture seule
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        run: python3 source/porte/diagnostic-public.py
