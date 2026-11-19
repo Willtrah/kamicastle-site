@@ -9,15 +9,18 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
 
+import epreuve
+
 DOMAINE = "kamicastle.art"
 KIT = Path(__file__).resolve().parent
 PRIVE = Path.home() / ".kami-porte-genesis"
-FICHIERS = ("session.php", "page.php", "porte.php", "retrait-sw.js")
+FICHIERS = ("session.php", "page.php", "porte.php", "retrait-sw.js", "veille-cli.php")
 DEBUT = b"# BEGIN KAMI PORTE 1\n"
 
 
@@ -171,6 +174,49 @@ def retirer(cible, prive):
             shutil.rmtree(billet)
 
 
+def programmer(prive):
+    # L'outil crontab est exécuté sous le compte courant. Conserver chaque ligne tierce.
+    if not (prive/"etat.json").is_file():
+        raise ValueError("Préparer la porte avant sa tâche de veille.")
+    php = shutil.which("php")
+    if not php:
+        raise ValueError("PHP CLI absent.")
+    marque = "# kami-porte-genesis-veille"
+    ligne = "23 */6 * * * " + shlex.quote(php) + " " + shlex.quote(str(prive/"veille-cli.php")) + " >>" + shlex.quote(str(prive/"veille.log")) + " 2>&1 " + marque
+    def lire():
+        p = subprocess.run(["crontab","-l"], capture_output=True, env={**os.environ, "LC_ALL":"C"})
+        if p.returncode and not (p.returncode == 1 and b"no crontab for" in p.stderr.lower()):
+            raise ValueError("Lecture de la planification impossible.")
+        return p.stdout
+    avant = lire()
+    if ligne.encode() in avant.splitlines():
+        return
+    if marque.encode() in avant:
+        raise ValueError("Une tâche Kami différente existe déjà.")
+    atomique(prive/"crontab.avant",avant,0o600)
+    if lire() != avant:
+        raise ValueError("La planification vient de changer.")
+    subprocess.run(["crontab","-"], input=avant+(b"\n" if avant and not avant.endswith(b"\n") else b"")+ligne.encode()+b"\n", check=True)
+    atomique(prive/"veille.cron", ligne.encode(), 0o600)
+    if ligne.encode() not in lire().splitlines():
+        raise ValueError("Planification non confirmée.")
+
+
+def deprogrammer(prive):
+    suivi = prive/"veille.cron"
+    if not suivi.exists():
+        return
+    ligne = suivi.read_bytes()
+    commande = ["crontab", "-l"]
+    lecture = subprocess.run(commande, check=True, capture_output=True).stdout
+    reste = b"".join(l for l in lecture.splitlines(keepends=True) if l.rstrip(b"\r\n") != ligne)
+    if reste != lecture:
+        if subprocess.run(commande, check=True, capture_output=True).stdout != lecture:
+            raise ValueError("La planification vient de changer.")
+        subprocess.run(["crontab", "-"], input=reste, check=True)
+    suivi.unlink()
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("action", choices=["diagnostic", "preparer", "activer", "retirer"])
@@ -183,7 +229,9 @@ def main():
         cible = racine()
     print(DOMAINE, "→", cible, flush=True)
     if commande == "diagnostic":
-        print("Site reconnu. Empreinte du document d’accueil local",
+        with epreuve.temoin(cible) as (chemin, contenu):
+            epreuve.avant(chemin, contenu)
+        print("Racine attestée par HTTPS. Empreinte du document d’accueil local",
               hashlib.sha256((cible/"index.html").read_bytes()).hexdigest())
         return
     # Verrou local au compte, indépendant du Web et partagé par préparation, activation et retrait.
@@ -196,10 +244,21 @@ def main():
             preparer(cible, PRIVE, mot)
             print("Sauvegarde et porte prêtes. Le site public n’a pas changé.")
         elif commande == "activer":
-            activer(cible, PRIVE)
-            print("Règles installées. Contrôler la connexion et une requête anonyme sur le vrai domaine.")
+            mot = getpass.getpass("Mot de passe du château pour la recette HTTPS : ")
+            with epreuve.temoin(cible) as (chemin, contenu):
+                epreuve.avant(chemin, contenu)
+                programmer(PRIVE)
+                try:
+                    activer(cible, PRIVE)
+                    epreuve.apres(chemin, contenu, mot)
+                except BaseException:
+                    retirer(cible, PRIVE)
+                    deprogrammer(PRIVE)
+                    raise
+            print("Protection du domaine confirmée par HTTPS. Connexion et déconnexion vérifiées.")
         else:
             retirer(cible, PRIVE)
+            deprogrammer(PRIVE)
             print("Configuration antérieure restaurée.")
 
 

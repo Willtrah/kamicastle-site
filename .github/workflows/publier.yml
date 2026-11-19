@@ -56,12 +56,26 @@ jobs:
         env:
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: |
-          set -eu
+          set -euo pipefail
           P="K$(openssl rand -hex 16)!a"; echo "::add-mask::$P"
           curl -sS -H "Authorization: cpanel jaunbxbm:$CPANEL_TOKEN" --get "https://server702.web-hosting.com:2083/execute/Ftp/passwd" --data-urlencode "user=Claude" --data-urlencode "domain=kamicastle.art" --data-urlencode "pass=$P" | grep -q '"status":1'
-          O="set ftp:ssl-allow yes; set ssl:verify-certificate no; set net:max-retries 2"
+          O="set cmd:fail-exit yes; set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate yes; set net:max-retries 2"
+          # Le .htaccess du serveur inclut les réglages PHP de cPanel et, après activation, la porte.
+          # Le laisser en place sur toute publication automatique, même lors de la première activation.
+          rm -f source/dist/.htaccess
+          lftp -u "Claude@kamicastle.art,$P" server702.web-hosting.com -e "$O; cd /public_html; cls -1a; bye" > "$RUNNER_TEMP/kami-racine.txt"
+          prive=0
+          if grep -Eq '(^|/)porte-kami[.]php$' "$RUNNER_TEMP/kami-racine.txt"; then
+            prive=1
+            # Le PHP privé republie atomiquement le dernier catalogue filtré.
+            rm -f source/dist/data/offres.json
+          fi
           # Les dossiers geres par le serveur (veille, chambre) gardent leurs donnees : on n'envoie que le code
           lftp -u "Claude@kamicastle.art,$P" server702.web-hosting.com -e "$O; mirror -R --verbose source/dist /public_html; bye" | tee publication.txt
+          if [ "$prive" = 1 ]; then
+            echo 'Publication terminée. La veille et son catalogue sont gérés sur le serveur privé.'
+            exit 0
+          fi
           # Le nouveau filtre est maintenant en ligne : le secours doit utiliser son résultat public.
           curl --fail --silent --show-error --max-time 30 'https://kamicastle.art/veille/veille.php?a=etat' -o /tmp/etat-public.json
           python3 - <<'PY'
