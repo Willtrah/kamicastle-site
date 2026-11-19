@@ -22,6 +22,13 @@ try {
   await bouton('Connecter le Nexus').click();
   await bouton('Demander aux Kami').click();
   await expect(bouton('Autoriser le repère')).toBeVisible();
+  const encre=page.getByRole('slider',{name:'Comparer les encres'});
+  await expect(encre).toHaveValue('50');
+  await encre.focus();
+  await encre.press('Home');
+  await expect(encre).toHaveAttribute('aria-valuetext','0 % de l’encre de Dark Kami');
+  await encre.press('End');
+  await expect(encre).toHaveAttribute('aria-valuetext','100 % de l’encre de Dark Kami');
   await expect(offres).not.toHaveAttribute('data-soulseed-repere',/.+/);
   await page.screenshot({path:resolve(preuves,'accord-mobile.png')});
   await bouton('Autoriser le repère').click();

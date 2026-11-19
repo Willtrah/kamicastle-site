@@ -1,5 +1,11 @@
 # JOURNAL DE PASSATION
 
+## 19 novembre 2026 — Dark Kami et l’épreuve d’encre (Astra)
+
+Dans SoulSeed, Joanna peut comparer le crayon proposé par Planète Kami et l’encre retenue par Dark avant de décider du repère Offres. Les encres et les deux mesures proviennent de la proposition courante. Un trait oblique autour de Dark accompagne son expertise. Le mouvement réduit et la pause conservent une présentation fixe. Les références vidéo servent au rythme et au trait lumineux, les dessins restent ceux du château.
+
+La recette Chromium mobile vérifie les deux extrémités du curseur au clavier et l’absence de modification du lien avant autorisation. Le parcours existant poursuit ensuite sa vérification de la pose et du retrait du repère.
+
 ## 19 novembre 2026 — Genesis III, liaison des deux Kami (Codex Astra)
 
 Branche indépendante issue de BÊTA Fable e08cd0db. Le moteur distingue la dimension, la connexion, le corps et le processus de chaque compagnon. Une proposition de PK sur le repère Offres passe par le calcul de contraste de DK et par une autorisation liée à l’opération. Le journal local peut reconstruire une étape sans exécuter à nouveau l’action. La recette ciblée couvre l’expulsion, le retour, le refus et l’arrêt d’un calcul tardif. L’adaptateur de modèle a été exercé avec un double de test. La recette visuelle suit dans le lot d’incarnation.

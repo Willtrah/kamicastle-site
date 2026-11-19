@@ -45,14 +45,14 @@ jobs:
 
 
       - name: Scène des deux Kami sous Chromium
-        if: github.head_ref == 'feat/genesis-iii-kami-incarnes'
+        if: hashFiles('source/scripts/recette-genesis-iii.mjs') != ''
         working-directory: source
         run: |
           node scripts/exporter-genesis-iii.mjs
           npx playwright install --with-deps chromium
           node scripts/recette-genesis-iii.mjs --site
       - uses: actions/upload-artifact@v4
-        if: always() && github.head_ref == 'feat/genesis-iii-kami-incarnes'
+        if: always() && hashFiles('source/dist-recette/Les_deux_Kami.html') != ''
         with:
           name: Les-deux-Kami
           path: |

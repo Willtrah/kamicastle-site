@@ -6,6 +6,7 @@ import { detail, presence, TITRES, type Monde } from './monde';
 import { Nexus } from './nexus';
 import { pontOffres } from './pont';
 import { Corps } from './Corps';
+import { EpreuveDarkKami } from './EpreuveDarkKami';
 import './liaison.css';
 
 export type LiaisonProps = {cible:RefObject<HTMLAnchorElement|null>; dimension:Dimension; pause?:boolean; autonome?:boolean; surPresencePK?:(presente:boolean)=>void};
@@ -53,7 +54,9 @@ export default function Liaison({cible,dimension,pause=false,autonome=false,surP
       <div className="gi-commandes">
         {monde.connecte?<><div className="gi-etats">{(['pk','dk'] as const).map(q=><span key={q} data-agent={q} data-couleur={presence(monde,q).couleur}><i className={'gi-voyant '+presence(monde,q).couleur}/>{q.toUpperCase()} · {presence(monde,q).corps}</span>)}</div>
           {libre&&<form onSubmit={e=>{e.preventDefault();noter('');revoir(null);moteur.demander(but,ia);}}><label htmlFor="gi-but">Intervention</label><select id="gi-but" value={but} onChange={e=>choisirBut(e.target.value as But)}>{Object.entries(BUTS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select><button className="gi-principal">Demander aux Kami</button></form>}
-          {monde.phase==='accord'&&p&&monde.id&&<div className="gi-accord"><p><strong>{NOMS[p.pigment]} · {NOMS[p.encre]}</strong><br/>Contraste {p.contraste.toFixed(2)} pour 1{p.minHauteur?' · hauteur minimale '+p.minHauteur+' px':''}.</p>
+          {monde.phase==='accord'&&p&&monde.id&&<div className="gi-accord">
+            {monde.esquisse&&<EpreuveDarkKami key={monde.id} esquisse={monde.esquisse} plan={p} pause={pause}/>}
+            <p><strong>Papier {NOMS[p.pigment]}</strong>{p.minHauteur?' · cible tactile de '+p.minHauteur+' px minimum':''}</p>
             <button className="gi-principal" onClick={()=>moteur.autoriser(monde.id!)}>Autoriser le repère</button><button onClick={()=>moteur.refuser(monde.id!)}>Refuser</button></div>}
           {monde.applique&&monde.phase==='expulsion'&&<button onClick={()=>moteur.rappeler()}>Rappeler PK</button>}
           {monde.id&&!['refus','incident'].includes(monde.phase)&&<button onClick={()=>moteur.annuler()}>{monde.applique?'Retirer le repère':'Annuler l’intervention'}</button>}
