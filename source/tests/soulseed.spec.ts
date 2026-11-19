@@ -19,6 +19,10 @@ test('relie le filtre affiché au Nexus et isole les répétitions du journal re
   const preuve=app.locator('.ss-preuve');
   await expect(preuve).toContainText(nombre+' résultats du filtre');
   await expect(preuve).toContainText('data/offres.json');
+  await bouton('Voir la lecture d’origine').click();
+  await expect(preuve).toContainText('offresFichierSchema');
+  await bouton('Revenir au filtre').click();
+  await expect(preuve).toContainText(nombre+' résultats du filtre');
   await bouton('Démonstration').click();
   await bouton('Commencer une lecture fictive').click();await bouton('Transmettre').click();
   await expect(app.locator('.ss-souffle')).toHaveText('Circulation');

@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 19 novembre 2026 — SoulSeed, remonter à la lecture utilisée (Codex Astra)
+
+La preuve du filtrage renvoie à l’opération qui a fourni le lot effectivement utilisé. Une simple relecture de diagnostic ne remplace pas cette origine. La référence technique est bornée par la rétention du journal. Le test ciblé distingue deux lots successifs puis vérifie l’effacement.
+
 ## 19 novembre 2026 — SoulSeed, chemins du registre (Codex Astra)
 
 La PR #101 reprend à c7ba7d6a. « Explorer un chemin » calcule un trajet orienté entre deux fiches. Chaque étape affiche sa déclaration et sa source. La recherche du trajet produit une observation locale. Un chemin absent reste inconnu et les deux mémoires de personnages sont indépendantes. La recette ciblée compare Portail → Nexus → Dark Kami, le sens inverse et une arrivée identique au départ.

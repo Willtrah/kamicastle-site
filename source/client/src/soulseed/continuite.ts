@@ -19,8 +19,9 @@ function decoder(brut:string,maintenant:number) {
       (t.precedente!==undefined && (!identifiant(t.precedente)||t.precedente===t.op)) ||
       (t.publication!==undefined && (!Number.isSafeInteger(t.publication) || t.publication<0 || t.publication>8.64e15 || !lienDate(t.lien))) ||
       (t.catalogue!==undefined && (t.lien!=='filtre'||t.phase!=='resolution'||!CATALOGUES.includes(t.catalogue))) ||
+      (t.lecture!==undefined && (t.lien!=='filtre'||t.phase!=='resolution'||!identifiant(t.lecture)||t.lecture===t.op||!t.catalogue||t.catalogue==='imports')) ||
       (t.extremites!==undefined && (t.lien!=='chemin' || !sontExtremites(t.extremites))) ||
-      Object.keys(t).some(k=>!['op','lien','phase','date','nombre','motif','precedente','publication','catalogue','extremites'].includes(k))) { repare=true;continue; }
+      Object.keys(t).some(k=>!['op','lien','phase','date','nombre','motif','precedente','publication','catalogue','extremites','lecture'].includes(k))) { repare=true;continue; }
     if(maintenant-t.date>=CONSERVATION)continue;
     const avant=dernieres.get(t.op);
     if(avant && (avant.lien!==t.lien || avant.date>t.date || (avant.phase!=='debut'&&avant.phase!=='circulation') || t.phase==='debut' || avant.phase===t.phase)) {repare=true;continue;}

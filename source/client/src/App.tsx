@@ -309,7 +309,8 @@ export default function App() {
     const imports=local.imports.length>0;
     const catalogue=offresVeille!==null?(imports?'veilleImports':'veille'):
       donnees?.origine==='reelle'?(imports?'fichierImports':'fichier'):imports?'imports':null;
-    if(catalogue) op.finir('resolution',visibles.length,undefined,undefined,catalogue);
+    const fiches=offresVeille ?? (donnees?.origine==='reelle' ? donnees.offres : undefined);
+    if(catalogue) op.finir('resolution',visibles.length,undefined,undefined,{catalogue,fiches});
     else op.finir('inconnu',undefined,donnees?.origine==='exemple'?'exemple':'absent');
   },[f,visibles,offresVeille,donnees,local.imports]);
   useEffect(()=>()=>filtreEnCours.current?.finir('interrompu',undefined,'sortie'),[]);

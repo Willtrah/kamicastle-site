@@ -2,7 +2,7 @@ import { offresFichierSchema, sourcesFichierSchema, type OffresFichier } from '.
 import { coeurReel, type Coeur, type Motif } from './coeur';
 
 type Flux='offres'|'bulletin';
-async function lire<T extends {genereLe:string}>(flux:Flux, fichier:string, analyser:(v:unknown)=>T, compter:(v:T)=>number|null, signal:AbortSignal, coeur:Coeur, reprise=false) {
+async function lire<T extends {genereLe:string}>(flux:Flux, fichier:string, analyser:(v:unknown)=>T, compter:(v:T)=>number|null, signal:AbortSignal, coeur:Coeur, reprise=false, fiches?:(valide:T)=>readonly unknown[]) {
   async function essai(precedente?:string):Promise<T> {
     const operation=coeur.demarrer(flux,{apres:precedente});
     const arreter=()=>operation.finir('interrompu',undefined,'sortie');
@@ -18,6 +18,7 @@ async function lire<T extends {genereLe:string}>(flux:Flux, fichier:string, anal
       const publication=Date.parse(valide.genereLe);
       if(nombre===null) operation.finir('inconnu',undefined,'exemple',publication);
       else operation.finir('resolution',nombre,undefined,publication);
+      if(fiches)coeur.associerLecture(fiches(valide),operation.id);
       return valide;
     } catch(e) {
       if(signal.aborted) arreter(); else operation.finir('rupture',undefined,motif);
@@ -28,6 +29,6 @@ async function lire<T extends {genereLe:string}>(flux:Flux, fichier:string, anal
   return essai();
 }
 export const lireCatalogue=(signal:AbortSignal,coeur=coeurReel,reprise=false)=>
-  lire('offres','offres.json',v=>offresFichierSchema.parse(v),(f:OffresFichier)=>f.origine==='exemple'?null:f.offres.filter(o=>o.origine==='reelle').length,signal,coeur,reprise);
+  lire('offres','offres.json',v=>offresFichierSchema.parse(v),(f:OffresFichier)=>f.origine==='exemple'?null:f.offres.filter(o=>o.origine==='reelle').length,signal,coeur,reprise,f=>f.offres);
 export const lireBulletin=(signal:AbortSignal,coeur=coeurReel)=>
   lire('bulletin','sources_status.json',v=>sourcesFichierSchema.parse(v),f=>f.origine==='exemple'?null:f.sources.length,signal,coeur);

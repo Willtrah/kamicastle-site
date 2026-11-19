@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { activite, Coeur, coeurReel, FRAICHEUR, FRAICHEUR_FICHIER, lienDate, type Motif, type Operation, type Phase, type Trace } from './coeur';
+import { activite, lectureDuFiltre, Coeur, coeurReel, FRAICHEUR, FRAICHEUR_FICHIER, lienDate, type Motif, type Operation, type Phase, type Trace } from './coeur';
 import { Carte } from './Carte';
 import { Parcours, type Dessin } from './Parcours';
 import { ENTITES, LIENS, NOMS, ROUTES, verifierFragment, verifierRegistre, type Entite, type Famille } from './registre';
@@ -31,6 +31,7 @@ export default function Observatoire({rejoindre}:Props) {
   const [fragment,setFragment]=useState('{"de":"nexus","vers":"dark"}');
   const [temps,setTemps]=useState(Date.now),[calme,setCalme]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden);
   const reel=coeurReel, coeur=demo?simulation:reel, vue=useSyncExternalStore(coeur.ecouter,coeur.lire,coeur.lire);
+  const [retourFiltre,setRetourFiltre]=useState<string|null>(null);
   const [inspecter,setInspecter]=useState<string|null>(null);
   const scenario=useRef<Operation|null>(null), chargement=useRef<AbortController|null>(null);
   const [charge,setCharge]=useState(false);
@@ -53,7 +54,7 @@ export default function Observatoire({rejoindre}:Props) {
   },[]);
   function changerMode(b:boolean) {
     if(b===demo)return;
-    setDessin(null);scenario.current=null;simulation.effacer();setInspecter(null);setDemo(b);setTemps(Date.now());
+    setRetourFiltre(null);setDessin(null);scenario.current=null;simulation.effacer();setInspecter(null);setDemo(b);setTemps(Date.now());
   }
   function choisir(id:Entite) {if(famille && ENTITES[id].famille!==famille)setFamille('');setSelection(id);setInspecter(null);}
   function verifier() {
@@ -82,6 +83,8 @@ export default function Observatoire({rejoindre}:Props) {
   const dernieresParCible=new Map<Entite,Trace>();vue.traces.forEach(t=>dernieresParCible.set(LIENS[t.lien].vers,t));
   const aVerifier=[...dernieresParCible.values()].filter(t=>t.phase==='rupture' && maintenant-t.date<FRAICHEUR);
   const examinee=inspecter?derniereParOp.get(inspecter):recent;
+  const lectureParent=examinee && lectureDuFiltre(vue,examinee);
+  const filtreEnfant=retourFiltre && derniereParOp.get(retourFiltre);
   const focus=selection?ENTITES[selection]:null;
   return <article className="ss" data-mode={demo?'demo':'reel'} data-etat={etat} aria-label="Observatoire SoulSeed">
     <header className="ss-titre"><div><span className="ss-pilote">Kami Castle / Observatoire</span><h1>Le Nexus vivant<span>.</span></h1></div>
@@ -118,6 +121,10 @@ export default function Observatoire({rejoindre}:Props) {
       {examinee?<><p><strong>{ENTITES[LIENS[examinee.lien].de].nom} → {ENTITES[LIENS[examinee.lien].vers].nom}</strong></p><code>{LIENS[examinee.lien].source}</code><p>{demo?'Scénario fictif':examinee.relue?'Journal restauré':examinee.motif==='reprise'?'Reprise du journal':'Observation locale'} · {issue(examinee,demo)}</p>
         {examinee.extremites&&<p>Parcours demandé · {ENTITES[examinee.extremites[0]].nom} → {ENTITES[examinee.extremites[1]].nom}</p>}
         {!demo&&examinee.lien==='filtre'&&<p>{examinee.catalogue?`Catalogue filtré · ${CATALOGUE[examinee.catalogue]}.`:'Provenance détaillée du catalogue inconnue pour cette trace.'}</p>}
+        {!demo&&examinee.lien==='filtre'&&examinee.catalogue&&examinee.catalogue!=='imports'&&(
+          lectureParent ? <button className="ss-remonter" onClick={()=>{setRetourFiltre(examinee.op);setInspecter(lectureParent.op);}}>Voir la lecture d’origine</button>
+            : <small>Lecture d’origine absente du journal conservé.</small>)}
+        {filtreEnfant && filtreEnfant.lecture===examinee.op && <button className="ss-remonter" onClick={()=>{setInspecter(filtreEnfant.op);setRetourFiltre(null);}}>Revenir au filtre</button>}
         {!demo&&lienDate(examinee.lien)&&examinee.phase==='resolution'&&examinee.publication===undefined&&<p>Date de publication inconnue.</p>}
         {examinee.publication!==undefined&&<p>Fichier daté du {new Date(examinee.publication).toLocaleDateString('fr-FR')}. {maintenant-examinee.publication>=FRAICHEUR_FICHIER?'Fraîcheur incertaine au-delà de 24 h.':examinee.publication>maintenant?'Date de publication future. Fraîcheur inconnue.':''}</p>}
         {examinee.precedente&&<small>Nouvel essai après l’opération {examinee.precedente.slice(0,8)}</small>}

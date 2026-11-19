@@ -59,6 +59,7 @@ export async function chargerVeille(signal?: AbortSignal, coeur = coeurReel): Pr
     if (Array.isArray(listeBrute) && offres.offres.length < listeBrute.length) op.finir('inconnu', undefined, 'partiel', maj);
     else if (offres.origine === 'exemple') op.finir('inconnu', undefined, 'exemple', maj);
     else op.finir('resolution', offres.offres.filter(o => o.origine === 'reelle').length, undefined, maj);
+    coeur.associerLecture(offres.offres, op.id);
     return {
       offres,
       historique: lireOffres(j.historique, j.maj) ?? undefined,
