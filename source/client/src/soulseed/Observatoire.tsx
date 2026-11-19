@@ -18,7 +18,7 @@ function issue(t:Trace, fictif=false) {
   if(t.nombre!==undefined) {
     if(fictif)return t.nombre+' résultats fictifs';
     if(t.lien==='chemin')return t.nombre+(t.nombre===1?' liaison sur le chemin':' liaisons sur le chemin');
-    const unite=t.lien==='index'?'relations vérifiées':t.lien==='bulletin'?'sources décrites':t.lien==='veille'?'offres marquées réelles dans le bulletin':t.lien==='fragment'?'relation confirmée':t.lien==='filtre'?'résultats du filtre':'offres marquées réelles';
+    const unite=t.lien==='transmission'?'entrées contrôlées':t.lien==='index'?'relations vérifiées':t.lien==='bulletin'?'sources décrites':t.lien==='veille'?'offres marquées réelles dans le bulletin':t.lien==='fragment'?'relation confirmée':t.lien==='filtre'?'résultats du filtre':'offres marquées réelles';
     return t.nombre+' '+unite;
   }
   return PHRASES[t.phase];

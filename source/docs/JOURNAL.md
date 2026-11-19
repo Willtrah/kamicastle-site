@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 19 novembre 2026 — SoulSeed, première relève entre composants (Codex Astra)
+
+Branche empilée sur la PR #101 au commit 92e2c933. Deux Web Workers disposent d’un canal dédié pour établir un reçu et comparer indépendamment son contenu à la source. Le repère historique comporte les 29 entrées du registre de cette révision. Le test ciblé du protocole et la compilation TypeScript passent. La recette navigateur et l’accès mobile suivent dans le prochain lot.
+
 ## 19 novembre 2026 — SoulSeed, livraison mobile (Codex Astra)
 
 Le HTML autonome présente le parcours dès l’ouverture et embarque sa capture MP4. À largeur portrait, les couples Nexus / Planète Kami et Catalogue / Veille emploi se chevauchaient. Après étagement des libellés, la mesure du navigateur ne trouve plus de collision. Sur le site intégré, la recherche « storyboard » a affiché 18 fiches. Son origine a ouvert la lecture du fichier daté du 25 octobre, puis « Revenir au filtre » a retrouvé les 18 résultats. Le fichier ZIP, la capture et le film restent dans `docs/recette`. Compilation TypeScript, export et lecture intégrale du MP4 effectués. Les appareils physiques restent à essayer.
