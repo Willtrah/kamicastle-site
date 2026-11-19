@@ -1,0 +1,151 @@
+name: Sauvegarder la configuration du domaine KAMI
+on:
+  push:
+    branches: [ops/genesis-iv-sauvegarde]
+    paths: ['.github/workflows/sauvegarder-kami.yml']
+permissions: {}
+concurrency: sauvegarde-genesis-iv
+jobs:
+  sauvegarder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Copier puis relire la configuration sur l'hébergement
+        shell: bash
+        env:
+          CP_HOST: https://server702.web-hosting.com:2083
+          CP_USER: jaunbxbm
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          set +x
+          python3 - <<'PY'
+          import datetime
+          import hashlib
+          import json
+          import os
+          import re
+          import secrets
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from pathlib import PurePosixPath
+
+          DOMAIN = "kamicastle.art"
+          ACCOUNT = "jaunbxbm"
+          HOST = "https://server702.web-hosting.com:2083"
+          HOME_DIR = PurePosixPath("/home/jaunbxbm")
+
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+
+          client = urllib.request.build_opener(NoRedirect())
+
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit("SAUVEGARDE INTERROMPUE — " + message)
+
+
+          def request(path, fields):
+              # Les données de configuration et le jeton ne quittent pas la liaison TLS vers cPanel.
+              req = urllib.request.Request(HOST + path, data=urllib.parse.urlencode(fields).encode(),
+                                           headers={"Authorization": "cpanel " + ACCOUNT + ":" + os.environ["CPANEL_TOKEN"]})
+              try:
+                  with client.open(req, timeout=25) as response:
+                      body = response.read(4_000_001)
+                  require(len(body) <= 4_000_000, "Réponse cPanel trop grande.")
+                  return json.loads(body)
+              except (OSError, ValueError) as error:
+                  code = getattr(error, "code", None)
+                  raise SystemExit(f"SAUVEGARDE INTERROMPUE — cPanel {path} ({code or type(error).__name__}).") from None
+
+
+          def api(method, **fields):
+              response = request("/execute/" + method, fields)
+              require(response.get("status") == 1, "cPanel a refusé " + method + ".")
+              return response.get("data")
+
+
+          def text_file(directory, name):
+              data = api("Fileman/get_file_content", dir=str(directory), file=name)
+              require(isinstance(data, dict) and isinstance(data.get("content"), str), "Lecture incomplète de " + name + ".")
+              return data["content"]
+
+
+          def sha(value):
+              return hashlib.sha256(value).hexdigest()
+
+
+          require(os.environ.get("CP_HOST") == HOST and os.environ.get("CP_USER") == ACCOUNT, "Compte inattendu.")
+          inventory = api("DomainInfo/list_domains")
+          main_domain = inventory["main_domain"]
+          parked = set(inventory["parked_domains"])
+          independent = {main_domain, *inventory["addon_domains"], *inventory["sub_domains"]}
+          require(DOMAIN in parked | independent, "KAMI absent des domaines du compte.")
+          root_info = {}
+          for name in sorted(independent):
+              info = api("DomainInfo/single_domain_data", domain=name)
+              root = PurePosixPath(info["documentroot"])
+              require(root.is_absolute() and root.is_relative_to(HOME_DIR) and ".." not in root.parts,
+                      "Racine cPanel inattendue.")
+              root_info[name] = root
+          current_root = root_info[main_domain if DOMAIN in parked else DOMAIN]
+          require(current_root != HOME_DIR, "La racine Web englobe le compte.")
+
+          index = text_file(current_root, "index.html").encode()
+          probe = urllib.request.Request("https://" + DOMAIN + "/?kami_sauvegarde=" + secrets.token_hex(8),
+                                         headers={"Cache-Control": "no-cache", "Accept-Encoding": "identity"})
+          with client.open(probe, timeout=20) as response:
+              require(response.status == 200 and response.headers.get_content_type() == "text/html",
+                      "Accueil public indisponible.")
+              public_index = response.read(1_000_001)
+          require(index == public_index and b"Observatoire" in index, "Accueil cPanel différent de l’accueil public.")
+          zone = api("DNS/parse_zone", zone=DOMAIN)
+          require(isinstance(zone, list) and len(zone) > 0, "Zone DNS KAMI vide.")
+          apache = text_file(current_root, ".htaccess")
+          require(apache.strip(), "Configuration Apache vide.")
+
+          kind = "alias" if DOMAIN in parked else "domaine"
+          stamp = datetime.datetime.now(datetime.timezone.utc)
+          snapshot = json.dumps({
+              "date_utc": stamp.isoformat(), "domaine": DOMAIN, "type": kind,
+              "racine": str(current_root), "domaine_principal": main_domain,
+              "partage_avec_domaine_principal": current_root == root_info[main_domain],
+              "index_sha256": sha(index), "apache_racine": apache, "zone_dns": zone,
+          }, ensure_ascii=True, sort_keys=True, indent=2)
+          name = ".kami-sauvegarde-" + stamp.strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(4)
+          backup = HOME_DIR / name
+          require(all(backup != root and not backup.is_relative_to(root) and not root.is_relative_to(backup)
+                      for root in root_info.values()), "Emplacement de sauvegarde exposé par un domaine.")
+          made = request("/json-api/cpanel", {
+              "cpanel_jsonapi_user": ACCOUNT, "cpanel_jsonapi_apiversion": 2,
+              "cpanel_jsonapi_module": "Fileman", "cpanel_jsonapi_func": "mkdir",
+              "path": str(HOME_DIR), "name": name, "permissions": "0700",
+          })["cpanelresult"]
+          rows = made.get("data") or []
+          require(made.get("event", {}).get("result") == 1 and len(rows) == 1
+                  and rows[0].get("name") == name and str(rows[0].get("permissions", "")).lstrip("0") == "700",
+                  "Le dossier de sauvegarde privé n’a pas été confirmé.")
+
+          filename = "configuration-kami.json"
+          # upload_files crée un nouveau fichier dans le dossier exclusif de cette exécution.
+          boundary = "Kami" + secrets.token_hex(20)
+          body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"dir\"\r\n\r\n{backup}\r\n"
+                  f"--{boundary}\r\nContent-Disposition: form-data; name=\"file-1\"; filename=\"{filename}\"\r\n"
+                  f"Content-Type: application/json\r\n\r\n{snapshot}\r\n--{boundary}--\r\n").encode()
+          upload = urllib.request.Request(HOST + "/execute/Fileman/upload_files", data=body, headers={
+              "Authorization": "cpanel " + ACCOUNT + ":" + os.environ["CPANEL_TOKEN"],
+              "Content-Type": "multipart/form-data; boundary=" + boundary})
+          with client.open(upload, timeout=25) as response:
+              require(json.load(response).get("status") == 1, "Écriture de la copie privée refusée.")
+          require(text_file(backup, filename) == snapshot, "Relecture de la copie différente de l’original.")
+          print("SAUVEGARDE KAMI VÉRIFIÉE", stamp.isoformat())
+          print("Rattachement", kind, "— racine", current_root, "— identique à l’accueil public", sha(index))
+          print("Copie privée vérifiée", backup / filename)
+          print("SHA-256 de la copie", sha(snapshot.encode()))
+          print("Éléments sauvegardés : rattachement web, .htaccess racine et zone DNS KAMI.")
+          PY
