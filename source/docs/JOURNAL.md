@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 19 novembre 2026 — Genesis III, liaison des deux Kami (Codex Astra)
+
+Branche indépendante issue de BÊTA Fable e08cd0db. Le moteur distingue la dimension, la connexion, le corps et le processus de chaque compagnon. Une proposition de PK sur le repère Offres passe par le calcul de contraste de DK et par une autorisation liée à l’opération. Le journal local peut reconstruire une étape sans exécuter à nouveau l’action. La recette ciblée couvre l’expulsion, le retour, le refus et l’arrêt d’un calcul tardif. L’adaptateur de modèle a été exercé avec un double de test. La recette visuelle suit dans le lot d’incarnation.
+
 ## 2026-11-07 — Claude (claude-opus-5-5) — « Postuler partout » sans plafond : adresses publiées et rafale des formulaires
 - Constat mesuré : sur 168 annonces, 13 publiaient une adresse e-mail ; les autres passent par un formulaire (Adzuna, Greenhouse, Lever, BambooHR…), que le serveur ne remplit pas (captchas, comptes, conditions des sites, règles du projet). Le bouton n'a aucun plafond : la limite vient des adresses.
 - `veille.php` : `chercher_adresses_publiees()` lit la page complète des annonces sans adresse (60 par passage, mémoire de 7 jours dans `kami_prive/veille/adresses_publiees.json`) et `adresses_dans_page()` garde au plus deux adresses écrites pour candidater (nom de recrutement ou phrase de candidature autour ; jamais un site d'annonces, noreply, confidentialité, ni une adresse cachée dans un script). LinkedIn, Indeed, Glassdoor jamais lus. Test `tests/adresses_publiees.php` (8 contrôles), ajouté à la vérification des PR.
