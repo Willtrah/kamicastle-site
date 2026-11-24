@@ -1,5 +1,10 @@
 # JOURNAL DE PASSATION
 
+## 24 novembre 2026 — GPT-6.2 — Livre Magique
+- Carnet officiel enrichi sur branche documentaire isolée : entrées 4 à 11, références et propositions techniques, anciennes entrées conservées.
+- Limites : inventaire historique non exhaustif, médias anciens non revus intégralement, aucun prototype ni déploiement. Vérification documentaire uniquement ; aucun test applicatif nécessaire. Relecture et fusion à prévoir.
+
+
 ## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
 - Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
 - `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.
