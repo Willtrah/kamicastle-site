@@ -1059,3 +1059,5 @@ Procédure cron : docs/INSTALLATION_CRON_SUPER_KAMI.md. Ne pas relancer des cand
 ## 2026-11-25 — Astra 6.2 · Livre Magique et reprise du Nexus
 
 Ajout de l’entrée 26 à la suite des 25 entrées de la branche de la PR 111. Elle renvoie à la scène jouable de la PR 112 et décrit trois suites proposées. Le nom « Astral 2 » désignait Astra 6.2. Les branches de production, de Fable et le texte des entrées antérieures sont préservés. Contrôle effectué par comparaison octet pour octet du préfixe du livre et du journal avec le commit 77ceb6fe. Le domaine reste servi depuis la racine partagée. L’attestation en lecture seule des sauvegardes figure dans le run 45678563555.
+
+Le chemin de reprise de l’entrée 26 renvoie désormais au run final 45680626818, au guide des marées, à la PR 107, au verrou de publication en PR 114 et à l’attestation privée du 25 novembre. Le run final couvre aussi le passage depuis la version construite du château. Onze scénarios simulés vérifient les conditions de transfert.
