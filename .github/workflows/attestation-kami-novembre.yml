@@ -52,9 +52,9 @@ jobs:
           if not re.fullmatch(r"[0-9a-f]{64} [ *]sauvegarde-site-et-courrier[.]tar[.]gz",manifeste):
               raise SystemExit("Manifeste illisible.")
           taille = int(notices["sauvegarde-site-et-courrier.tar.gz"]["size"])
-          if taille < 1 or any(int(notices[n]["size"]) != 0 for n in attendus[-2:]):
+          if taille < 1 or any(texte(n) for n in attendus[-2:]):
               raise SystemExit("Les métadonnées de la sauvegarde nécessitent une vérification.")
-          kit = base64.b64decode(texte("porte-188216e.tar.gz.b64"),validate=True)
+          kit = base64.b64decode("".join(texte("porte-188216e.tar.gz.b64").split()),validate=True)
           if hashlib.sha256(kit).hexdigest() != "9a337fdb6be5f5df695aa8bafff55153775e3d08d04532d31d245bc9fd5d1bf7":
               raise SystemExit("Le kit archivé a changé.")
           copie = {x["file"] for x in lire("Fileman/list_files",dir="/home/jaunbxbm/kamicastle.art",show_hidden=1)}
