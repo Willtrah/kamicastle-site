@@ -9,7 +9,7 @@ const cle = 'kami.genesis-v.marees.v1';
 let chronique = new Chronique(), vol, proposition, expression = 'pk';
 let phase = 'pret', indice = 0, image = null, precedent = null, ecoule = 0;
 const textes = {
-  avis: 'a lu la prévision du réglage', calcul: 'a comparé 580 trajectoires',
+  avis: 'a lu la prévision du réglage', calcul: 'a comparé les trajectoires',
   adoption: 'a repris le réglage de Dark', depart: 'a lancé la graine',
   rappel: 'a rappelé la graine', arrivee: 'a mesuré la fin du vol'
 };
@@ -30,7 +30,9 @@ function afficherCarnet() {
   el('faits').replaceChildren(...faits.slice().reverse().map(f => {
     const ligne = document.createElement('li'), nom = document.createElement('strong'), texte = document.createElement('span');
     nom.textContent = TYPES[f.type].auteur;
-    texte.textContent = textes[f.type] + ' · ' + signe(f.angle) + ' / ' + f.force + (f.fin ? ' · ' + resultat(f.fin) : '');
+    ligne.dataset.auteur = TYPES[f.type].auteur;
+    const action = f.type === 'calcul' && f.essais ? 'a comparé ' + f.essais + ' trajectoires' : textes[f.type];
+    texte.textContent = action + ' · ' + signe(f.angle) + ' / ' + f.force + (f.fin ? ' · ' + resultat(f.fin) : '');
     const date = document.createElement('time');
     date.dateTime=f.date;date.textContent=new Date(f.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
     nom.append(document.createElement('br'),date);ligne.append(nom, texte);return ligne;
@@ -41,7 +43,7 @@ function ecrire() {
   catch { el('notice').textContent = 'Écriture locale indisponible. Tu peux exporter la chronique.'; return false; }
 }
 function inscrire(type, fin = null, reglage = vol) {
-  chronique.inscrire(type, reglage.angle, reglage.force, fin);
+  chronique.inscrire(type, reglage.angle, reglage.force, fin, type === 'calcul' ? reglage.essais : undefined);
   if (el('garder').checked) ecrire();
   afficherCarnet();
 }
@@ -72,6 +74,7 @@ function clore() {
   parler(vol.fin === 'porte' ? 'Dark Kami' : 'Planète Kami', vol.fin === 'porte'
     ? 'Pile dans la porte. C’est la température de mon atmosphère, ces joues. Rien à voir avec ton lancer.'
     : 'Je l’ai vue jusqu’au bout. On essaie un autre angle, Joanna ?');
+  if(vol.fin==='porte')expression='rose';
   el('annonce').textContent = resultat(vol.fin);commandes();peindre();
 }
 function avancer(maintenant) {

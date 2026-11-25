@@ -74,14 +74,16 @@ function valide(f) {
       !Number.isInteger(f.force) || f.force < 150 || f.force > 245 ||
       typeof f.date !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(f.date) ||
       !Number.isFinite(Date.parse(f.date))) return false;
+  if (f.essais !== undefined && (f.type !== 'calcul' || !Number.isInteger(f.essais) || f.essais < 1 || f.essais > 10000)) return false;
   return f.type === 'arrivee' ? FINS.includes(f.fin) : f.fin === null;
 }
 
 export class Chronique {
   constructor(faits = []) { this.faits = faits.slice(-MAX_FAITS); }
-  inscrire(type, angle, force, fin = null) {
+  inscrire(type, angle, force, fin = null, essais) {
     const id = (this.faits.at(-1)?.id ?? 0) + 1;
     const fait = { id, date: new Date().toISOString(), type, angle, force, fin };
+    if (essais !== undefined) fait.essais = essais;
     if (!valide(fait)) throw new RangeError('Événement invalide');
     this.faits.push(fait);
     this.faits = this.faits.slice(-MAX_FAITS);
@@ -97,6 +99,6 @@ export class Chronique {
         o.faits.some((f, i) => !valide(f) || (i > 0 && f.id <= o.faits[i - 1].id))) {
       throw new Error('Format de chronique incompatible');
     }
-    return new Chronique(o.faits.map(({ id, date, type, angle, force, fin }) => ({ id, date, type, angle, force, fin })));
+    return new Chronique(o.faits.map(({ id, date, type, angle, force, fin, essais }) => ({ id, date, type, angle, force, fin, ...(essais === undefined ? {} : { essais }) })));
   }
 }

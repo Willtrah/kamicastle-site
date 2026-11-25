@@ -70,7 +70,15 @@ function planete(c,a,sombre,expression) {
     if(sombre){c.moveTo(e-4,yeux-2);c.lineTo(e+4,yeux+(sens<0?-4:1));}
     else{c.moveTo(e-3.2,yeux+1);c.quadraticCurveTo(e,yeux-5,e+3.2,yeux+1);}
     c.stroke();
-    if(sombre && (sens>0||expression!=='dk')){c.fillStyle='#ece0ce';c.fillRect(e,yeux,2,3);}
+    if(sombre && (sens>0||expression==='pk')){c.fillStyle='#ece0ce';c.fillRect(e,yeux,2,3);}
+  }
+  if(sombre && expression==='rose'){
+    for(const sens of [-1,1]){
+      const joue=x+sens*r*.40;
+      halo(c,joue,y+r*.14,r*.21,'#fd92a4ba');
+      for(let i=0;i<3;i++)trait(c,[{x:joue-5+i*4,y:y+r*.18},{x:joue-3+i*4,y:y+r*.10}],'#ffd0c399',.8);
+    }
+    c.strokeStyle='#ead5d4';c.lineWidth=2;
   }
   c.beginPath();c.moveTo(x-4,y+r*.13);c.quadraticCurveTo(x,y+r*(sombre?.12:.24),x+4,y+r*.11);c.stroke();
   c.restore();
@@ -97,7 +105,7 @@ export function construireCarte(canvas) {
   fondFixe.width=880;fondFixe.height=366;fond(fondFixe.getContext('2d'));
   const calques=new Map();
   function personnages(expression) {
-    const cle=expression==='dk'?'dk':'pk';
+    const cle=expression==='rose'?'rose':expression==='dk'?'dk':'pk';
     if(!calques.has(cle)){
       const calque=document.createElement('canvas');
       calque.width=880;calque.height=366;

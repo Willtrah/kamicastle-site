@@ -409,3 +409,4 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - `docs/GENESIS_V_OBSERVATOIRE.md` — Utilisation, contrat événementiel et extensions proposées.
 - `docs/JOURNAL.md` — Entrée de reprise de Genesis V.
 - `../.github/workflows/verifier-pr.yml` — Recette Chromium et artefact de démonstration.
+- `scripts/recette-genesis-iii.mjs` — Parcours du château construit jusqu’à la porte d’ambre.

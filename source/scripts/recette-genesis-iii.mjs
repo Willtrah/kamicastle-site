@@ -53,7 +53,7 @@ try {
   console.log('OK fichier autonome hors ligne, autorisation, expulsion, Glace, retour, retrait et interruption.');
   if(process.argv.includes('--site')){
     const dist=resolve(racine,'dist');
-    const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2'};
+    const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2'};
     serveur=createServer(async(req,res)=>{
       try{
         const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -84,6 +84,15 @@ try {
     await bouton('Réduire la liaison').click();
     await nav.click();
     await expect(page).toHaveURL(/#offres$/);
+    await page.getByRole('button',{name:/Liaison Nexus/}).click();
+    await page.getByRole('link',{name:'Entrer dans l’Observatoire des marées'}).click();
+    await expect(page).toHaveURL(/[/]genesis-v[/]index[.]html$/);
+    await page.getByRole('button',{name:'Dark Kami',exact:true}).click();
+    await expect(page.locator('#replique')).toContainText('580');
+    await page.getByRole('button',{name:'Reprendre le réglage de Dark'}).click();
+    await page.getByRole('button',{name:'Lancer la graine'}).click();
+    await expect(page.locator('#etat')).toHaveText('Porte traversée');
+    console.log('OK portail du château construit, modules chargés, conseil et arrivée dans la porte.');
     console.log('OK château BÊTA construit, départ Étoiles malgré les anciennes clés, vrai lien Offres restauré et ouvert.');
   }
 } finally { if(serveur)serveur.close();await chrome.close(); }
