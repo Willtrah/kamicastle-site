@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f0e4">
+  <title>L’Observatoire des marées · Château de Kami</title>
+  <link rel="stylesheet" href="./atelier.css">
+</head>
+<body>
+  <header class="mast"><div class="marque"><span class="embleme" aria-hidden="true">✴</span> Château de Kami</div><span class="mast-suite">Atlas du Nexus</span></header>
+  <main>
+    <header class="titre"><p class="sur">Observatoire des marées</p><h1>Les marées du <em>Nexus.</em></h1>
+      <p>Joanna, fais traverser la porte d’ambre à une graine de lumière. Les deux Kami infléchissent sa course.</p></header>
+    <section aria-label="Table de projection" class="table">
+      <div class="plaque"><span>Carte de trajectoire</span><span class="legende"><i></i> Prévision <b></b> Vol</span></div>
+      <canvas id="ciel" width="880" height="366" role="img" aria-label="Carte des forces. La graine part à gauche, entre la planète claire en haut et Dark Kami en bas. La porte d’ambre est à droite."></canvas>
+      <div class="pied-carte"><span class="voyant"><i></i><span id="etat">En préparation</span></span><span id="mesure">Prévision en cours</span></div>
+    </section>
+    <div class="pupitre">
+      <section aria-labelledby="vol-titre" class="module instrument">
+        <h2 id="vol-titre">Le pupitre de Joanna</h2>
+        <div class="reglages">
+          <label for="angle">Inclinaison <output for="angle" id="v-angle"></output></label>
+          <input id="angle" type="range" min="-26" max="30" value="2" step="1">
+          <label for="force">Impulsion <output for="force" id="v-force"></output></label>
+          <input id="force" type="range" min="150" max="245" value="195" step="5">
+        </div>
+        <div class="actions"><button class="principal" id="lancer" type="button">Lancer la graine <span aria-hidden="true">↗</span></button><button id="rappel" type="button" hidden>Rappeler la graine</button></div>
+      </section>
+      <section aria-labelledby="canal-titre" class="module canal">
+        <h2 id="canal-titre">À l’écoute des Kami</h2>
+        <div class="interlocuteurs"><button type="button" id="pk"><i class="perle claire"></i>Planète Kami</button><button type="button" id="dk"><i class="perle sombre"></i>Dark Kami</button></div>
+        <div class="parole" role="status" aria-live="polite"><strong id="auteur">Planète Kami</strong><p id="replique">Tu vois le petit éclat à droite, Joanna ? Je te laisse le premier lancer.</p></div>
+        <button id="adopter" type="button" class="second" hidden>Reprendre le réglage de Dark</button>
+      </section>
+    </div>
+    <section class="chronique" aria-labelledby="titre-chronique"><details id="volet"><summary><span><span class="sur">Observatoire du Nexus</span><b id="titre-chronique">Carnet de vol</b></span><span id="compte">0 événement</span></summary>
+      <div class="interieur"><label for="temoin">Témoin</label> <select id="temoin"><option>Joanna</option><option>Planète Kami</option><option>Dark Kami</option></select>
+        <ol id="faits"></ol><p id="vide">Le premier geste ouvrira la chronologie.</p>
+        <label class="accord"><input type="checkbox" id="garder"> Garder ce carnet sur cet appareil</label>
+        <div class="outils"><button id="exporter" type="button">Exporter</button><button id="importer" type="button">Importer</button><input id="fichier" type="file" accept=".json,application/json" hidden></div>
+        <p class="notice" id="notice" role="status"></p>
+      </div></details></section>
+    <p id="annonce" role="status" class="lecteur"></p>
+  </main>
+  <footer><span aria-hidden="true">✦</span> Château de papier <i></i> Genesis V</footer>
+  <script type="module" src="./scene.mjs"></script>
+</body>
+</html>

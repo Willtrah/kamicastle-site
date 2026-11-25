@@ -52,6 +52,7 @@ export default function Liaison({cible,dimension,pause=false,autonome=false,surP
       <div className="gi-plateau" ref={plateau} data-actif={monde.connecte} aria-hidden="true"><i/><i/><i/>{!monde.connecte&&<span>✧</span>}</div>
       <div className="gi-parole" role="status"><strong>{dialogue[0]}</strong><p>{dialogue[1]}</p></div>
       <div className="gi-commandes">
+        {!autonome&&<a href={import.meta.env.BASE_URL+'genesis-v/index.html'}>Entrer dans l’Observatoire des marées</a>}
         {monde.connecte?<><div className="gi-etats">{(['pk','dk'] as const).map(q=><span key={q} data-agent={q} data-couleur={presence(monde,q).couleur}><i className={'gi-voyant '+presence(monde,q).couleur}/>{q.toUpperCase()} · {presence(monde,q).corps}</span>)}</div>
           {libre&&<form onSubmit={e=>{e.preventDefault();noter('');revoir(null);moteur.demander(but,ia);}}><label htmlFor="gi-but">Intervention</label><select id="gi-but" value={but} onChange={e=>choisirBut(e.target.value as But)}>{Object.entries(BUTS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select><button className="gi-principal">Demander aux Kami</button></form>}
           {monde.phase==='accord'&&p&&monde.id&&<div className="gi-accord">
