@@ -1,0 +1,66 @@
+name: Attestation en lecture seule des sauvegardes KAMI
+on:
+  push:
+    branches: [ops/genesis-v-attestation-20261125]
+    paths: ['.github/workflows/attestation-kami-novembre.yml']
+permissions: {}
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Vérifier le rattachement, le manifeste et le kit de KAMI
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, os, re, urllib.parse, urllib.request
+
+          class SansRedirection(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          client = urllib.request.build_opener(SansRedirection())
+          def lire(methode, **champs):
+              url = "https://server702.web-hosting.com:2083/execute/" + methode + "?" + urllib.parse.urlencode(champs)
+              requete = urllib.request.Request(url,headers={"Authorization":"cpanel jaunbxbm:" + os.environ["CPANEL_TOKEN"]})
+              with client.open(requete,timeout=20) as reponse:
+                  objet = json.load(reponse)
+              if objet.get("status") != 1:
+                  raise SystemExit("Lecture cPanel indisponible pour " + methode)
+              return objet["data"]
+
+          domaine = "kamicastle.art"
+          dz = lire("DomainInfo/list_domains")
+          alias = domaine in dz["parked_domains"]
+          if not alias and domaine not in dz["addon_domains"]:
+              raise SystemExit("Rattachement KAMI à vérifier dans Domains.")
+          principal = lire("DomainInfo/single_domain_data",domain=dz["main_domain"])["documentroot"]
+          racine = principal if alias else lire("DomainInfo/single_domain_data",domain=domaine)["documentroot"]
+          print("Rattachement KAMI", "alias" if alias else "domaine additionnel", "racine",racine)
+          dossier = "/home/jaunbxbm/.kami-sauvegarde-20261119T212944Z-17b72a5d"
+          notices = {x["file"]:x for x in lire("Fileman/list_files",dir=dossier,show_hidden=1)}
+          attendus = ["sauvegarde-site-et-courrier.tar.gz","sauvegarde-site-et-courrier.sha256","configuration-kami.json",
+                      "https-kami.json","comptes-kami.json","redirections-kami.json","porte-188216e.tar.gz.b64",
+                      "comparaison-archive.txt","comparaison-web.txt"]
+          for nom in attendus:
+              if nom not in notices:
+                  raise SystemExit("Élément manquant " + nom)
+          def texte(nom):
+              return lire("Fileman/get_file_content",dir=dossier,file=nom,from_charset="iso-8859-1",to_charset="utf-8",update_html_document_encoding=0)["content"]
+          manifeste = texte("sauvegarde-site-et-courrier.sha256").strip()
+          if not re.fullmatch(r"[0-9a-f]{64} [ *]sauvegarde-site-et-courrier[.]tar[.]gz",manifeste):
+              raise SystemExit("Manifeste illisible.")
+          taille = int(notices["sauvegarde-site-et-courrier.tar.gz"]["size"])
+          if taille < 1 or any(int(notices[n]["size"]) != 0 for n in attendus[-2:]):
+              raise SystemExit("Les métadonnées de la sauvegarde nécessitent une vérification.")
+          kit = base64.b64decode(texte("porte-188216e.tar.gz.b64"),validate=True)
+          if hashlib.sha256(kit).hexdigest() != "9a337fdb6be5f5df695aa8bafff55153775e3d08d04532d31d245bc9fd5d1bf7":
+              raise SystemExit("Le kit archivé a changé.")
+          copie = {x["file"] for x in lire("Fileman/list_files",dir="/home/jaunbxbm/kamicastle.art",show_hidden=1)}
+          print("Sauvegarde privée",len(attendus),"éléments présents. Archive",taille,"octets.")
+          print("Empreinte inscrite dans le manifeste",manifeste.split()[0])
+          print("Comparaisons historiques vides. Kit vérifié",len(kit),"octets.")
+          print("Copie du site",all(x in copie for x in ("index.html","assets","veille","data")))
+          print("Boîtes KAMI",sum(str(x.get("email","")).lower().endswith("@"+domaine) for x in lire("Email/list_pops",domain=domaine)))
+          PY
