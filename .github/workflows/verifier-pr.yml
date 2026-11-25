@@ -59,3 +59,17 @@ jobs:
             source/dist-recette/Les_deux_Kami.html
             source/dist-recette/genesis-iii/*.png
           retention-days: 14
+      - name: Observatoire des marées hors ligne
+        if: hashFiles('source/scripts/recette-genesis-v.mjs') != ''
+        working-directory: source
+        run: |
+          node scripts/exporter-genesis-v.mjs
+          node scripts/recette-genesis-v.mjs --navigateur
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('source/dist-recette/Reveil_du_Nexus.html') != ''
+        with:
+          name: Observatoire-des-marees
+          path: |
+            source/dist-recette/Reveil_du_Nexus.html
+            source/dist-recette/genesis-v/*.png
+          retention-days: 30

@@ -395,3 +395,17 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - `client/src/beta/habillage.ts`, `feuilles.css`, `atelier-beta.css` : habillage « feuilles » chargé à la demande, jetons `--b-*`.
 - `client/src/beta/AccueilChateau.tsx`, `accueil-chateau.css`, `ChateauPapier.tsx`, `chateau-papier.css` : accueil de la BÊTA (feuille du jour, château SVG, réglette des six portes, observatoire).
 - `client/src/beta/chateau3d/types.ts`, `Chateau3D.tsx` : contrat de la scène 3D et composant provisoire.
+
+## Genesis V — Observatoire des marées
+
+- `client/public/genesis-v/index.html` — Pupitre et carnet de Joanna.
+- `client/public/genesis-v/atelier.css` — Table de projection et commandes adaptatives.
+- `client/public/genesis-v/moteur.mjs` — Gravité, recherche de trajectoires et chronique par témoin.
+- `client/public/genesis-v/carte.mjs` — Dessin de la carte et des personnages.
+- `client/public/genesis-v/scene.mjs` — Commandes, lecture du vol et sauvegarde consentie.
+- `client/src/beta/incarnation/Liaison.tsx` — Accès depuis la Liaison du château.
+- `scripts/exporter-genesis-v.mjs` — Export HTML autonome.
+- `scripts/recette-genesis-v.mjs` — Contrôle du calcul, des limites, des témoins et du parcours hors ligne.
+- `docs/GENESIS_V_OBSERVATOIRE.md` — Utilisation, contrat événementiel et extensions proposées.
+- `docs/JOURNAL.md` — Entrée de reprise de Genesis V.
+- `../.github/workflows/verifier-pr.yml` — Recette Chromium et artefact de démonstration.
