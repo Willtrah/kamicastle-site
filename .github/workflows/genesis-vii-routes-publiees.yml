@@ -1,0 +1,155 @@
+name: Vérifier les chemins de la livraison KAMI
+'on':
+  push:
+    branches:
+    - ops/genesis-vii-isolation
+    paths:
+    - .github/workflows/genesis-vii-routes-publiees.yml
+permissions: {}
+jobs:
+  visiteur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - name: Vérifier les accès depuis Internet
+      run: "python3 - <<'PYTHON'\nimport hashlib,http.client,json,ssl,concurrent.futures,collections\n\
+        import sys\nfrom pathlib import Path\nroutes={v[0] for v in [['assets/Assistante-BS-FH7j2.js',\
+        \ '859014d9a1946ac9d44fa872c8b0001664274703'], ['assets/Assistante-D1FAsqwr.css',\
+        \ '58cf68d8fd04eb247734f172369c45c143e691c8'], ['assets/CandidaturesGroupe-Bp3spMc_.js',\
+        \ '43eb480c53a5fccbd0e16b6a4c541ddc1561cae5'], ['assets/CandidaturesGroupe-DRhB5OeR.css',\
+        \ '836863289f06868b921c919e445f94b4cdba0dfe'], ['assets/Courrier-DIj5IjDp.css',\
+        \ 'a55683fc25f57e3343cec2a3d0d921d43aba5fc1'], ['assets/Courrier-DWG7tn4h.js',\
+        \ 'd462d713938f844189f56a0c452b27cc433a85d4'], ['assets/ErrorBoundary-CyDDfd6k.css',\
+        \ '54ea5f57411c907b7bfb9c15bed4ac0ebd7ea51b'], ['assets/ErrorBoundary-DcK_NI5c.js',\
+        \ '635444487fb0c6cefcfec2d84538ed0f84d7bd73'], ['assets/Igloo-BKsVQLHU.css',\
+        \ '71bfc015f6ba39457b21b6ce6ca8293e3153d633'], ['assets/Igloo-C5nAzRQl.js',\
+        \ 'b46703656e4ac666f35da7f306f9c9e9d278ddc8'], ['assets/Igloo-CCsrht_P.css',\
+        \ 'c868927ee0484ecc7a79d926cdb32ddb75d4a311'], ['assets/Igloo-DPRcQP9u.js',\
+        \ 'bf8a4c6ed538ef39edc1b687b05d5c57cde4ebbd'], ['assets/PlaneteKami-By_21U_7.js',\
+        \ '53f158d34876e47e516ccc405015acf40d3bfb86'], ['assets/PlaneteKami-C5ELeA7t.js',\
+        \ 'e7ba30be90c4306f9e6ac27d40b923df81642cda'], ['assets/PlaneteKami-oMS1NOew.css',\
+        \ 'bd300e4788811a3d5809309be77cb5b21035b7d8'], ['assets/PoseCle-BHVKG60e.css',\
+        \ '8046e818351d713b72a439cb1a6a7afc0ad88810'], ['assets/PoseCle-Ctt4RwVj.js',\
+        \ 'be68991b5664d0466b36258d64a105ae18a66f73'], ['assets/SanctuaireKami-nf6EuYLk.js',\
+        \ '735023733f07f3616a8c4296b3cad9dec37da85f'], ['assets/TableLumineuse-BqnzjM8j.css',\
+        \ 'f5693397f34faeb26bb61ee3db2f38afa30fb3db'], ['assets/TableLumineuse-Dw3B1-cQ.js',\
+        \ '349a51babb3140e9222300b38bf4dda2ae8eef97'], ['assets/VoixIrisee-B9I4JEO1.js',\
+        \ '2625bf2265f352ecce35df323ff96937da54adeb'], ['assets/VoixIrisee-Md0TV335.css',\
+        \ 'a0825a6950ed0421fcd465f3301941383ac6584c'], ['assets/assistant-chambre--WcDXI9X.js',\
+        \ '50fd37ea4971bc83e20798af930520e612a9ef68'], ['assets/atkinson-hyperlegible-next-latin-wght-normal-BcXVPD7q.woff2',\
+        \ 'a9ca4bd6ffda7092b397871cd3b5ad38a372046d'], ['assets/bricolage-grotesque-latin-wdth-normal-Dtb2a5nO.woff2',\
+        \ 'e960ab3916374c8dcd2744fc415ef98d7697590c'], ['assets/commentaires-planete-D2WLTSOH.js',\
+        \ '4cd717e63262f1e25144c00a2fe8b29fbb88ed91'], ['assets/constellation-M6ukvrwf.js',\
+        \ '15440ca144f7281ab0c2e5e3dea37acb78b5aeef'], ['assets/constellation-Ne_tZh5p.css',\
+        \ '44cbb7a95caa8cf140d4621332a07a945a260de1'], ['assets/dela-gothic-one-latin-CIBkelWv.woff',\
+        \ '986656d29f07a27e22cc495ec2cac7fc27df4094'], ['assets/historique18-AR68ctlu.js',\
+        \ 'bb1b6022fef316e7689d535dbe6d4f201fa9c047'], ['assets/historique18-mqhKM3VK.css',\
+        \ 'dd9e31a20355dfdab3d574999a992a97457c88a1'], ['assets/historique25-B5fYP0Zx.js',\
+        \ '4fe055def528d468965a5fc9dbca4f87471deec9'], ['assets/historique25-BsbmIVAX.css',\
+        \ '5ee4dfe76cecc32ef6f407b812f09fbd4198570d'], ['assets/import-manuel-DZJtBFnl.js',\
+        \ 'dbfc54a51d0f307d73ab1a54c50dcdf1d534d2f9'], ['assets/index-796l8YfF.js',\
+        \ 'fc6075fbc25379ac54abbd40daac5a7a84af2ce0'], ['assets/index-CJZ8JyPB.css',\
+        \ '00912fc0d9b125135cf6b915da41874897056d96'], ['assets/instrument-serif-latin-400-italic-DKMiL14s.woff2',\
+        \ '197abca2553c84829217223cdbc6efbe2493d645'], ['assets/offres-BteyYPN_.js',\
+        \ '6b329ecd71a7462d46b82cbf742557bfc4653273'], ['assets/palette-CRDHdF0g.js',\
+        \ '560cb69b938b4cf7a54bc11232284b33f2879862'], ['assets/planete-kami-DGcdyf2w.css',\
+        \ '3259b214086a0715cbb0977850d01b450b5d8683'], ['assets/sound-BbExK8Az.js',\
+        \ 'c72118dcedfa3f3f7871e3bf68757b72ccc30441'], ['assets/space-grotesk-latin-normal-BhU9QXUp.woff2',\
+        \ '0f3474ee8af2f8253225f3b41bf79be986a1ae13'], ['assets/state-WDFq59jB.js',\
+        \ '480edff150ce3c376d82b7b615fbb611f407fb92'], ['assets/studio-B12nprCW.css',\
+        \ '1a0f9b938805396241843d1501725831636a84ce'], ['assets/studio-BruGNG1U.js',\
+        \ '0f5975b402a3599de0727f2e176209e4889be3a5'], ['assets/three-igloo-C-eTswyn.js',\
+        \ '44be56172b191beb3a0cd4616648f6caeb93b998'], ['audio/ice-freeze.mp3', '642ace120638740bde64289dd7f15a7cb06c4a22'],\
+        \ ['audio/kami-voix/aide.mp3', '825f41cdbdd0a37f711b49a55b44345fce69719b'],\
+        \ ['audio/kami-voix/bienvenue.mp3', '48c9b4c674106772986413c2e6baee8576ade2d8'],\
+        \ ['audio/kami-voix/boost_infini.mp3', '24f6b2c48b7466af691e71b6e733361afef99f7b'],\
+        \ ['audio/kami-voix/eden-bienvenue.mp3', '43d7c31a29fedb6b671434a66e7c77d2bef45a18'],\
+        \ ['audio/kami-voix/filtre_cutout.mp3', '73791b55904a0ae30d7d1d4721e7fedc56768236'],\
+        \ ['audio/kami-voix/filtre_layout.mp3', '9c0c0761365edde3d1b1d19f3996c2b0bd55001c'],\
+        \ ['audio/kami-voix/filtre_lille.mp3', 'a6bcf9845ed4325f30cc8da1e2d5340ca6a61565'],\
+        \ ['audio/kami-voix/filtre_mapping.mp3', '5fe407919810357d822fc05ab203d38ede6ad702'],\
+        \ ['audio/kami-voix/filtre_tout.mp3', 'd49993bbebe921a4194bdf29561f8fdb43c1e18d'],\
+        \ ['audio/kami-voix/mode_clair.mp3', '859ff7a3b0c3c6eabc32940a3d57bdc395cdc85e'],\
+        \ ['audio/kami-voix/mode_glace.mp3', '39c21a67e0d3d12a3365e9976efdade6ab2736a0'],\
+        \ ['audio/kami-voix/mode_sombre.mp3', 'a0ce27bbf9992750204006b05a9fe95eea13e1bb'],\
+        \ ['audio/kami-voix/nexus_bleu.mp3', '43219441cb963a7c42374f96d9262f601b4d7b5a'],\
+        \ ['audio/kami-voix/nexus_rouge.mp3', 'd821a48509a782f8844090d31b9b2dd68abbafad'],\
+        \ ['audio/kami-voix/palette_argent.mp3', '8042d72bb2e67b437d1c8f4c2f68ad1a6b3a44b8'],\
+        \ ['audio/kami-voix/palette_aurore.mp3', 'baf8808004011a76c3a116f01df2ed4c56432575'],\
+        \ ['audio/kami-voix/palette_braise.mp3', '1cf8f8d87bd147e22a805a61e71805f63bce1d54'],\
+        \ ['audio/kami-voix/palette_elfique.mp3', '0755087884ad6243a4864177d77ae826e347c810'],\
+        \ ['audio/kami-voix/palette_nuit.mp3', '13ae794f9c5dcd70e6d2789c6d57c25ada3834bc'],\
+        \ ['audio/kami-voix/palette_sakura.mp3', '760fd7262e1fc1c21bb613282f938b992f0f8a94'],\
+        \ ['audio/kami-voix/pantin-bravo.mp3', '1c71cd2fe7a038f024b665658b052b1c8d83a21d'],\
+        \ ['audio/kami-voix/planete-aucun.mp3', '0d5806f77fe9f1f52705013c3afaedfe7e9fb3a9'],\
+        \ ['audio/kami-voix/planete-bonjour.mp3', '493431b2401931752e7f335964108ddffe11bd9b'],\
+        \ ['audio/kami-voix/planete-chatouille.mp3', '41dc05d5b3e42cadcfab2b2c2d79c166b4b2a643'],\
+        \ ['audio/kami-voix/planete-cutout.mp3', '184072bea10671ef75cdfb43a3f3a1273d220db7'],\
+        \ ['audio/kami-voix/planete-france.mp3', 'ae87686b3bafbc9e1a8d2ca2d713b6a76c7f1e57'],\
+        \ ['audio/kami-voix/planete-ile-posecle.mp3', 'baa405e4aa6284dd72a2665c8e6c45887bfb42c6'],\
+        \ ['audio/kami-voix/planete-ile-visite.mp3', '808df679c81a0bddd39e9691dd1ec8ffbe9f8579'],\
+        \ ['audio/kami-voix/planete-layout.mp3', '53f28fc56f8d086bc441e2e3f13b1b931338c80f'],\
+        \ ['audio/kami-voix/planete-mapping.mp3', 'e0188f6037c7b7ffddd2254533a70fb399ed6fa1'],\
+        \ ['audio/kami-voix/planete-profil.mp3', '2d72953191275f98871ff63788d158906b288595'],\
+        \ ['audio/kami-voix/planete-recentes.mp3', '1eed41b434134249c781e746e306e029d3911f1b'],\
+        \ ['audio/kami-voix/planete-site.mp3', '9b903b3b1d9afb27dd81d35ed7d25444f1cd2e74'],\
+        \ ['audio/kami-voix/planete-teletravail.mp3', '7c8971ffb2c216912dda8a5ebfa1dc924978ce7f'],\
+        \ ['audio/kami-voix/planete-tout.mp3', '7616c26b2b0121b38fd3c58dad2a8b373b52943d'],\
+        \ ['audio/kami-voix/planete-trouve-exact.mp3', '654cda31cf5c6462433728ed6051cb9332858117'],\
+        \ ['audio/kami-voix/planete-trouve-proche.mp3', 'f6a453b429c324c7c3aae8c80cef4f815e4b49f8'],\
+        \ ['audio/kami-voix/rappel_code.mp3', '1668bbf22869b68a55d77122738975c4f3582c21'],\
+        \ ['audio/kami-voix/titre_modifie.mp3', '728f05ab04a1aa49ae8a59bacf83397256de7688'],\
+        \ ['audio/kami-voix/zero_hz.mp3', '5d7a9b3abf6e5e36ac991773b73c326cd6c256c2'],\
+        \ ['chambre/api.php', 'd3b403c84498bfa353a616c603582fe71daa08a2'], ['chambre/boite-assistante.php',\
+        \ '49e20c1ebdc644894178fc6ef365ed9db46b52b2'], ['chambre/boite.php', 'a13a9e3f35235d0ae83d59f0f3318db1cbd27a8a'],\
+        \ ['chambre/candidature.php', '5263e60d991d22892a2dc83876f78464d98db486'],\
+        \ ['chambre/candidatures-cron.php', 'fd73893ce83cde1c42ffabedc1e5efd5870ca6ee'],\
+        \ ['chambre/candidatures-file.php', '50b08ecc84151ecc75c80937e1ef67c5ee4fb737'],\
+        \ ['chambre/lettre-assistante.php', '5e91c201186f60b243fd97574375b013e82c1cbc'],\
+        \ ['constellation.html', 'f8d83ae1d604249cb613a75a85ee22a9548c0d87'], ['data/annonces_ecartees.json',\
+        \ 'ea0010de755266a7fee62259317f9605120d47fd'], ['data/historique_initial.json',\
+        \ '18fb4e37e894d7398a120bf592326b24d63bc0b4'], ['data/offres.json', '91fc6485024d084188325385652b7f51ce000554'],\
+        \ ['data/profil-lettres.json', '8a0ae0672182c23514b639f6829c47963be27cac'],\
+        \ ['data/sources_status.json', 'eba7c6cc84b98ec821d768d1a26c6fe61781f510'],\
+        \ ['favicon.svg', '4010a873fb8539fc53d08d9601f3631d55f33147'], ['historique-20261018.html',\
+        \ 'f13773b57cb84c22468277b580ab88d88e89e492'], ['historique-20261025.html',\
+        \ '92312ac9ec956523e2103d9b4c6cb42cb91f1402'], ['hors-ligne.json', '8fd392c8dc779e0027837d783550efe9a1942a25'],\
+        \ ['icone-192.png', 'cea02760743a6be9b3ca975eafd686238d4e55ec'], ['icone-512.png',\
+        \ 'c8225ad1a666a89313e783865544f93e4cb4b0cf'], ['index.html', '58095af8006cfaaf154aa20da57b57c57ed5416e'],\
+        \ ['manifest.webmanifest', 'c7b45ba5c17d1698b7f3b549a71c8a409368f1ee'], ['media/kami-glace.mp4',\
+        \ 'cad7365973c996e02ee4e6ebdb812f81fb9e2fe6'], ['media/kami-glace.webp', '7e7cd0295d2bfd36751c77bfe700b5aae927f580'],\
+        \ ['media/kami-jardin.mp4', 'd020868a2c279b5fe2cf360d6466a4c64ea38590'], ['media/kami-jardin.webp',\
+        \ '9953e919a575a63a5fa7c92c1580ddb3c01393fa'], ['media/pose-cle/avbrasD.webp',\
+        \ '075e6d956d4605354a0402bdd22b5e922a2ade3e'], ['media/pose-cle/avbrasG.webp',\
+        \ '90d1297bebcacfc43e54d6552437c57f3743a429'], ['media/pose-cle/brasD.webp',\
+        \ '1285f507593469bdce3102010e8d711febac28bd'], ['media/pose-cle/brasG.webp',\
+        \ 'fcf6f3a9c97e0c886cf727609b12988b729b8097'], ['media/pose-cle/fond.webp',\
+        \ '4a04fbc39daa2eee2741c09f2ac4dee4572a3b6b'], ['media/pose-cle/jambeD.webp',\
+        \ '35b328344c3354c41a86d87a32894cd37e987b1f'], ['media/pose-cle/jambeG.webp',\
+        \ '2e81a63a511132d16435b07717961f07ac162859'], ['media/pose-cle/tete.webp',\
+        \ '6089773d90dfb3a2ae8ea6e15e810051e0487bd2'], ['media/pose-cle/tibiaD.webp',\
+        \ 'd487c60e348da7adbfc215794d146b23edcda78e'], ['media/pose-cle/tibiaG.webp',\
+        \ '5be778ecceb079e322f0afcfb88d7c23d94a1da6'], ['media/pose-cle/torse.webp',\
+        \ 'a2088b2e4864e75eac71d3d0eb2e5bbdf44f60bb'], ['media/v2/bureau.webp', '71132804837d68c53c92c4a09dad9e38a640c267'],\
+        \ ['media/v2/glace-avant.webp', 'c60e308e1748ebf95badffb5dcbd20207e998702'],\
+        \ ['media/v2/glace.webp', 'e456c90cb75dd08a052a03c8434b4dcd9247b77a'], ['media/v2/nexus-avant.webp',\
+        \ '97823da0adbeea39993860dd99288875ea0f8113'], ['media/v2/nexus.webp', '2e466652bc0f6927688945ec342df511fffbd62d'],\
+        \ ['media/v2/nuit-avant.webp', '10a851a004f650f8556c00c40914112dba15a382'],\
+        \ ['media/v2/nuit.webp', 'e6e1bb882d396d72f43f500a0f13935ca0b5c8af'], ['media/v2/sakura-avant.webp',\
+        \ 'bbc189db7fba459815c68189a5c2afae6bb95833'], ['media/v2/sakura.webp', '658efb2138eb80aa5400a721f44c1f860960712e'],\
+        \ ['planete/api.php', '6f1364b34de6b33cd4284a09d4af9e36d6d8b101'], ['sw.js',\
+        \ '87f2f1aabab9c3632bb1378a0a430fb6b0b6949b'], ['veille/authenticite.php',\
+        \ '11d6515abddec28df58c928c4ec51053673be101'], ['veille/controle_liens.php',\
+        \ '76b492cd056d912aa562e97cc65b0da2a0f6db3c'], ['veille/diffuseurs.php', '40da6197061c18e9c266b8f532b2c8c5573efaaa'],\
+        \ ['veille/historique.php', 'fbe72825724203bdad71ae0dd45664b2601b7ed7'], ['veille/motifs.json',\
+        \ '47dddc6d4eb62aec8403ad76dcd29f12ec13e86d'], ['veille/reprise.php', '929cf361891cdc29bfb9292e77dced583679f1fb'],\
+        \ ['veille/veille.php', 'da2de2c9f26f5a5a32385208afb85127bf2c269f']] if v[0]!='sw.js'}\n\
+        routes.update(('','porte-kami.php','veille/offres.json','veille/veille.php?a=etat'))\n\
+        def une(p):\n    http=http.client.HTTPSConnection('kamicastle.art',timeout=15,context=ssl.create_default_context())\n\
+        \    try:\n        http.request('HEAD','/'+p,headers={'User-Agent':'KAMI-verification-livraison/7','Cache-Control':'no-cache'})\n\
+        \        resp=http.getresponse();status=resp.status;marker=resp.getheader('X-Kami-Porte');cache=resp.getheader('Cache-Control','');resp.read()\n\
+        \        return p,status,marker=='1' and 'no-store' in cache\n    finally:http.close()\n\
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:\n    bilan=list(pool.map(une,sorted(routes)))\n\
+        fautes=[(p,st) for p,st,ok in bilan if st!=401 or not ok]\nprint('ACCÈS ANONYMES',len(bilan),'réponses',dict(collections.Counter(st\
+        \ for p,st,ok in bilan)),'sans cache et porte attestée',sum(ok for _,_,ok\
+        \ in bilan),'écarts',fautes)\nif fautes:raise SystemExit(1)\n\nPYTHON"
