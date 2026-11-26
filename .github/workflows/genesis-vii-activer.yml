@@ -1,0 +1,243 @@
+name: Genesis VII — genesis-vii-activer
+on:
+  push:
+    branches: [ops/genesis-vii-isolation]
+    paths: ['.github/workflows/genesis-vii-activer.yml']
+permissions: {}
+concurrency:
+  group: kami-operations-genesis-vii
+  cancel-in-progress: false
+jobs:
+  operation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Opération cPanel KAMI
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          """Contrôle cPanel et sauvegarde native avant la séparation du seul domaine KAMI."""
+          import base64, hashlib, json, os, re, secrets, urllib.parse, urllib.request
+          from pathlib import PurePosixPath
+          compte = 'jaunbxbm'
+          maison = PurePosixPath('/home') / compte
+          domaine = 'kamicastle.art'
+          class Local(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client = urllib.request.build_opener(Local())
+          def confirmer(ok,message):
+              if not ok: raise SystemExit(message)
+          def appel(route,champs):
+              req=urllib.request.Request('https://server702.web-hosting.com:2083'+route,
+                  data=urllib.parse.urlencode(champs).encode(),headers={'Authorization':'cpanel '+compte+':'+os.environ['CPANEL_TOKEN']})
+              with client.open(req,timeout=130) as r:
+                  brut=r.read(8_000_001)
+              confirmer(len(brut)<=8_000_000,'Réponse cPanel trop volumineuse.')
+              return json.loads(brut)
+          def api(m,**champs):
+              r=appel('/execute/'+m,champs)
+              confirmer(r.get('status')==1,'Lecture cPanel refusée pour '+m)
+              return r['data']
+          def historique(module,fonction,**champs):
+              r=appel('/json-api/cpanel',dict(cpanel_jsonapi_user=compte,cpanel_jsonapi_apiversion=2,
+                  cpanel_jsonapi_module=module,cpanel_jsonapi_func=fonction,**champs))['cpanelresult']
+              confirmer(not r.get('error') and r.get('event',{}).get('result') in (1,'1'),'Opération cPanel refusée pour '+module+'/'+fonction)
+              return r.get('data') or []
+          def liste(p):
+              return {r['file']:r for r in api('Fileman/list_files',dir=str(p),show_hidden=1)}
+          def texte(p,n):
+              return api('Fileman/get_file_content',dir=str(p),file=n,from_charset='iso-8859-1',to_charset='utf-8',update_html_document_encoding=0)['content'].encode('latin1')
+          def ecrire(p,nom,octets):
+              b='Kami'+secrets.token_hex(16)
+              entete=('--'+b+'\r\nContent-Disposition: form-data; name="dir"\r\n\r\n'+str(p)+'\r\n--'+b+'\r\nContent-Disposition: form-data; name="file-1"; filename="'+nom+'"\r\nContent-Type: application/octet-stream\r\n\r\n').encode()
+              req=urllib.request.Request('https://server702.web-hosting.com:2083/execute/Fileman/upload_files',data=entete+octets+('\r\n--'+b+'--\r\n').encode(),
+                  headers={'Authorization':'cpanel '+compte+':'+os.environ['CPANEL_TOKEN'],'Content-Type':'multipart/form-data; boundary='+b})
+              with client.open(req,timeout=30) as r: confirmer(json.load(r)['status']==1,'Écriture du témoin privé refusée.')
+              confirmer(texte(p,nom)==octets,'Relire la sauvegarde de configuration.')
+          
+          from collections import Counter, defaultdict
+          principal='jaune.lol';tech='kamicastle-art.jaune.lol'
+          web=maison/'kami-chateau-genesis';source=maison/'public_html';sauve=maison/'.kami-secours-vii-45804511669';prive=maison/'.kami-porte-genesis'
+          def zone(n):return api('DNS/parse_zone',zone=n)
+          def decode_dns(v):return base64.b64decode(v,validate=True).decode('utf-8')
+          def cle(r):
+              return (decode_dns(r['dname_b64']),r['record_type'],int(r['ttl']),tuple(decode_dns(x) for x in r['data_b64']))
+          def table(z):
+              d=defaultdict(list)
+              for r in z:
+                  if r.get('type')=='record' and r.get('record_type')!='SOA':d[cle(r)].append(r['line_index'])
+              return d
+          def compte_zone(z):return Counter({k:len(v) for k,v in table(z).items()})
+          def serial(z):
+              r=next(r for r in z if r.get('record_type')=='SOA')
+              return int(decode_dns(r['data_b64'][2]))
+          def replacer(n,z,attendu):
+              courant=table(z); avant=compte_zone(z)
+              ajouts=attendu-avant; supp=avant-attendu
+              if not ajouts and not supp:return
+              params={'zone':n,'serial':serial(z)}
+              for i,(nom,typ,ttl,donnees) in enumerate(ajouts.elements()):
+                  nom=nom if nom not in ('@','') else n+'.'
+                  params['add-'+str(i)]=json.dumps({'dname':nom,'record_type':typ,'ttl':ttl,'data':list(donnees)})
+              indices=[i for k,nb in supp.items() for i in courant[k][:nb]]
+              for j,i in enumerate(sorted(indices,reverse=True)):params['remove-'+str(j)]=int(i)
+              api('DNS/mass_edit_zone',**params)
+              confirmer(compte_zone(zone(n))==attendu,'DNS après écriture à comparer pour '+n)
+          def technique_relatif(n):
+              a=n.rstrip('.').lower()
+              return a[:-len('.jaune.lol')] if a.endswith('.jaune.lol') else a
+          def base_cible(zone_initiale,actuelle):
+              base=compte_zone(zone_initiale);now=compte_zone(actuelle)
+              confirmer(not(base-now),'Un ancien enregistrement de jaune.lol manque.')
+              plus=now-base
+              confirmer(all(technique_relatif(k[0])=='kamicastle-art' or technique_relatif(k[0]).endswith('.kamicastle-art') for k in plus),'Changement concurrent hors KAMI à examiner.')
+              autorises=Counter({k:v for k,v in plus.items() if technique_relatif(k[0]) in ('kamicastle-art','www.kamicastle-art') and k[1] in ('A','AAAA','CNAME')})
+              confirmer(any(technique_relatif(k[0])=='kamicastle-art' and k[1]=='A' for k in autorises),'Adresse technique manquante.')
+              return base+autorises
+          """Transaction de rattachement KAMI; aucune clé TLS ne quitte cPanel."""
+          import http.cookiejar,signal,ssl,subprocess,time
+          cfg=json.loads(texte(sauve,'rattachement-avant.json'))
+          def boites():return sorted(v['email'] for v in api('Email/list_pops',domain=domaine) if v.get('email','').endswith('@'+domaine))
+          def inventaire():return api('DomainInfo/list_domains')
+          def root(n):return api('DomainInfo/single_domain_data',domain=n).get('documentroot')
+          def echec_interruption(no,frame):raise RuntimeError('Interruption de l’opération.')
+          signal.signal(signal.SIGTERM,echec_interruption)
+          def action(mod,fn,**args):
+              rs=historique(mod,fn,**args)
+              confirmer(rs and all(str(v.get('result',1))=='1' for v in rs),'Opération refusée '+mod+'/'+fn)
+          def fichier(p,n,b):
+              """Écrire un nom de préparation privé ou mettre en place une config gardée par une comparaison."""
+              r=api('Fileman/save_file_content',dir=str(p),file=n,content=b.decode('utf-8'),from_charset='utf-8',to_charset='utf-8',fallback=0)
+              confirmer(texte(p,n)==b,'Relire la configuration écrite.')
+          def mode(p,m):
+              action('Fileman','fileop',op='chmod',sourcefiles=str(p.relative_to(maison)),metadata=m,doubledecode=0)
+          def req(op,url,form=None,headers=None,taille=50000):
+              val=urllib.parse.urlencode(form).encode() if form else None
+              h={'User-Agent':'KamiControlePrive/7.0','Cache-Control':'no-cache',**(headers or {})}
+              http=urllib.request.Request(url,data=val,headers=h)
+              try:r=op.open(http,timeout=12)
+              except urllib.error.HTTPError as ex:r=ex
+              with r:return r.status,r.headers,r.read(taille)
+          def canon(path):return 'https://kamicastle.art'+path
+          def hache_certificat():
+              c=ssl.create_default_context()
+              import socket
+              with socket.create_connection((domaine,443),timeout=10) as s:
+                  with c.wrap_socket(s,server_hostname=domaine) as t:return hashlib.sha256(t.getpeercert(binary_form=True)).hexdigest()
+          def ancien_site_jaune():
+              a,h,b=req(client,'http://jaune.lol/')
+              try:j=req(client,'https://jaune.lol/')[0]
+              except urllib.error.URLError as x:
+                  if not isinstance(x.reason,ssl.SSLCertVerificationError):raise
+                  j='tls-'+str(x.reason.verify_code)
+              return (a,h.get('Location'),j)
+          def appel_mail_ok():
+              return boites()==cfg['boites'] and api('Email/list_forwarders',domain=domaine)==cfg['redirections']
+          def controle_domaine():
+              d=inventaire()
+              return domaine in d['addon_domains'] and root(domaine)==str(web) and root(tech)==str(web) and root(principal)==str(source)
+          def joindre_tech():
+              action('Park','park',domain=domaine,topdomain='kamicastle-art',disallowdot=0)
+          def repare_dns():
+              cur=zone(domaine);want=compte_zone(cfg['dns'][domaine]);replacer(domaine,cur,want)
+              zj=zone(principal);replacer(principal,zj,base_cible(cfg['dns'][principal],zj))
+          def retour_initial():
+              d=inventaire()
+              if domaine in d['addon_domains']:
+                  confirmer(root(domaine)==str(web),'Racine différente, abandon de la restauration automatique.')
+                  action('Park','unpark',domain=domaine,subdomain=tech)
+              d=inventaire()
+              if domaine not in d['parked_domains']:
+                  confirmer(domaine not in d['addon_domains'],'Rattachement concurrent: restauration suspendue.')
+                  action('Park','park',domain=domaine)
+              repare_dns()
+              confirmer(domaine in inventaire()['parked_domains'] and appel_mail_ok(),'Restauration du rattachement ou du courrier à contrôler.')
+              print('RETOUR rattachement initial, DNS KAMI et trois boîtes relus.')
+          def valider_http(mot,accueil,empreinte_sw):
+              op=urllib.request.build_opener(Local(),urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+              urls=['/','/index.html','/historique-20261025.html','/data/offres.json','/veille/veille.php?a=etat','/manifest.webmanifest','/icone-192.png']
+              found=re.findall(rb'(?:src|href)="(?:\./|/)?(assets/[^"?#]+\.(?:js|css))',accueil)
+              confirmer(any(x.endswith(b'.css') for x in found) and any(x.endswith(b'.js') for x in found),'CSS et JS du château introuvables.')
+              urls.extend('/'+x.decode() for x in found)
+              for p in urls:
+                  code,h,b=req(op,canon(p));confirmer(code==401 and h.get('X-Kami-Porte')=='1' and 'no-store' in ','.join(h.get_all('Cache-Control') or []),'Accès non verrouillé : '+p+' HTTP '+str(code))
+                  if p=='/':confirmer(b'type="password"' in b and b'name="mot"' in b,'Le formulaire de mot de passe manque.')
+              code,h,b=req(op,canon('/sw.js'))
+              confirmer(code==200 and hashlib.sha256(b).hexdigest()==empreinte_sw and 'no-store' in ','.join(h.get_all('Cache-Control') or []),'Ancien worker toujours servi.')
+              def forme():
+                  c,hh,b=req(op,canon('/porte-kami.php'))
+                  mt=re.search(rb'name="forme" value="([a-f0-9]{48})"',b);confirmer(mt is not None,'Jeton du formulaire absent.')
+                  return mt[1].decode()
+              code,h,b=req(op,canon('/porte-kami.php'),{'mot':mot,'forme':forme()})
+              confirmer(code==303 and h.get('Location')=='/','La connexion de recette est refusée, HTTP '+str(code))
+              for p in urls:
+                  code,h,b=req(op,canon(p))
+                  confirmer(code==200 and 'no-store' in ','.join(h.get_all('Cache-Control') or []),'Session non confirmée : '+p+' HTTP '+str(code))
+                  if p=='/index.html':confirmer(b==accueil,'Mauvais document en session.')
+                  if p=='/data/offres.json':confirmer('json' in h.get_content_type() and b'"offres"' in b,'Fichier des offres non confirmé.')
+              code,h,b=req(op,canon('/porte-kami.php'),{'sortir':'1','forme':forme()})
+              confirmer(code==303 and all(req(op,canon(p))[0]==401 for p in ('/','/data/offres.json','/'+found[0].decode())),'Déconnexion non confirmée.')
+              print('PREUVE HTTPS',len(urls),'ressources 401 cache privé, session autorisée HTTP 200, déconnexion puis 401. Worker de retrait identique au kit.')
+          d=inventaire();avant_jaune=ancien_site_jaune()
+          confirmer(tech in d['sub_domains'] and root(tech)==str(web) and root(principal)==str(source),'Racines de départ imprévues.')
+          confirmer(domaine in d['parked_domains'] and domaine not in d['addon_domains'],'La situation courante ne permet pas cette seule bascule.')
+          confirmer(appel_mail_ok() and compte_zone(zone(domaine))==compte_zone(cfg['dns'][domaine]),'Courrier ou DNS de départ modifiés.')
+          zj=zone(principal);confirmer(compte_zone(zj)==base_cible(cfg['dns'][principal],zj),'La zone principale a changé.')
+          ancien_cert=hache_certificat()
+          hssl=next(h for h in api('SSL/installed_hosts') if domaine in h.get('domains',[]) and domaine in h['certificate']['domains'])
+          cert=hssl['certificate_text'];confirmer(cert.startswith('-----BEGIN CERTIFICATE') and hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert)).hexdigest()==ancien_cert,'Certificat public différent du certificat installé.')
+          if 'certificat-kami.pem' not in liste(sauve):ecrire(sauve,'certificat-kami.pem',cert.encode())
+          confirmer(texte(source,'.htaccess')==base64.b64decode(cfg['apache_origine_b64']),'Le fichier Apache principal a changé.')
+          accueil=texte(web,'index.html');confirmer(texte(source,'index.html')==accueil,'Accueil différent de la copie.')
+          sw_hash=hashlib.sha256(texte(prive,'retrait-sw.js')).hexdigest()
+          barrage=texte(web,'.htaccess');cible=texte(prive,'htaccess.apres')
+          confirmer(barrage.startswith(b'# KAMI GENESIS VII') or barrage==cible,'Configuration de préparation modifiée.')
+          if 'barrage-avant-bascule.conf' not in liste(sauve) and barrage!=cible:ecrire(sauve,'barrage-avant-bascule.conf',barrage)
+          # Le secret de recette vit uniquement en mémoire et n’est jamais écrit ou affiché.
+          mot=secrets.token_urlsafe(35)
+          hashphp=subprocess.run(['php','-r','$p=stream_get_contents(STDIN);echo password_hash($p,defined("PASSWORD_ARGON2ID")?PASSWORD_ARGON2ID:PASSWORD_DEFAULT);'],input=mot.encode(),capture_output=True,check=True).stdout.decode()
+          confirmer(hashphp.startswith(('$argon2id$','$2y$')),'Hachage PHP indisponible.')
+          conf=json.dumps({'empreinte':hashphp,'sel':secrets.token_hex(32)}).encode()
+          if 'configuration.json' in liste(prive):fichier(prive,'configuration.json',conf)
+          else:ecrire(prive,'configuration.json',conf)
+          mode(prive/'configuration.json','0600')
+          if barrage!=cible:fichier(web,'.htaccess',cible)
+          # Sur l’hôte technique en HTTP, la porte canonise le domaine et ne sert aucune donnée.
+          c,h,b=req(client,'http://'+tech+'/data/offres.json')
+          confirmer(c in (301,302,307,308) and h.get('Location','').startswith(('https://kamicastle.art/','https://'+tech+'/')),'La racine technique ne ferme pas le trafic anonyme. HTTP '+str(c))
+          try:
+              action('Park','unpark',domain=domaine)
+              confirmer(domaine not in inventaire()['parked_domains'],'L’ancien alias reste actif.')
+              joindre_tech()
+              confirmer(controle_domaine(),'La racine de destination ne correspond pas.')
+              repare_dns()
+              confirmer(appel_mail_ok(),'Les boîtes ou redirections ont changé.')
+              hosts=api('SSL/installed_hosts')
+              bon=any(x.get('docroot')==str(web) and domaine in x.get('domains',[]) and domaine in x['certificate'].get('domains',[]) and x.get('certificate_text')==cert for x in hosts)
+              if not bon:api('SSL/install_ssl',domain=domaine,cert=cert)
+              for i in range(9):
+                  try:
+                      if hache_certificat()==ancien_cert:break
+                  except (ssl.SSLError,OSError):pass
+                  time.sleep(2)
+              confirmer(hache_certificat()==ancien_cert,'Certificat HTTPS public KAMI différent.')
+              confirmer(ancien_site_jaune()==avant_jaune and root(principal)==str(source),'Comportement du site principal différent.')
+              print('BASCULE KAMI isolé, DNS KAMI restauré et zone principale préservée. Certificat KAMI confirmé. Trois boîtes et redirections identiques.',flush=True)
+          except BaseException as erreur:
+              print('INTERRUPTION rattachement :',str(erreur)[:170],flush=True)
+              retour_initial()
+              raise SystemExit('Rattachement précédent restauré.')
+          # Si le serveur Web applique les règles autrement, le dossier isolé se ferme pendant le diagnostic.
+          try:
+              for _ in range(8):
+                  c,h,_=req(client,canon('/'))
+                  if h.get('X-Kami-Porte')=='1':break
+                  time.sleep(2)
+              valider_http(mot,accueil,sw_hash)
+          except BaseException as e:
+              print('RECETTE A CORRIGER',str(e)[:250],flush=True)
+              fichier(web,'.htaccess',texte(sauve,'barrage-avant-bascule.conf'))
+              print('BARRAGE',[(p,req(client,canon(p))[0]) for p in ('/','/data/offres.json')],flush=True)
+              raise SystemExit('La racine isolée reste fermée en attendant la correction.')
+          PY
