@@ -68,7 +68,13 @@ jobs:
           confirmer(api('DomainInfo/single_domain_data',domain=domaine)['documentroot']==str(web) and 'porte-verifiee.json' in liste(priv),'Isolation non confirmée.')
           if lot.name not in liste(priv):
               historique('Fileman','mkdir',path=str(priv),name=lot.name,permissions='0700')
-          confirmer(str(liste(priv)[lot.name]['mode']).lstrip('0')=='700','Livraison non privée.')
+          confirmer(liste(priv)[lot.name].get('type')=='dir','Dossier de livraison inattendu.')
+          historique('Fileman','fileop',op='chmod',sourcefiles=str(lot.relative_to(maison)),metadata='0700',doubledecode=0)
+          info=liste(priv)[lot.name]
+          modebrut=str(info.get('mode',''));perm=str(info.get('permissions',''))
+          ok=modebrut.lstrip('0')=='700' or perm.lstrip('0')=='700' or (modebrut.isdigit() and int(modebrut)&0o777==0o700)
+          confirmer(ok,'Droits de livraison : mode='+modebrut+' permissions='+perm)
+          
           def placer(n,b):
               if n not in liste(lot):ecrire(lot,n,b)
               confirmer(texte(lot,n)==b,'Fichier de livraison modifié : '+n)
