@@ -1,0 +1,101 @@
+name: Genesis VII — genesis-vii-recette-cron
+on:
+  push:
+    branches: [ops/genesis-vii-isolation]
+    paths: ['.github/workflows/genesis-vii-recette-cron.yml']
+permissions: {}
+concurrency:
+  group: kami-operations-genesis-vii
+  cancel-in-progress: false
+jobs:
+  operation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Opération cPanel KAMI
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          """Contrôle cPanel et sauvegarde native avant la séparation du seul domaine KAMI."""
+          import base64, hashlib, json, os, re, secrets, urllib.parse, urllib.request
+          from pathlib import PurePosixPath
+          compte = 'jaunbxbm'
+          maison = PurePosixPath('/home') / compte
+          domaine = 'kamicastle.art'
+          class Local(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client = urllib.request.build_opener(Local())
+          def confirmer(ok,message):
+              if not ok: raise SystemExit(message)
+          def appel(route,champs):
+              req=urllib.request.Request('https://server702.web-hosting.com:2083'+route,
+                  data=urllib.parse.urlencode(champs).encode(),headers={'Authorization':'cpanel '+compte+':'+os.environ['CPANEL_TOKEN']})
+              with client.open(req,timeout=130) as r:
+                  brut=r.read(8_000_001)
+              confirmer(len(brut)<=8_000_000,'Réponse cPanel trop volumineuse.')
+              return json.loads(brut)
+          def api(m,**champs):
+              r=appel('/execute/'+m,champs)
+              confirmer(r.get('status')==1,'Lecture cPanel refusée pour '+m)
+              return r['data']
+          def historique(module,fonction,**champs):
+              r=appel('/json-api/cpanel',dict(cpanel_jsonapi_user=compte,cpanel_jsonapi_apiversion=2,
+                  cpanel_jsonapi_module=module,cpanel_jsonapi_func=fonction,**champs))['cpanelresult']
+              confirmer(not r.get('error') and r.get('event',{}).get('result') in (1,'1'),'Opération cPanel refusée pour '+module+'/'+fonction)
+              return r.get('data') or []
+          def liste(p):
+              return {r['file']:r for r in api('Fileman/list_files',dir=str(p),show_hidden=1)}
+          def texte(p,n):
+              return api('Fileman/get_file_content',dir=str(p),file=n,from_charset='iso-8859-1',to_charset='utf-8',update_html_document_encoding=0)['content'].encode('latin1')
+          def ecrire(p,nom,octets):
+              b='Kami'+secrets.token_hex(16)
+              entete=('--'+b+'\r\nContent-Disposition: form-data; name="dir"\r\n\r\n'+str(p)+'\r\n--'+b+'\r\nContent-Disposition: form-data; name="file-1"; filename="'+nom+'"\r\nContent-Type: application/octet-stream\r\n\r\n').encode()
+              req=urllib.request.Request('https://server702.web-hosting.com:2083/execute/Fileman/upload_files',data=entete+octets+('\r\n--'+b+'--\r\n').encode(),
+                  headers={'Authorization':'cpanel '+compte+':'+os.environ['CPANEL_TOKEN'],'Content-Type':'multipart/form-data; boundary='+b})
+              with client.open(req,timeout=30) as r: confirmer(json.load(r)['status']==1,'Écriture du témoin privé refusée.')
+              confirmer(texte(p,nom)==octets,'Relire la sauvegarde de configuration.')
+          
+          from datetime import datetime,timezone
+          import time
+          web=maison/'kami-chateau-genesis';pr=maison/'kami_prive'/'veille';gate=maison/'.kami-porte-genesis'
+          confirmer(api('DomainInfo/single_domain_data',domain=domaine)['documentroot']==str(web) and 'porte-verifiee.json' in liste(gate),'Racine ou porte différente.')
+          reco=json.loads(texte(pr,'derniere-reconciliation.json'))
+          def crons():return [r for r in historique('Cron','listcron') if r.get('command')]
+          def nat(fn,**kw):
+              r=historique('Cron',fn,**kw);confirmer(r and all(str(v.get('status',1))=='1' for v in r),'Erreur de planification '+fn)
+          fixe='/usr/local/bin/php -d memory_limit=512M '+str(gate/'veille-cli.php')
+          normal=fixe+' > /dev/null 2>&1'
+          confirmer(sum(r['command']==normal and r['minute']=='23' and r['hour']=='*/6' for r in crons())==1,'Échéancier privé non confirmé.')
+          cmd=fixe+' --recette-vii > /dev/null 2>&1'
+          temoin='dernier-cron.json'
+          def dernier():
+              try:return json.loads(texte(pr,temoin)) if temoin in liste(pr) else {}
+              except Exception:return {}
+          if not dernier() and not any(r['command']==cmd for r in crons()):
+              nat('add_line',minute=str((datetime.now(timezone.utc).minute+1)%60),hour='*',day='*',month='*',weekday='*',command=cmd)
+          try:
+              for i in range(54):
+                  p=dernier()
+                  if p.get('date') and p.get('sansConnecteurPayant'):break
+                  time.sleep(6)
+              confirmer(p.get('controle') and p.get('sansConnecteurPayant'),'Le cron n’a pas produit son attestation. État '+str(json.loads(texte(pr,'etat.json')))[:250])
+              s=json.loads(texte(web/'data','offres.json'));offres=s['offres'];ids={o['id'] for o in offres}
+              by={v['id'] for v in reco['ajouts']}
+              confirmer(s['genereLe']==p['collecte'] and by<=ids,'Publier les deux annonces reconfirmées, sans doublon.')
+              print('COLLECTE',p['date'],'catalogue',p['actives'],'secours après contrôle',len(offres),'rétablies encore présentes',len(by),'un seul exemplaire',len(ids)==len(offres))
+              print('QUALITÉ',json.dumps(p.get('qualite',{}),ensure_ascii=False)[:1700],flush=True)
+              ancienne=maison/domaine/'data'
+              if 'offres.json' in liste(ancienne):
+                  base=json.loads(texte(ancienne,'offres.json'))
+                  from collections import Counter
+                  def ident(o):return tuple(str(v or '').strip().casefold() for v in (o.get('titre'),o.get('entreprise'),o.get('lieu',{}).get('ville'),o.get('lieu',{}).get('codePays')))
+                  roles={ident(o) for o in offres}
+                  hors=[o for o in base['offres'] if o['id'] not in ids]
+                  print('COPIE ANTÉRIEURE',base.get('genereLe'),len(base['offres']),'identifiants absents',len(hors),'dont mêmes rôle/lieu actifs',sum(ident(o) in roles for o in hors))
+                  print('ABSENCES PAR SOURCE',Counter(o['sources'][0]['sourceId'] for o in hors).most_common(10))
+          finally:
+              match=[r for r in crons() if r['command']==cmd]
+              if len(match)==1:nat('remove_line',line=match[0].get('line',match[0].get('count')))
+              confirmer(not any(r['command']==cmd for r in crons()),'Tâche de vérification restée en place.')
+          PY
