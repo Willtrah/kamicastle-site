@@ -1,0 +1,70 @@
+name: Recette de publication privée KAMI
+'on':
+  push:
+    branches:
+    - ops/genesis-vii-isolation
+    paths:
+    - .github/workflows/genesis-vii-recette-publication.yml
+permissions: {}
+concurrency:
+  group: kami-operations-genesis-vii
+  cancel-in-progress: false
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - name: Attester la porte privée
+      run: "cat > \"$RUNNER_TEMP/verifier-porte-kami\" <<'SH'\n#!/usr/bin/env bash\n\
+        set -euo pipefail\nfor route in index.html data/offres.json; do\n  entetes=$(mktemp)\n\
+        \  statut=$(curl --silent --show-error --max-time 20 --proto '=https' -H 'Cache-Control:\
+        \ no-cache' -D \"$entetes\" -o /dev/null -w '%{http_code}' \"https://kamicastle.art/$route?controle=$GITHUB_RUN_ID-$RANDOM\"\
+        )\n  if [[ \"$statut\" != 401 ]] || ! grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$'\
+        \ \"$entetes\"; then\n    echo \"Publication suspendue. La porte de KAMI ne\
+        \ protège pas $route.\"\n    exit 1\n  fi\n  rm -f \"$entetes\"\ndone\nSH\n\
+        bash \"$RUNNER_TEMP/verifier-porte-kami\"\n"
+    - name: Identifier et limiter le compte FTPS
+      env:
+        CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+      run: "python3 - <<'PY'\nimport json, os, re, secrets, urllib.parse, urllib.request\n\
+        from pathlib import PurePosixPath\n\nclass SansRedirection(urllib.request.HTTPRedirectHandler):\n\
+        \    def redirect_request(self, *args):\n        return None\n\nclient = urllib.request.build_opener(SansRedirection())\n\
+        domaine = 'kamicastle.art'\ncompte = 'jaunbxbm'\ndef api(methode, **parametres):\n\
+        \    req = urllib.request.Request('https://server702.web-hosting.com:2083/execute/'\
+        \ + methode,\n        data=urllib.parse.urlencode(parametres).encode(),\n\
+        \        headers={'Authorization':'cpanel ' + compte + ':' + os.environ['CPANEL_TOKEN']})\n\
+        \    with client.open(req, timeout=25) as rep:\n        resultat = json.load(rep)\n\
+        \    if resultat.get('status') != 1:\n        raise SystemExit('Lecture cPanel\
+        \ refusée pour ' + methode)\n    return resultat['data']\n\ndef chemin(valeur):\n\
+        \    if not isinstance(valeur, str) or not re.fullmatch(r'/[A-Za-z0-9_./-]+',\
+        \ valeur):\n        raise SystemExit('Chemin de publication non reconnu.')\n\
+        \    p = PurePosixPath(valeur)\n    if '..' in p.parts or not p.is_relative_to(PurePosixPath('/home')\
+        \ / compte):\n        raise SystemExit('Chemin de publication hors du compte.')\n\
+        \    return p\n\ndomaines = api('DomainInfo/list_domains')\nif domaine not\
+        \ in domaines['addon_domains']:\n    raise SystemExit('Publication suspendue.\
+        \ KAMI doit avoir son propre rattachement cPanel.')\nracine = chemin(api('DomainInfo/single_domain_data',\
+        \ domain=domaine)['documentroot'])\nassocie = 'kamicastle-art.jaune.lol'\n\
+        if racine != PurePosixPath('/home/jaunbxbm/kami-chateau-genesis') or chemin(api('DomainInfo/single_domain_data',domain=associe)['documentroot'])\
+        \ != racine:\n    raise SystemExit('Rattachement KAMI différent.')\nautres\
+        \ = {domaines['main_domain'], *domaines['addon_domains'], *domaines['sub_domains'],\
+        \ *domaines['parked_domains']}\nfor nom in autres - {domaine, 'www.'+domaine,\
+        \ associe, 'www.'+associe}:\n    autre = chemin(api('DomainInfo/single_domain_data',domain=nom)['documentroot'])\n\
+        \    if racine.is_relative_to(autre) or autre.is_relative_to(racine):\n  \
+        \      raise SystemExit('Chevauchement de racines. Publication suspendue.')\n\
+        user = 'genesis-publication'\nidentite = user+'@'+domaine\ndef compte_ftp():\n\
+        \    return [e for e in api('Ftp/list_ftp') if identite in (str(e.get('login','')).lower(),str(e.get('user','')).lower())]\n\
+        existant = compte_ftp()\nmot = secrets.token_urlsafe(32)+'aA!9'\nprint('::add-mask::'+mot,flush=True)\n\
+        if not existant:\n    api('Ftp/add_ftp',user=user,domain=domaine,homedir=str(racine),**{'pass':mot})\n\
+        comptes = compte_ftp()\nif len(comptes) != 1 or chemin(comptes[0].get('homedir')\
+        \ or comptes[0].get('dir')) != racine:\n    raise SystemExit('Le compte dédié\
+        \ ne pointe pas exactement sur KAMI.')\nif existant:\n    api('Ftp/passwd',user=user,domain=domaine,**{'pass':mot})\n\
+        with open(os.environ['GITHUB_ENV'],'a') as f:\n    print('KAMI_FTP_UTILISATEUR='+identite,file=f)\n\
+        \    print('KAMI_FTP_MOT_DE_PASSE='+mot,file=f)\nPY\n"
+    - name: Ouvrir la session de transfert en lecture seule
+      run: "set -euo pipefail\npython3 - <<'PYTHON'\nimport ftplib, os, ssl\nwith\
+        \ ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=22) as f:\n\
+        \    f.connect('server702.web-hosting.com',21)\n    f.auth()\n    f.login(os.environ['KAMI_FTP_UTILISATEUR'],os.environ['KAMI_FTP_MOT_DE_PASSE'])\n\
+        \    f.prot_p()\n    noms={n.rsplit('/',1)[-1] for n in f.nlst()}\n    assert\
+        \ f.pwd()=='/' and {'porte-kami.php','index.html','veille','data'}<=noms,\
+        \ 'Racine FTPS différente.'\nprint('FTPS à certificat vérifié. Racine isolée\
+        \ et chargeur de KAMI reconnus. Aucun transfert.')\nPYTHON"
