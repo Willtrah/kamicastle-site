@@ -155,3 +155,8 @@ calme.addEventListener('change',mouvement);
 if(typeof ResizeObserver==='function')new ResizeObserver(peindre).observe(el('ciel'));
 else window.addEventListener('resize',peindre);
 preparer();afficherCarnet();
+
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  const passage = document.getElementById('passage-serre');
+  if (passage) passage.hidden = false;
+}

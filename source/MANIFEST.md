@@ -410,3 +410,12 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - `docs/JOURNAL.md` — Entrée de reprise de Genesis V.
 - `../.github/workflows/verifier-pr.yml` — Recette Chromium et artefact de démonstration.
 - `scripts/recette-genesis-iii.mjs` — Parcours du château construit jusqu’à la porte d’ambre.
+
+## Genesis VI — La Serre des plis
+
+- `client/serre.html`, `client/src/beta/serre/entree.mjs`, `serre.css` — entrée, chargement du moteur des marées et interface.
+- `client/src/beta/serre/atelier.mjs`, `monde.mjs` — marche, dialogues, événements, témoins, forge et restauration de l’ouvrage en cours.
+- `client/src/beta/serre/decor.mjs`, `vue.mjs`, `plan.mjs` — architecture procédurale, personnages articulés, caméra et plan botanique.
+- `client/public/genesis-v/index.html`, `scene.mjs`, `vite.config.ts` — passage depuis la carte 2D et construction de la nouvelle entrée.
+- `scripts/exporter-genesis-vi.mjs`, `scripts/recette-genesis-vi.mjs` — édition HTML autonome et parcours de vérification.
+- `scripts/recette-genesis-iii.mjs`, `../.github/workflows/verifier-pr.yml` — accès par le château construit et preuves de rendu.

@@ -93,6 +93,13 @@ try {
     await page.getByRole('button',{name:'Lancer la graine'}).click();
     await expect(page.locator('#etat')).toHaveText('Porte traversée');
     console.log('OK portail du château construit, modules chargés, conseil et arrivée dans la porte.');
+    await page.getByRole('link',{name:'Entrer dans la Serre des plis en 3D'}).click();
+    await expect(page).toHaveURL(/[/]serre[.]html$/);
+    await expect(page.locator('#fenetre')).toHaveAttribute('data-phase','libre');
+    await page.locator('#choisir-dk').click();
+    await page.locator('#ecouter').click();
+    await expect(page.locator('#parole')).toContainText('580 trajectoires');
+    console.log('OK entrée de la serre depuis le château construit et moteur des marées chargé.');
     console.log('OK château BÊTA construit, départ Étoiles malgré les anciennes clés, vrai lien Offres restauré et ouvert.');
   }
 } finally { if(serveur)serveur.close();await chrome.close(); }

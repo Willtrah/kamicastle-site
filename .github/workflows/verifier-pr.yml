@@ -73,3 +73,17 @@ jobs:
             source/dist-recette/Reveil_du_Nexus.html
             source/dist-recette/genesis-v/*.png
           retention-days: 30
+      - name: Serre des plis en 3D et en plan
+        if: hashFiles('source/scripts/recette-genesis-vi.mjs') != ''
+        working-directory: source
+        run: |
+          node scripts/exporter-genesis-vi.mjs
+          node scripts/recette-genesis-vi.mjs --navigateur
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('source/dist-recette/La_Serre_des_plis.html') != ''
+        with:
+          name: Serre-des-plis
+          path: |
+            source/dist-recette/La_Serre_des_plis.html
+            source/dist-recette/genesis-vi/*.png
+          retention-days: 30
