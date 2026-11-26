@@ -13,7 +13,7 @@ Les journaux de collecte comptent 649 offres le 22 novembre, 496 le 23, puis 419
 
 Les archives d'exécution des [22 novembre](https://github.com/Willtrah/kamicastle-site/actions/runs/45134263318) et [25 novembre](https://github.com/Willtrah/kamicastle-site/actions/runs/45707849482) complètent ce constat.
 
-La sauvegarde privée du 19 novembre à 21 h 48 (Paris) contenait 554 identifiants actifs. Sur les 370 qui ne figuraient plus sous le même identifiant le 27 novembre à 00 h 05, 275 provenaient de Google Jobs via DataForSEO, 47 d'Adzuna et 28 de Careerjet. Parmi ces 370 identifiants, 39 combinaient un titre, un employeur, un pays et une ville encore présents dans le catalogue. Un intitulé similaire ne suffit pas à établir qu'un poste reste ouvert. La comparaison ne permet pas de reconstituer la composition exacte de chacun des deux passages intermédiaires. [Comparaison sur le serveur](https://github.com/Willtrah/kamicastle-site/actions/runs/45908677419)
+La sauvegarde privée du 19 novembre à 21 h 48 (Paris) contenait 554 lignes actives. Sur les 370 lignes qui ne figuraient plus sous le même identifiant le 27 novembre à 00 h 05, 275 provenaient de Google Jobs via DataForSEO, 47 d'Adzuna et 28 de Careerjet. Parmi ces 370 lignes, 39 combinaient un titre, un employeur, un pays et une ville encore présents dans le catalogue. Un intitulé similaire ne suffit pas à établir qu'un poste reste ouvert. La comparaison ne permet pas de reconstituer la composition exacte de chacun des deux passages intermédiaires. [Comparaison sur le serveur](https://github.com/Willtrah/kamicastle-site/actions/runs/45908677419)
 
 ## Production
 
@@ -28,6 +28,8 @@ Le 27 novembre, la recette a confirmé 324 fiches identiques champ par champ dan
 La recette FTPS a listé les fichiers et reconnu la racine du compte de publication grâce au chargeur du château. Le transfert public ordinaire est limité à cette racine dans les workflows de la branche principale. Le fichier Apache, les données de veille, les secrets et l'identité FTP de Claude sont préservés. [Test FTPS](https://github.com/Willtrah/kamicastle-site/actions/runs/45908677414) · [Configuration active](https://github.com/Willtrah/kamicastle-site/commit/4c665667534bce4ef5b8ce6165f3861a8ae9cdd7)
 
 Les 144 chemins recensés de la livraison, dont les points d’entrée de la chambre et de la veille, ont chacun renvoyé HTTP 401 et no-store sans session. Le service worker de retrait est servi séparément pour mettre à jour les périphériques. [Vérification des 144 chemins](https://github.com/Willtrah/kamicastle-site/actions/runs/45909229131)
+
+Le suivi privé se poursuit à chaque collecte dans `~/kami_prive/veille/revue-archives.json`. Il conserve une entrée par identifiant, y compris les anciennes annonces encore impossibles à confirmer. Une ligne apparaît deux fois dans le relevé historique. La file suit 369 identifiants absents, pour 370 lignes de la sauvegarde. [Initialisation du suivi](https://github.com/Willtrah/kamicastle-site/actions/runs/45909596216)
 
 ## Reprise par le prochain agent
 

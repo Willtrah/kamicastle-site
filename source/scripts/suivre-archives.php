@@ -6,8 +6,10 @@ function kami_bilan_archives(array $ancien,array $actuel,array $pages): array
     $cle=static fn($o)=>implode('|',array_map('norm',[$o['titre'] ?? '',$o['entreprise'] ?? '',
         (string)($o['lieu']['ville'] ?? ''),(string)($o['lieu']['codePays'] ?? '')]));
     foreach($actuel as $o){$urls[$o['urlOrigine']]=true;$titres[$cle($o)]=true;}
-    $suivi=[];$statuts=[];$sources=[];
+    $suivi=[];$statuts=[];$sources=[];$lus=[];$repetitions=0;
     foreach($ancien as $o){
+        if(isset($lus[$o['id']])){$repetitions++;continue;}
+        $lus[$o['id']]=true;
         if(isset($ids[$o['id']]))continue;
         $url=$o['urlOrigine'];
         if(isset($urls[$url]))$s='meme_lien_actif';
@@ -19,7 +21,7 @@ function kami_bilan_archives(array $ancien,array $actuel,array $pages): array
         $source=$suivi[$o['id']]['source'];$sources[$source]=($sources[$source] ?? 0)+1;
     }
     arsort($sources);
-    return ['date'=>maintenant(),'tailleReference'=>count($ancien),'identifiantsAbsents'=>count($suivi),'parStatut'=>$statuts,'parSource'=>$sources,'fiches'=>$suivi];
+    return ['date'=>maintenant(),'tailleReference'=>count($ancien),'identifiantsReference'=>count($lus),'lignesRepetees'=>$repetitions,'identifiantsAbsents'=>count($suivi),'parStatut'=>$statuts,'parSource'=>$sources,'fiches'=>$suivi];
 }
 function kami_suivre_archives(): ?array
 {
