@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['source/**', '.github/workflows/publier.yml']
+    paths: ['source/**']
 permissions:
   contents: read
 concurrency: serveur
@@ -44,37 +44,107 @@ jobs:
     needs: construire
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: site
           path: .
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-      - name: Mettre en ligne
+      - name: Exiger la porte publique avant tout transfert
+        run: |
+          cat > "$RUNNER_TEMP/verifier-porte-kami" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          for route in index.html data/offres.json; do
+            entetes=$(mktemp)
+            statut=$(curl --silent --show-error --max-time 20 --proto '=https' -H 'Cache-Control: no-cache' -D "$entetes" -o /dev/null -w '%{http_code}' "https://kamicastle.art/$route?controle=$GITHUB_RUN_ID-$RANDOM")
+            if [[ "$statut" != 401 ]] || ! grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$' "$entetes"; then
+              echo "Publication suspendue. La porte de KAMI ne protège pas $route."
+              exit 1
+            fi
+            rm -f "$entetes"
+          done
+          SH
+          bash "$RUNNER_TEMP/verifier-porte-kami"
+      - name: Identifier le dossier isolé de KAMI avant tout transfert
         env:
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: |
-          set -eu
-          P="K$(openssl rand -hex 16)!a"; echo "::add-mask::$P"
-          curl -sS -H "Authorization: cpanel jaunbxbm:$CPANEL_TOKEN" --get "https://server702.web-hosting.com:2083/execute/Ftp/passwd" --data-urlencode "user=Claude" --data-urlencode "domain=kamicastle.art" --data-urlencode "pass=$P" | grep -q '"status":1'
-          O="set ftp:ssl-allow yes; set ssl:verify-certificate no; set net:max-retries 2"
-          # Les dossiers geres par le serveur (veille, chambre) gardent leurs donnees : on n'envoie que le code
-          lftp -u "Claude@kamicastle.art,$P" server702.web-hosting.com -e "$O; mirror -R --verbose source/dist /public_html; bye" | tee publication.txt
-          # Le nouveau filtre est maintenant en ligne : le secours doit utiliser son résultat public.
-          curl --fail --silent --show-error --max-time 30 'https://kamicastle.art/veille/veille.php?a=etat' -o /tmp/etat-public.json
           python3 - <<'PY'
-          import json
-          s = json.load(open('/tmp/etat-public.json'))
-          assert s.get('ok') and isinstance(s.get('offres', {}).get('offres'), list)
-          json.dump(s['offres'], open('source/dist/data/offres.json', 'w'), ensure_ascii=False)
-          print(len(s['offres']['offres']), 'offres après filtre, dans le secours')
+          import json, os, re, secrets, urllib.parse, urllib.request
+          from pathlib import PurePosixPath
+
+          class SansRedirection(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          client = urllib.request.build_opener(SansRedirection())
+          domaine = 'kamicastle.art'
+          compte = 'jaunbxbm'
+          def api(methode, **parametres):
+              req = urllib.request.Request('https://server702.web-hosting.com:2083/execute/' + methode,
+                  data=urllib.parse.urlencode(parametres).encode(),
+                  headers={'Authorization':'cpanel ' + compte + ':' + os.environ['CPANEL_TOKEN']})
+              with client.open(req, timeout=25) as rep:
+                  resultat = json.load(rep)
+              if resultat.get('status') != 1:
+                  raise SystemExit('Lecture cPanel refusée pour ' + methode)
+              return resultat['data']
+
+          def chemin(valeur):
+              if not isinstance(valeur, str) or not re.fullmatch(r'/[A-Za-z0-9_./-]+', valeur):
+                  raise SystemExit('Chemin de publication non reconnu.')
+              p = PurePosixPath(valeur)
+              if '..' in p.parts or not p.is_relative_to(PurePosixPath('/home') / compte):
+                  raise SystemExit('Chemin de publication hors du compte.')
+              return p
+
+          domaines = api('DomainInfo/list_domains')
+          if domaine not in domaines['addon_domains']:
+              raise SystemExit('Publication suspendue. KAMI doit avoir son propre rattachement cPanel.')
+          racine = chemin(api('DomainInfo/single_domain_data', domain=domaine)['documentroot'])
+          associe = 'kamicastle-art.jaune.lol'
+          if racine != PurePosixPath('/home/jaunbxbm/kami-chateau-genesis') or chemin(api('DomainInfo/single_domain_data',domain=associe)['documentroot']) != racine:
+              raise SystemExit('Rattachement KAMI différent.')
+          autres = {domaines['main_domain'], *domaines['addon_domains'], *domaines['sub_domains'], *domaines['parked_domains']}
+          for nom in autres - {domaine, 'www.'+domaine, associe, 'www.'+associe}:
+              autre = chemin(api('DomainInfo/single_domain_data',domain=nom)['documentroot'])
+              if racine.is_relative_to(autre) or autre.is_relative_to(racine):
+                  raise SystemExit('Chevauchement de racines. Publication suspendue.')
+          user = 'genesis-publication'
+          identite = user+'@'+domaine
+          def compte_ftp():
+              return [e for e in api('Ftp/list_ftp') if identite in (str(e.get('login','')).lower(),str(e.get('user','')).lower())]
+          existant = compte_ftp()
+          mot = secrets.token_urlsafe(32)+'aA!9'
+          print('::add-mask::'+mot,flush=True)
+          if not existant:
+              api('Ftp/add_ftp',user=user,domain=domaine,homedir=str(racine),**{'pass':mot})
+          comptes = compte_ftp()
+          if len(comptes) != 1 or chemin(comptes[0].get('homedir') or comptes[0].get('dir')) != racine:
+              raise SystemExit('Le compte dédié ne pointe pas exactement sur KAMI.')
+          if existant:
+              api('Ftp/passwd',user=user,domain=domaine,**{'pass':mot})
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              print('KAMI_FTP_UTILISATEUR='+identite,file=f)
+              print('KAMI_FTP_MOT_DE_PASSE='+mot,file=f)
           PY
-          lftp -u "Claude@kamicastle.art,$P" server702.web-hosting.com -e "$O; put source/dist/data/offres.json -o /public_html/data/offres.json; bye"
-      - name: Journal
+      - name: Mettre en ligne dans le dossier privé de KAMI
         run: |
-          mkdir -p verif && mv publication.txt verif/ || true; mv types.txt verif/ || true; rm -rf verif/dist && cp -r source/dist verif/dist
-          git config user.name claude-bot; git config user.email noreply@anthropic.com
-          git add verif && git commit -m "journal de publication" || true
-          git pull --rebase && git push
+          set -euo pipefail
+          : "${KAMI_FTP_MOT_DE_PASSE:?Accès FTPS KAMI manquant}"
+          O="set cmd:fail-exit yes; set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate yes; set net:max-retries 2"
+          lftp -u "$KAMI_FTP_UTILISATEUR,$KAMI_FTP_MOT_DE_PASSE" server702.web-hosting.com -e "$O; cd /; cls -1a; bye" > "$RUNNER_TEMP/kami-racine.txt"
+          grep -Eq '(^|/)porte-kami[.]php$' "$RUNNER_TEMP/kami-racine.txt" || { echo 'Chargeur absent du dossier FTPS. Transfert annulé.'; exit 1; }
+          rm -f source/dist/.htaccess source/dist/porte-kami.php source/dist/data/offres.json source/dist/sw.js
+          find source/dist -type f \( -name .htaccess -o -name .user.ini -o -name php.ini \) -delete
+          bash "$RUNNER_TEMP/verifier-porte-kami"
+          lftp -u "$KAMI_FTP_UTILISATEUR,$KAMI_FTP_MOT_DE_PASSE" server702.web-hosting.com -e "$O; mirror -R --no-perms --verbose --exclude-glob .htaccess --exclude-glob */.htaccess --exclude-glob sw.js --exclude-glob porte-kami.php --exclude-glob data/offres.json source/dist /; bye" | tee publication.txt
+          bash "$RUNNER_TEMP/verifier-porte-kami"
+      - name: Archiver le journal de publication
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-publication
+          path: publication.txt
+          retention-days: 7

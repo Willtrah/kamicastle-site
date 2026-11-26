@@ -101,7 +101,7 @@ function kami_preparer_catalogue(array $avant, array $apres): array
     $majeure = (bool)$raison;
     // Une collecte suivante vide ne peut pas faire disparaître la référence d'un incident encore ouvert.
     $incident = $majeure || (count($attente) > 0 && !empty($avant['qualite']['incidentOuvert']));
-    $q = ['date'=>$instant,'activesAvant'=>count($anciennes),'candidates'=>count($apres['offres']),
+    $q = ['date'=>maintenant(),'activesAvant'=>count($anciennes),'candidates'=>count($apres['offres']),
         'activesApres'=>count($actives),'sortiesJustifiees'=>$closes,'absencesParSource'=>$pertes,
         'maintenuesRecemmentVerifiees'=>$retenues,'aReverifier'=>count($attente),'incidentOuvert'=>$incident,
         'motifs'=>$raison ?: ($incident ? ($avant['qualite']['motifs'] ?? []) : []),'sourcesEnDifficulte'=>array_keys($erreurs)];

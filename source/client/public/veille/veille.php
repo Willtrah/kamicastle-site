@@ -196,11 +196,13 @@ function ecrire_json(string $chemin, $donnees): bool
     preparer_dossier(dirname($chemin));
     $tmp = $chemin . '.' . bin2hex(random_bytes(4)) . '.tmp';
     $json = json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRETTY_PRINT);
-    if ($json === false || @file_put_contents($tmp, $json, LOCK_EX) === false) {
+    if ($json === false || @file_put_contents($tmp, $json, LOCK_EX) !== strlen($json)) {
         @unlink($tmp);
         return false;
     }
-    return @rename($tmp, $chemin);
+    if (@rename($tmp,$chemin)) return true;
+    @unlink($tmp);
+    return false;
 }
 
 function motifs(): array
