@@ -1,0 +1,94 @@
+name: Genesis VI — sauvegarde native avant bascule
+on:
+  push:
+    branches: [ops/genesis-vi-preparation-20261126]
+    paths: ['.github/workflows/genesis-vi-secours.yml']
+permissions: {}
+concurrency: preparation-privee-kami
+jobs:
+  sauvegarder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Vérifier le rattachement et archiver KAMI dans un dossier privé
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          """Contrôle cPanel et sauvegarde native avant la séparation du seul domaine KAMI."""
+          import base64, hashlib, json, os, re, secrets, urllib.parse, urllib.request
+          from pathlib import PurePosixPath
+          compte = 'jaunbxbm'
+          maison = PurePosixPath('/home') / compte
+          domaine = 'kamicastle.art'
+          class Local(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client = urllib.request.build_opener(Local())
+          def confirmer(ok,message):
+              if not ok: raise SystemExit(message)
+          def appel(route,champs):
+              req=urllib.request.Request('https://server702.web-hosting.com:2083'+route,
+                  data=urllib.parse.urlencode(champs).encode(),headers={'Authorization':'cpanel '+compte+':'+os.environ['CPANEL_TOKEN']})
+              with client.open(req,timeout=130) as r:
+                  brut=r.read(8_000_001)
+              confirmer(len(brut)<=8_000_000,'Réponse cPanel trop volumineuse.')
+              return json.loads(brut)
+          def api(m,**champs):
+              r=appel('/execute/'+m,champs)
+              confirmer(r.get('status')==1,'Lecture cPanel refusée pour '+m)
+              return r['data']
+          def historique(module,fonction,**champs):
+              r=appel('/json-api/cpanel',dict(cpanel_jsonapi_user=compte,cpanel_jsonapi_apiversion=2,
+                  cpanel_jsonapi_module=module,cpanel_jsonapi_func=fonction,**champs))['cpanelresult']
+              confirmer(not r.get('error') and r.get('event',{}).get('result') in (1,'1'),'Opération cPanel refusée pour '+module+'/'+fonction)
+              return r.get('data') or []
+          def liste(p):
+              return {r['file']:r for r in api('Fileman/list_files',dir=str(p),show_hidden=1)}
+          def texte(p,n):
+              return api('Fileman/get_file_content',dir=str(p),file=n,from_charset='iso-8859-1',to_charset='utf-8',update_html_document_encoding=0)['content'].encode('latin1')
+          def ecrire(p,nom,octets):
+              b='Kami'+secrets.token_hex(16)
+              entete=('--'+b+'\r\nContent-Disposition: form-data; name="dir"\r\n\r\n'+str(p)+'\r\n--'+b+'\r\nContent-Disposition: form-data; name="file-1"; filename="'+nom+'"\r\nContent-Type: application/octet-stream\r\n\r\n').encode()
+              req=urllib.request.Request('https://server702.web-hosting.com:2083/execute/Fileman/upload_files',data=entete+octets+('\r\n--'+b+'--\r\n').encode(),
+                  headers={'Authorization':'cpanel '+compte+':'+os.environ['CPANEL_TOKEN'],'Content-Type':'multipart/form-data; boundary='+b})
+              with client.open(req,timeout=30) as r: confirmer(json.load(r)['status']==1,'Écriture du témoin privé refusée.')
+              confirmer(texte(p,nom)==octets,'Relire la sauvegarde de configuration.')
+          dom=api('DomainInfo/list_domains')
+          confirmer(dom['main_domain']=='jaune.lol' and domaine in dom['parked_domains'],'Le rattachement a évolué. Réexaminer la configuration.')
+          racines=set()
+          for nom in {dom['main_domain'],*dom['addon_domains'],*dom['sub_domains']}:
+              racines.add(PurePosixPath(api('DomainInfo/single_domain_data',domain=nom)['documentroot']))
+          principal=PurePosixPath(api('DomainInfo/single_domain_data',domain=dom['main_domain'])['documentroot'])
+          confirmer(principal==maison/'public_html','Racine principale différente.')
+          pops=api('Email/list_pops',domain=domaine)
+          comptes=sorted(x['email'] for x in pops if x.get('email','').lower().endswith('@'+domaine))
+          confirmer(len(comptes)==3,'Inventaire courrier modifié.')
+          print('Compte authentifié. KAMI alias de',principal,';',len(comptes),'boîtes KAMI.')
+          try:
+              stats=historique('StatsBar','stat',display='addondomains|subdomains|diskusage')
+              for r in stats:
+                  if r.get('name') in ('addondomains','subdomains','diskusage'):
+                      print('Capacité',r.get('name'),r.get('count'),r.get('max'))
+          except (OSError,SystemExit,ValueError): print('Quotas non déclarés par StatsBar.')
+          dest=maison/('.kami-genesis-vi-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'])
+          confirmer(all(not(dest.is_relative_to(r) or r.is_relative_to(dest)) for r in racines),'Destination exposée.')
+          confirmer(dest.name not in liste(maison),'Une sauvegarde du même passage existe déjà.')
+          rows=historique('Fileman','mkdir',path=str(maison),name=dest.name,permissions='0700')
+          confirmer(len(rows)==1 and str(rows[0].get('permissions','')).lstrip('0')=='700','Permissions privées non confirmées.')
+          print('Dossier privé confirmé',dest)
+          reglages={'domaine':domaine,'racine':str(principal),'alias':True,'courrier':comptes,'zone_dns':api('DNS/parse_zone',zone=domaine),
+              'redirections':api('Email/list_forwarders',domain=domaine),'apache_origine_b64':base64.b64encode(texte(principal,'.htaccess')).decode()}
+          ecrire(dest,'rattachement-avant.json',json.dumps(reglages,sort_keys=True,ensure_ascii=True,indent=2).encode())
+          def compresser(sources,nom):
+              resultat=historique('Fileman','fileop',op='compress',sourcefiles=','.join(sources),destfiles=str(dest/nom),metadata='tar.gz',doubledecode='0')
+              confirmer(resultat and all(str(x.get('result','1'))=='1' for x in resultat),'Compression native refusée.')
+              info=liste(dest).get(nom,{})
+              confirmer(info.get('type')=='file' and int(info.get('size') or 0)>30,'Archive privée non confirmée.')
+              return int(info['size'])
+          test=compresser([str((dest/'rattachement-avant.json').relative_to(maison))],'temoin.tar.gz')
+          print('Création native dans le bon dossier vérifiée',test,'octets.')
+          racines_serveur=['public_html','kami_prive','etc/'+domaine,'mail/'+domaine,domaine]
+          taille=compresser(racines_serveur,'site-copie-et-courrier.tar.gz')
+          confirmer(taille>10_000_000,'Taille inattendue. Contrôler le contenu sur le serveur.')
+          print('Archive native de cinq arbres présente',taille,'octets. Aucune modification de domaine, de DNS, de courrier ou du site.')
+          PY
