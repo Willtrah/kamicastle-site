@@ -15,7 +15,7 @@ jobs:
         working-directory: source
         run: |
           set -euo pipefail
-          for f in client/public/veille/*.php scripts/{retablir-catalogue,verifier-qualite-catalogue}.php; do php -l "$f"; done
+          for f in client/public/veille/*.php scripts/{retablir-catalogue,suivre-archives,verifier-qualite-catalogue}.php porte/veille-cli.php; do php -l "$f"; done
           php scripts/verifier-qualite-catalogue.php
   site:
     runs-on: ubuntu-latest

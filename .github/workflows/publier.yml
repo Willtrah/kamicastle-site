@@ -23,7 +23,7 @@ jobs:
         working-directory: source
         run: |
           npm ci --no-audit --no-fund
-          php scripts/verifier-qualite-catalogue.php
+          if [[ -f scripts/verifier-qualite-catalogue.php ]]; then php scripts/verifier-qualite-catalogue.php; fi
           php scripts/filtrer-catalogue.php
           npm run build
           npx vitest run
@@ -121,8 +121,13 @@ jobs:
           mot = secrets.token_urlsafe(32)+'aA!9'
           print('::add-mask::'+mot,flush=True)
           if not existant:
-              api('Ftp/add_ftp',user=user,domain=domaine,homedir=str(racine),**{'pass':mot})
+              api('Ftp/add_ftp',user=user,domain=domaine,homedir=racine.name,**{'pass':mot})
           comptes = compte_ftp()
+          if len(comptes) != 1:
+              raise SystemExit('Identité du compte de publication non confirmée.')
+          if chemin(comptes[0].get('homedir') or comptes[0].get('dir')) != racine:
+              api('Ftp/set_homedir',user=identite,homedir=racine.name+'/')
+              comptes = compte_ftp()
           if len(comptes) != 1 or chemin(comptes[0].get('homedir') or comptes[0].get('dir')) != racine:
               raise SystemExit('Le compte dédié ne pointe pas exactement sur KAMI.')
           if existant:
@@ -140,8 +145,9 @@ jobs:
           grep -Eq '(^|/)porte-kami[.]php$' "$RUNNER_TEMP/kami-racine.txt" || { echo 'Chargeur absent du dossier FTPS. Transfert annulé.'; exit 1; }
           rm -f source/dist/.htaccess source/dist/porte-kami.php source/dist/data/offres.json source/dist/sw.js
           find source/dist -type f \( -name .htaccess -o -name .user.ini -o -name php.ini \) -delete
+          if [[ -d source/dist/veille ]]; then rm -r -- source/dist/veille; fi
           bash "$RUNNER_TEMP/verifier-porte-kami"
-          lftp -u "$KAMI_FTP_UTILISATEUR,$KAMI_FTP_MOT_DE_PASSE" server702.web-hosting.com -e "$O; mirror -R --no-perms --verbose --exclude-glob .htaccess --exclude-glob */.htaccess --exclude-glob sw.js --exclude-glob porte-kami.php --exclude-glob data/offres.json source/dist /; bye" | tee publication.txt
+          lftp -u "$KAMI_FTP_UTILISATEUR,$KAMI_FTP_MOT_DE_PASSE" server702.web-hosting.com -e "$O; mirror -R --no-perms --verbose --exclude-glob veille --exclude-glob veille/* --exclude-glob .htaccess --exclude-glob */.htaccess --exclude-glob sw.js --exclude-glob porte-kami.php --exclude-glob data/offres.json source/dist /; bye" | tee publication.txt
           bash "$RUNNER_TEMP/verifier-porte-kami"
       - name: Archiver le journal de publication
         uses: actions/upload-artifact@v4

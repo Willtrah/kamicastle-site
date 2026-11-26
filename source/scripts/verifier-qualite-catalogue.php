@@ -30,5 +30,10 @@ try {
     $preuve=file_get_contents($dir.'/catalogue-reference.json');
     $simple=collection(8); $amoindri=collection(7); kami_publier_catalogue($simple,$amoindri);
     exiger(file_get_contents($dir.'/catalogue-reference.json')===$preuve,'Référence remplacée pendant une absence isolée.');
+    require_once __DIR__.'/suivre-archives.php';
+    $temoin=collection(3)['offres'];$remplacement=$temoin[0];$remplacement['id']='remplace';
+    $fermetures=[hash('sha256',$temoin[1]['urlOrigine'])=>['statut'=>'retiree']];
+    $bilan=kami_bilan_archives($temoin,[$remplacement],$fermetures);
+    exiger($bilan['parStatut']===['meme_lien_actif'=>1,'retrait_constate'=>1,'a_reverifier'=>1],'Classement des archives.');
     echo "Deux chutes historiques, expiration, identité de suivi, sauvegarde et secours vérifiés.\n";
 } finally { foreach (glob($dir.'/*') as $f) unlink($f); rmdir($dir); }

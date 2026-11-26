@@ -14,6 +14,8 @@ if ($r === null) exit(0);
 if (empty($r['ok'])) throw new RuntimeException('Collecte privée inachevée. Consulter le journal de la veille.');
 $c = controler_liens_si_libre();
 $publication = kami_verifier_publication();
-$preuve = ['publication'=>$publication,'date'=>maintenant(),'collecte'=>$r['maj'],'actives'=>$publication['actives'],'controle'=>$c['ok'] ?? false,
+require_once __DIR__.'/suivre-archives.php';
+$archives = kami_suivre_archives();
+$preuve = ['archives'=>$archives,'publication'=>$publication,'date'=>maintenant(),'collecte'=>$r['maj'],'actives'=>$publication['actives'],'controle'=>$c['ok'] ?? false,
     'qualite'=>$r['qualite'] ?? [],'sansConnecteurPayant'=>true];
 if (!ecrire_json($PRIVE.'/dernier-cron.json',$preuve) || empty($c['ok'])) exit(1);
