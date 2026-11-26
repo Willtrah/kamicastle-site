@@ -1,0 +1,106 @@
+name: Genesis VII — genesis-vii-dns
+on:
+  push:
+    branches: [ops/genesis-vii-isolation]
+    paths: ['.github/workflows/genesis-vii-dns.yml']
+permissions: {}
+concurrency:
+  group: kami-operations-genesis-vii
+  cancel-in-progress: false
+jobs:
+  operation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Opération cPanel KAMI
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          """Contrôle cPanel et sauvegarde native avant la séparation du seul domaine KAMI."""
+          import base64, hashlib, json, os, re, secrets, urllib.parse, urllib.request
+          from pathlib import PurePosixPath
+          compte = 'jaunbxbm'
+          maison = PurePosixPath('/home') / compte
+          domaine = 'kamicastle.art'
+          class Local(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client = urllib.request.build_opener(Local())
+          def confirmer(ok,message):
+              if not ok: raise SystemExit(message)
+          def appel(route,champs):
+              req=urllib.request.Request('https://server702.web-hosting.com:2083'+route,
+                  data=urllib.parse.urlencode(champs).encode(),headers={'Authorization':'cpanel '+compte+':'+os.environ['CPANEL_TOKEN']})
+              with client.open(req,timeout=130) as r:
+                  brut=r.read(8_000_001)
+              confirmer(len(brut)<=8_000_000,'Réponse cPanel trop volumineuse.')
+              return json.loads(brut)
+          def api(m,**champs):
+              r=appel('/execute/'+m,champs)
+              confirmer(r.get('status')==1,'Lecture cPanel refusée pour '+m)
+              return r['data']
+          def historique(module,fonction,**champs):
+              r=appel('/json-api/cpanel',dict(cpanel_jsonapi_user=compte,cpanel_jsonapi_apiversion=2,
+                  cpanel_jsonapi_module=module,cpanel_jsonapi_func=fonction,**champs))['cpanelresult']
+              confirmer(not r.get('error') and r.get('event',{}).get('result') in (1,'1'),'Opération cPanel refusée pour '+module+'/'+fonction)
+              return r.get('data') or []
+          def liste(p):
+              return {r['file']:r for r in api('Fileman/list_files',dir=str(p),show_hidden=1)}
+          def texte(p,n):
+              return api('Fileman/get_file_content',dir=str(p),file=n,from_charset='iso-8859-1',to_charset='utf-8',update_html_document_encoding=0)['content'].encode('latin1')
+          def ecrire(p,nom,octets):
+              b='Kami'+secrets.token_hex(16)
+              entete=('--'+b+'\r\nContent-Disposition: form-data; name="dir"\r\n\r\n'+str(p)+'\r\n--'+b+'\r\nContent-Disposition: form-data; name="file-1"; filename="'+nom+'"\r\nContent-Type: application/octet-stream\r\n\r\n').encode()
+              req=urllib.request.Request('https://server702.web-hosting.com:2083/execute/Fileman/upload_files',data=entete+octets+('\r\n--'+b+'--\r\n').encode(),
+                  headers={'Authorization':'cpanel '+compte+':'+os.environ['CPANEL_TOKEN'],'Content-Type':'multipart/form-data; boundary='+b})
+              with client.open(req,timeout=30) as r: confirmer(json.load(r)['status']==1,'Écriture du témoin privé refusée.')
+              confirmer(texte(p,nom)==octets,'Relire la sauvegarde de configuration.')
+          
+          from collections import Counter, defaultdict
+          principal='jaune.lol';tech='kamicastle-art.jaune.lol'
+          web=maison/'kami-chateau-genesis';source=maison/'public_html';sauve=maison/'.kami-secours-vii-45804511669';prive=maison/'.kami-porte-genesis'
+          def zone(n):return api('DNS/parse_zone',zone=n)
+          def decode_dns(v):return base64.b64decode(v,validate=True).decode('utf-8')
+          def cle(r):
+              return (decode_dns(r['dname_b64']),r['record_type'],int(r['ttl']),tuple(decode_dns(x) for x in r['data_b64']))
+          def table(z):
+              d=defaultdict(list)
+              for r in z:
+                  if r.get('type')=='record' and r.get('record_type')!='SOA':d[cle(r)].append(r['line_index'])
+              return d
+          def compte_zone(z):return Counter({k:len(v) for k,v in table(z).items()})
+          def serial(z):
+              r=next(r for r in z if r.get('record_type')=='SOA')
+              return int(decode_dns(r['data_b64'][2]))
+          def replacer(n,z,attendu):
+              courant=table(z); avant=compte_zone(z)
+              ajouts=attendu-avant; supp=avant-attendu
+              if not ajouts and not supp:return
+              params={'zone':n,'serial':serial(z)}
+              for i,(nom,typ,ttl,donnees) in enumerate(ajouts.elements()):
+                  nom=nom if nom not in ('@','') else n+'.'
+                  params['add-'+str(i)]=json.dumps({'dname':nom,'record_type':typ,'ttl':ttl,'data':list(donnees)})
+              indices=[i for k,nb in supp.items() for i in courant[k][:nb]]
+              for j,i in enumerate(sorted(indices,reverse=True)):params['remove-'+str(j)]=int(i)
+              api('DNS/mass_edit_zone',**params)
+              confirmer(compte_zone(zone(n))==attendu,'DNS après écriture à comparer pour '+n)
+          def technique_relatif(n):
+              a=n.rstrip('.').lower()
+              return a[:-len('.jaune.lol')] if a.endswith('.jaune.lol') else a
+          def base_cible(zone_initiale,actuelle):
+              base=compte_zone(zone_initiale);now=compte_zone(actuelle)
+              confirmer(not(base-now),'Un ancien enregistrement de jaune.lol manque.')
+              plus=now-base
+              confirmer(all(technique_relatif(k[0])=='kamicastle-art' or technique_relatif(k[0]).endswith('.kamicastle-art') for k in plus),'Changement concurrent hors KAMI à examiner.')
+              autorises=Counter({k:v for k,v in plus.items() if technique_relatif(k[0]) in ('kamicastle-art','www.kamicastle-art') and k[1] in ('A','AAAA','CNAME')})
+              confirmer(any(technique_relatif(k[0])=='kamicastle-art' and k[1]=='A' for k in autorises),'Adresse technique manquante.')
+              return base+autorises
+          cfg=json.loads(texte(sauve,'rattachement-avant.json'));j=zone(principal);cible=base_cible(cfg['dns'][principal],j)
+          fil='zone-technique-auto.json'
+          if fil not in liste(sauve):ecrire(sauve,fil,json.dumps(j).encode())
+          ecart=compte_zone(j)-cible
+          print('Les',sum(ecart.values()),'enregistrements supplémentaires créés par cPanel sous le seul sous-domaine KAMI sont sauvegardés puis retirés.')
+          replacer(principal,j,cible)
+          confirmer(compte_zone(zone(domaine))==compte_zone(cfg['dns'][domaine]),'La zone de KAMI a évolué.')
+          print('DNS principal vérifié : anciens enregistrements intacts, seuls les noms KAMI et www KAMI sont ajoutés.')
+          PY
