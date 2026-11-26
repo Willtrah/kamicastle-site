@@ -392,3 +392,9 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | client/src/components/voix/VoixIrisee.tsx, voix-irisee.css | Kit vocal irisé commun aux discussions avec Kami (planète, chambre). | 7 nov. 2026 |
 | client/src/studio/CandidaturesGroupe.tsx, chambre/candidatures-file.php, chambre/candidatures-cron.php, App.tsx | « Postuler partout » : un appui, une confirmation, démo sans envoi, consentement global tracé. | 7 nov. 2026 |
 | client/public/veille/veille.php (adresses publiées), tests/adresses_publiees.php, studio/CandidaturesGroupe.tsx (rafale) | Plus d’adresses de candidature publiées trouvées ; rafale guidée des formulaires. | 7 nov. 2026 |
+
+| client/public/veille/qualite-catalogue.php, veille.php, controle_liens.php, authenticite.php | Référence privée de collecte, échéances, sources partielles, identifiants Careerjet et concordance du secours. |
+| scripts/retablir-catalogue.php, scripts/suivre-archives.php, scripts/verifier-qualite-catalogue.php | Rapprochement d’archives par les flux employeurs, suivi des retraits de novembre et recette des régressions. |
+| porte/choisir-mot.py, porte/veille-cli.php | Saisie hors web du mot de passe et collecte propre au château. |
+| .github/workflows/publier.yml, .github/workflows/collecter-annonces.yml, .github/workflows/recette-catalogue-vii.yml | Publication bornée au dossier KAMI, surveillance privée du cron et vérifications de la branche. |
+| docs/INCIDENT_CATALOGUE_GENESIS_VII.md, docs/JOURNAL.md | Mesures datées, pièces de vérification et chemin de reprise. |

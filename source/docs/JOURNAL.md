@@ -1055,3 +1055,9 @@ Procédure cron : docs/INSTALLATION_CRON_SUPER_KAMI.md. Ne pas relancer des cand
 - Demande du propriétaire : remboursement demandé, plus aucun crédit consommé (`THEIRSTACK_EN_PAUSE`). Les annonces déjà reçues restent affichées 7 jours. Mot-clé « clean-up » restreint à « clean-up animation » (un poste informatique était remonté).
 - 09 h 40 : réactivé à la demande du propriétaire (il sait que TheirStack voit la consommation et que le remboursement peut être refusé).
 - 11 h 55 : remboursement reçu (environ 45 €, soit 46,80 € moins les frais de paiement) : TheirStack remis en pause, plus aucun crédit utilisé.
+
+## 27 novembre 2026 — Astra 6.2 — Porte privée et reprise du catalogue (étape 40)
+
+Namecheap Stellar sert KAMI depuis un dossier isolé. L'entrée, les fichiers directs et les sessions ont été vérifiés sur le domaine. Le terminal cPanel permet au propriétaire de saisir son secret sans écho et d'effectuer une connexion HTTPS avec le secret saisi. La saisie personnelle reste à faire. Le courrier et les DNS ont été comparés à la sauvegarde. Les anciens fichiers KAMI ont été conservés hors web.
+
+Le serveur a relu 15 flux d'employeurs, restauré deux annonces archivées de Playson et produit 324 fiches après une collecte sans connecteurs payants. Le secours et la réponse de la veille sont identiques. Les anciennes données, les échecs des sources et les contrôles figurent dans [l'incident de novembre](INCIDENT_CATALOGUE_GENESIS_VII.md). La suite créative attend la saisie privée. La version distante du prototype de Gemini n'a pas encore été identifiée dans les dépôts KAMI consultés.

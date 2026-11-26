@@ -73,9 +73,13 @@ function controler_liens_si_libre(): array
         }
         if (!ecrire_json($fichier, ['passage'=>time(), 'pages'=>$pages])) return ['ok'=>false, 'raison'=>'controle_non_enregistre'];
         // Le secours statique suit le même filtre, y compris entre deux collectes et deux déploiements.
-        $public = etat_public();
-        global $STATIQUE;
-        if (isset($public['offres'])) ecrire_json($STATIQUE.'/offres.json', $public['offres']);
+        global $VERROU;
+        $publication = fopen($VERROU,'c');
+        if (!$publication || !flock($publication, LOCK_EX)) return ['ok'=>false,'raison'=>'verrou_catalogue'];
+        try {
+            $s = lire_json($SNAPSHOT,[]);
+            if (!empty($s['maj']) && !kami_ecrire_secours($s)) return ['ok'=>false,'raison'=>'secours_non_enregistre'];
+        } finally { flock($publication, LOCK_UN); fclose($publication); }
         return ['ok'=>true, 'verifies'=>count($resultats), 'resultats'=>$compte];
     } finally { flock($h, LOCK_UN); fclose($h); }
 }

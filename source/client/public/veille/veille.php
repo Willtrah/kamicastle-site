@@ -22,6 +22,7 @@ require_once __DIR__ . '/historique.php';
 require_once __DIR__ . '/reprise.php';
 require_once __DIR__ . '/diffuseurs.php';
 require_once __DIR__ . '/controle_liens.php';
+require_once __DIR__ . '/qualite-catalogue.php';
 const VEILLE_VERSION     = '1.5';
 const INTERVALLE_FRAIS   = 21600;   // 6 h : en dessous, la veille est considérée comme fraîche
 const INTERVALLE_MANUEL  = 900;     // bouton « actualiser » : au plus toutes les 15 min
@@ -50,6 +51,9 @@ const WERECRUIT = [
 ];
 /** Studios dont la plateforme de recrutement publie les offres en accès libre. Une ligne = une île de plus. */
 const STUDIOS_ATS = [
+    ['type'=>'ashby', 'slug'=>'playson', 'entreprise'=>'Playson'],
+    ['type'=>'ashby', 'slug'=>'ruby-labs', 'entreprise'=>'Ruby Labs'],
+    ['type'=>'lever', 'slug'=>'winamax', 'entreprise'=>'WINAMAX'],
     ['type'=>'lever', 'slug'=>'easybrain', 'entreprise'=>'Easybrain'],
     ['type'=>'greenhouse', 'slug'=>'disguisetechnologiesltd', 'entreprise'=>'Disguise'],
     // Sonde du 30 oct. 2026 (flux officiels lus depuis GitHub Actions) : studios réels, postes artistiques présents.
@@ -192,11 +196,13 @@ function ecrire_json(string $chemin, $donnees): bool
     preparer_dossier(dirname($chemin));
     $tmp = $chemin . '.' . bin2hex(random_bytes(4)) . '.tmp';
     $json = json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRETTY_PRINT);
-    if ($json === false || @file_put_contents($tmp, $json, LOCK_EX) === false) {
+    if ($json === false || @file_put_contents($tmp, $json, LOCK_EX) !== strlen($json)) {
         @unlink($tmp);
         return false;
     }
-    return @rename($tmp, $chemin);
+    if (@rename($tmp,$chemin)) return true;
+    @unlink($tmp);
+    return false;
 }
 
 function motifs(): array
@@ -1436,7 +1442,7 @@ function lieu_europeen(string $ville, string $pays, string $texteLieu, bool $dis
     }
     // À distance : seulement si l'annonce s'ouvre à l'Europe (ou au monde entier).
     if ($distance || preg_match('/\b(remote|teletravail|a distance)\b/u', $tout)) {
-        if (preg_match('/\b(europe|emea|eu|anywhere|worldwide|partout|monde|world|global)\b/u', $tout)) {
+        if (preg_match('/\b(europe|european union|union europeenne|emea|eu|anywhere|worldwide|partout|monde|world|global)\b/u', $tout)) {
             return ['ok' => true, 'code' => null, 'ville' => 'À distance'];
         }
     }
@@ -1482,7 +1488,7 @@ function offre_ats(array $s, string $sourceId, string $nomSource, array $x): arr
 }
 
 /** Lit les offres d'un studio, quelle que soit sa plateforme de recrutement. */
-function source_ats(array $s): array
+function source_ats(array $s, bool $lectureIsolee = false): array
 {
     $id = $s['type'] . '-' . $s['slug'];
     $nom = $s['entreprise'] . ' — recrutement';
@@ -1490,7 +1496,7 @@ function source_ats(array $s): array
     $d = null;
     $r = ['code' => 0, 'erreur' => 'aucune adresse'];
     foreach (urls_liste_ats($s) as $url) {
-        $r = listes_ats()[$url] ?? http_get($url, 25);
+        $r = $lectureIsolee ? http_get($url, 15) : (listes_ats()[$url] ?? http_get($url, 25));
         $j = $r['code'] !== 200 ? null : ($s['type'] === 'personio' ? personio_vers_tableau($r['corps']) : json_decode($r['corps'], true));
         if (!is_array($j)) {
             continue;
@@ -1564,7 +1570,7 @@ function source_ats(array $s): array
                     'desc' => (string)($o['descriptionPlain'] ?? '') !== '' ? (string)$o['descriptionPlain'] : html_vers_texte((string)($o['descriptionHtml'] ?? ''), 6000),
                     'ville' => (string)($adr['addressLocality'] ?? $o['location'] ?? ''), 'pays' => (string)($adr['addressCountry'] ?? ''),
                     'texteLieu' => (string)($o['location'] ?? '') . ', ' . implode(', ', $autres),
-                    'distance' => (bool)($o['isRemote'] ?? false),
+                    'distance' => !empty($o['isRemote']) || ($o['workplaceType'] ?? '') === 'Remote',
                     'pub' => date_vers_iso((string)($o['publishedAt'] ?? '')),
                     'type' => (string)($o['employmentType'] ?? ''),
                     'salaire' => salaire_ashby($o['compensation'] ?? null),
@@ -2146,7 +2152,9 @@ function source_adzuna(): array
         return ['offres' => [], 'etat' => etat_erreur($etat, 'recherche indisponible ' . $r['code'] . ' ' . $r['erreur'])];
     }
     $retenues = retenir_agregateur($brutes, $id, $nom, 'Description d’Adzuna parfois tronquée : l’annonce complète est sur le site d’origine.');
-    return ['offres' => $retenues, 'etat' => etat_ok($etat, count($brutes), count($retenues), $lues . ' recherche(s) lue(s) sur ' . count($toutes) . ' (le tour se fait sur plusieurs relectures).')];
+    $bilan = etat_ok($etat, count($brutes), count($retenues), $lues . ' recherche(s) lue(s) sur ' . count($toutes) . ' (le tour se fait sur plusieurs relectures).');
+    $bilan['lecturePartielle'] = $lues < count($urls);
+    return ['offres'=>$retenues, 'etat'=>$bilan];
 }
 
 // ─── Google Jobs (payant) : SerpApi et DataForSEO ───────────────────────────────────────────────────────────
@@ -2675,7 +2683,9 @@ function source_careerjet(): array
         return ['offres' => [], 'etat' => etat_erreur($etat, 'recherche indisponible ' . $dernier['code'] . ' ' . $dernier['erreur'] . ' ' . couper(trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($dernier['corps'] ?? '')))), 120))];
     }
     $retenues = retenir_agregateur($brutes, $id, $nom, 'Extrait fourni par Careerjet : l’annonce complète est sur le site d’origine.');
-    return ['offres' => $retenues, 'etat' => etat_ok($etat, count($brutes), count($retenues), $lues . ' recherche(s) lue(s) sur ' . count(CAREERJET_RECHERCHES) . '.')];
+    $bilan = etat_ok($etat, count($brutes), count($retenues), $lues . ' recherche(s) lue(s) sur ' . count(CAREERJET_RECHERCHES) . '.');
+    $bilan['lecturePartielle'] = $lues < count($urls);
+    return ['offres'=>$retenues, 'etat'=>$bilan];
 }
 
 /** Jooble : moteur d'annonces ; une clé donne 500 requêtes au total, donc une lecture par jour au plus, réponses gardées entre-temps. */
@@ -4515,7 +4525,9 @@ function verifier_liens(array $offres): array
                 $mort = true;
             } elseif ($r['code'] >= 200 && $r['code'] < 300) {
                 $chemin = rtrim((string)parse_url($r['url'], PHP_URL_PATH), '/');
-                if (hote_de($r['url']) !== hote_de($o['urlOrigine']) || kami_url_generique($r['url']) || page_fermee($r['corps'])) {
+                if (hote_de($r['url']) !== hote_de($o['urlOrigine'])) {
+                    // Le lien de suivi a changé de domaine. La disponibilité du poste reste indéterminée.
+                } elseif (kami_url_generique($r['url']) || page_fermee($r['corps'])) {
                     $mort = true;
                 } else {
                     $o['_verifie'] = true;
@@ -4525,6 +4537,8 @@ function verifier_liens(array $offres): array
         if (!$mort) {
             $ok[] = $o;
         } else {
+            global $RETRAITS_PASSAGE;
+            $RETRAITS_PASSAGE[$o['urlOrigine']] = true;
             note('lien mort écarté : ' . $o['titre']);
         }
     }
@@ -4761,7 +4775,14 @@ function relire(): array
             continue;
         }
         try {
-            $res = $fn();
+            if (getenv('KAMI_COLLECTE_SANS_DEPENSE') === '1' && in_array($id, ['theirstack','google-jobs-dataforseo','google-jobs-serpapi'], true)) {
+                $pause = nouvel_etat_source($id,$id,'api','Collecte privée');
+                $pause['statut'] = 'non_configuree';
+                $pause['message'] = 'Service à crédits en pause pour cette collecte sans dépenses.';
+                $res = ['offres'=>[], 'etat'=>$pause];
+            } else {
+                $res = $fn();
+            }
         } catch (Throwable $e) {
             $res = ['offres' => [], 'etat' => ['id' => $id, 'nom' => $id, 'acces' => 'page_publique', 'couverture' => '', 'statut' => 'erreur', 'derniereVerification' => null, 'nbOffres' => 0, 'message' => 'Lecture impossible pour l’instant (' . substr($e->getMessage(), 0, 120) . ').', 'prerequis' => []]];
         }
@@ -4778,6 +4799,8 @@ function relire(): array
         }
     }
 
+    $toutes = kami_stabiliser_ids($anciennesOffres,$toutes,$ancien['equivalences'] ?? []);
+
     // Une source en panne : on garde ses annonces vérifiées depuis moins de 72 h, après revérification du lien.
     if (count($enPanne) > 0) {
         $reprises = [];
@@ -4786,7 +4809,7 @@ function relire(): array
             $ok = $suivi[$o['id']]['dernierOk'] ?? null;
             if (in_array($sid, $enPanne, true) && $ok !== null && (time() - strtotime($ok)) < 72 * 3600) {
                 $o['_texte'] = ($o['titre'] ?? '') . ' ' . ($o['description'] ?? '');
-                $o['_fin'] = null;
+                $o['_fin'] = $suivi[$o['id']]['valableJusqua'] ?? null;
                 $o['_sourceEnPanne'] = true;
                 $reprises[] = $o;
             }
@@ -4815,7 +4838,7 @@ function relire(): array
             continue;
         }
         $o['_texte'] = ($o['titre'] ?? '') . ' ' . ($o['description'] ?? '');
-        $o['_fin'] = null;
+        $o['_fin'] = $suivi[$o['id']]['valableJusqua'] ?? null;
         $o['_absente'] = true;
         $toutes[] = $o;
     }
@@ -4849,7 +4872,7 @@ function relire(): array
     foreach ($toutes as $o) {
         $id = $o['id'];
         $prem = $suivi[$id]['premiereVue'] ?? $maintenant;
-        $nouveauSuivi[$id] = ['premiereVue' => $prem, 'dernierOk' => kami_dernier_ok($o, $suivi[$id]['dernierOk'] ?? null, $maintenant)];
+        $nouveauSuivi[$id] = ['premiereVue' => $prem, 'valableJusqua' => $o['_fin'] ?? $suivi[$id]['valableJusqua'] ?? null, 'dernierOk' => kami_dernier_ok($o, $suivi[$id]['dernierOk'] ?? null, $maintenant)];
         foreach (array_keys($o) as $k) {
             if ($k[0] === '_') {
                 unset($o[$k]);
@@ -4883,9 +4906,16 @@ function relire(): array
         'suivi' => $nouveauSuivi,
         'journal' => $JOURNAL,
     ];
-    $ecrit = ecrire_json($SNAPSHOT, $snapshot);
+    try {
+        $qualite = kami_publier_catalogue($ancien,$snapshot);
+        $ecrit = true;
+    } catch (Throwable $e) {
+        note($e->getMessage());
+        $qualite = [];
+        $ecrit = false;
+    }
     ecrire_etat_execution(['enCours' => false, 'debut' => (int)$debut, 'fin' => time(), 'ok' => $ecrit]);
-    return ['ok' => $ecrit, 'maj' => $maintenant, 'duree' => $duree, 'nbOffres' => count($publiques), 'journal' => $JOURNAL];
+    return ['ok' => $ecrit, 'maj' => $maintenant, 'duree' => $duree, 'nbOffres' => $qualite['activesApres'] ?? count($anciennesOffres), 'qualite'=>$qualite, 'journal' => $JOURNAL];
 }
 
 /** Lance la relecture si personne d'autre ne la fait déjà. */
@@ -4920,10 +4950,17 @@ function etat_public(): array
         return ['ok' => true, 'vide' => true, 'enCours' => $enCours, 'intervalle' => INTERVALLE_FRAIS];
     }
     // Nettoyer également un snapshot antérieur à la correction, sans attendre le prochain passage.
-    $s['offres'] = kami_offres_authentiques($s['offres'] ?? []);
+    $s['offres'] = kami_actives($s);
+    if (!empty($s['qualite']['incidentOuvert'])) {
+        $e = nouvel_etat_source('integrite-catalogue','Qualité du catalogue','page_publique','Couverture des collectes');
+        $e['statut'] = 'erreur';
+        $e['message'] = ($s['qualite']['aReverifier'] ?? 0).' fiches à revérifier. Dernière référence complète conservée.';
+        $s['sources'][] = $e;
+    }
     return [
         'ok'         => true,
         'maj'        => $s['maj'],
+        'qualite'    => $s['qualite'] ?? null,
         'ageSec'     => max(0, time() - (int)strtotime($s['maj'])),
         'intervalle' => INTERVALLE_FRAIS,
         'enCours'    => $enCours,
