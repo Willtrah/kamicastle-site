@@ -145,10 +145,10 @@ jobs:
         \ '47dddc6d4eb62aec8403ad76dcd29f12ec13e86d'], ['veille/reprise.php', '929cf361891cdc29bfb9292e77dced583679f1fb'],\
         \ ['veille/veille.php', 'da2de2c9f26f5a5a32385208afb85127bf2c269f']] if v[0]!='sw.js'}\n\
         routes.update(('','porte-kami.php','veille/offres.json','veille/veille.php?a=etat'))\n\
-        def une(p):\n    http=http.client.HTTPSConnection('kamicastle.art',timeout=15,context=ssl.create_default_context())\n\
-        \    try:\n        http.request('HEAD','/'+p,headers={'User-Agent':'KAMI-verification-livraison/7','Cache-Control':'no-cache'})\n\
-        \        resp=http.getresponse();status=resp.status;marker=resp.getheader('X-Kami-Porte');cache=resp.getheader('Cache-Control','');resp.read()\n\
-        \        return p,status,marker=='1' and 'no-store' in cache\n    finally:http.close()\n\
+        def une(p):\n    connexion=http.client.HTTPSConnection('kamicastle.art',timeout=15,context=ssl.create_default_context())\n\
+        \    try:\n        connexion.request('HEAD','/'+p,headers={'User-Agent':'KAMI-verification-livraison/7','Cache-Control':'no-cache'})\n\
+        \        resp=connexion.getresponse();status=resp.status;marker=resp.getheader('X-Kami-Porte');cache=resp.getheader('Cache-Control','');resp.read()\n\
+        \        return p,status,marker=='1' and 'no-store' in cache\n    finally:connexion.close()\n\
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:\n    bilan=list(pool.map(une,sorted(routes)))\n\
         fautes=[(p,st) for p,st,ok in bilan if st!=401 or not ok]\nprint('ACCÈS ANONYMES',len(bilan),'réponses',dict(collections.Counter(st\
         \ for p,st,ok in bilan)),'sans cache et porte attestée',sum(ok for _,_,ok\
