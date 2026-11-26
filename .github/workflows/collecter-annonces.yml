@@ -1,7 +1,7 @@
 name: Actualiser automatiquement les annonces
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '47 */6 * * *'
   workflow_dispatch:
   workflow_run:
     workflows: ['Publier le site']
@@ -18,29 +18,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - name: Lancer la veille publique et contrôler son résultat
+      - name: Vérifier que la veille est réservée au compte KAMI
         run: |
-          python3 - <<'PY'
-          import json, time, urllib.request
-          BASE = 'https://kamicastle.art/veille/veille.php?a='
-          def lire(action):
-              req = urllib.request.Request(BASE + action, headers={'User-Agent': 'KamiVeille-Schedule/1.0'})
-              with urllib.request.urlopen(req, timeout=130) as r:
-                  data = json.load(r)
-              if not data.get('ok'): raise RuntimeError('Réponse de veille invalide')
-              return data
-          avant = lire('etat')
-          # Le garde-fou serveur impose encore 15 minutes entre deux collectes forcées.
-          demande = lire('rafraichir&force=1')
-          print('Collecte demandée :', demande)
-          apres = avant
-          for _ in range(16):
-              time.sleep(10)
-              apres = lire('etat')
-              if not apres.get('enCours') and (apres.get('maj') != avant.get('maj') or demande.get('raison') == 'frais'):
-                  break
-          if apres.get('enCours') or apres.get('ageSec', 999999) > 7 * 3600 or (demande.get('demarre') and apres.get('maj') == avant.get('maj')):
-              raise RuntimeError('La veille ne produit pas de résultat récent')
-          print('Dernière collecte :', apres.get('maj'), '; annonces :', len(apres.get('offres', {}).get('offres', [])))
-          print('Contrôle des pages :', lire('verifier'))
-          PY
+          set -euo pipefail
+          statut=$(curl --silent --show-error --max-time 20 --proto '=https' -H 'Cache-Control: no-cache' -D "$RUNNER_TEMP/veille-entetes" -o /dev/null -w '%{http_code}' "https://kamicastle.art/veille/veille.php?a=etat&controle=$GITHUB_RUN_ID-$RANDOM")
+          if [[ "$statut" != 401 ]] || ! grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$' "$RUNNER_TEMP/veille-entetes"; then
+            echo 'La veille privée attend la porte de KAMI. Vérifier le cron dans cPanel.'
+            exit 1
+          fi
+          echo 'L’accès anonyme à la veille est fermé. La collecte relève du cron de cPanel.'
+      - name: Contrôler le résultat réel du cron cPanel
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PYTHON'
+          import datetime, json, os, urllib.parse, urllib.request
+          class SansRedirection(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args): return None
+          data=urllib.parse.urlencode({'dir':'/home/jaunbxbm/kami_prive/veille','file':'dernier-cron.json'}).encode()
+          req=urllib.request.Request('https://server702.web-hosting.com:2083/execute/Fileman/get_file_content',data=data,
+              headers={'Authorization':'cpanel jaunbxbm:'+os.environ['CPANEL_TOKEN']})
+          with urllib.request.build_opener(SansRedirection()).open(req,timeout=25) as rep:
+              doc=json.load(rep)
+          if doc.get('status')!=1: raise SystemExit('Attestation privée du cron indisponible.')
+          p=json.loads(doc['data']['content'])
+          obs=datetime.datetime.fromisoformat(p['date'].replace('Z','+00:00'))
+          age=(datetime.datetime.now(datetime.timezone.utc)-obs).total_seconds()
+          if not 0 <= age <= 7*3600 or not p.get('controle') or not p.get('sansConnecteurPayant'):
+              raise SystemExit('Collecte privée ancienne ou incomplète.')
+          q=p.get('qualite',{})
+          print('Collecte du',p['date'],';',int(p['actives']),'offres actives et',int(q.get('aReverifier',0)),'à revérifier.')
+          if q.get('incidentOuvert'): print('::warning::La veille signale une perte de couverture. La référence privée est conservée.')
+          PYTHON
