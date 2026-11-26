@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#152725"><title>La Serre des plis · Château de Kami</title>
+  <link rel="stylesheet" href="./src/beta/serre/serre.css">
+</head>
+<body>
+  <header class="mast"><a id="retour" href="./genesis-v/index.html">Château de Kami</a><span>Atlas du Nexus</span></header>
+  <main>
+    <header class="titre"><div><p>Jardin d’astronomie</p><h1>La Serre <em>des plis.</em></h1></div><p id="mission">Joanna, fais revenir une graine de son vol. Ses trois empreintes deviendront les ailes d’une phalène.</p></header>
+    <section class="scene" aria-label="Serre explorable">
+      <div class="visee"><div><i></i><span id="lieu">Table des marées</span></div><button id="mode" type="button">Vue en plan</button><button id="cadrer" class="icone" type="button" aria-label="Recentrer la caméra">◎</button></div>
+      <div id="fenetre"><canvas id="monde" tabindex="0" aria-label="Serre en trois dimensions. Flèches pour marcher. Glisser pour tourner. Les trois destinations sont aussi des boutons."></canvas><canvas id="plan" tabindex="0" aria-label="Plan interactif de la serre. Flèches pour marcher ou boutons de destination." hidden></canvas></div>
+      <div class="legende"><span id="aide">Toucher le sol pour marcher · Glisser pour tourner</span><span id="possession">Mains libres</span></div>
+    </section>
+    <nav class="destinations" aria-label="Se déplacer dans la serre">
+      <button data-lieu="table" aria-current="location">Table des marées</button>
+      <button data-lieu="forge">Forge des plis</button>
+      <button data-lieu="perchoir">Perchoir</button>
+    </nav>
+    <p id="etat" class="etat" role="status" aria-live="polite">Le premier lancer est à toi.</p>
+    <div class="atelier">
+      <section class="commandes" aria-labelledby="geste"><h2 id="geste">Le geste de Joanna</h2>
+        <div id="reglages"><label for="angle">Inclinaison <output id="inclinaison" for="angle">+2°</output></label><input id="angle" type="range" min="-26" max="30" step="1" value="2">
+        <label for="force">Impulsion <output id="impulsion" for="force">195</output></label><input id="force" type="range" min="150" max="245" step="5" value="195"></div>
+        <div class="ligne"><button class="principal" id="agir">Lancer la graine</button><button id="rappeler" hidden>Rappeler la graine</button></div>
+      </section>
+      <section class="compagnons" aria-labelledby="oreille"><h2 id="oreille">À ton côté</h2>
+        <div class="ligne"><button id="choisir-pk" aria-pressed="true"><i class="perle pk"></i>Planète Kami</button><button id="choisir-dk" aria-pressed="false"><i class="perle dk"></i>Dark Kami</button></div>
+        <p class="replique" id="parole" role="status">Je te suis, Joanna. Regarde où ta graine plie la lumière.</p>
+        <div class="ligne"><button id="ecouter">Demander un conseil</button><button id="adopter" hidden>Adopter son cap</button><button id="merci" hidden>Remercier</button></div>
+      </section>
+    </div>
+    <details class="carnet"><summary><span>Souvenirs de la serre</span><small id="total">0 événement</small></summary>
+      <label for="temoin">Point de vue</label><select id="temoin"><option value="jo">Joanna</option><option value="pk">Planète Kami</option><option value="dk">Dark Kami</option></select>
+      <ol id="faits"></ol><label class="accord"><input type="checkbox" id="conserver"> Garder les plis et les souvenirs sur cet appareil</label>
+      <div class="ligne"><button id="exporter">Exporter le carnet</button><button id="importer">Importer un carnet</button><input id="fichier" type="file" accept=".json,application/json" hidden></div><p id="avis" role="status"></p>
+    </details>
+  </main><footer>Château de papier <i></i> Genesis VI</footer>
+  <script type="module" src="./src/beta/serre/entree.mjs"></script>
+</body></html>
