@@ -27,5 +27,8 @@ try {
     $b=$offre;$b['id']='autre';$b['urlOrigine'].='2';exiger(kami_stabiliser_ids([$offre],[$b],[])[0]['id']===$offre['id'],'Identité de suivi instable.');
     $b['lieu']['ville']='Lille';exiger(kami_stabiliser_ids([$offre],[$b],[])[0]['id']==='autre','Postes confondus.');
     ecrire_json($SNAPSHOT,$ancien);kami_publier_catalogue($ancien,$c);exiger(is_file($dir.'/catalogue-reference.json') && is_file($dir.'/offres.json'),'Sauvegarde et secours.');
+    $preuve=file_get_contents($dir.'/catalogue-reference.json');
+    $simple=collection(8); $amoindri=collection(7); kami_publier_catalogue($simple,$amoindri);
+    exiger(file_get_contents($dir.'/catalogue-reference.json')===$preuve,'Référence remplacée pendant une absence isolée.');
     echo "Deux chutes historiques, expiration, identité de suivi, sauvegarde et secours vérifiés.\n";
 } finally { foreach (glob($dir.'/*') as $f) unlink($f); rmdir($dir); }

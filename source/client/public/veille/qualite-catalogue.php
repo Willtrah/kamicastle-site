@@ -133,7 +133,29 @@ function kami_publier_catalogue(array $avant, array $candidat): array
         throw new RuntimeException('Journal de qualité indisponible.');
     if (!ecrire_json($SNAPSHOT,$s)) throw new RuntimeException('Écriture du catalogue impossible.');
     if (!kami_ecrire_secours($s)) throw new RuntimeException('Secours à resynchroniser depuis le catalogue.');
-    if (!$q['incidentOuvert'] && !kami_copier_reference($SNAPSHOT,$reference))
+    if (!$q['incidentOuvert'] && $q['aReverifier'] === 0 && !kami_copier_reference($SNAPSHOT,$reference))
         throw new RuntimeException('Référence de qualité à resynchroniser.');
     return $q;
+}
+
+/** Recette locale sous verrou : même contenu, ordre identique et identifiants uniques en API et en secours. */
+function kami_verifier_publication(): array
+{
+    global $SNAPSHOT, $STATIQUE, $VERROU, $PRIVE;
+    $lock = fopen($VERROU,'c');
+    if (!$lock || !flock($lock,LOCK_SH)) throw new RuntimeException('Lecture cohérente du catalogue impossible.');
+    try {
+        $s = lire_json($SNAPSHOT,[]);
+        $visible = etat_public()['offres'] ?? [];
+        $secours = lire_json($STATIQUE.'/offres.json',[]);
+        $ids = array_column($visible['offres'] ?? [],'id');
+        if (empty($visible['offres']) || ($visible['genereLe'] ?? null) !== ($secours['genereLe'] ?? null)
+            || ($visible['offres'] ?? null) !== ($secours['offres'] ?? null) || count(array_unique($ids)) !== count($ids))
+            throw new RuntimeException('La veille et son secours divergent.');
+        $restaurees = lire_json($PRIVE.'/derniere-reconciliation.json',[])['ajouts'] ?? [];
+        $enCours = array_values(array_intersect(array_column($restaurees,'id'),$ids));
+        return ['date'=>maintenant(),'maj'=>$s['maj'],'actives'=>count($ids),'secours'=>count($secours['offres']),
+            'identiques'=>true,'idsUniques'=>true,'dernieresRestaurationsEncoreActives'=>count($enCours),
+            'aReverifier'=>$s['qualite']['aReverifier'] ?? 0];
+    } finally { flock($lock,LOCK_UN); fclose($lock); }
 }

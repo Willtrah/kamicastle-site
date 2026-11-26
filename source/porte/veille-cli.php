@@ -13,6 +13,7 @@ $r = relire_si_libre();
 if ($r === null) exit(0);
 if (empty($r['ok'])) throw new RuntimeException('Collecte privée inachevée. Consulter le journal de la veille.');
 $c = controler_liens_si_libre();
-$preuve = ['date'=>maintenant(),'collecte'=>$r['maj'],'actives'=>$r['nbOffres'],'controle'=>$c['ok'] ?? false,
+$publication = kami_verifier_publication();
+$preuve = ['publication'=>$publication,'date'=>maintenant(),'collecte'=>$r['maj'],'actives'=>$publication['actives'],'controle'=>$c['ok'] ?? false,
     'qualite'=>$r['qualite'] ?? [],'sansConnecteurPayant'=>true];
 if (!ecrire_json($PRIVE.'/dernier-cron.json',$preuve) || empty($c['ok'])) exit(1);

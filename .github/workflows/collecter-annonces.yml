@@ -1,7 +1,7 @@
 name: Actualiser automatiquement les annonces
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '47 */6 * * *'
   workflow_dispatch:
   workflow_run:
     workflows: ['Publier le site']
@@ -27,3 +27,26 @@ jobs:
             exit 1
           fi
           echo 'L’accès anonyme à la veille est fermé. La collecte relève du cron de cPanel.'
+      - name: Contrôler le résultat réel du cron cPanel
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PYTHON'
+          import datetime, json, os, urllib.parse, urllib.request
+          class SansRedirection(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args): return None
+          data=urllib.parse.urlencode({'dir':'/home/jaunbxbm/kami_prive/veille','file':'dernier-cron.json'}).encode()
+          req=urllib.request.Request('https://server702.web-hosting.com:2083/execute/Fileman/get_file_content',data=data,
+              headers={'Authorization':'cpanel jaunbxbm:'+os.environ['CPANEL_TOKEN']})
+          with urllib.request.build_opener(SansRedirection()).open(req,timeout=25) as rep:
+              doc=json.load(rep)
+          if doc.get('status')!=1: raise SystemExit('Attestation privée du cron indisponible.')
+          p=json.loads(doc['data']['content'])
+          obs=datetime.datetime.fromisoformat(p['date'].replace('Z','+00:00'))
+          age=(datetime.datetime.now(datetime.timezone.utc)-obs).total_seconds()
+          if not 0 <= age <= 7*3600 or not p.get('controle') or not p.get('sansConnecteurPayant'):
+              raise SystemExit('Collecte privée ancienne ou incomplète.')
+          q=p.get('qualite',{})
+          print('Collecte du',p['date'],';',int(p['actives']),'offres actives et',int(q.get('aReverifier',0)),'à revérifier.')
+          if q.get('incidentOuvert'): print('::warning::La veille signale une perte de couverture. La référence privée est conservée.')
+          PYTHON

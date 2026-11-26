@@ -23,6 +23,7 @@ jobs:
         working-directory: source
         run: |
           npm ci --no-audit --no-fund
+          php scripts/verifier-qualite-catalogue.php
           php scripts/filtrer-catalogue.php
           npm run build
           npx vitest run
