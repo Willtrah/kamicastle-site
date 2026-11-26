@@ -54,8 +54,11 @@ jobs:
         user = 'genesis-publication'\nidentite = user+'@'+domaine\ndef compte_ftp():\n\
         \    return [e for e in api('Ftp/list_ftp') if identite in (str(e.get('login','')).lower(),str(e.get('user','')).lower())]\n\
         existant = compte_ftp()\nmot = secrets.token_urlsafe(32)+'aA!9'\nprint('::add-mask::'+mot,flush=True)\n\
-        if not existant:\n    api('Ftp/add_ftp',user=user,domain=domaine,homedir=str(racine),**{'pass':mot})\n\
-        comptes = compte_ftp()\nif len(comptes) != 1 or chemin(comptes[0].get('homedir')\
+        if not existant:\n    api('Ftp/add_ftp',user=user,domain=domaine,homedir=racine.name,**{'pass':mot})\n\
+        comptes = compte_ftp()\nif len(comptes) != 1:\n    raise SystemExit('Identité\
+        \ du compte de publication non confirmée.')\nif chemin(comptes[0].get('homedir')\
+        \ or comptes[0].get('dir')) != racine:\n    api('Ftp/set_homedir',user=identite,homedir=racine.name+'/')\n\
+        \    comptes = compte_ftp()\nif len(comptes) != 1 or chemin(comptes[0].get('homedir')\
         \ or comptes[0].get('dir')) != racine:\n    raise SystemExit('Le compte dédié\
         \ ne pointe pas exactement sur KAMI.')\nif existant:\n    api('Ftp/passwd',user=user,domain=domaine,**{'pass':mot})\n\
         with open(os.environ['GITHUB_ENV'],'a') as f:\n    print('KAMI_FTP_UTILISATEUR='+identite,file=f)\n\
