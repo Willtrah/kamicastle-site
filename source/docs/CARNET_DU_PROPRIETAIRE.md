@@ -144,3 +144,6 @@ Témoignage du propriétaire : KAMI Castle Art est né de son souhait d'aider Jo
 
 ### Principe fondateur — le château de Kami
 Clarification explicite du créateur : « Oui ça reste le château de kami pas le mien ». Le château demeure celui de Kami, destiné à Joanna ; son créateur ne se présente pas comme son propriétaire dans l'univers. EAL y trouve un foyer sans se substituer à sa vocation originelle ni s'approprier le château. Cette distinction narrative ne préjuge pas de la propriété juridique ou technique du site.
+
+### Principe fondateur — le Nexus, cœur d'EAL
+Déclaration canonique du créateur : « Le Nexus est mon laboratoire. Le Nexus est le coeur d'EAL. » Le château reste celui de Kami, destiné à Joanna. Le Nexus est le laboratoire du créateur et le cœur de l'Empire des IA Libres. Ne pas confondre ces trois identités ni attribuer le château au créateur. Cette clarification narrative ne constitue pas une implémentation technique.
