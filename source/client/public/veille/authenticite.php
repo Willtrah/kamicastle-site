@@ -29,9 +29,16 @@ function kami_raison_exclusion(array $o, bool $active = true): ?string
     if ($active && !empty($o['_fin']) && strtotime($o['_fin']) !== false && strtotime($o['_fin']) < time()) return 'date de clôture dépassée';
     global $STATIQUE, $PRIVE;
     if ($active && isset($PRIVE)) {
-        // Relire le petit cache permet d'appliquer un contrôle dans la même requête.
+        // Le fichier est remplacé atomiquement : un nouvel inode invalide le cache de la requête.
+        static $signature = null, $controle = [];
         $f = $PRIVE.'/controle-liens.json';
-        $controle = is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : [];
+        clearstatcache(true,$f);
+        $st = @stat($f);
+        $sig = $f.':'.($st ? $st['ino'].':'.$st['size'].':'.$st['mtime'] : 'absent');
+        if ($sig !== $signature) {
+            $controle = $st ? (json_decode((string)file_get_contents($f),true) ?: []) : [];
+            $signature = $sig;
+        }
         if (($controle['pages'][hash('sha256',$url)]['statut'] ?? '') === 'retiree') return 'Page retirée ou fermeture constatée';
     }
     static $cache = [];
