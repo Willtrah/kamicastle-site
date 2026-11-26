@@ -33,7 +33,7 @@ function kami_raison_exclusion(array $o, bool $active = true): ?string
         static $signature = null, $controle = [];
         $f = $PRIVE.'/controle-liens.json';
         clearstatcache(true,$f);
-        $st = @stat($f);
+        $st = is_file($f) ? stat($f) : false;
         $sig = $f.':'.($st ? $st['ino'].':'.$st['size'].':'.$st['mtime'] : 'absent');
         if ($sig !== $signature) {
             $controle = $st ? (json_decode((string)file_get_contents($f),true) ?: []) : [];
