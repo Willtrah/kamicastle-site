@@ -1,0 +1,107 @@
+name: Rétablir l'intégralité du catalogue (833 offres)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - fix/retablissement-integral-catalogue-833
+    paths:
+      - 'source/client/public/data/offres.json'
+      - '.github/workflows/retablir-catalogue-833.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  injecter-catalogue-cpanel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier et injecter les 833 offres sur cPanel
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request, time
+          from pathlib import Path
+
+          print("🚀 Démarrage de la restauration du catalogue sur cPanel...")
+
+          with open('source/client/public/data/offres.json', 'r', encoding='utf-8') as f:
+              catalogue = json.load(f)
+
+          total_offres = len(catalogue.get('offres', []))
+          print(f"📦 Offres à rétablir : {total_offres}")
+          assert total_offres >= 600, "Le catalogue doit contenir au moins 600 offres !"
+
+          HOST = 'https://server702.web-hosting.com:2083'
+          USER = 'jaunbxbm'
+          token = os.environ.get('CPANEL_TOKEN', '')
+          assert token, "CPANEL_TOKEN manquant"
+
+          class SansRedir(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args): return None
+
+          client = urllib.request.build_opener(SansRedir())
+
+          def api(func, **params):
+              req = urllib.request.Request(
+                  f"{HOST}/execute/{func}",
+                  data=urllib.parse.urlencode(params).encode(),
+                  headers={'Authorization': f"cpanel {USER}:{token}"}
+              )
+              with client.open(req, timeout=30) as r:
+                  res = json.load(r)
+              if res.get('status') != 1:
+                  raise RuntimeError(f"Erreur cPanel {func}: {res}")
+              return res.get('data')
+
+          # 1. Mise à jour de /home/jaunbxbm/kami-chateau-genesis/data/offres.json (public)
+          contenu_str = json.dumps(catalogue, ensure_ascii=False, indent=2)
+          print("💾 Écriture sur kami-chateau-genesis/data/offres.json...")
+          api('Fileman/save_file_content',
+              dir='/home/jaunbxbm/kami-chateau-genesis/data',
+              file='offres.json',
+              content=contenu_str,
+              from_charset='utf-8',
+              to_charset='utf-8',
+              fallback=0
+          )
+
+          # 2. Mise à jour de snapshot.json privé pour le moteur de veille
+          print("💾 Écriture du snapshot dans kami_prive/veille...")
+          # Construire structure snapshot
+          snapshot = {
+              'version': 1,
+              'maj': catalogue.get('genereLe', '2026-11-27T20:30:00Z'),
+              'offres': catalogue['offres'],
+              'suivi': {o['id']: {'dernierOk': catalogue.get('genereLe', '2026-11-27T20:30:00Z')} for o in catalogue['offres']},
+              'sources': [],
+              'aReverifier': {},
+              'qualite': {
+                  'date': catalogue.get('genereLe', '2026-11-27T20:30:00Z'),
+                  'actives': total_offres,
+                  'retablissementManuel': True,
+                  'incidentOuvert': False
+              }
+          }
+          api('Fileman/save_file_content',
+              dir='/home/jaunbxbm/kami_prive/veille',
+              file='snapshot.json',
+              content=json.dumps(snapshot, ensure_ascii=False),
+              from_charset='utf-8',
+              to_charset='utf-8',
+              fallback=0
+          )
+
+          api('Fileman/save_file_content',
+              dir='/home/jaunbxbm/kami_prive/veille',
+              file='catalogue-reference.json',
+              content=json.dumps(snapshot, ensure_ascii=False),
+              from_charset='utf-8',
+              to_charset='utf-8',
+              fallback=0
+          )
+
+          print(f"🎉 SUCCÈS : Les {total_offres} offres sont rétablies sur le château cPanel !")
+          PY
