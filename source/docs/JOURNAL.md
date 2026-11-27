@@ -1,5 +1,14 @@
 # JOURNAL DE PASSATION
 
+## 27 novembre 2026 — Astra · Genesis VIII, la Chambre d’Émeraude
+
+Le mot choisi ouvre le seuil de l’astrolabe en production. Le parcours du soir a rendu 323 offres d’identifiants distincts puis a refermé le catalogue après déconnexion. La PR #116 conserve la veille et la copie de secours. Le seuil utilisé comme base vient de la PR #118. La nouvelle destination reste dans le répertoire privé de la porte et garde le tableau de bord comme entrée ordinaire.
+
+L’hirondelle est pliée et exportée dans Blender. Les trois anneaux s’accordent au clavier ou au toucher. Le rendu Three.js et le projecteur à facettes partagent le modèle et les caméras. La figurine provient du GLB optimisé par Flash dans #117. Les deux guides ont des réactions et des souvenirs distincts. La parole demande l’activation du son et une voix française locale reconnue. Le dernier accord anime le vol vers la verrière.
+
+Le compilateur TypeScript, les 287 tests de la veille et la construction Vite sont passés. Le parcours des trois accords, le retour en scène et le choix du guide ont été joués dans le navigateur de travail. La recette de la porte vérifie la session, la révocation et le choix de destination. Le contrôle mobile et la mise en ligne de ce lot sont suivis sur la branche de livraison.
+
+
 ## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
 - Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
 - `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.

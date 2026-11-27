@@ -68,6 +68,12 @@ if __name__ == "__main__":
     verifier("Mot de passe incorrect refusé", code == 401 and "__Host-Kami" not in jar)
     code, headers, _ = requete("/porte-kami.php", {"mot":pwd, "forme":forme})
     verifier("Session HTTPS émise après vérification", code == 303 and headers.get("Location") == "/" and "__Host-Kami" in jar)
+    salle = "/porte-kami.php?arrivee=emeraude"
+    code, entetes, contenu = requete(salle)
+    nonce = re.search(rb'<script nonce="([A-Za-z0-9+/=]+)">', contenu)
+    verifier("Salle de jeu protégée et script autorisé par requête", code == 200 and nonce
+             and ("'nonce-"+nonce[1].decode()+"'") in entetes["Content-Security-Policy"]
+             and b"__KAMI_NONCE__" not in contenu and "no-store" in entetes["Cache-Control"])
     for route in ["/", "/assets/style.css", "/data/offres.json", "/chambre/facade.php", "/enfant/page.txt"]:
         code, headers, corps = requete(route)
         verifier("Ressource autorisée "+route, code == 200 and b"KAMI_FIXTURE" in corps and "no-store" in ",".join(headers.get_all("Cache-Control") or []))
@@ -80,9 +86,14 @@ if __name__ == "__main__":
     code, _, _ = requete("/porte-kami.php", {"sortir":"1", "forme":formulaire()})
     jar["__Host-Kami"] = ancien
     verifier("Session révoquée aussi côté serveur", code == 303 and requete("/data/offres.json", navigateur=False)[0] == 401)
+    code, _, contenu = requete(salle)
+    verifier("La salle fermée rend uniquement le formulaire", code == 401 and b'type="password"' in contenu and b'id="anneaux"' not in contenu)
+    code, entetes, _ = requete("/porte-kami.php", {"mot":pwd, "forme":formulaire(), "destination":"emeraude"})
+    verifier("Le choix du jeu ouvre sa route fixe", code == 303 and entetes.get("Location") == salle)
+    requete("/porte-kami.php", {"sortir":"1", "forme":formulaire()})
     jar.clear()
     forme = formulaire()
-    for n in range(4):
+    for n in range(3):
         assert requete("/porte-kami.php", {"mot":pwd+"x","forme":forme})[0] == 401
     code, h, _ = requete("/porte-kami.php", {"mot":pwd, "forme":forme})
     verifier("Limitation effective même après changement de cookie", code == 429 and h.get("Retry-After") == "600")

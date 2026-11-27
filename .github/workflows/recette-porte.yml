@@ -4,6 +4,8 @@ on:
     paths:
       - 'source/porte/**'
       - 'source/tests/*porte*'
+      - 'source/scripts/recette-chambre-emeraude.mjs'
+      - 'atelier_3d/chambre_emeraude/**'
       - '.github/workflows/recette-porte.yml'
 permissions:
   contents: read
@@ -20,3 +22,25 @@ jobs:
       - name: Empreinte publique de l’hébergement en lecture seule
         if: always() && github.event.pull_request.head.repo.full_name == github.repository
         run: python3 source/porte/diagnostic-public.py
+  chambre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reproduire le document autonome avec les dépendances verrouillées
+        working-directory: atelier_3d/chambre_emeraude
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- ../../source/porte/chambre-emeraude.html
+      - name: Jouer sur Chromium de bureau, profil Android et WebKit mobile
+        working-directory: source
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit
+          node scripts/recette-chambre-emeraude.mjs

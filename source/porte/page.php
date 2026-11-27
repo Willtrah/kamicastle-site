@@ -27,6 +27,7 @@ input[type=password]:focus{border-color:#e9bc90;outline:2px solid #b1846466;outl
 button,.bouton{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:3.35rem;padding:.7rem 1.06rem;border:1px solid #edcc9e;border-radius:.24rem;background:#e7c49b;color:#241c25;text-decoration:none;font:650 .99rem system-ui;cursor:pointer}
 form button{margin-top:.85rem}button:hover,.bouton:hover{background:#f2d7ab}button:focus-visible,a:focus-visible{outline:2px solid #faf2df;outline-offset:4px}.fleche{font-size:1.3rem;line-height:1}
 .lien{background:transparent;border:0;color:#dec7b3;padding-inline:0;width:auto;font-size:.87rem;font-weight:450;text-decoration:underline;text-underline-offset:.22em}.lien:hover{background:transparent;color:white}
+.destination{background:#192921;color:#e1e8d1;border-color:#778f7c;margin-top:.55rem}.destination:hover{background:#283d32}.destination span:first-child{font-weight:550}.destination .fleche{color:#add4b0}
 .bas{padding-block:1.15rem;gap:.7rem;color:#c5b3ad;font-size:.76rem}.bas::before{content:"";width:1.9rem;height:1px;background:#9d7857}
 .art{position:absolute;z-index:0;pointer-events:none;width:min(73vw,1040px);aspect-ratio:1160/1000;left:64.5%;top:52%;transform:translate(-50%,-44%);display:grid;place-items:center}
 .art img{width:100%;height:auto;display:block;mask-image:radial-gradient(ellipse 57% 56% at 51% 45%,black 50%,transparent 100%);transition:filter .42s ease,transform 1s ease}
@@ -45,13 +46,20 @@ form button{margin-top:.85rem}button:hover,.bouton:hover{background:#f2d7ab}butt
 <?php if ($admis): ?>
 <h1>Bienvenue <span>au château.</span></h1>
 <div class="actions"><a class="bouton" href="/"><?= $passage ? 'Entrer maintenant' : 'Rejoindre le château' ?><span class="fleche" aria-hidden="true">→</span></a></div>
+<?php if (!$passage): ?><div class="actions"><a class="bouton destination" href="/porte-kami.php?arrivee=emeraude"><span>La Chambre d’Émeraude</span><span class="fleche" aria-hidden="true">◇</span></a></div><?php endif ?>
 <?php if (!$passage): ?><form method="post" action="/porte-kami.php"><input type="hidden" name="forme" value="<?= $forme ?>"><button class="lien" name="sortir" value="1">Fermer ma session</button></form><?php endif ?>
 <?php else: ?>
 <h1>Le seuil <span>du château.</span></h1>
 <form method="post" action="/porte-kami.php"><input type="hidden" name="forme" value="<?= $forme ?>"><input type="hidden" name="passage" value="nexus">
 <label for="mot">Mot de passe</label><div class="saisie"><input id="mot" name="mot" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder=" " required<?= $message ? ' aria-invalid="true" aria-describedby="erreur"' : '' ?>></div>
 <?php if ($message): ?><p class="erreur" id="erreur" role="alert"><?= htmlspecialchars($message,ENT_QUOTES,'UTF-8') ?></p><?php endif ?>
-<button type="submit">Ouvrir le passage<span class="fleche" aria-hidden="true">→</span></button></form>
+<?php if ($chambre): ?>
+<button type="submit" name="destination" value="emeraude">Entrer dans la Chambre d’Émeraude<span class="fleche" aria-hidden="true">◇</span></button>
+<button class="lien" type="submit">Accéder aux annonces</button>
+<?php else: ?>
+<button type="submit">Ouvrir le passage<span class="fleche" aria-hidden="true">→</span></button>
+<button class="destination" type="submit" name="destination" value="emeraude"><span>Explorer la Chambre d’Émeraude</span><span class="fleche" aria-hidden="true">◇</span></button>
+<?php endif ?></form>
 <?php endif ?></main>
 <div class="art" aria-hidden="true"><?php if ($ciel !== false): ?><img alt="" width="1160" height="1000" src="data:image/webp;base64,<?= base64_encode($ciel) ?>"><?php endif ?><i class="etincelle"></i><i class="etincelle b"></i><i class="etincelle c"></i></div>
 <footer class="bas"><?= $admis ? 'Session ouverte' : 'Accès privé' ?></footer>
