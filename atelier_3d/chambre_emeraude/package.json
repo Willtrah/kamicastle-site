@@ -1,0 +1,14 @@
+{
+  "name": "kami-chambre-emeraude",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node construire.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

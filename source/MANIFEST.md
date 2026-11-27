@@ -394,3 +394,15 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | client/public/veille/veille.php (adresses publiées), tests/adresses_publiees.php, studio/CandidaturesGroupe.tsx (rafale) | Plus d’adresses de candidature publiées trouvées ; rafale guidée des formulaires. | 7 nov. 2026 |
 
 - `porte/astrolabe.webp` et `scripts/graver-astrolabe.py` — illustration originale du seuil et générateur procédural.
+
+## Genesis VIII · La Chambre d’Émeraude
+
+| Fichiers | Fonction |
+| --- | --- |
+| atelier_3d/chambre_emeraude/{page.html,jeu.mjs,accords.mjs} | Interface, dialogues, sons et règles de l’astrolabe |
+| atelier_3d/chambre_emeraude/{maquette.mjs,projecteur.mjs} | Trois vues de la scène et projection de secours |
+| atelier_3d/chambre_emeraude/{plier_oiseau.py,hirondelle.glb,figurine-flash.glb} | Origami articulé et figurine d’atelier issue de la PR Flash #117 |
+| atelier_3d/chambre_emeraude/{construire.mjs,package.json,package-lock.json,.gitignore} | Construction autonome et dépendances locales |
+| porte/{porte.php,page.php,preparer.py,chambre-emeraude.html} | Choix de destination et document servi après authentification |
+| tests/porte-serveur.py, scripts/recette-chambre-emeraude.mjs, .github/workflows/recette-porte.yml | Recettes de session et de jeu sur trois profils |
+| docs/JOURNAL.md | Passation du 27 novembre |

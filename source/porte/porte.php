@@ -30,6 +30,7 @@ try {
     // Clear-Site-Data anonyme KAMI
     if (!$admis && in_array($methode, ['GET','HEAD'], true)) header('Clear-Site-Data: "cache"');
     $porte = $chemin === '/porte-kami.php';
+    $chambre = $porte && ($_GET['arrivee'] ?? '') === 'emeraude';
     $message = '';
     if ($methode === 'POST' && $porte) {
         $jeton = $_POST['forme'] ?? null;
@@ -55,6 +56,7 @@ try {
                     kami_ouvrir($sessions, $heure);
                     kami_cookie(KAMI_FORME, '', 1);
                     $arrivee = ($_POST['passage'] ?? '') === 'nexus' ? '/porte-kami.php?arrivee=nexus' : '/';
+                    if (($_POST['destination'] ?? '') === 'emeraude') $arrivee = '/porte-kami.php?arrivee=emeraude';
                     header('Location: '.$arrivee, true, 303);
                     exit;
                 }
@@ -69,6 +71,15 @@ try {
         exit;
     } elseif (!$admis) {
         http_response_code(401);
+    }
+    if ($admis && $chambre && in_array($methode, ['GET', 'HEAD'], true)) {
+        $salle = file_get_contents(__DIR__.'/chambre-emeraude.html');
+        if ($salle === false) throw new RuntimeException('Salle indisponible');
+        $nonce = base64_encode(random_bytes(24));
+        header("Content-Security-Policy: default-src 'none'; script-src 'nonce-".$nonce."'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+        header('Content-Type: text/html; charset=utf-8');
+        if ($methode === 'GET') echo str_replace('__KAMI_NONCE__', $nonce, $salle);
+        exit;
     }
     // Réutiliser le jeton d'un autre onglet tant que son cookie est valide.
     $forme = $_COOKIE[KAMI_FORME] ?? null;
