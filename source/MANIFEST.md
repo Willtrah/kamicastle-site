@@ -392,3 +392,5 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | client/src/components/voix/VoixIrisee.tsx, voix-irisee.css | Kit vocal irisé commun aux discussions avec Kami (planète, chambre). | 7 nov. 2026 |
 | client/src/studio/CandidaturesGroupe.tsx, chambre/candidatures-file.php, chambre/candidatures-cron.php, App.tsx | « Postuler partout » : un appui, une confirmation, démo sans envoi, consentement global tracé. | 7 nov. 2026 |
 | client/public/veille/veille.php (adresses publiées), tests/adresses_publiees.php, studio/CandidaturesGroupe.tsx (rafale) | Plus d’adresses de candidature publiées trouvées ; rafale guidée des formulaires. | 7 nov. 2026 |
+
+- `porte/astrolabe.webp` et `scripts/graver-astrolabe.py` — illustration originale du seuil et générateur procédural.
