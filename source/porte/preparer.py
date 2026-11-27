@@ -20,7 +20,7 @@ import epreuve
 DOMAINE = "kamicastle.art"
 KIT = Path(__file__).resolve().parent
 PRIVE = Path.home() / ".kami-porte-genesis"
-FICHIERS = ("session.php", "page.php", "porte.php", "retrait-sw.js", "veille-cli.php")
+FICHIERS = ("session.php", "page.php", "astrolabe.webp", "porte.php", "retrait-sw.js", "veille-cli.php")
 DEBUT = b"# BEGIN KAMI PORTE 1\n"
 
 

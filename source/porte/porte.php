@@ -9,7 +9,7 @@ header('X-LiteSpeed-Cache-Control: no-cache');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 header('X-Frame-Options: DENY');
-header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 header('X-Kami-Porte: 1');
 try {
     if (($_SERVER['HTTPS'] ?? '') !== 'on') throw new RuntimeException('HTTPS requis');
@@ -27,6 +27,8 @@ try {
     $sessions = __DIR__.'/sessions';
     $ticket = kami_ticket();
     $admis = $ticket !== null && is_file($sessions.'/'.$ticket.'/'.$heure->format('YmdH'));
+    // Clear-Site-Data anonyme KAMI
+    if (!$admis && in_array($methode, ['GET','HEAD'], true)) header('Clear-Site-Data: "cache"');
     $porte = $chemin === '/porte-kami.php';
     $message = '';
     if ($methode === 'POST' && $porte) {
@@ -52,7 +54,8 @@ try {
                 if (is_string($mot) && strlen($mot) <= 72 && !str_contains($mot, "\0") && password_verify($mot, $config['empreinte'])) {
                     kami_ouvrir($sessions, $heure);
                     kami_cookie(KAMI_FORME, '', 1);
-                    header('Location: /', true, 303);
+                    $arrivee = ($_POST['passage'] ?? '') === 'nexus' ? '/porte-kami.php?arrivee=nexus' : '/';
+                    header('Location: '.$arrivee, true, 303);
                     exit;
                 }
                 http_response_code(401);
