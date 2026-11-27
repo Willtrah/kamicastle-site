@@ -45,7 +45,8 @@
   .shell .results-heading{position:relative}
   .shell .results-heading-actions{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
   .shell .results-heading-actions .tri-bascule button{padding-inline:10px;white-space:nowrap;font-size:.84rem}
-  .shell .results-heading-actions .selection-filter-pill{padding-inline:12px;white-space:nowrap}
+  .shell .results-heading-actions .selection-filter-pill,
+  .shell .results-heading-actions .teletravail-filter-pill{padding-inline:12px;white-space:nowrap}
   .shell[data-page="today"] .results-heading-actions .text-link{display:none}
   .shell .filtres-rapides .filter-toggle{padding:0 14px;border-radius:12px;gap:8px}
   /* Plaques de lecture plus serrées au téléphone (le fond reste opaque). */
@@ -54,7 +55,7 @@
   html[data-presentation="immersif"][data-decor] .shell .results-heading{margin-bottom:10px}
   html[data-presentation="immersif"][data-decor] .shell .filters .filter-fields{padding:10px}
   .shell .filters{padding:0}
-  .shell .results-heading-actions .selection-texte{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .shell .results-heading-actions :is(.selection-texte,.teletravail-texte){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .shell .results-heading-actions{max-width:100%}
   .shell .kami-stories-bar{max-width:100%;overflow-x:auto}
   @media (max-width:340px){
