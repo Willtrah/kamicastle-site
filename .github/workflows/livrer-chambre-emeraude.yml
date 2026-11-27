@@ -1,0 +1,22 @@
+name: Genesis VIII · Ouvrir la Chambre d’Émeraude
+on:
+  push:
+    branches: [ops/genesis-viii-chambre-emeraude]
+    paths: ['.github/workflows/livrer-chambre-emeraude.yml', 'operations/genesis-viii/**']
+permissions:
+  contents: read
+concurrency:
+  group: kami-operations-genesis-vii
+  cancel-in-progress: false
+jobs:
+  porte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Installer et relire le lot privé du château
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: python3 operations/genesis-viii/livrer.py
