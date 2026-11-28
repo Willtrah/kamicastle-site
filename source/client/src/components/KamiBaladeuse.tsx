@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { enDefilement, pasScene } from '../utils/sobriete';
 import type { OffreAnalysee, Specialite } from '../../../shared/types';
@@ -14,6 +15,7 @@ import {
 import './kami-baladeuse.css';
 
 interface KamiBaladeuseProps {
+  escale?: HTMLDivElement | null;
   pause?: boolean;
   nexus: boolean;
   ice: boolean;
@@ -116,6 +118,7 @@ const WAYPOINTS_MOBILE: Array<{ x: number; y: number }> = [
 ];
 
 export function KamiBaladeuse({
+  escale = null,
   pause = false,
   nexus,
   ice,
@@ -144,15 +147,26 @@ export function KamiBaladeuse({
   const [ouvert, setOuvert] = useState(false);
   const [anime, setAnime] = useState(false);
   const [focusActeur, setFocusActeur] = useState(false);
+  const fermerDiscussion = useRef<HTMLButtonElement>(null);
+  const dernierOuvert = useRef(false);
+  useEffect(() => {
+    if (ouvert) fermerDiscussion.current?.focus({ preventScroll: true });
+    else if (dernierOuvert.current) boutonPlanete.current?.focus({ preventScroll: true });
+    dernierOuvert.current = ouvert;
+  }, [ouvert]);
   const voixPropre = useRef<(() => void) | null>(null);
   const boutonPlanete = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const acteur = boutonPlanete.current?.closest('.kami-roaming-actor');
+    setFocusActeur(Boolean(acteur?.contains(document.activeElement)));
+  }, [escale, ouvert]);
   const [afficherBulle, setAfficherBulle] = useState(false);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const synchro = () => setAnime(!pause && !document.hidden && !media.matches);
+    const synchro = () => setAnime(!pause && !escale && !document.hidden && !media.matches);
     synchro(); media.addEventListener('change', synchro); document.addEventListener('visibilitychange', synchro);
     return () => { media.removeEventListener('change', synchro); document.removeEventListener('visibilitychange', synchro); };
-  }, [pause]);
+  }, [pause, escale]);
   useEffect(() => {
     const synchro = () => setHzInterne(lireFusion());
     window.addEventListener('kami-nexus', synchro); window.addEventListener('storage', synchro);
@@ -842,10 +856,11 @@ export function KamiBaladeuse({
   const oeilX = Math.max(-3.2, Math.min(3.2, regard.x * 3.2));
   const oeilY = Math.max(-2.6, Math.min(2.6, regard.y * 2.6));
 
-  return (
-    <div className="kami-baladeuse-layer" data-anime={anime}>
+  const aQuai = Boolean(escale && !ouvert);
+  const couche = (
+    <div className={'kami-baladeuse-layer' + (aQuai ? ' kami-en-escale' : '')} data-anime={anime}>
       {/* Traînée de poussière d'étoiles vivante derrière Kami quand elle se balade */}
-      {baladeActive && !ouvert && trail.map((pt, i) => (
+      {baladeActive && !ouvert && !aQuai && trail.map((pt, i) => (
         <span
           key={i}
           className="kami-stardust-dot"
@@ -885,16 +900,16 @@ export function KamiBaladeuse({
             type="button"
             className={`kami-roaming-btn ${enParole ? 'is-speaking' : ''} ${chatouilleBurst > 0 ? 'is-tickled' : ''}`}
             ref={boutonPlanete}
-            onClick={e => { if (e.detail === 0) basculerDiscussion(); }}
+            onClick={e => { if (aQuai || e.detail === 0) basculerDiscussion(); }}
             onPointerCancel={() => { dragRef.current.actif = false; setEnGlisse(false); }}
-            onPointerDown={surPointerDownPlanete}
-            onPointerMove={surPointerMovePlanete}
-            onPointerUp={surPointerUpPlanete}
+            onPointerDown={aQuai ? undefined : surPointerDownPlanete}
+            onPointerMove={aQuai ? undefined : surPointerMovePlanete}
+            onPointerUp={aQuai ? undefined : surPointerUpPlanete}
             onDoubleClick={e => {
               e.stopPropagation();
               declencherChatouille(true);
             }}
-            aria-label="Parler avec Kami, la planète kawaii vivante (glisser pour déplacer)"
+            aria-label={aQuai ? 'Ouvrir la discussion avec la petite Kami' : 'Parler avec Kami, la planète kawaii vivante (glisser pour déplacer)'}
             title="Clique pour parler à Kami · Glisse pour me déplacer · Double-clique pour me chatouiller 💖"
           >
             <span className="kami-comet-halo" aria-hidden="true" />
@@ -1101,7 +1116,7 @@ export function KamiBaladeuse({
               <button type="button" className={`kami-icon-btn${baladeActive ? ' is-on' : ''}`} aria-pressed={baladeActive} onClick={() => setBaladeActive(b => !b)}>
                 {baladeActive ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-20 12 12)" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3zM12 12v8" /></svg>}<span>{baladeActive ? 'Balade' : 'Posée'}</span>
               </button>
-              <button type="button" className="kami-icon-btn kami-fermer" onClick={() => { setOuvert(false); voixPropre.current?.(); boutonPlanete.current?.focus(); }} aria-label="Fermer la fenêtre de Kami">
+              <button type="button" ref={fermerDiscussion} className="kami-icon-btn kami-fermer" onClick={() => { setOuvert(false); voixPropre.current?.(); }} aria-label="Fermer la fenêtre de Kami">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
               </button>
             </div>
@@ -1221,4 +1236,5 @@ export function KamiBaladeuse({
       )}
     </div>
   );
+  return aQuai && escale ? createPortal(couche, escale) : couche;
 }

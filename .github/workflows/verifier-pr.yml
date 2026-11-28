@@ -20,9 +20,10 @@ jobs:
           npx vitest run
           npm run build
 
-      - name: Historique PHP — syntaxe et conservation
+      - name: PHP — syntaxe Planète Kami et non-régression emploi
         working-directory: source
         run: |
+          php -l client/public/planete/api.php
           php -l client/public/veille/veille.php
           php -l client/public/veille/historique.php
           php tests/historique.php
@@ -39,3 +40,7 @@ jobs:
           php tests/salaires.php
           php tests/google_jobs.php
           php tests/adresses_publiees.php
+
+      - name: Chrome — parcours Genesis sur ordinateur et fenêtre tactile
+        working-directory: source
+        run: npm run test:e2e -- tests/kami-genesis.spec.ts

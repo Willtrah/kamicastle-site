@@ -1,5 +1,68 @@
 # JOURNAL DE PASSATION
 
+## 18 novembre 2026 — Codex, contrats partagés et recette Genesis
+
+Deux identités de test se partagent les mêmes résultats. Le style social et la direction de voix sont injectés. Le scénario Playwright traverse Nexus, confirmation, export, lecture simulée, fiche, réouverture dans un nouvel onglet et oubli. Il est paramétré sur Chrome ordinateur et fenêtre tactile et utilise des données de recette.
+
+## 18 novembre 2026 — Planète Kami, le silence choisi
+
+Le bouton « Petite pause » laisse la recherche accessible, coupe la dictée et la parole en cours et suspend les commentaires. La prochaine demande reprend les critères précédents. Une fleur de papier accompagne la joie ou la timidité, dans le Canvas existant et dans la bulle.
+
+## 18 novembre 2026 — Planète Kami accueille une bonne nouvelle
+
+Une annonce personnelle d’entretien déclenche une réponse de joie locale. Les bulles possèdent chacune le visage de leur propre échange. Les tests ciblés distinguent la déclaration d’une négation ou d’une question. La vérification TypeScript passe.
+
+## 18 novembre 2026 — Codex, voix et recette Chromium
+
+Les pauses de ponctuation ferment la bouche entre les énoncés. Un mot tardif pendant une pause est ignoré. Les sourcils, les yeux et le regard suivent les événements avec transition amortie. La boucle Canvas s’arrête hors écran et le compagnon se range sous la scène. Le dialogue fonctionne aussi sans Canvas. Les 360 tests Vitest passent avec TypeScript et Vite. Chromium a conservé Paris, utilisé la préférence pour neuf résultats storyboard, corrigé vers Lyon et confirmé l’oubli après actualisation. À 390 px, les rectangles de la scène et du compagnon se touchent sans recouvrement. Le carnet mesuré à 320 px a un débordement horizontal nul. JSON inspecté, réception du téléchargement non confirmée dans le cadre de recette. Aucune voix locale française disponible.
+
+## 18 novembre 2026 — Genesis, conversation
+
+Une précision sur le lieu, un remerciement et une correction de métier conservent les autres critères. Le fil de cet onglet restaure le contexte des échanges terminés. Kami lit le contrat ou le salaire de la fiche affichée, avec la devise publiée. Les demandes ambiguës préservent la sélection. TypeScript et les 356 tests Vitest passent.
+
+## 18 novembre 2026 — Codex — Genesis, carnet volontaire dans le dialogue
+- Récupération du module local et sauvegarde sur la PR #99 dans `afcc474`. La bible de la PR #97 a été lue à sa révision `caf1e0b`.
+- Carnets locaux sélectionnés explicitement, provenance du message ou du formulaire, confirmation, correction de contradiction, lecture, export JSON, suppression. Les recherches avec préférences restent locales. Changer de profil démonte la conversation et sépare son historique.
+- L’API de la planète ne lit et n’alimente plus les notes privées de la chambre. La chambre et ses notes existantes sont conservées.
+- Validation de ce lot : TypeScript, 354/354 tests au délai normal, build et diff réussis. CI du point de récupération `afcc474` réussie.
+- Parcours automatisé avec stockage DOM et verrous simulés : Paris conservée, nouvelle instance et autre profil, recherche et voix, remplacement par Lyon, oubli, absence de rappel et absence d’appel avancé. Cas stockage indisponible et isolation de deux personnages.
+
+## 18 novembre 2026 — Codex — fondations de mémoire sourcée, isolées du produit
+- Lot expressions poussé dans `aa90804`, CI réussie (44210137519). Ajout d'un dépôt mémoire versionné avec faits autorisés, sources attribuées au bon profil, confirmation explicite liée au fait, expiration, consultation, export, correction et oubli. Registre de preuves injecté ; aucune réponse générée ne sert de preuve utilisateur.
+- Adaptateur appareil à clé dédiée et verrou par profil, révisions contre les écrasements concurrents, erreurs explicites et refus des documents corrompus sans remise à zéro. Adaptateur session nommé comme tel. Aucun branchement aux conversations réelles, au serveur ou aux données de Joanna ; aucun service ni dépendance ajouté.
+- 28 nouveaux tests mémoire. Vérification complète : `npm run check`, **`npm test` au délai normal : 351/351 sur 37 fichiers**, `npm run build`, `git diff --check` réussis. Le timeout local antérieur n'est pas reproduit sur ce passage ; aucun délai de test versionné n'a été changé.
+- Recette Chromium : compliment, découragement, recherche Paris/layout/CDI (3 pistes approchantes, contrat manquant), rythme modifié, secours écrit après absence de voix ; largeur 320 px, panneau 208 px sans débordement. Capture réelle conservée dans `docs/recette/planete-kami-soul-phase2.jpg`. Le compagnon flottant existant peut recouvrir une partie de la planète ou des commandes ; point de recette distinct à résoudre. Pas de prétention d'écoute réelle, de téléphone physique ou de lecteur d'écran.
+- Architecture actualisée : six couches de mémoire distinguées, identité/expressions intégrées, dépôt mémoire disponible seulement comme module isolé. Prochaine étape : interface volontaire de conservation/consultation/oubli et registre de preuves réelles, puis éventuel serveur privé dédié. Aucun souvenir préchargé depuis les archives historiques.
+
+## 18 novembre 2026 — Codex — émotions contextuelles, premier module Soul Engine
+- Le lot vocal est poussé dans `a64fea3` ; sa CI a réussi (exécution 44209550881). Le module `shared/kami-soul/personnalite.ts` sépare identité stable, événements de contexte et paramètres du visage.
+- Timidité pour un compliment explicite, compassion pour un découragement déclaré, surprise légère pour une offre marquée nouvelle. Les critères emploi restent prioritaires. Une expression existe aussi en mode écrit, puis revient au repos sans nouvelle boucle d'animation ; la bouche reste liée à la lecture réelle. Historique : émotion de la réponse conservée si présente, anciennes sessions compatibles.
+- Défaut détecté par les nouveaux tests : « tu es adorable » était pris comme thème d'annonce. Corrigé en réservant cette phrase adressée à Kami, tout en conservant la recherche « un univers adorable » et les critères qui suivent un compliment. Suppression de deux affirmations gratuites dans les chatouilles (« vérifiées », cadence de 24 images/s) et de l'accueil supposant une rencontre passée.
+- TypeScript, 323 tests/36 fichiers (délai local 15 s), build et contrôle du diff réussis. Quatre tests contextuels/intégrés ajoutés. Aucun changement de score, de collecte, de données personnelles ou de permission technique. Recette visuelle des nouvelles nuances à compléter ; aucune validation audio ou mobile physique ajoutée.
+
+## 18 novembre 2026 — Codex — lot voix récupéré et stabilisé
+- Vérification de reprise : GitHub reste sur `9844e76`, PR #99 ouverte, non fusionnée. Les sept fichiers de code/tests locaux et la conception du Soul Engine ont survécu ; aucune reconstruction ni écrasement d'une version distante plus récente.
+- Segmentation plus naturelle (titres, initiales, propositions longues), trois rythmes conservés, bouton d'écoute de la réponse affichée et actualisation des voix. Chargement tardif sans événement et moteur resté en pause couverts ; délais nettoyés après arrêt.
+- Validation : TypeScript, 319 tests/35 fichiers avec délai CLI de 15 s, build et diff sans erreur. La limite du test candidatures local à 5 s reste documentée ; la CI du socle `9844e76` réussit avec son délai normal et ses contrôles PHP.
+- Recette Chromium et limites appareils/audio consignées dans `PLANETE_KAMI_PHASE2.md`. Aucun moteur français local disponible : qualité sonore non certifiée. Conception préparatoire dans `KAMI_SOUL_ENGINE.md`, pas encore une mémoire branchée au produit. Recherche d'emploi et données de Joanna préservées.
+
+## 17 novembre 2026 — Codex — reprise phase 2, stabilisation sauvegardée
+- Point de départ distant vérifié : `bf338a3b83572f348418a9247355fe57c2d02faf`, PR [#99](https://github.com/Willtrah/kamicastle-site/pull/99), ouverte et non fusionnée. Le code local correspondait au premier commit ; les documents ont été restaurés depuis ce commit. Un lot non poussé ayant disparu de l'environnement a été reconstruit avant toute nouvelle fonctionnalité.
+- Une réponse avancée arrivée après fermeture, retour à l'historique ou nouvelle discussion ne peut plus réactiver la voix. Les callbacks de dictée sont détachés avant l'abandon du micro. Les pistes approchantes restent rassurantes ; « Tout voir », historique et commentaires ne réutilisent plus une émotion périmée.
+- Recette visuelle : les boutons étaient trop larges pour la réponse sur écran étroit. Ils passent sous le texte ; la zone de dialogue défile, réserve de la place au visage et garde le champ de saisie accessible en bas. Aucun moteur de recherche ni score modifié.
+- CI renforcée : syntaxe de `client/public/planete/api.php` contrôlée en plus des tests PHP existants de veille emploi. Premier commit : CI verte ; PHP toujours absent localement.
+- Cinq tests d'intégration ajoutés aux 309 existants. TypeScript réussi. Suite locale : 313/314, un timeout du test existant de sélection de 28 candidatures à 5 s, également avec deux workers. Le fichier candidatures seul réussit ses 11 tests avec le délai CLI porté à 15 s, sans modification du test ni de la production. CI distante à suivre. Pas de nouvelle dépendance, service payant, fusion ou déploiement ; Dark Kami reste hors branche.
+
+
+## 17 novembre 2026 — Codex — Planète Kami, sauvegarde phase 1
+- Demande : récupérer le travail local, le sauvegarder immédiatement sur `feat/planete-kami-voix-vivante-phase1`, ouvrir une PR sans fusion ni déploiement, puis poursuivre par commits réguliers.
+- Travail récupéré : lecture dynamique française locale, texte fidèle, quatre émotions douces, synchronisation événementielle du visage, commandes accessibles, secours écrit et canal MP3 conservé. Les consignes de la planète restent gentilles, innocentes, affectueuses et kawaii ; Dark Kami n'est pas implémenté.
+- Socle emploi conservé : critères, tri, résultats approchants, liens et historique. Aucun nouvel appel payant ; aucun envoi de candidature.
+- Validation du premier lot : TypeScript réussi ; Vitest **309/309** ; build Vite réussi ; diff sans erreur d'espacement. Nouvelle vérification identique lancée avant la sauvegarde distante. PHP absent de l'environnement local : contrôle serveur à compléter en CI.
+- Audit, limites audio et recette : `docs/PLANETE_KAMI_PHASE1.md`. La vérification Chromium confirme le secours écrit ; l'écoute sur iOS/Android et les mesures réelles de performances restent à effectuer.
+- Les anciens marqueurs « EN COURS » du journal sont historiques ; ce travail utilise une branche dédiée, sans agent parallèle et sans écriture dans `main`.
+
+
 ## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
 - Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
 - `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.
@@ -1055,3 +1118,4 @@ Procédure cron : docs/INSTALLATION_CRON_SUPER_KAMI.md. Ne pas relancer des cand
 - Demande du propriétaire : remboursement demandé, plus aucun crédit consommé (`THEIRSTACK_EN_PAUSE`). Les annonces déjà reçues restent affichées 7 jours. Mot-clé « clean-up » restreint à « clean-up animation » (un poste informatique était remonté).
 - 09 h 40 : réactivé à la demande du propriétaire (il sait que TheirStack voit la consommation et que le remboursement peut être refusé).
 - 11 h 55 : remboursement reçu (environ 45 €, soit 46,80 € moins les frais de paiement) : TheirStack remis en pause, plus aucun crédit utilisé.
+

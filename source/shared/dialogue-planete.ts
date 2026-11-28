@@ -13,7 +13,10 @@ import { contient, contientUn, normaliser, retirer } from '../collector/scoring/
 import { COMPETENCES, FAUX_AMIS, LANGUES, LOGICIELS, MOTS_JUNIOR, MOTS_SENIOR, MOTS_SPECIALITE, PAYS, VILLES } from '../collector/scoring/vocabulaire';
 import { THEMES, THEME_PAR_CLE } from './themes-planete';
 import { LIBELLE_CONTRAT, type Contrat, type OffreAnalysee, type Specialite } from './types';
+import { formaterSalaire, salaireDeOffre } from './salaires';
 import { typo } from './texte-fr';
+import type { EmotionKami } from './parole-kami';
+import { emotionContexteKami, type ContexteEmotionKami } from './kami-soul/personnalite';
 
 export { typo };
 
@@ -42,7 +45,7 @@ export interface Critere {
 }
 
 /** Petites phrases sans critère : la planète répond, puis ramène aux annonces. */
-export type Intention = 'salut' | 'forme' | 'merci' | 'aide' | 'qui' | 'revoir';
+export type Intention = 'salut' | 'forme' | 'merci' | 'aide' | 'qui' | 'revoir' | 'compliment' | 'decouragement' | 'entretien-obtenu';
 export interface Correction { de: string; vers: string }
 
 export interface Demande {
@@ -54,6 +57,9 @@ export interface Demande {
   intention?: Intention;
   /** Fautes de frappe et pluriels corrigés (« lilles » → « lille »). */
   corrections?: Correction[];
+  precision?: 'lieu' | 'critere';
+  fiche?: 'contrat' | 'salaire';
+  suite?: boolean;
 }
 
 export interface Resultat<T extends OffreAnalysee = OffreAnalysee> {
@@ -111,6 +117,8 @@ const TOUT = ['tout', 'toutes', 'tous', 'tout voir', 'tout afficher', 'toutes le
 const TOUT_FORTS = ['tout voir', 'tout afficher', 'toutes les offres', 'toutes les annonces', 'tout montrer', 'montre tout', 'montre moi tout', 'affiche tout', 'reinitialise', 'reinitialiser', 'annule', 'annuler', 'efface tout'];
 /** Dans l'ordre : « salut, ça va ? » est une question sur la forme, « merci, au revoir » un au revoir. */
 const INTENTIONS: Array<[Intention, string[]]> = [
+  ['decouragement', ['je suis decourage', 'je suis decouragee', 'je perds espoir', 'c est decourageant']],
+  ['compliment', ['tu es adorable', 'tu es mignonne', 'tu es trop chou', 't es adorable']],
   ['revoir', ['au revoir', 'bye', 'a plus', 'a plus tard', 'a bientot', 'bonne nuit', 'bonne soiree', 'a demain', 'see you', 'ciao', 'tchao']],
   ['forme', ['ca va', 'ca roule', 'comment vas tu', 'comment tu vas', 'comment allez vous', 'tu vas bien', 'la forme', 'quoi de neuf', 'how are you']],
   ['qui', ['qui es tu', 'tu es qui', 't es qui', 'c est qui', 'tu sers a quoi', 'tu fais quoi', 'que fais tu', 'que sais tu faire', 'tu sais faire quoi', 'who are you', 'presente toi']],
@@ -356,6 +364,10 @@ function analyserTexte(texte: string, lexique?: ReadonlySet<string>): Analyse {
   const dec = (declencheurs ??= construire());
   const n = normaliser(texte);
   const ecrits = n.split(' ').filter(Boolean);
+  // Une déclaration positive entière. Une question, un souhait ou une négation reste analysé normalement.
+  if (!texte.includes('?') && /^(?:bonne nouvelle )?(?:j ai (?:eu|obtenu|decroche) un entretien|on m a propose un entretien)$/.test(n)) {
+    return { criteres: [], libres: [], tout: false, recommencer: false, mots: ecrits, intention: 'entretien-obtenu', corrections: [] };
+  }
   const affiches = motsAffiches(texte, ecrits);
   // 1. Fautes et pluriels : « lilles » → « lille », « storybord » → « storyboard ».
   const mots = [...ecrits];
@@ -365,6 +377,18 @@ function analyserTexte(texte: string, lexique?: ReadonlySet<string>): Analyse {
     if (c) { mots[i] = c.vers; corriges.set(i, c.libre); }
   });
   const pris = new Array<boolean>(mots.length).fill(false);
+  // Une phrase adressée à Kami n'est pas un thème d'annonce : « tu es adorable »
+  // diffère de « un univers adorable ». Les critères qui suivent restent analysés.
+  for (const [, phrases] of INTENTIONS.filter(([i]) => i === 'compliment' || i === 'decouragement')) {
+    for (const phrase of phrases) {
+      const partie = phrase.split(' ');
+      for (let i = 0; i <= ecrits.length - partie.length; i++) {
+        if (partie.every((mot, j) => ecrits[i + j] === mot)) {
+          for (let j = 0; j < partie.length; j++) pris[i + j] = true;
+        }
+      }
+    }
+  }
   const criteres: Critere[] = [];
   const recommencer = RECOMMENCER.some(r => contient(n, r));
   const etiquette = (i: number, long: number) =>
@@ -429,7 +453,16 @@ function analyserTexte(texte: string, lexique?: ReadonlySet<string>): Analyse {
  * `lexique` (voir lexiqueOffres) évite de « corriger » un mot qui existe tel quel dans les annonces.
  */
 export function comprendre(texte: string, precedente: Demande | null = null, lexique?: ReadonlySet<string>): Demande {
-  const a = analyserTexte(texte, lexique);
+  const mots = normaliser(texte);
+  const vide = { texte, criteres: [], tout: false };
+  if (/^(?:et )?(?:ailleurs|la bas|dans quel autre endroit)$/.test(mots)) return { ...vide, precision: 'lieu' };
+  if (/^(?:et )?(?:pour ca|autrement|tu peux preciser|plutot quoi|la meme chose ailleurs)$/.test(mots)) return { ...vide, precision: 'critere' };
+  if (/^(?:et )?(?:(?:quel|le|son) (salaire|contrat)|(?:c est|elle propose) quel (salaire|contrat))(?: (?:pour|sur|de) (?:cette (?:offre|annonce)|celle ci))?$/.test(mots)) {
+    return { ...vide, fiche: mots.includes('salaire') ? 'salaire' : 'contrat' };
+  }
+  const corrige = texte.trim().replace(/^(?:non\s*[,!…-]\s*|en fait\b[\s,]*|je (?:voulais dire|corrige)\b[\s,:]*|je me suis tromp[ée]e?\b[\s,:]*)+/iu, '');
+  const rectifie = corrige !== texte.trim() || /^plut[oô]t\b/iu.test(corrige);
+  const a = analyserTexte(corrige, lexique);
   const libres: Critere[] = a.libres.map(m => ({ type: 'mot', cle: `mot:${m.mot}`, libelle: m.libelle, negatif: false, poids: POIDS.mot, motifs: [m.mot] }));
   const nouveaux = [...a.criteres, ...libres];
   const extra = { ...(a.intention ? { intention: a.intention } : {}), ...(a.corrections.length ? { corrections: a.corrections } : {}) };
@@ -438,13 +471,17 @@ export function comprendre(texte: string, precedente: Demande | null = null, lex
   if (a.intention && !nouveaux.length) return { texte, criteres: [], tout: false, ...extra };
   const base = precedente && !precedente.tout && !a.recommencer ? precedente.criteres : [];
   const suite = base.length > 0 && (
-    CONTINUATION.has(a.mots[0] ?? '') ||
+    rectifie || CONTINUATION.has(a.mots[0] ?? '') ||
     (!nouveaux.some(c => PRINCIPAUX.has(c.type)) && nouveaux.some(c => !CLASSEMENT.has(c.type)) && base.some(c => PRINCIPAUX.has(c.type)))
   );
   if (!suite) return { texte, criteres: nouveaux, tout: false, ...extra };
   let fusion = base.filter(c => !nouveaux.some(x => x.cle === c.cle));
+  if (rectifie) {
+    const metier = (c: Critere) => c.type === 'metier' || c.type === 'specialite';
+    if (nouveaux.some(c => !c.negatif && metier(c))) fusion = fusion.filter(c => c.negatif || !metier(c));
+  }
   for (const c of nouveaux) if (!c.negatif && EXCLUSIFS.has(c.type)) fusion = fusion.filter(x => x.negatif || x.type !== c.type);
-  return { texte: `${precedente?.texte ?? ''} · ${texte}`, criteres: [...fusion, ...nouveaux], tout: false, ...extra };
+  return { texte, suite: true, criteres: [...fusion, ...nouveaux], tout: false, ...extra };
 }
 
 // ─── Correspondance avec les offres ───────────────────────────────────────────────────────────
@@ -640,14 +677,29 @@ export function resume(d: Demande): string {
 
 
 /** Réponse à une petite phrase : courte, puis retour aux annonces. */
-function petitePhrase(i: Intention, total: number): string {
+export function contexteRecherche(r: Recherche): ContexteEmotionKami {
+  const d = r.demande;
+  if (d.precision) return { type: 'precision' };
+  if (d.fiche || d.tout) return { type: 'neutre' };
+  if (d.intention && !d.criteres.length) return { type: d.intention };
+  return { type: 'recherche', nombre: r.complets.length + r.proches.length, exacte: r.complets.length > 0 };
+}
+
+export function emotionRecherche(r: Recherche): EmotionKami {
+  return emotionContexteKami(contexteRecherche(r));
+}
+
+export function petitePhrase(i: Intention, total: number): string {
   switch (i) {
-    case 'salut': return 'Bonjour. Dis-moi ce que tu cherches : un métier, une ville, un contrat ou un thème.';
-    case 'forme': return 'Je tourne bien. Que cherches-tu dans les annonces ?';
+    case 'salut': return 'Coucou ! On cherche ensemble ? Dis-moi ce que tu cherches : un métier, une ville, un contrat ou un thème.';
+    case 'entretien-obtenu': return 'Oh, un entretien ! Je suis contente pour toi. Tu veux reprendre la fiche ensemble ou savourer un peu la nouvelle ?';
+    case 'compliment': return 'Oh… merci, c’est tout doux ! On continue à regarder les pistes ensemble ?';
+    case 'decouragement': return 'Ça peut être décourageant. On peut avancer tout doucement, un critère à la fois. Tu veux essayer une autre ville ou un autre contrat ?';
+    case 'forme': return 'Mes petites îles tournent tout doucement. Et toi, comment vas-tu ? On peut chercher ensemble.';
     case 'qui': return `Je suis la Planète Kami : je trie les ${total} annonces. Dis-moi un métier, une ville, un contrat ou un thème.`;
     case 'aide': return 'Écris ce que tu cherches : « layout à Paris », « pas de 3D » ou « chevalier ». Je classe les annonces et je dis ce qui manque.';
-    case 'merci': return 'De rien. Autre chose dans les annonces ?';
-    case 'revoir': return 'À bientôt. Les annonces restent en orbite.';
+    case 'merci': return 'Avec plaisir ! Je reste près de toi pour la suite de la recherche.';
+    case 'revoir': return 'À bientôt ! Prends soin de toi. Je garde les annonces en orbite.';
   }
 }
 
@@ -657,6 +709,8 @@ function petitePhrase(i: Intention, total: number): string {
  */
 export function reponse(r: Recherche, detail = false): string {
   const { demande: d, complets, proches, inconnus, pistes, total } = r;
+  if (d.precision === 'lieu') return 'Quelle ville ou quel pays veux-tu explorer ?';
+  if (d.precision === 'critere') return 'Quel détail veux-tu changer ? Tu peux me donner un métier, un lieu ou un contrat.';
   if (d.intention && !d.criteres.length && !d.tout) return typo(petitePhrase(d.intention, total));
   const bonjour = d.intention === 'salut' ? 'Bonjour. ' : '';
   const absents = inconnus.length ? ` « ${inconnus.join(', ')} » : introuvable dans les annonces.` : '';
@@ -695,4 +749,13 @@ export function reponse(r: Recherche, detail = false): string {
   if (proches.length) return typo(`${avant}Rien ne coche tout pour « ${q} ». Voici ${proches.length > 1 ? `les ${proches.length} plus proches` : 'la plus proche'}.${enTete}${absents}`);
   if (seulementPistes) return typo(`${bonjour}Rien sur ${utiles.map(p => `« ${p.mot} »`).join(', ')}, même du côté ${utiles[0]!.theme}.${absents}`);
   return typo(`${avant}Rien pour « ${q} » parmi les ${total} annonces. Essaie un autre mot.${absents}`);
+}
+
+/** Répond sur la fiche réellement présentée, dans la devise et la période publiées. */
+export function repondreSurFiche(champ: NonNullable<Demande['fiche']>, offre?: OffreAnalysee): string {
+  if (!offre) return 'Je n’ai pas de fiche à lire ici. On cherche une offre ensemble ?';
+  const nom = `« ${offre.titre} » chez ${offre.entreprise}`;
+  if (champ === 'contrat') return typo(offre.contrat === 'Inconnu' ? `Le contrat de ${nom} n’est pas précisé.` : `Pour ${nom}, le contrat indiqué est un ${LIBELLE_CONTRAT[offre.contrat]}.`);
+  const salaire = salaireDeOffre(offre);
+  return typo(salaire ? `Pour ${nom}, le salaire publié est de ${formaterSalaire(salaire)}.` : `Je n’ai pas de montant publié pour ${nom}.`);
 }

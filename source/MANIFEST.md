@@ -1,5 +1,17 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Genesis — contrats de personnages
+
+shared/kami-soul/tour-local.ts et son test relient les identités au moteur métier. tests/kami-genesis.spec.ts exerce le parcours depuis l’accueil jusqu’à la fiche, à la voix et au carnet. La vérification de PR conserve ses tests PHP et sa construction.
+
+## Genesis — présence et interfaces
+
+La ponctuation française, les événements vocaux, les nuances du visage et la suspension des animations sont traités dans parole-kami, voix-kami, PlaneteKami et KamiBaladeuse. Le carnet propose une copie lisible et un lien JSON. Les deux captures Chromium se trouvent sous docs/recette.
+
+## Genesis — dialogue, 18 novembre 2026
+
+Le dialogue partagé distingue précisions, corrections et questions sur la fiche. PlaneteKami restaure le contexte de son fil de session. Les scénarios sont dans dialogue-planete.test.ts et PlaneteKami.test.tsx.
+
 ## Bouton Postuler améthyste-rose — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |
@@ -392,3 +404,32 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | client/src/components/voix/VoixIrisee.tsx, voix-irisee.css | Kit vocal irisé commun aux discussions avec Kami (planète, chambre). | 7 nov. 2026 |
 | client/src/studio/CandidaturesGroupe.tsx, chambre/candidatures-file.php, chambre/candidatures-cron.php, App.tsx | « Postuler partout » : un appui, une confirmation, démo sans envoi, consentement global tracé. | 7 nov. 2026 |
 | client/public/veille/veille.php (adresses publiées), tests/adresses_publiees.php, studio/CandidaturesGroupe.tsx (rafale) | Plus d’adresses de candidature publiées trouvées ; rafale guidée des formulaires. | 7 nov. 2026 |
+# Planète Kami — ajout de passation du 17 novembre 2026
+
+Lot mémoire : `shared/kami-soul/memoire.ts`, `memoire.test.ts` (dépôt isolé, provenance, consentement, durée, révision et oubli), `client/src/utils/memoire-kami.ts` (persistance appareil explicitement fournie, verrouillée), `docs/KAMI_SOUL_ENGINE.md` (contrats et état d'intégration), `docs/recette/planete-kami-soul-phase2.jpg` (capture Chromium de recherche). Journal, passation et recette phase 2 actualisés.
+
+Lot expressions : `shared/kami-soul/personnalite.ts` et test (identité, contexte et visage), `dialogue-planete.ts` (compliment/découragement sans détourner l'emploi), `parole-kami.ts` (nuances et présence écrite), `PlaneteKami.tsx`, son test et `useParoleKami.ts` (intégration sans nouvelle boucle). Architecture, journal et passation mis à jour.
+
+Lot du 18 novembre : `shared/parole-kami.ts` et tests (segmentation et rythmes), `utils/voix-kami.ts` et tests (catalogue tardif et reprise), `useParoleKami.ts`, `PlaneteKami.tsx` et tests (réglages conservés), `docs/PLANETE_KAMI_PHASE2.md` (recette réelle et limites), `docs/KAMI_SOUL_ENGINE.md` (conception modulaire préparatoire). Journal et passation actualisés.
+
+| Fichier | Rôle de la phase 1 |
+| --- | --- |
+| `shared/parole-kami.ts` | Segments fidèles, palette émotionnelle et ouverture de bouche sans nouvelle boucle |
+| `shared/parole-kami.test.ts` | Fidélité textuelle, émotion et mouvement réduit |
+| `client/src/utils/voix-kami.ts` | Synthèse française locale sur le canal commun des MP3, arrêt et secours écrit |
+| `client/src/utils/voix-kami-dynamique.test.ts` | Cycle vocal, refus des voix distantes, événements tardifs et erreurs |
+| `client/src/components/voix/useParoleKami.ts` | Préférences, statut accessible et référence de synchronisation |
+| `client/src/components/PlaneteKami.tsx` | Réponse affichée lue fidèlement, visage et commandes vocales |
+| `client/src/components/PlaneteKami.test.tsx` | Recherche, historique, lecture, repli et réponse avancée simulée |
+| `client/src/components/planete-kami.css` | Réglages lisibles et cibles tactiles |
+| `shared/dialogue-planete.ts` | Ton local tendre et émotion fondée sur l'issue réelle |
+| `client/public/planete/api.php` | Consignes douces propres à la planète, règles métier conservées |
+| `docs/PLANETE_KAMI_PHASE1.md` | Audit, choix techniques, limites et recette avant fusion |
+| `docs/JOURNAL.md`, `docs/PASSATION_CODEX_ANTIGRAVITY.md` | Point de reprise et sauvegarde sur branche dédiée |
+| `../.github/workflows/verifier-pr.yml` | Syntaxe PHP Planète Kami, avec non-régression emploi existante |
+
+Reprise phase 2 : `PlaneteKami.tsx` invalide les réponses tardives et les callbacks du micro ; les tests d'intégration couvrent fermeture, historique, nouvelle discussion et émotion des pistes approchantes. Le CSS sépare les actions de la réponse et préserve la place du visage et de la saisie sur petit écran.
+
+
+
+Genesis — `shared/kami-soul/dialogue-carnet.ts`, `client/src/components/memoire/{CarnetKami.tsx,useCarnetKami.ts,carnet-kami.css}`, PlaneteKami et tests : carnet volontaire, utilisable en dialogue. Dépôt mémoire et test étendus au choix de formulaire et à la séparation des personnages. `client/public/planete/api.php` sépare le dialogue de la mémoire privée de la chambre.

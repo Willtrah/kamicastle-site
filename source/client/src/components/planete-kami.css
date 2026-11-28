@@ -55,11 +55,12 @@
   position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   cursor: default; user-select: text; -webkit-user-select: text;
+  max-height: calc(100% - 220px); overflow-y: auto; overscroll-behavior: contain;
 }
 
 /* Ce que dit la planète (bulle reliée à la planète par une petite pointe). */
 .kami-dit {
-  position: relative; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: min(100%, 440px);
+  position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 8px; box-sizing: border-box; width: min(100%, 440px);
   padding: 7px 8px 7px 7px; border-radius: 16px;
   background: linear-gradient(170deg, rgba(30, 15, 48, 0.94), rgba(14, 8, 28, 0.96)); border: 1px solid rgba(255, 190, 225, 0.32);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 26px -12px rgba(6, 2, 20, 0.95);
@@ -71,8 +72,14 @@
   border-radius: 3px 0 0 0; transform: translateX(-50%) rotate(45deg);
 }
 .kami-portrait { flex: none; width: 30px; height: 30px; }
-.kami-portrait svg { display: block; width: 30px; height: 30px; }
-.kami-dit p { flex: 1; min-width: 0; margin: 0; font: 600 0.82rem/1.35 'Space Grotesk', sans-serif; color: #fff; }
+.kami-portrait svg { display: block; width: 100%; height: 100%; }
+.kami-dit > .kami-portrait { width: clamp(36px, 9vw, 44px); height: clamp(36px, 9vw, 44px); }
+.kami-petit-visage { transform-origin: 16px 16px; }
+@media (prefers-reduced-motion: no-preference) { .kami-petit-visage { transition: transform 220ms ease-out; } }
+.kami-dit p { flex: 1; min-width: 0; margin: 0; font: 600 0.82rem/1.35 'Space Grotesk', sans-serif; color: #fff; overflow-wrap: anywhere; }
+.kami-bas > * { flex-shrink: 0; }
+.kami-dit-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.kami-dit-actions:empty { display: none; }
 .kami-dit-tout {
   flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px; cursor: pointer;
   font: 700 0.74rem 'Space Grotesk', sans-serif; color: #fff; background: rgba(255, 255, 255, 0.08);
@@ -129,6 +136,17 @@
   font: 600 0.75rem/1.38 'Space Grotesk', sans-serif; color: #2f2a6e; background: #eef3ff; border: 1px solid #cddcfb;
 }
 .kami-source { display: block; margin-top: 2px; font: 600 0.7rem/1.3 'Space Grotesk', sans-serif; color: #ffc2de; }
+
+/* Commandes sobres, sans animation ajoutée ; les réponses restent toujours accessibles à l'écrit. */
+.kami-reglages-voix { width: min(100%, 440px); color: #fff; background: #261e46; border-radius: 12px; padding: 0 12px; box-sizing: border-box; font: 400 1rem/1.5 'Atkinson Hyperlegible Next', system-ui, sans-serif; }
+.kami-reglages-voix summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.kami-reglages-voix label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 44px; margin: 4px 0; }
+.kami-reglages-voix select { width: 100%; min-height: 44px; font: inherit; color: #261e46; background: #fff; border-radius: 6px; padding: 4px 8px; }
+.kami-reglages-voix input { width: 22px; height: 22px; flex: none; accent-color: #ffc2de; }
+.kami-reglages-voix p { margin: 0; padding: 4px 0 8px; }
+.kami-reglages-voix .kami-statut-voix:empty { display: none; }
+.kami-reglages-voix :is(summary, select, input):focus-visible { outline: 3px solid var(--kami-focus); outline-offset: 2px; }
+.kami-voix-btn:disabled { opacity: 0.65; cursor: default; }
 .kami-carte small {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 7px;
   font: 500 0.78rem/1.3 'Space Grotesk', sans-serif; color: #5d5190;
@@ -160,7 +178,7 @@
 
 /* Le champ pour parler à la planète. */
 /* Barre de parole : kit vocal irisé (voix/voix-irisee.css), en verre sombre comme la fenêtre de Kami. */
-.kami-parler { width: min(100%, 440px); margin: 0; }
+.kami-planete .kami-parler { position: sticky; bottom: 0; z-index: 5; width: min(100%, 440px); margin: 0; }
 .kami-planete .kami-parler input {
   flex: 1; min-width: 0; width: 100%; height: 46px; padding: 0 10px; border: 0; background: transparent; outline: none;
   font: 500 16px 'Plus Jakarta Sans', 'Space Grotesk', sans-serif; color: #fff;
@@ -259,3 +277,8 @@
 html[data-nexus="true"] .kami-planete { opacity: 1; filter: none; mix-blend-mode: normal; color: #fff; }
 html[data-nexus="true"] .kami-legende, html[data-nexus="true"] .kami-bas,
 html[data-nexus="true"] .kami-fil, html[data-nexus="true"] .kami-fil-actions { filter: none; mix-blend-mode: normal; }
+
+.kami-sans-toile { cursor: default; height: auto; min-height: 20rem; }
+.kami-sans-toile .kami-bas { position: relative; inset: auto; margin: 5rem auto 1rem; transform: none; max-height: none; }
+.kami-sans-toile canvas, .kami-sans-toile .kami-grain, .kami-sans-toile .kami-astuce { display: none; }
+.kami-escale:empty { display: none; }

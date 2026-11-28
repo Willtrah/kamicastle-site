@@ -58,3 +58,14 @@ it('retire le look privé au verrouillage et agit sur la vraie fusion du Nexus',
   fireEvent.click(r.getByRole('button', {name:'Envoyer'})); expect(lireFusion()).toBe(0);
 });
 
+it('met la petite Kami dans la page et suspend sa boucle pendant la lecture de la scène', () => {
+  const escale = document.createElement('div'); document.body.append(escale);
+  try {
+    const r = render(<KamiBaladeuse {...props} escale={escale} />);
+    const bouton = r.getByRole('button', {name:'Ouvrir la discussion avec la petite Kami'});
+    expect(escale.contains(bouton)).toBe(true); expect(frames.size).toBe(0);
+    fireEvent.click(bouton); expect(r.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(r.getByLabelText('Fermer la fenêtre de Kami'));
+    r.rerender(<KamiBaladeuse {...props} />); expect(frames.size).toBe(1);
+  } finally { escale.remove(); }
+});

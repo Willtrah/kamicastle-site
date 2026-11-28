@@ -1,5 +1,38 @@
 # Passation — site de veille emploi Joanna Albert
 
+## Lancer le parcours Genesis
+
+Depuis source, npm run test:e2e -- tests/kami-genesis.spec.ts lance les deux tailles sur Chrome. Les données et la synthèse vocale sont simulées dans ce parcours, les contrôles DOM, le téléchargement et le stockage sont ceux du navigateur. Le test CPU et le parcours Chromium manuel sont complémentaires.
+
+## Recette de la présence de Kami
+
+Les captures de cette session figurent dans docs/recette/kami-genesis-carnet.jpg et kami-genesis-recherche.jpg. Le composant du compagnon reste monté entre la scène et son escale. Conserver le nettoyage de la parole, des requêtes de commentaires et des animations au changement de dimension. Le timbre, VoiceOver et TalkBack demandent une recette sur appareil.
+
+## Recette conversationnelle
+
+Essayer « storyboard à Paris », « Et ailleurs ? », « merci », actualiser, puis « Et en Suisse ? », « Non, je voulais dire layout » et « Et le salaire ? ». La recherche locale conserve les axes utiles. Un nouveau métier demandé sans marque de correction démarre une nouvelle recherche.
+
+## Reprise Genesis — 18 novembre 2026
+
+Le carnet est maintenant intégré à Planète Kami. Ouvrir « Mon carnet », sélectionner un carnet et essayer « Retiens que je cherche à Paris », puis une recherche avec mes préférences et « Oublie ma ville ». Le choix de carnet est propre à l’onglet. La valeur persiste dans le navigateur jusqu’à sa suppression ou son expiration. Les tours liés au carnet sont traités localement.
+
+## État historique — 18 novembre 2026
+
+Dernier lot : dépôt `shared/kami-soul/memoire.ts`, adaptateur `client/src/utils/memoire-kami.ts`, 28 tests spécifiques ; suite complète **351/351 au délai normal**, TypeScript/build réussis. Module isolé, pas de collecte activée dans l'interface et pas de mémoire serveur. Lire le statut et le contrat exact dans `KAMI_SOUL_ENGINE.md`. Le lot expressions `aa90804` a sa CI verte. Le compagnon flottant peut recouvrir le panneau en recette : à traiter avant validation tactile finale.
+
+Lot voix sauvegardé : `a64fea3`, CI réussie. Lot expressions : identité et réactions dans `shared/kami-soul/personnalite.ts`, intégration légère au dialogue, au visage et à la prosodie. 323 tests passent avec le délai local de 15 s. Suite : dépôt mémoire isolé avec provenance, révision et suppression ; ne pas annoncer une mémoire utilisateur active avant son interface de consentement.
+
+PR #99, branche `feat/planete-kami-voix-vivante-phase1` : socle distant `9844e76` conservé, puis lot segmentation/rythme/chargement des voix récupéré et testé (319 tests avec délai local de 15 s). Lire [la recette et ses limites](PLANETE_KAMI_PHASE2.md) et [l'architecture préparatoire](KAMI_SOUL_ENGINE.md). La CI du socle réussit avec son délai normal, PHP compris. Toujours vérifier la tête distante avant de continuer ; ne pas pousser l'historique synthétique du workspace reconstruit. Les commits distants sont créés à partir de la tête vérifiée, sans réécriture.
+
+Prochaine étape autorisée : émotions contextuelles puis module mémoire isolé, sourcé et testé. Aucune mémoire relationnelle durable n'est encore activée. Voix française réelle, Android/iOS et lecteur d'écran restent à valider sur des environnements disponibles. Ne pas fusionner, publier ni implémenter Dark Kami.
+
+## Reprise active — 17 novembre 2026
+
+La [PR #99](https://github.com/Willtrah/kamicastle-site/pull/99) conserve le premier prototype (`bf338a3`). La phase 2 commence par l'annulation des réponses périmées, les émotions des pistes approchantes et la lisibilité mobile. Vérifier la tête distante avant toute reprise : cet environnement local peut revenir à un ancien état. Ne jamais remplacer les fichiers distants à partir d'une copie locale sans comparaison.
+
+Planète Kami phase 1 : branche `feat/planete-kami-voix-vivante-phase1`, PR pour revue uniquement. Lire [l'audit, le prototype et la recette](PLANETE_KAMI_PHASE1.md) avant de reprendre. Les modifications locales récupérées sont sauvegardées par petits commits ; vérifier la tête distante, les contrôles et les limites d'écoute avant toute suite. Aucune fusion ni publication automatique. La bible de Dark Kami reste sur la PR #97, hors implémentation.
+
+
 **Choix du 7 octobre, parcours Claude seul :** si l'utilisateur souhaite rester sur Claude dans Antigravity, sélectionner **Claude Opus 5.5 (Thinking)** (ou Claude Sonnet 5.5 (Thinking) si Opus n'apparaît pas), ouvrir le dossier du projet et envoyer intégralement `PROMPTS/00_CLAUDE_OPUS_ANTIGRAVITY_SITE_COMPLET.txt`. Ce prompt comprend les fondations et l'interface : **ne pas attendre Codex étape 01**. Les étapes Codex/Antigravity plus bas restent un plan alternatif, pas une obligation ni un flux à lancer en parallèle.
 
 ## Emplacements définitifs sur le PC
@@ -53,3 +86,4 @@ Ouvre C:\Users\jawad\Documents\joanna-albert-site comme workspace. Vérifie que 
 ```
 
 Les étapes ultérieures sont décrites dans `PLAN_DE_MISSION.md` : 03 Codex collecte, 04 Antigravity recette avec données, 05 Codex audit. Le domaine `joanna-albert.com` nécessite une vérification de propriété avant tout déploiement ; aucun achat ni publication n’est inclus dans ces prompts.
+
