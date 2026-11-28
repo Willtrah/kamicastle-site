@@ -5,7 +5,7 @@
 set -euo pipefail
 
 if [ "$#" -lt 1 ]; then
-    echo "Usage: $0 input.glb [output.glb] [mode: meshopt|draco]"
+    echo "Usage: $0 input.glb [output.glb] [mode: meshopt|draco|portable]"
     exit 1
 fi
 
@@ -18,6 +18,9 @@ echo "=== [Atelier 3D] Optimisation de $INPUT -> $OUTPUT (mode: $MODE) ==="
 if [ "$MODE" = "draco" ]; then
     echo "Compression Draco via gltf-pipeline..."
     gltf-pipeline -i "$INPUT" -o "$OUTPUT" -d
+elif [ "$MODE" = "portable" ]; then
+    echo "Optimisation pour lecteurs glTF sans décodeur supplémentaire..."
+    gltfpack -i "$INPUT" -o "$OUTPUT" -kn -ke
 else
     echo "Compression Meshopt via gltfpack (quantization + vertex cache)..."
     gltfpack -i "$INPUT" -o "$OUTPUT" -c -cc

@@ -67,3 +67,9 @@ Ouvrez simplement `prototype_web/index.html` dans n'importe quel navigateur (des
 - **Zéro fuite de données personnelles** (aucune photo envoyée à des SaaS tiers)
 - **100% Licences libres** (MIT, Apache-2.0, GPLv3, CC0)
 - **Totalement indépendant** de la production existante
+
+## La galerie des allures
+
+La [version jouable en un fichier](galerie/livrable/La_Galerie_des_allures.html) s’ouvre dans un navigateur avec WebGL 2, y compris hors ligne. Elle emploie le personnage articulé de l’atelier, avec un costume de papier créé par le générateur Blender. Trois anneaux réagissent à la marche, à la course et au repos. Le joystick et le bouton **Courir** sont prévus pour le téléphone. Au clavier, utiliser les flèches ou ZQSD et Maj. Choisir une des deux Kami donne ses indications. Les victoires et le guide choisi sont mémorisés sur l’appareil.
+
+Le même personnage joue ses clips dans la scène Godot. Ouvrir le projet dans l’éditeur pour importer le nouveau GLB. Pour reconstruire le fichier Web, utiliser `npm ci` puis `npm run build` dans `galerie/`. Le mode `portable` de `scripts/optimize_glb.sh` conserve les animations et les noms d’os sans demander de décodeur supplémentaire. `python3 scripts/verifier_clips.py` mesure les rotations dans les deux GLB.

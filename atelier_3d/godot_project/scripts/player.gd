@@ -8,11 +8,20 @@ extends CharacterBody3D
 @onready var spring_arm: SpringArm3D = $SpringArm3D
 @onready var visual_model: Node3D = $VisualModel
 
-var is_sprinting := false
+@onready var clips: AnimationPlayer = visual_model.find_child("AnimationPlayer", true, false)
+var allure: StringName
 
 func _ready() -> void:
 	add_to_group("player")
+	for nom in [&"idle", &"walk", &"run"]:
+		clips.get_animation(nom).loop_mode = Animation.LOOP_LINEAR
+	changer_allure(&"idle")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func changer_allure(nom: StringName) -> void:
+	if allure != nom:
+		allure = nom
+		clips.play(nom, 0.16)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -44,3 +53,10 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, current_speed)
 
 	move_and_slide()
+	var vitesse := Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	if vitesse < 0.1:
+		changer_allure(&"idle")
+	elif vitesse > walk_speed + 0.2:
+		changer_allure(&"run")
+	else:
+		changer_allure(&"walk")
