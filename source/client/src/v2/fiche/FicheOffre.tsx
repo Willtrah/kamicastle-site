@@ -1,10 +1,11 @@
-import { useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { LettreDialogue } from '../../components/Lettre';
 import { BoutonPostuler } from '../../components/BoutonPostuler';
 import { dateLisible } from '../../components/Offre';
 import type { OffreAnalysee, Statut } from '../../../../shared/types';
 import { LIBELLE_CONTRAT, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_TELETRAVAIL } from '../../../../shared/types';
 import { formaterEquivalent, formaterSalaire, salaireDeOffre } from '../../../../shared/salaires';
+import { trouverAdnStudio } from '../../../../shared/studios-adn';
 import './fiche.css';
 
 /**
@@ -15,6 +16,7 @@ import './fiche.css';
  * En tri par salaire, le montant passe en tête de fiche, avec son rang, comme le score en tri par score.
  * Le score n'apparaît qu'en tri par score (demande du propriétaire) : repère latéral contenu et feuille de 24 images.
  * L'action principale est « Postuler » (aura, possibilités immédiates) ; « Voir la fiche » et « Garder » à côté.
+ * Renaissance Phase 1 : Décodeur Écho Studio & entraînement VirtuoSimulator direct.
  */
 const nettoyerTitre = (t: string) => t.replace(/^\[EXEMPLE\]\s*/i, '');
 const nettoyerStudio = (s: string) => s.replace(/\s*\(fictif\)/gi, '');
@@ -36,6 +38,7 @@ export function FicheOffre({
   const lien = `#offre/${encodeURIComponent(o.id)}`;
   const garde = statut === 'a_regarder';
   const [lettre, setLettre] = useState(false);
+  const [virtuoOuvert, setVirtuoOuvert] = useState(false);
   const lieu = [o.lieu.ville, o.lieu.pays].filter(Boolean).join(', ') || 'Lieu non précisé';
   const date = `${o.datePublication ? 'Publiée le' : 'Repérée le'} ${dateLisible(o.datePublication ?? o.dateCollecte)}`;
   const source = o.sources[0]?.nom;
@@ -43,6 +46,11 @@ export function FicheOffre({
   const aVerifier = a.manques[0]?.message;
   const salaire = salaireDeOffre(o);
   const titreId = `fiche-${o.id}`;
+
+  const studioAdn = useMemo(
+    () => trouverAdnStudio(o.entreprise, o.titre, o.description, spec),
+    [o.entreprise, o.titre, o.description, spec],
+  );
 
   return (
     <article className={`fiche ${spec ?? 'hors'}${afficherScore && a.poseCle ? ' fiche--cle' : ''}`} aria-labelledby={titreId}>
@@ -84,6 +92,15 @@ export function FicheOffre({
         <div className="fiche-actions">
           <BoutonPostuler offre={o} garde={garde} onGarder={onStatut ? () => onStatut('a_regarder') : undefined} onLettre={() => setLettre(true)} />
           <a className="fiche-ouvrir" href={lien}>Voir la fiche<span className="sr-only"> : {nettoyerTitre(o.titre)}</span></a>
+          <button
+            type="button"
+            className={`fiche-virtuo-toggle${virtuoOuvert ? ' est-ouvert' : ''}`}
+            aria-expanded={virtuoOuvert}
+            onClick={() => setVirtuoOuvert(v => !v)}
+            title="Décrypter la fabrication du studio et lancer un défi d’animation VirtuoSimulator"
+          >
+            <span className="fiche-virtuo-icone" aria-hidden="true">✦</span> {virtuoOuvert ? 'Fermer l’écho' : 'Écho studio'}
+          </button>
           {onStatut && (
             <button type="button" className={`fiche-garder${garde ? ' est-garde' : ''}`} aria-pressed={garde}
               onClick={() => onStatut(garde ? 'nouvelle' : 'a_regarder')}>
@@ -91,6 +108,41 @@ export function FicheOffre({
             </button>
           )}
         </div>
+        {virtuoOuvert && (
+          <div className="fiche-virtuo-panneau" role="region" aria-label={`Écho studio et entraînement VirtuoSimulator pour ${studioAdn.nomStudio}`}>
+            <div className="fiche-virtuo-tete">
+              <span className="fiche-virtuo-badge">{studioAdn.identifie ? 'Studio répertorié' : 'Profil déduit'}</span>
+              <h4 className="fiche-virtuo-nom">{studioAdn.nomStudio}</h4>
+              <p className="fiche-virtuo-signature">{studioAdn.signature}</p>
+            </div>
+            <div className="fiche-virtuo-details">
+              <div className="fiche-virtuo-item">
+                <span className="fiche-virtuo-label">Pipeline &amp; fabrication</span>
+                <p>{studioAdn.pipelineCle}</p>
+              </div>
+              <div className="fiche-virtuo-item">
+                <span className="fiche-virtuo-label">Ce que le studio évalue</span>
+                <p>{studioAdn.focusRecruteur}</p>
+              </div>
+            </div>
+            <div className="fiche-virtuo-defi">
+              <div className="fiche-virtuo-defi-tete">
+                <span className="fiche-virtuo-chrono">{studioAdn.exerciceVirtuo.duree}</span>
+                <h5 className="fiche-virtuo-defi-titre">{studioAdn.exerciceVirtuo.titre}</h5>
+              </div>
+              <p className="fiche-virtuo-defi-obj">{studioAdn.exerciceVirtuo.objectif}</p>
+              <ol className="fiche-virtuo-etapes">
+                {studioAdn.exerciceVirtuo.etapes.map((etape, idx) => (
+                  <li key={idx}>{etape}</li>
+                ))}
+              </ol>
+              <div className="fiche-virtuo-actions">
+                <a className="fiche-virtuo-lien" href={studioAdn.lienAtelier}>S’exercer sur la table lumineuse <span aria-hidden="true">✎</span></a>
+                <button type="button" className="fiche-virtuo-lettre" onClick={() => setLettre(true)}>Préparer la candidature <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       {lettre && <LettreDialogue offre={o} onFermer={() => setLettre(false)} />}
     </article>

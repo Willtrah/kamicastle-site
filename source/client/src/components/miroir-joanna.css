@@ -1,0 +1,213 @@
+/* Miroir de Transmutation de Joanna Albert */
+.miroir-joanna-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.miroir-joanna-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink, #1F1D4D) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink, #1F1D4D) 20%, transparent);
+  color: var(--ink, #1F1D4D);
+  cursor: pointer;
+  transition: transform 160ms, border-color 160ms, background 160ms;
+}
+
+.miroir-joanna-btn:hover {
+  transform: scale(1.06);
+  background: color-mix(in srgb, var(--pal-bleu, #4D86D9) 15%, transparent);
+  border-color: var(--pal-bleu, #4D86D9);
+}
+
+.miroir-joanna-btn.est-actif {
+  background: color-mix(in srgb, var(--pal-rouge, #C8174F) 18%, transparent);
+  border-color: var(--pal-rouge, #C8174F);
+}
+
+.miroir-joanna-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.miroir-joanna-pastille {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pal-rouge, #C8174F);
+  border: 1.5px solid var(--paper, #F3F6FA);
+}
+
+.miroir-joanna-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: min(340px, 90vw);
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--paper, #F3F6FA);
+  border: 1px solid color-mix(in srgb, var(--ink, #1F1D4D) 15%, transparent);
+  color: var(--ink, #1F1D4D);
+  box-shadow: 0 16px 36px -12px rgba(21, 19, 58, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  z-index: 999;
+  font: 400 0.88rem/1.45 'Atkinson Next', system-ui, sans-serif;
+  animation: miroirApparition 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes miroirApparition {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.miroir-tete {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink, #1F1D4D) 18%, transparent);
+}
+
+.miroir-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pal-rouge, #C8174F);
+}
+
+.miroir-titre {
+  margin: 2px 0 0;
+  font: 800 1.25rem/1.2 'Bricolage Grotesque', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.miroir-sub {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted, #565B73);
+}
+
+.miroir-dimensions {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.miroir-dim-card {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink, #1F1D4D) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink, #1F1D4D) 8%, transparent);
+}
+
+.miroir-dim-card.est-courante {
+  background: color-mix(in srgb, var(--pal-bleu, #4D86D9) 10%, transparent);
+  border-color: var(--pal-bleu, #4D86D9);
+}
+
+.miroir-dim-tete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.miroir-dim-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--ink, #1F1D4D) 12%, transparent);
+}
+
+.miroir-dim-card.est-courante .miroir-dim-badge {
+  background: var(--pal-bleu, #4D86D9);
+  color: #fff;
+}
+
+.miroir-dim-tete strong {
+  font-size: 0.86rem;
+}
+
+.miroir-dim-card p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--muted, #565B73);
+}
+
+.miroir-credits {
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--kraft, #B98A5E) 12%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--kraft, #B98A5E) 40%, transparent);
+}
+
+.miroir-credits-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kraft, #B98A5E);
+}
+
+.miroir-credits-liste {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.miroir-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.miroir-btn-lien {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--ink, #1F1D4D);
+  color: var(--paper, #F3F6FA);
+  border: 1px solid var(--ink, #1F1D4D);
+}
+
+.miroir-btn-lien:hover {
+  opacity: 0.92;
+}
+
+/* Thème sombre Nuit de projection */
+html[data-theme="dark"] .miroir-joanna-popover,
+html:not([data-theme="light"]) .miroir-joanna-popover {
+  background: var(--nuit, #15133A);
+  color: #EDEFF7;
+  border-color: color-mix(in srgb, #EDEFF7 18%, transparent);
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.75);
+}
+
+html[data-theme="dark"] .miroir-btn-lien,
+html:not([data-theme="light"]) .miroir-btn-lien {
+  background: #EDEFF7;
+  color: #15133A;
+  border-color: #EDEFF7;
+}
