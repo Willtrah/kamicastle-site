@@ -31,3 +31,19 @@ Exemple narratif proposé : Kami accueille Joanna et lui montre une nouvelle ser
 
 ## Passation
 Préserver les travaux Claude, Astra et Gemini. Relier les six inventions à Genesis Zero, Civilization, au Panthéon, à VirtuoSimulator et Nexus Bridge. Commencer par une petite initiative visible et une transformation réversible du château. Préserver le catalogue et l'Original. Aucun déploiement ni fusion automatique. Toutes les six inspirations sont approuvées par le propriétaire ; aucune n'est déclarée implémentée par cette inscription.
+
+
+## XI — La Bibliothèque des trésors du Web (30 novembre 2026)
+Directive du propriétaire : une vraie bibliothèque explorable dans le château BÊTA, et non un simple catalogue de vidéos. Les vidéos techniques sélectionnées personnellement par le propriétaire et archivées par Antigravity deviennent, après analyse approfondie, des ouvrages réels. Joanna, incarnée en 3D, peut se déplacer entre les rayonnages, choisir un livre correspondant à un titre réellement présent dans le patrimoine, le prendre et l'ouvrir. Elle peut ainsi comprendre, par exemple, l'origine des effets Glass UI du site, leurs mécanismes et leur mise en œuvre. La bibliothèque doit grandir avec la collection, dont le propriétaire contrôle la qualité.
+
+### Propositions de matérialisation
+- Chaque ouvrage possède un identifiant stable, titre, couverture, sommaire, chapitres, sources vidéo et repères temporels, analyses techniques, illustrations, limites, droits et attribution. Distinguer observations, hypothèses et techniques vérifiées.
+- Regrouper les vidéos répétitives ou complémentaires par concept, sans perdre leur provenance. Un ouvrage peut réunir plusieurs sources ; une source peut nourrir plusieurs ouvrages.
+- Relier chaque technique à ses composants, shaders, prototypes, commits et lieux du château lorsqu'ils existent réellement. Exemple Glass UI : démonstration manipulable, explication de la réfraction, paramètres, contraintes GPU et fallback mobile. Ne pas inventer de provenance.
+- Rayonnages thématiques évolutifs : matières et lumière, animation, géométrie, interactions, personnages, architecture, intelligences. Les titres visibles sont alimentés par le catalogue réel, pas par des livres factices.
+- Lecture accessible en 2D et sur téléphone, avec reprise de page ; scène 3D avec déplacement, sélection tactile, prise et ouverture du livre. Les démonstrations sont isolées et facultatives.
+- Kami peut guider Joanna vers un ouvrage ; Dark Kami peut proposer un rapprochement technique. Les intelligences peuvent consulter le même index pour retrouver et combiner les techniques.
+- Conserver les originaux privés et ne publier que les contenus dont les droits le permettent. Ne pas exposer les URL privées, secrets ou données personnelles.
+
+### Premier lot proposé
+Construire un rayonnage fonctionnel et un premier ouvrage Glass UI à partir de sources effectivement disponibles et analysées, avec une démonstration reliée à un composant réel si vérifié. Réutiliser les patrimoines Argon, Claude, Astra et les futurs apports Antigravity sans dupliquer les archives. Préserver le catalogue d'emploi, l'Original et les protections du château. Aucun déploiement ni fusion automatique. Cette inscription est une directive de conception, pas une déclaration de réalisation.
