@@ -131,6 +131,7 @@ if ($DOC === '' || !is_dir($DOC)) {
 }
 $PRIVE      = dirname($DOC) . '/kami_prive/veille';           // hors du web
 $SNAPSHOT   = $PRIVE . '/snapshot.json';
+$SNAPSHOT_BAK = $PRIVE . '/snapshot.bak.json';
 $ETAT       = $PRIVE . '/etat.json';
 $VERROU     = $PRIVE . '/verrou.lock';
 $JETON      = $PRIVE . '/jeton.txt';
@@ -4830,6 +4831,34 @@ function relire(): array
         }
     }
     $toutes = dedoublonner_offres(kami_offres_authentiques($toutes));
+
+    // Garde-fou durable : si le nouveau passage perd brutalement plus de la moitié d'un catalogue établi (>= 200 offres)
+    // à cause d'une panne, d'un quota ou d'une source désactivée, conserver les anciennes offres encore valables.
+    $nbAvant = count($anciennesOffres);
+    if ($nbAvant >= 200 && count($toutes) < (int)floor($nbAvant * 0.5)) {
+        $deja = [];
+        foreach ($toutes as $o) {
+            $deja[$o['id']] = true;
+        }
+        $sauvees = 0;
+        foreach ($anciennesOffres as $o) {
+            if (!isset($o['id']) || isset($deja[$o['id']])) {
+                continue;
+            }
+            $age = jours_depuis($o['datePublication'] ?? null);
+            if ($age !== null && $age > AGE_MAX_AGREGATEUR) {
+                continue;
+            }
+            $toutes[] = $o;
+            $deja[$o['id']] = true;
+            $sauvees++;
+        }
+        if ($sauvees > 0) {
+            $toutes = dedoublonner_offres(kami_offres_authentiques($toutes));
+            note('garde-fou catalogue : +' . $sauvees . ' offre(s) conservée(s) depuis le dernier état valide (' . $nbAvant . ' -> ' . count($toutes) . ')');
+        }
+    }
+
     usort($toutes, function ($a, $b) {
         return strcmp((string)($b['datePublication'] ?? ''), (string)($a['datePublication'] ?? '')) ?: strcmp((string)$a['titre'], (string)$b['titre']);
     });
@@ -4883,6 +4912,10 @@ function relire(): array
         'suivi' => $nouveauSuivi,
         'journal' => $JOURNAL,
     ];
+    global $SNAPSHOT_BAK;
+    if (!empty($ancien['offres'])) {
+        ecrire_json($SNAPSHOT_BAK, $ancien);
+    }
     $ecrit = ecrire_json($SNAPSHOT, $snapshot);
     ecrire_etat_execution(['enCours' => false, 'debut' => (int)$debut, 'fin' => time(), 'ok' => $ecrit]);
     return ['ok' => $ecrit, 'maj' => $maintenant, 'duree' => $duree, 'nbOffres' => count($publiques), 'journal' => $JOURNAL];
@@ -4912,8 +4945,14 @@ function relire_si_libre(): ?array
 // ─── Lecture publique ────────────────────────────────────────────────────────
 function etat_public(): array
 {
-    global $SNAPSHOT, $STATIQUE;
+    global $SNAPSHOT, $SNAPSHOT_BAK, $STATIQUE;
     $s = lire_json($SNAPSHOT, []);
+    if (empty($s['maj']) || empty($s['offres'])) {
+        $bak = lire_json($SNAPSHOT_BAK, []);
+        if (!empty($bak['maj']) && !empty($bak['offres'])) {
+            $s = $bak;
+        }
+    }
     $exec = lire_etat_execution();
     $enCours = !empty($exec['enCours']) && (time() - (int)($exec['debut'] ?? 0)) < 300;
     if (empty($s['maj'])) {
