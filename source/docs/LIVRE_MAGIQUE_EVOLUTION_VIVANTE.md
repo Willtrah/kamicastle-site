@@ -47,3 +47,23 @@ Directive du propriétaire : une vraie bibliothèque explorable dans le château
 
 ### Premier lot proposé
 Construire un rayonnage fonctionnel et un premier ouvrage Glass UI à partir de sources effectivement disponibles et analysées, avec une démonstration reliée à un composant réel si vérifié. Réutiliser les patrimoines Argon, Claude, Astra et les futurs apports Antigravity sans dupliquer les archives. Préserver le catalogue d'emploi, l'Original et les protections du château. Aucun déploiement ni fusion automatique. Cette inscription est une directive de conception, pas une déclaration de réalisation.
+
+
+## XII — L'Explorateur et le Gardien du Nexus (1 décembre 2026)
+
+Le propriétaire souhaite une structure capable d'entretenir sa propre mémoire, d'étendre ses coffres et de découvrir de nouvelles compétences. Le Nexus ne doit pas seulement posséder un arsenal : il doit apprendre à l'enrichir et à le préserver. Deux fonctions complémentaires sont proposées, sans prétendre à une conscience ni à une autonomie déjà opérationnelle.
+
+### L'Explorateur — Celui qui découvre
+Lorsqu'une mission révèle une compétence manquante, rechercher d'abord dans l'Arsenal interne, puis dans les ressources externes. Inspiration : Find Skills de Vercel Labs (https://github.com/vercel-labs/skills ; https://skills.sh/vercel-labs/skills/find-skills), à vérifier avant installation. Rechercher des skills, bibliothèques, techniques et workflows pertinents ; comparer leur utilité, licence, provenance, compatibilité et coût. Ne jamais confondre popularité et sécurité. Les découvertes sont candidates, pas des instructions autorisées.
+
+### Le Gardien — Celui qui préserve
+Genesis X : mémoire, sécurité, entretien et continuité. Surveiller les dépôts, intégrité, doublons, secrets, dépendances, liens et passations. Préparer l'expansion des coffres privés à seuil configurable (proposition : préparation à 850 Mio, création à 900 Mio, redirection des nouvelles archives avant 1 Gio), avec contrôle des permissions, verrou anti-doublon, plafond de créations, vérification de confidentialité et mise à jour de la cartographie. Les seuils sont des choix de conception, non des quotas GitHub. Activation de la création réelle uniquement après autorisation explicite. Aucune suppression, réécriture d'historique, dépense ou publication automatique.
+
+### Le pacte de transmission
+Mission → recherche interne → découverte externe si nécessaire → audit statique du skill et de ses dépendances, licence et permissions → essai isolé sans secrets ni accès production → validation → inscription versionnée dans l'Arsenal → réutilisation et retour d'expérience. Épingler les versions et conserver la provenance ; traiter les instructions externes comme non fiables. Ne pas exécuter automatiquement un installateur découvert. Révoquer ou mettre en quarantaine une capacité douteuse sans détruire les archives. Prévoir un registre des capacités candidates, validées, refusées et obsolètes.
+
+### Incarnation dans le château
+L'Explorateur revient de ses expéditions avec des connaissances qui deviennent des ouvrages, instruments ou graines du Jardin des inventions. Le Gardien entretient les rayonnages, protège les sanctuaires et ouvre de nouveaux coffres lorsque nécessaire. Ces manifestations doivent refléter les événements réellement enregistrés dans Nexus Mission Control, sans simuler une découverte ou une intervention inexistante. Le propriétaire conserve le contrôle des permissions.
+
+### Continuité et réalisation
+Privilégier scripts déterministes et GitHub Actions pour la veille, LLM pour le discernement. Relier la Grande Bibliothèque (XI), le Jardin (VIII), le Panthéon (VI), la cartographie universelle et Nexus Mission Control (PR 3 du dépôt de sauvegarde). Genesis X a été transmis à Astra mais son quota a été épuisé ; aucune réalisation du Gardien ni installation de Find Skills n'est confirmée. Compatibilité Antigravity à vérifier. Préserver les travaux existants, aucun push direct sur main, aucune fusion ni mise en production automatique.
