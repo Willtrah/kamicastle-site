@@ -1,5 +1,13 @@
 # JOURNAL DE PASSATION
 
+## 15 novembre 2026 — GPT-6 — Dark Kami, bible créative sauvegardée (concept seulement)
+- Demande du propriétaire : garder sur GitHub **tout le concept de Dark Kami** issu de la séance de ping-pong, répliques et gags inclus, sans commencer l'implémentation.
+- Nouveau document : `docs/DARK_KAMI_BIBLE.md` — portrait de doppelgänger masculin kawaii, identité séparée de Planète Kami, voix grave, regard grognon, tsundere râleur mais serviable, faux bâillements, coup de pied cartoon d'arrivée, clin d'œil qui prouve qu'il a écouté, offres réellement trouvées, rougissement intégral, départ temporaire et retour le lendemain, porte secrète jamais ouverte volontairement.
+- `docs/CARNET_DU_PROPRIETAIRE.md` : ajout du point de reprise et lien vers la bible ; l'idée du 8 novembre demeure dans les tâches **non implémentées**.
+- Décisions différées : palette exacte, caractère visuel final, déclenchement, seuil de départ et détails/fonctions de la dimension secrète. Propositions de narration clairement distinguées des décisions du propriétaire.
+- **Aucune modification du code applicatif, des candidatures, des médias ou du site publié.** Documentation uniquement sur branche dédiée avec PR brouillon, **ne pas fusionner sans accord**. Pas de test applicatif, de recette mobile ni de déploiement : non requis pour un ajout documentaire.
+
+
 ## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
 - Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
 - `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.
