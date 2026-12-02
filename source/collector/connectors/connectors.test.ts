@@ -56,4 +56,34 @@ describe('connecteurs préparés, tests exclusivement sur fixtures',()=>{
     expect(r.sources.sources[0]!.statut).toBe('erreur');expect(r.offres.offres).toHaveLength(0);
     expect(JSON.stringify(r)).not.toContain('FAUX_SECRET');expect(JSON.stringify(r)).not.toContain('FAUX_TOKEN');
   });
+  it('France Travail : pagination range, codes ROME, dédoublonnage et ajout sans perte du catalogue',async()=>{
+    const appels:string[]=[];
+    const page1=Array.from({length:150},(_,i)=>({id:`FT-${i}`,intitule:`Animateur 2D cut-out #${i}`,description:'Toon Boom Harmony et layout posing.',lieuTravail:{libelle:'75 - Paris'}}));
+    const page2=[{id:'FT-150',intitule:'Storyboard artist TVPaint',description:'Storyboard série animation 2D.',lieuTravail:{libelle:'16 - Angoulême'}},{id:'FT-0',intitule:'Animateur 2D cut-out #0',description:'Doublon attendu.',lieuTravail:{libelle:'75 - Paris'}}];
+    const existante=convertirFT({id:'FT-0',intitule:'Animateur 2D cut-out #0',description:'Toon Boom Harmony et layout posing.'},'2026-10-01T00:00:00Z');
+    const autre=convertirAdzuna({id:'ADZ-1',title:'Video mapping',description:'After Effects mapping vidéo.',redirect_url:'https://example.invalid/adz/1',location:{display_name:'Lyon'}},'2026-10-01T00:00:00Z');
+    const r=await collecter([franceTravail],{...ctx,secrets:{FRANCE_TRAVAIL_CLIENT_ID:'TEST',FRANCE_TRAVAIL_CLIENT_SECRET:'FAUX_SECRET'},requete:async u=>{
+      appels.push(u);
+      if(u.startsWith('https://authentification-partenaire.francetravail.io/connexion/oauth2/access_token'))return{access_token:'FAUX_TOKEN',expires_in:1500};
+      if(u.includes('codeROME=L1510')&&u.includes('range=0-149'))return{resultats:page1};
+      if(u.includes('codeROME=L1510')&&u.includes('range=150-299'))return{resultats:page2};
+      return null;
+    }},profil,{...vide,offres:[existante,autre]});
+    expect(appels[0]).toContain('authentification-partenaire.francetravail.io');
+    expect(appels.some(u=>u.includes('codeROME=L1510')&&u.includes('range=150-299'))).toBe(true);
+    expect(appels.some(u=>u.includes('motsCles=Toon+Boom+Harmony'))).toBe(true);
+    expect(r.sources.sources[0]!.statut).toBe('ok');
+    expect(r.offres.offres).toHaveLength(152);
+    expect(r.offres.offres.find(o=>o.id===existante.id)?.dateCollecte).toBe('2026-10-01T00:00:00Z');
+  });
+  it('France Travail en HTTP 403 préserve intégralement le catalogue existant',async()=>{
+    const existante=convertirAdzuna({id:'ADZ-KEEP',title:'Layout posing artist',description:'Toon Boom Harmony',redirect_url:'https://example.invalid/keep',location:{display_name:'Paris'}},'2026-10-01T00:00:00Z');
+    const r=await collecter([franceTravail],{...ctx,secrets:{FRANCE_TRAVAIL_CLIENT_ID:'TEST',FRANCE_TRAVAIL_CLIENT_SECRET:'FAUX_SECRET'},requete:async u=>{
+      if(u.includes('access_token'))return{access_token:'FAUX_TOKEN'};
+      throw new Error('HTTP 403');
+    }},profil,{...vide,offres:[existante]});
+    expect(r.sources.sources[0]!.statut).toBe('erreur');
+    expect(r.offres.offres).toHaveLength(1);
+    expect(r.offres.offres[0]!.id).toBe(existante.id);
+  });
 });

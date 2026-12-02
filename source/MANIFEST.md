@@ -1,5 +1,14 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Reprise catalogue (815 offres) & France Travail v2 — 2 décembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| client/public/data/offres.json | Catalogue rétabli par fusion additive et dédoublonnée (815 fiches uniques valides : 833 + verif + Explorateur H24) |
+| client/public/veille/veille.php | Intégration France Travail v2 (OAuth officiel, pagination 206, quota 4 req/s, ROME + mots-clés) + CrazyGames, sur base PR #125 |
+| client/public/planete/api.php | Vérification réelle `/offres/search?range=0-0` et endpoint OAuth `authentification-partenaire.francetravail.io` |
+| collector/connectors/api.ts, http.ts, connectors.test.ts | Connecteur France Travail v2 (OME/mots-clés, pagination, refresh jeton) et 12 tests Vitest |
+| docs/JOURNAL.md | Journal de reprise et état de vérification |
+
 ## Bouton Postuler améthyste-rose — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |

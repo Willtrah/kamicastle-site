@@ -1,11 +1,11 @@
 import type { RequeteJson } from './types';
-const AUTORISES=new Set(['entreprise.francetravail.fr','api.francetravail.io','api.adzuna.com','api.lever.co','api.eu.lever.co','boards-api.greenhouse.io']);
+const AUTORISES=new Set(['authentification-partenaire.francetravail.io','entreprise.francetravail.fr','api.francetravail.io','api.adzuna.com','api.lever.co','api.eu.lever.co','boards-api.greenhouse.io']);
 /** Aucun navigateur, cookie ou endpoint d'envoi ; OAuth FT est l'unique POST. */
 export function creerRequete(delai=1200):RequeteJson {
   let precedent=0;
   return async(url,init={})=>{
     const u=new URL(url), methode=init.method??'GET';
-    const auth=u.hostname==='entreprise.francetravail.fr'&&u.pathname==='/connexion/oauth2/access_token';
+    const auth=(u.hostname==='authentification-partenaire.francetravail.io'||u.hostname==='entreprise.francetravail.fr')&&u.pathname==='/connexion/oauth2/access_token';
     if(u.protocol!=='https:'||u.username||u.password||u.port||!AUTORISES.has(u.hostname)||(methode!=='GET'&&!(auth&&methode==='POST')))throw new Error('Destination ou méthode non autorisée.');
     if((u.hostname.includes('lever.co')&&!/^\/v0\/postings\/[a-z0-9_-]+\/?$/i.test(u.pathname))||(u.hostname==='boards-api.greenhouse.io'&&!/^\/v1\/boards\/[a-z0-9_-]+\/jobs$/i.test(u.pathname)))throw new Error('Lecture du flux public uniquement.');
     await new Promise(resolve=>setTimeout(resolve,Math.max(0,precedent+delai-Date.now())));precedent=Date.now();
