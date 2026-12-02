@@ -114,7 +114,7 @@ const FLUX_DISTANCE = [
 ];
 const HOTES_OK = [
     'www.stimstudio.com', 'forticheprod.com', 'outfit7.com', 'job-boards.eu.greenhouse.io',
-    'entreprise.francetravail.fr', 'api.francetravail.io', 'api.adzuna.com', 'serpapi.com', 'api.dataforseo.com', 'api.theirstack.com', 'search.api.careerjet.net', 'jooble.org', 'www.reed.co.uk', 'www.arbeitnow.com', 'remotive.com', 'rest.arbeitsagentur.de', 'jobsearch.api.jobtechdev.se', 'www.jobs.ch', 'www.workingnomads.com', 'www.themuse.com', 'www.jobindex.dk', 'www.coroflot.com', 'aproductions.co.uk', 'platige.com', 'studio100.com', 'www.toonboom.com', 'animationireland.com', 'www.telegael.com', 'www.skwigly.co.uk', 'www.cartoonbrew.com', 'www.awn.com', 'www.animationmagazine.net',
+    'authentification-partenaire.francetravail.io', 'entreprise.francetravail.fr', 'api.francetravail.io', 'api.adzuna.com', 'serpapi.com', 'api.dataforseo.com', 'api.theirstack.com', 'search.api.careerjet.net', 'jooble.org', 'www.reed.co.uk', 'www.arbeitnow.com', 'remotive.com', 'rest.arbeitsagentur.de', 'jobsearch.api.jobtechdev.se', 'www.jobs.ch', 'www.workingnomads.com', 'www.themuse.com', 'www.jobindex.dk', 'www.coroflot.com', 'aproductions.co.uk', 'platige.com', 'studio100.com', 'www.toonboom.com', 'animationireland.com', 'www.telegael.com', 'www.skwigly.co.uk', 'www.cartoonbrew.com', 'www.awn.com', 'www.animationmagazine.net',
     'jobvfx.com', 'recrutement.ankama.com', 'careers.werecruit.io', 'emploi.afjv.com', 'www.magelis.org',
     'api.lever.co', 'jobs.lever.co', 'boards-api.greenhouse.io', 'job-boards.greenhouse.io', 'boards.greenhouse.io',
     'api.ashbyhq.com', 'jobs.ashbyhq.com', 'api.smartrecruiters.com', 'jobs.smartrecruiters.com', 'apply.workable.com',
@@ -1958,27 +1958,39 @@ function cles_api(): array
     return is_array($c) ? $c : [];
 }
 
-/** GET avec en-têtes (Authorization) ; renvoie le même format que http_get. */
+/** GET avec en-têtes (Authorization) ; renvoie code, url, corps, erreur et entetes (en minuscules). */
 function http_get_entetes(string $url, array $entetes, int $delai = 25): array
 {
     if (!hote_autorise($url)) {
-        return ['code' => 0, 'url' => $url, 'corps' => '', 'erreur' => 'hôte non autorisé'];
+        return ['code' => 0, 'url' => $url, 'corps' => '', 'erreur' => 'hôte non autorisé', 'entetes' => []];
     }
     $ch = curl_init();
     $o = options_curl($url, $delai);
     $o[CURLOPT_HTTPHEADER] = array_merge(['Accept: application/json'], $entetes);
+    $repEntetes = [];
+    $o[CURLOPT_HEADERFUNCTION] = static function ($curl, string $ligne) use (&$repEntetes): int {
+        $sep = strpos($ligne, ':');
+        if ($sep !== false) {
+            $nom = strtolower(trim(substr($ligne, 0, $sep)));
+            $val = trim(substr($ligne, $sep + 1));
+            if ($nom !== '') {
+                $repEntetes[$nom] = $val;
+            }
+        }
+        return strlen($ligne);
+    };
     curl_setopt_array($ch, $o);
     $corps = curl_exec($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $err = curl_error($ch);
     unset($ch);
-    return ['code' => $code, 'url' => $url, 'corps' => is_string($corps) ? $corps : '', 'erreur' => $err];
+    return ['code' => $code, 'url' => $url, 'corps' => is_string($corps) ? $corps : '', 'erreur' => $err, 'entetes' => $repEntetes];
 }
 
-/** Jeton d'accès France Travail (client_credentials). Renvoie [jeton, erreur]. */
+/** Jeton d'accès France Travail (client_credentials, endpoint officiel authentification-partenaire). Renvoie [jeton, erreur, expireDansSec]. */
 function jeton_france_travail(string $id, string $secret): array
 {
-    $ch = curl_init('https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=%2Fpartenaire');
+    $ch = curl_init('https://authentification-partenaire.francetravail.io/connexion/oauth2/access_token?realm=%2Fpartenaire');
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_USERAGENT => AGENT,
         CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded', 'Accept: application/json'],
         CURLOPT_POSTFIELDS => http_build_query(['grant_type' => 'client_credentials', 'client_id' => $id, 'client_secret' => $secret, 'scope' => 'api_offresdemploiv2 o2dsoffre'])]);
@@ -1987,12 +1999,58 @@ function jeton_france_travail(string $id, string $secret): array
     unset($ch);
     $j = is_string($corps) ? json_decode($corps, true) : null;
     $jeton = is_array($j) ? (string)($j['access_token'] ?? '') : '';
+    $ttl = is_array($j) && isset($j['expires_in']) ? max(60, (int)$j['expires_in']) : 1500;
     $cause = is_array($j) ? preg_replace('/[^a-z_]/', '', strtolower((string)($j['error'] ?? ''))) : '';
-    return $jeton !== '' ? [$jeton, ''] : ['', 'jeton refusé (HTTP ' . $code . ($cause !== '' ? ', ' . $cause : '') . ')'];
+    return $jeton !== '' ? [$jeton, '', $ttl] : ['', 'jeton refusé (HTTP ' . $code . ($cause !== '' ? ', ' . $cause : '') . ')', 0];
 }
 
-const FT_RECHERCHES = ['animateur 2D', 'animation 2D', 'animatrice', 'storyboard', 'layout animation', 'motion design', 'motion designer',
-    'mapping vidéo', 'régisseur vidéo', 'technicien vidéo', 'illustrateur', 'graphiste animation', 'décorateur animation', 'character design'];
+// Codes ROME vérifiés (L1510: Films d'animation/VFX, E1205: Contenus multimédias, E1104: Conception multimédia, L1509: Régie générale, L1504: Éclairage/mapping).
+const FT_CODES_ROME = ['L1510', 'E1205', 'E1104', 'L1509', 'L1504'];
+const FT_RECHERCHES = [
+    'animateur 2D', 'animateur cut-out', 'animation 2D', 'animatrice',
+    'layout artist', 'layout posing', 'storyboard', 'illustrateur',
+    'character designer', 'motion design', 'motion designer', 'vidéo mapping',
+    'Toon Boom Harmony', 'TVPaint', 'After Effects',
+    'régisseur vidéo', 'technicien vidéo', 'graphiste animation', 'décorateur animation',
+];
+const FT_PAGE_TAILLE = 150;
+const FT_MAX_PAGES = 5;          // Jusqu'à 750 offres par requête (pagination range + HTTP 206).
+const FT_DELAI_US = 270000;      // ~3,7 req/s, sous le plafond officiel de 4 appels/s par application.
+
+/** Exécute un GET France Travail avec respect du quota (<= 4 req/s), renouvellement 401 et repli Retry-After sur 429. */
+function ft_requete_paginee(string $url, string &$jeton, int &$expireLe, string $id, string $secret): array
+{
+    if (time() >= $expireLe - 60) {
+        [$nouveau, , $ttl] = jeton_france_travail($id, $secret);
+        if ($nouveau !== '') {
+            $jeton = $nouveau;
+            $expireLe = time() + $ttl;
+        }
+    }
+    usleep(FT_DELAI_US);
+    $r = http_get_entetes($url, ['Authorization: Bearer ' . $jeton]);
+    if ($r['code'] === 401) {
+        [$nouveau, , $ttl] = jeton_france_travail($id, $secret);
+        if ($nouveau !== '') {
+            $jeton = $nouveau;
+            $expireLe = time() + $ttl;
+            usleep(FT_DELAI_US);
+            $r = http_get_entetes($url, ['Authorization: Bearer ' . $jeton]);
+        }
+    } elseif ($r['code'] === 429) {
+        $retry = (int)($r['entetes']['retry-after'] ?? 2);
+        sleep(max(1, min(8, $retry)));
+        $r = http_get_entetes($url, ['Authorization: Bearer ' . $jeton]);
+    }
+    return $r;
+}
+
+/** Parse l'en-tête Content-Range ("offres 0-149/412") et retourne le total si connu, sinon null. */
+function ft_total_content_range(array $entetes): ?int
+{
+    $cr = (string)($entetes['content-range'] ?? '');
+    return preg_match('#/\s*(\d+)\s*$#', $cr, $m) ? (int)$m[1] : null;
+}
 
 function source_france_travail(): array
 {
@@ -2002,51 +2060,82 @@ function source_france_travail(): array
     $c = cles_api()['francetravail'] ?? [];
     if (empty($c['id']) || empty($c['secret'])) {
         $etat['statut'] = 'non_configuree';
-        $etat['message'] = 'France Travail a retiré l’API « Offres d’emploi » du catalogue libre (octobre 2026) : l’accès se demande sur data.gouv.fr ou francetravail.io/contact, puis les clés se posent dans la chambre.';
+        $etat['message'] = 'France Travail restreint l’API « Offres d’emploi » : demander l’accès sur francetravail.io/contact, puis enregistrer les clés dans /chambre.';
         return ['offres' => [], 'etat' => $etat];
     }
-    [$jeton, $err] = jeton_france_travail((string)$c['id'], (string)$c['secret']);
+    [$jeton, $err, $ttl] = jeton_france_travail((string)$c['id'], (string)$c['secret']);
     if ($jeton === '') {
         return ['offres' => [], 'etat' => etat_erreur($etat, 'connexion à l’API impossible : ' . $err)];
     }
-    $brutes = [];
-    $lues = 0;
+    $expireLe = time() + $ttl;
+    $requetes = [];
+    foreach (FT_CODES_ROME as $rome) {
+        $requetes[] = 'codeROME=' . rawurlencode($rome);
+    }
     foreach (FT_RECHERCHES as $mots) {
-        $r = http_get_entetes('https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search?motsCles=' . rawurlencode($mots) . '&range=0-149&publieeDepuis=31', ['Authorization: Bearer ' . $jeton]);
-        if ($r['code'] === 204) {
+        $requetes[] = 'motsCles=' . rawurlencode($mots);
+    }
+    $brutes = [];
+    $vusIds = [];
+    $lues = 0;
+    $refus403 = false;
+    foreach ($requetes as $filtre) {
+        for ($page = 0; $page < FT_MAX_PAGES; $page++) {
+            $debut = $page * FT_PAGE_TAILLE;
+            $fin = $debut + FT_PAGE_TAILLE - 1;
+            $url = 'https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search?' . $filtre . '&range=' . $debut . '-' . $fin . '&publieeDepuis=31';
+            $r = ft_requete_paginee($url, $jeton, $expireLe, (string)$c['id'], (string)$c['secret']);
+            if ($r['code'] === 204) {
+                $lues++;
+                break;
+            }
+            if ($r['code'] === 403) {
+                $refus403 = true;
+                break 2;
+            }
+            $d = ($r['code'] === 200 || $r['code'] === 206) ? json_decode($r['corps'], true) : null;
+            if (!is_array($d)) {
+                break;
+            }
             $lues++;
-            continue;
-        }
-        $d = ($r['code'] === 200 || $r['code'] === 206) ? json_decode($r['corps'], true) : null;
-        if (!is_array($d)) {
-            continue;
-        }
-        $lues++;
-        foreach (($d['resultats'] ?? []) as $o) {
-            if (!is_array($o) || empty($o['id'])) {
-                continue;
+            $res = $d['resultats'] ?? [];
+            foreach ($res as $o) {
+                if (!is_array($o) || empty($o['id'])) {
+                    continue;
+                }
+                $oid = (string)$o['id'];
+                if (isset($vusIds[$oid])) {
+                    continue;
+                }
+                $vusIds[$oid] = true;
+                $lien = (string)($o['origineOffre']['urlOrigine'] ?? '');
+                if (!preg_match('#^https://#', $lien)) {
+                    $lien = 'https://candidat.francetravail.fr/offres/recherche/detail/' . rawurlencode($oid);
+                }
+                $libelle = (string)($o['lieuTravail']['libelle'] ?? '');
+                $brutes[] = [
+                    'titre' => (string)($o['intitule'] ?? ''), 'lien' => $lien,
+                    'desc' => trim((string)($o['description'] ?? '') . "\n" . (string)($o['contact']['courriel'] ?? '')),
+                    'entreprise' => (string)($o['entreprise']['nom'] ?? ''),
+                    'ville' => trim((string)preg_replace('/^\d{2,3}\s*-\s*/', '', $libelle)), 'pays' => 'FR', 'texteLieu' => $libelle . ', France', 'distance' => false,
+                    'pub' => date_souple($o['dateCreation'] ?? ''), 'fin' => null,
+                    'type' => (string)($o['typeContratLibelle'] ?? $o['typeContrat'] ?? ''),
+                ];
             }
-            $lien = (string)($o['origineOffre']['urlOrigine'] ?? '');
-            if (!preg_match('#^https://#', $lien)) {
-                $lien = 'https://candidat.francetravail.fr/offres/recherche/detail/' . rawurlencode((string)$o['id']);
+            $total = ft_total_content_range($r['entetes'] ?? []);
+            if ($r['code'] === 200 || count($res) < FT_PAGE_TAILLE || ($total !== null && ($fin + 1) >= $total)) {
+                break;
             }
-            $libelle = (string)($o['lieuTravail']['libelle'] ?? '');
-            $brutes[] = [
-                'titre' => (string)($o['intitule'] ?? ''), 'lien' => $lien,
-                'desc' => trim((string)($o['description'] ?? '') . "\n" . (string)($o['contact']['courriel'] ?? '')),
-                'entreprise' => (string)($o['entreprise']['nom'] ?? ''),
-                'ville' => trim((string)preg_replace('/^\d{2,3}\s*-\s*/', '', $libelle)), 'pays' => 'FR', 'texteLieu' => $libelle . ', France', 'distance' => false,
-                'pub' => date_souple($o['dateCreation'] ?? ''), 'fin' => null,
-                'type' => (string)($o['typeContratLibelle'] ?? $o['typeContrat'] ?? ''),
-            ];
         }
-        usleep(150000);  // l'API limite le nombre d'appels par seconde
+    }
+    if ($refus403) {
+        return ['offres' => [], 'etat' => etat_erreur($etat, 'API Offres d’emploi v2 non autorisée sur l’application Kami (HTTP 403).')];
     }
     if ($lues === 0) {
         return ['offres' => [], 'etat' => etat_erreur($etat, 'recherche indisponible')];
     }
     $retenues = retenir_agregateur($brutes, $id, $nom, 'Contacts et candidature sur la page France Travail de l’offre.');
-    return ['offres' => $retenues, 'etat' => etat_ok($etat, count($brutes), count($retenues), $lues . ' recherche(s) lue(s).')];
+    return ['offres' => $retenues, 'etat' => etat_ok($etat, count($brutes), count($retenues), $lues . ' page(s) lue(s) (ROME + mots-clés).')];
 }
 
 /** Adzuna : un moteur d'annonces européen ; pays et mots de recherche. */

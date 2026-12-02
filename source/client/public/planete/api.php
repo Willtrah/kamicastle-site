@@ -1029,7 +1029,7 @@ function verifier_cles_veille(string $service, string $id, string $secret): arra
     }
     $ch = curl_init();
     if ($service === 'francetravail') {
-        curl_setopt_array($ch, [CURLOPT_URL => 'https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=%2Fpartenaire', CURLOPT_POST => true,
+        curl_setopt_array($ch, [CURLOPT_URL => 'https://authentification-partenaire.francetravail.io/connexion/oauth2/access_token?realm=%2Fpartenaire', CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => http_build_query(['grant_type' => 'client_credentials', 'client_id' => $id, 'client_secret' => $secret, 'scope' => 'api_offresdemploiv2 o2dsoffre']),
             CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded']]);
     } elseif ($service === 'reed') {
