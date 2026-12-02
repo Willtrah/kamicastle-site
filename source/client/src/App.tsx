@@ -257,14 +257,14 @@ export default function App() {
     return()=>c.abort();
   },[lecture]);
   // La collecte fait autorité pour les offres actuelles ; les absentes restent dans un historique distinct.
-  const {vue:veille,actualiser:actualiserVeille}=useVeille(e=>{setOffresVeille(e.offres.offres);if(e.historique)setHistorique(prev=>dedoublonner([...e.historique!.offres,...prev]));setDonnees(prev=>prev??e.offres);setDemo(false);setDataError('');if(e.sources)setSources(e.sources);});
+  const {vue:veille,actualiser:actualiserVeille}=useVeille(e=>{if(e.offres.offres.length>0){setOffresVeille(e.offres.offres);setDataError('');}if(e.historique)setHistorique(prev=>dedoublonner([...e.historique!.offres,...prev]));setDonnees(prev=>prev??(e.offres.offres.length>0?e.offres:null));setDemo(false);if(e.sources)setSources(e.sources);});
   const enregistrer=(e:typeof local):boolean=>{if(storageError){setNotice('Enregistrement bloqué pour préserver les données locales.');return false;}try{ecrireEtat(localStorage,e);setLocal(e);return true;}catch{setNotice('Enregistrement impossible : stockage bloqué ou plein. Rien n’a été confirmé.');return false;}};
   const statut=(id:string,s:Statut)=>{if(ice)playIceCrackClickSound();if(enregistrer(avecStatut(local,id,s)))setNotice('Statut enregistré dans ce navigateur. Aucune candidature envoyée.');};
   // La rafale des formulaires (chambre) marque « Postulé à la main » les offres faites.
   const statutRef=useRef(statut);statutRef.current=statut;
   useEffect(()=>{const recevoir=(e:Event)=>{const d=(e as CustomEvent<{id?:unknown;statut?:unknown}>).detail;if(typeof d?.id==='string'&&d.statut==='postule')statutRef.current(d.id,'postule');};window.addEventListener('kami:statut',recevoir);return()=>window.removeEventListener('kami:statut',recevoir);},[]);
   const copier=async(s:string)=>{try{await navigator.clipboard.writeText(s);setNotice('Coordonnée copiée.');}catch{setNotice('Copie indisponible : sélectionnez le texte pour le copier.');}};
-  const toutes=useMemo(()=>{const reelles=donnees?.origine==='reelle'?donnees.offres:[];const sel=[...(offresVeille??reelles).filter(o=>o.origine==='reelle'),...local.imports];return dedoublonner(sel).map(o=>({...o,analyse:analyseMemo(o)}));},[donnees,offresVeille,local.imports,demo]);
+  const toutes=useMemo(()=>{const reelles=donnees?.origine==='reelle'?donnees.offres:[];const actives=(offresVeille&&offresVeille.length>0)?offresVeille:reelles;const sel=[...actives.filter(o=>o.origine==='reelle'),...local.imports];return dedoublonner(sel).map(o=>({...o,analyse:analyseMemo(o)}));},[donnees,offresVeille,local.imports,demo]);
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
   const nbPartout=useMemo(()=>toutes.filter(o=>o.origine==='reelle'&&o.contacts.some(c=>c.type==='email')).length,[toutes]);
   const nbFranceTotal=useMemo(()=>toutes.filter(estOffreEnFrance).length,[toutes]);
