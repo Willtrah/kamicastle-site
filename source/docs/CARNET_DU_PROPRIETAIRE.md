@@ -35,6 +35,39 @@ l'aider à **réussir dans ses postes**, pas seulement à les trouver, et lui do
   section « Équipement à prévoir » ci-dessous ce qu'il faudrait (ordinateur dédié, carte graphique, licence, machine virtuelle avec un
   écran diffusé dans l'atelier, tablette graphique…), son coût approximatif et ce que ça débloquerait. Le propriétaire est prêt à investir.
 
+## 24 novembre 2026 — Livre Magique : ambitions BÊTA (à réaliser)
+
+Synthèse des échanges disponibles ; les anciens médias non accessibles restent à retrouver. Ne jamais copier les œuvres : extraire leurs principes et inventer nos propres créations. Toute référence doit recevoir source, date, média, observations, hypothèses, technique, licence, critères de réussite et lien de livraison. Aucun secret ni photo personnelle dans Git.
+
+### 4. Genesis Zero et avatar
+Monde 3D stylisé esprit Super Mario 64 DS, pas GTA photoréaliste. Joanna est la protagoniste et seule joueuse humaine envisagée ; le propriétaire reste absent de la fiction. Laboratoires, observatoire, archives, portails, capsules et fenêtres sur les créations. Veille emploi toujours immédiatement accessible.
+Proposition : React Three Fiber/Three.js, GLB/glTF, chargement par zone, collisions simples, caméra troisième personne et option première personne, commandes tactiles/clavier, navigation accessible, LOD, textures KTX2, instancing, pixel ratio plafonné, mode sobre. Mesurer FPS, mémoire et chargement sur téléphone réel. Avatar personnalisable, ressemblance à partir de photos avec accord de Joanna : modélisation/reconstruction, retopologie, rig humanoïde, animations marche/course/idle et expressions ; stockage privé et suppression possible.
+
+### 5. Incubation et archives vivantes
+Dark Kami en capsule de laboratoire ; interaction ouvrant personnalité, pouvoirs, prototypes, projets futurs. La capsule évolue avec les livraisons réelles. Chaque incantation d'Astra, Claude ou autre agent produit rapport illustré, captures/vidéo si possible, commit/PR et exposition. Registre JSON versionné : mission_id, agent, modèle, date, état, résumé, médias autorisés, tests, limites, liens. Validation de schéma, historique append-only, changements depuis dernière visite ; aucun avancement fictif présenté comme réel. Auditer agents spécialisés GitHub, licences, dépendances et coûts avant réemploi.
+
+### 6. Entités et rivalité
+Planète Kami douce, innocente, affectueuse, kawaii ; voix française dynamique expressive, repli hors ligne, synchronisation expressions et parole. Dark Kami noir, masculin, blasé, sarcastique, grincheux, nonchalant, tsundere, compétent et secrètement attentionné ; pas terrifiant par défaut. Choix explicite d'interlocuteur. Expressions : bâillement long, clin d'œil, rougeur progressive, regard asymétrique/latéral, sourcil relevé, faux sommeil et respiration, sourire dissimulé, crise rose puis retour embarrassé. « C'EST LA TEMPÉRATURE DE MON ATMOSPHÈRE ! ». Peut se retirer si trop sollicité. First Contact, Crayon de Dark Kami (coach CV), Porte interdite. Machine à états, transitions interruptibles, mémoire relationnelle factuelle, audio de secours. Examiner PR #99, #100, #106, #108 avant réimplémentation.
+Vidéo 1000305058.mp4 : POV Dark Kami tente d'expulser Kami ; le propriétaire confirme que le poursuivant rouge représente Dark Kami. Inspiration de rythme, énergie et impacts ; cinématique originale optionnelle, traces dans le laboratoire, capsule vide. Aucun blocage des fonctions utiles.
+
+### 7. Living Spectrum
+Source https://spectrum.nrly.fun/ ; nrlyco ; vidéo 1000305249.mp4 et captures 1000305251/1000305252.jpg. Publication : WebGL, dégradés temps réel, interaction audio réactive ; assistance Claude confirmée par commentaire. Three.js et GLSL exacts non confirmés. Réinventer : atmosphère pastel de Planète Kami, matière noire irisée de Dark Kami, énergie SoulSeed, transitions dimensionnelles.
+Piste : shaders procéduraux, bruit multi-octaves, domain warping, gradients, tone mapping ; uniforms temps, pointeur, émotion, enveloppe audio et bandes via Web Audio AnalyserNode ; lissage temporel, résolution adaptative, pause hors écran, fallback CSS. Son sur geste utilisateur. Mesurer fluidité et chauffe.
+
+### 8. Gravity Engine
+Source https://www.instagram.com/sleepfopeace/ ; capture 1000305253.jpg et vidéo 1000305254.mp4. Description : comètes et deux portes invisibles, points de Lagrange, problème des trois corps. Interprétation L1/L2 plausible, code exact inconnu. Champs gravitationnels des planètes, perturbations de Dark Kami, portes révélées par particules, observatoire interactif.
+Piste : problème circulaire restreint des trois corps en repère tournant, intégration à pas fixe RK4 ou méthode adaptée, conditions initiales reproductibles, contrôle de l'invariant de Jacobi dans le modèle idéal, gestion singularités/sorties, traînées via buffers circulaires, instancing/GPU, budget adaptatif et repli CPU. Distinguer science et fiction.
+
+### 9. Civilization
+Capture 1000305256.jpg et vidéo 1000305257.mp4, publication edmond.aouad.ia sur Emergence AI et dérive normative. Pistes à vérifier : https://github.com/EmergenceAI/Emergence-World et https://arxiv.org/abs/2606.08367 ; vérifier étude, versions, conditions et licence, ne pas généraliser les résultats à tous les modèles.
+Entités avec mémoire, relations, activités, territoires, événements entre visites, collaborations et rivalités. Simulation événementielle à graine, état versionné, horloge virtuelle, objectifs et outils fictifs bornés, validation des actions, journal, quotas API ; règles locales pour activités ordinaires, LLM pour décisions rares. Séparer strictement fiction et administration réelle. Tester cohérence, reproductibilité, coût et désactivation.
+
+### 10. Bibliothèque créative
+Références antérieures à réexaminer : https://jiro.build/ ; https://land-book.com/ ; https://recent.design/ ; https://landdding.com/ ; https://fontinlogo.com/ ; https://github.com/heygen-com/hyperframes ; noms à retrouver précisément : remotion-skills, blender-mcp, gsap-skills, Liquid Glass. Axes : papier découpé multicouche, fibres, gouache mate, ombres de contact, lumière de table d'animation, low-poly dynamique, courbes lumineuses, animation par poses, tunnel récursif, Glace Sakura Nexus. Archives Zamasu, Nova5, Archipel, Empire des IA Libres, Nexus, Inscriber : retrouver ZIP originaux avant analyse détaillée. Vidéos 1080p : examiner les détails, ne pas reproduire les œuvres.
+
+### 11. Fondations
+Restaurer offres authentiques, fraîcheur, collecte/publication et chemins JSON ; compteurs France/villes réels. Protection serveur intégrale par mot de passe seul ; examiner PR #107 et #109, vérifier racine cPanel, sauvegarde, tests HTTP anonymes des routes et ressources, sessions et rollback. Aucun secret dans Git, aucun autre domaine affecté. Namecheap SSH via Termius Android ; OpenPhoneUse envisagé, OAuth ChatGPT bloqué, API Vercel/Kimi K3.1 Pro envisagée, compatibilité réelle non testée. Ne pas confondre Termius et accès direct ChatGPT. Ordre proposé : fondations utiles, salle explorable et registre, avatars/entités, effets procéduraux, société virtuelle. PR sans fusion automatique.
+
 ## Équipement à prévoir (à remplir pendant l'enquête du point 3)
 | Outil visé | Ce qu'il faudrait | Coût approximatif | Ce que ça débloquerait |
 |---|---|---|---|
