@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "python3",
+      "args": [
+        "/opt/blender-mcp/mcp_server.py"
+      ],
+      "env": {
+        "BLENDER_PORT": "9876",
+        "BLENDER_HOST": "127.0.0.1",
+        "PYTHONPATH": "/opt/blender-mcp"
+      },
+      "description": "Blender MCP Ultra server - 248 outils de manipulation 3D pour agents IA"
+    }
+  }
+}

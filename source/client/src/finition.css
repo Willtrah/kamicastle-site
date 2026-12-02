@@ -47,7 +47,7 @@
 .story-core { animation:none; }
 .filters { border-radius:20px; box-shadow:0 12px 40px rgba(0,0,0,.14); }
 .filter-toggle { display:none; }
-.filters .text-btn,.advanced summary,.selection-filter-pill,.results-heading-actions .text-link { min-height:44px; display:inline-flex; align-items:center; }
+.filters .text-btn,.advanced summary,.selection-filter-pill,.teletravail-filter-pill,.results-heading-actions .text-link { min-height:44px; display:inline-flex; align-items:center; }
 .filters-head h2 span { display:none; }
 .results-heading { margin-bottom:20px; }
 .results-heading h2 { font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:2rem; letter-spacing:-.025em; }
@@ -210,7 +210,9 @@ html[data-theme="light"][data-nexus="true"] .btn-bookmark-inline,
 html[data-theme="light"][data-ice="true"] .btn:not(.primary),
 html[data-theme="light"][data-nexus="true"] .btn:not(.primary),
 html[data-theme="light"][data-ice="true"] .selection-filter-pill,
+html[data-theme="light"][data-ice="true"] .teletravail-filter-pill,
 html[data-theme="light"][data-nexus="true"] .selection-filter-pill,
+html[data-theme="light"][data-nexus="true"] .teletravail-filter-pill,
 html[data-theme="light"][data-ice="true"] .filters input, html[data-theme="light"][data-ice="true"] .filters select,
 html[data-theme="light"][data-nexus="true"] .filters input, html[data-theme="light"][data-nexus="true"] .filters select,
 html[data-theme="light"][data-ice="true"] .veille-bouton, html[data-theme="light"][data-nexus="true"] .veille-bouton {

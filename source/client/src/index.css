@@ -1526,7 +1526,8 @@ html[data-theme="light"] :is(input:not([type="checkbox"]):not([type="color"]), s
   gap: 14px;
   flex-wrap: wrap;
 }
-.selection-filter-pill {
+.selection-filter-pill,
+.teletravail-filter-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1541,15 +1542,23 @@ html[data-theme="light"] :is(input:not([type="checkbox"]):not([type="color"]), s
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
-.selection-filter-pill strong {
+.selection-filter-pill strong,
+.teletravail-filter-pill strong {
   color: var(--kraft);
   margin-left: 2px;
 }
 .selection-filter-pill:hover,
-.selection-filter-pill.is-active {
+.selection-filter-pill.is-active,
+.teletravail-filter-pill:hover,
+.teletravail-filter-pill.is-active {
   border-color: var(--cobalt);
   background: rgba(var(--pal-cool-rgb), 0.16);
   box-shadow: 0 0 18px rgba(var(--pal-cool-rgb), 0.25);
+}
+.villes-rapides-tt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .offers {
