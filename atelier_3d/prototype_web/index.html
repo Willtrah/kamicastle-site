@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Atelier 3D — Prototype 3e Personne & Portes Interactives</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0f19;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #f1f5f9;
+        }
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #hud {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+            font-size: 13px;
+            line-height: 1.6;
+            z-index: 10;
+        }
+        .badge {
+            display: inline-block;
+            background: #0ea5e9;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11px;
+            margin-right: 6px;
+        }
+        #door-prompt {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            font-size: 16px;
+            display: none;
+            cursor: pointer;
+            z-index: 20;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.06); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        /* Mobile Touch Controls */
+        #touch-controls {
+            position: absolute;
+            bottom: 24px;
+            left: 0;
+            width: 100%;
+            height: 160px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+            pointer-events: none;
+            z-index: 15;
+        }
+        #joystick-zone {
+            width: 130px;
+            height: 130px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            position: relative;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        #joystick-thumb {
+            width: 50px;
+            height: 50px;
+            background: rgba(14, 165, 233, 0.85);
+            border-radius: 50%;
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.5);
+            pointer-events: none;
+        }
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            pointer-events: auto;
+        }
+        .action-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: none;
+            font-weight: bold;
+            font-size: 13px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+            touch-action: manipulation;
+        }
+        #btn-interact {
+            background: #10b981;
+        }
+        #btn-sprint {
+            background: #f59e0b;
+        }
+        #btn-sprint.active {
+            background: #ef4444;
+            box-shadow: 0 0 16px #ef4444;
+        }
+        #desktop-instructions {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.7);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #94a3b8;
+            pointer-events: none;
+            z-index: 10;
+        }
+        @media (max-width: 768px) {
+            #desktop-instructions { display: none; }
+        }
+    </style>
+    <!-- Three.js + OrbitControls / Animation / GLTFLoader CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div id="hud">
+        <div><span class="badge">ATELIER 3D</span> Prototype 3e Personne</div>
+        <div>Anim : <strong id="hud-anim" style="color: #38bdf8;">Idle</strong></div>
+        <div>Vitesse : <strong id="hud-speed">0.0 m/s</strong></div>
+        <div>Porte : <span id="hud-door-status" style="color: #f87171;">Fermée</span></div>
+    </div>
+
+    <div id="door-prompt">[E] OUVRIR LA PORTE</div>
+
+    <div id="desktop-instructions">
+        Clavier : <strong>Z / Q / S / D</strong> ou <strong>WASD</strong> · Course : <strong>Shift</strong> · Interagir : <strong>E</strong> · Regard : <strong>Souris</strong>
+    </div>
+
+    <!-- Mobile Touch UI -->
+    <div id="touch-controls">
+        <div id="joystick-zone">
+            <div id="joystick-thumb"></div>
+        </div>
+        <div class="action-buttons">
+            <button id="btn-interact" class="action-btn">INTERACT<br>[E]</button>
+            <button id="btn-sprint" class="action-btn">RUN</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. INITIALISATION DE LA SCÈNE THREE.JS ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.035);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        // Lumières
+        const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.7);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        dirLight.position.set(12, 18, 10);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 40;
+        dirLight.shadow.camera.left = -15;
+        dirLight.shadow.camera.right = 15;
+        dirLight.shadow.camera.top = 15;
+        dirLight.shadow.camera.bottom = -15;
+        scene.add(dirLight);
+
+        // --- 2. ENVIRONNEMENT (PIÈCE + COULOIR + SOL TEXTURÉ) ---
+        // Sol avec quadrillage moderne
+        const floorGeo = new THREE.PlaneGeometry(50, 50, 50, 50);
+        const floorMat = new THREE.MeshStandardMaterial({
+            color: 0x1e293b,
+            roughness: 0.6,
+            metalness: 0.2
+        });
+        const floor = new THREE.Mesh(floorGeo, floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        const gridHelper = new THREE.GridHelper(50, 50, 0x38bdf8, 0x334155);
+        gridHelper.position.y = 0.01;
+        scene.add(gridHelper);
+
+        // Murs de la pièce
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+        function createWall(w, h, d, x, y, z) {
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            scene.add(mesh);
+            return mesh;
+        }
+
+        // Murs périphériques
+        createWall(26, 4, 0.8, 0, 2, -13);
+        createWall(26, 4, 0.8, 0, 2, 13);
+        createWall(0.8, 4, 26, -13, 2, 0);
+        createWall(0.8, 4, 26, 13, 2, 0);
+
+        // Mur séparateur avec ouverture de porte centrale
+        createWall(10, 4, 0.6, -7, 2, 0);
+        createWall(10, 4, 0.6, 7, 2, 0);
+        createWall(4, 1.2, 0.6, 0, 3.4, 0); // Linteau au-dessus de la porte
+
+        // --- 3. PORTE INTERACTIVE (DOOR SCENE) ---
+        const doorPivot = new THREE.Group();
+        doorPivot.position.set(-1.2, 0, 0); // Charnière à gauche
+        scene.add(doorPivot);
+
+        const doorMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(2.4, 2.7, 0.15),
+            new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4, metalness: 0.6 })
+        );
+        doorMesh.position.set(1.2, 1.35, 0);
+        doorMesh.castShadow = true;
+        doorPivot.add(doorMesh);
+
+        // Poignée
+        const handle = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.04, 0.04, 0.25),
+            new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.2 })
+        );
+        handle.rotation.z = Math.PI / 2;
+        handle.position.set(2.1, 1.35, 0.12);
+        doorPivot.add(handle);
+
+        let isDoorOpen = false;
+        let doorAngle = 0;
+        let targetDoorAngle = 0;
+
+        function toggleDoor() {
+            isDoorOpen = !isDoorOpen;
+            targetDoorAngle = isDoorOpen ? Math.PI / 2 : 0;
+            document.getElementById('hud-door-status').innerText = isDoorOpen ? "Ouverte" : "Fermée";
+            document.getElementById('hud-door-status').style.color = isDoorOpen ? "#34d399" : "#f87171";
+            document.getElementById('door-prompt').innerText = isDoorOpen ? "[E] FERMER LA PORTE" : "[E] OUVRIR LA PORTE";
+        }
+
+        // --- 4. PERSONNAGE ARTICULÉ (SQUELETTE & MESH) ---
+        const playerGroup = new THREE.Group();
+        playerGroup.position.set(0, 0, 5);
+        scene.add(playerGroup);
+
+        const charMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5 });
+        const jointMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
+        const headMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+
+        // Torse
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 0.3), charMat);
+        torso.position.y = 1.15;
+        torso.castShadow = true;
+        playerGroup.add(torso);
+
+        // Tête
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), headMat);
+        head.position.y = 1.68;
+        head.castShadow = true;
+        playerGroup.add(head);
+
+        // Visor / Yeux
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.08, 0.1), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        visor.position.set(0, 1.68, 0.16);
+        playerGroup.add(visor);
+
+        // Bras
+        const armL = new THREE.Group();
+        armL.position.set(0.38, 1.4, 0);
+        const armLMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.5), jointMat);
+        armLMesh.position.y = -0.25;
+        armL.add(armLMesh);
+        playerGroup.add(armL);
+
+        const armR = new THREE.Group();
+        armR.position.set(-0.38, 1.4, 0);
+        const armRMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.5), jointMat);
+        armRMesh.position.y = -0.25;
+        armR.add(armRMesh);
+        playerGroup.add(armR);
+
+        // Jambes
+        const legL = new THREE.Group();
+        legL.position.set(0.18, 0.85, 0);
+        const legLMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.75), charMat);
+        legLMesh.position.y = -0.375;
+        legL.add(legLMesh);
+        playerGroup.add(legL);
+
+        const legR = new THREE.Group();
+        legR.position.set(-0.18, 0.85, 0);
+        const legRMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.75), charMat);
+        legRMesh.position.y = -0.375;
+        legR.add(legRMesh);
+        playerGroup.add(legR);
+
+        // --- 5. LOGIQUE D'ANIMATION (IDLE, WALK, RUN) ---
+        let animState = 'idle';
+        let animTime = 0;
+
+        function updateProceduralAnimation(dt, speed, isSprinting) {
+            animTime += dt;
+            if (speed > 0.1) {
+                animState = isSprinting ? 'run' : 'walk';
+                const freq = isSprinting ? 14 : 9;
+                const amp = isSprinting ? 0.7 : 0.45;
+
+                legL.rotation.x = Math.sin(animTime * freq) * amp;
+                legR.rotation.x = -Math.sin(animTime * freq) * amp;
+                armL.rotation.x = -Math.sin(animTime * freq) * amp;
+                armR.rotation.x = Math.sin(animTime * freq) * amp;
+
+                // Bounce
+                torso.position.y = 1.15 + Math.abs(Math.sin(animTime * freq)) * 0.06;
+                head.position.y = 1.68 + Math.abs(Math.sin(animTime * freq)) * 0.06;
+                visor.position.y = 1.68 + Math.abs(Math.sin(animTime * freq)) * 0.06;
+            } else {
+                animState = 'idle';
+                // Idle breathing
+                legL.rotation.x = THREE.MathUtils.lerp(legL.rotation.x, 0, 0.1);
+                legR.rotation.x = THREE.MathUtils.lerp(legR.rotation.x, 0, 0.1);
+                armL.rotation.x = Math.sin(animTime * 2) * 0.08;
+                armR.rotation.x = -Math.sin(animTime * 2) * 0.08;
+                torso.position.y = 1.15 + Math.sin(animTime * 2) * 0.02;
+                head.position.y = 1.68 + Math.sin(animTime * 2) * 0.02;
+                visor.position.y = 1.68 + Math.sin(animTime * 2) * 0.02;
+            }
+            document.getElementById('hud-anim').innerText = animState.toUpperCase();
+            document.getElementById('hud-speed').innerText = speed.toFixed(1) + " m/s";
+        }
+
+        // --- 6. CONTRÔLES (CLAVIER + SOURIS + TOUCH JOYSTICK) ---
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key.toLowerCase() === 'e') {
+                checkDoorInteraction();
+            }
+        });
+        window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+        let isSprinting = false;
+        document.getElementById('btn-sprint').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isSprinting = !isSprinting;
+            document.getElementById('btn-sprint').classList.toggle('active', isSprinting);
+        });
+        document.getElementById('btn-sprint').addEventListener('click', () => {
+            isSprinting = !isSprinting;
+            document.getElementById('btn-sprint').classList.toggle('active', isSprinting);
+        });
+
+        document.getElementById('btn-interact').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            checkDoorInteraction();
+        });
+        document.getElementById('btn-interact').addEventListener('click', checkDoorInteraction);
+        document.getElementById('door-prompt').addEventListener('click', checkDoorInteraction);
+
+        // Joystick virtuel Android / Touch
+        let touchMove = { x: 0, y: 0 };
+        const joystickZone = document.getElementById('joystick-zone');
+        const joystickThumb = document.getElementById('joystick-thumb');
+        let joyActive = false;
+        let joyTouchId = null;
+
+        function handleJoy(clientX, clientY) {
+            const rect = joystickZone.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            let dx = clientX - centerX;
+            let dy = clientY - centerY;
+            const maxDist = 45;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxDist) {
+                dx = (dx / dist) * maxDist;
+                dy = (dy / dist) * maxDist;
+            }
+            joystickThumb.style.transform = `translate(${dx}px, ${dy}px)`;
+            touchMove.x = dx / maxDist;
+            touchMove.y = dy / maxDist;
+        }
+
+        joystickZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.changedTouches[0];
+            joyTouchId = touch.identifier;
+            joyActive = true;
+            handleJoy(touch.clientX, touch.clientY);
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!joyActive) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === joyTouchId) {
+                    handleJoy(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+                    break;
+                }
+            }
+        }, { passive: false });
+
+        function resetJoy() {
+            joyActive = false;
+            joyTouchId = null;
+            joystickThumb.style.transform = `translate(0px, 0px)`;
+            touchMove.x = 0;
+            touchMove.y = 0;
+        }
+        window.addEventListener('touchend', resetJoy);
+        window.addEventListener('touchcancel', resetJoy);
+
+        // Contrôle Caméra / Drag souris
+        let isPointerDown = false;
+        let prevMouseX = 0;
+        let cameraAngleY = 0;
+        let cameraDistance = 4.2;
+
+        window.addEventListener('mousedown', (e) => {
+            if (e.target.tagName !== 'BUTTON' && e.target.id !== 'door-prompt') {
+                isPointerDown = true;
+                prevMouseX = e.clientX;
+            }
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (isPointerDown) {
+                const deltaX = e.clientX - prevMouseX;
+                cameraAngleY -= deltaX * 0.006;
+                prevMouseX = e.clientX;
+            }
+        });
+        window.addEventListener('mouseup', () => { isPointerDown = false; });
+
+        // --- 7. DÉTECTION DE PROXIMITÉ AVEC LA PORTE ---
+        const doorPrompt = document.getElementById('door-prompt');
+        function isPlayerNearDoor() {
+            const dx = playerGroup.position.x - 0;
+            const dz = playerGroup.position.z - 0;
+            return Math.hypot(dx, dz) < 2.5;
+        }
+
+        function checkDoorInteraction() {
+            if (isPlayerNearDoor()) {
+                toggleDoor();
+            }
+        }
+
+        // --- 8. BOUCLE PRINCIPALE DE JEU ---
+        let clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.1);
+
+            // Calcul de déplacement
+            let inputX = 0;
+            let inputZ = 0;
+
+            // Clavier
+            if (keys['z'] || keys['w'] || keys['arrowup']) inputZ -= 1;
+            if (keys['s'] || keys['arrowdown']) inputZ += 1;
+            if (keys['q'] || keys['a'] || keys['arrowleft']) inputX -= 1;
+            if (keys['d'] || keys['arrowright']) inputX += 1;
+
+            // Touch
+            if (joyActive) {
+                inputX = touchMove.x;
+                inputZ = touchMove.y;
+            }
+
+            const inputLen = Math.hypot(inputX, inputZ);
+            let speed = 0;
+
+            if (inputLen > 0.05) {
+                const runActive = isSprinting || keys['shift'];
+                const maxSpeed = runActive ? 5.5 : 2.5;
+                speed = Math.min(inputLen, 1.0) * maxSpeed;
+
+                // Direction relative à la caméra
+                const moveAngle = Math.atan2(inputX, inputZ) + cameraAngleY;
+                playerGroup.position.x += Math.sin(moveAngle) * speed * dt;
+                playerGroup.position.z += Math.cos(moveAngle) * speed * dt;
+
+                // Rotation fluide du personnage
+                playerGroup.rotation.y = THREE.MathUtils.lerp(playerGroup.rotation.y, moveAngle + Math.PI, 0.2);
+
+                // Collision avec les murs externes
+                playerGroup.position.x = Math.max(-12, Math.min(12, playerGroup.position.x));
+                playerGroup.position.z = Math.max(-12, Math.min(12, playerGroup.position.z));
+            }
+
+            // Mise à jour de l'animation
+            updateProceduralAnimation(dt, speed, isSprinting || keys['shift']);
+
+            // Animation de la porte (lissage)
+            doorAngle = THREE.MathUtils.lerp(doorAngle, targetDoorAngle, 0.1);
+            doorPivot.rotation.y = doorAngle;
+
+            // UI Proximité porte
+            if (isPlayerNearDoor()) {
+                doorPrompt.style.display = 'block';
+            } else {
+                doorPrompt.style.display = 'none';
+            }
+
+            // Suivi de la caméra à la 3e personne
+            const targetCamX = playerGroup.position.x + Math.sin(cameraAngleY) * cameraDistance;
+            const targetCamZ = playerGroup.position.z + Math.cos(cameraAngleY) * cameraDistance;
+            const targetCamY = playerGroup.position.y + 2.2;
+
+            camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, 0.1);
+            camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetCamY, 0.1);
+            camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, 0.1);
+
+            camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.2, playerGroup.position.z);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Responsive resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

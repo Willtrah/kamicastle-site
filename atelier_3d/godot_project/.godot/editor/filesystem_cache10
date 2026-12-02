@@ -1,0 +1,9 @@
+63f7b34db8d8cdea90c76aacccf841ec
+::res://::1795732522
+character.glb::PackedScene::4460334657687991786::1795731902::1795732532::1::::<><><>0<>0<>f3e0d1485305b9ebc1f73ba1820165c6<>res://.godot/imported/character.glb-f862febe6cd2d0bfa59b1797f60cbf5f.scn::
+::res://scenes/::1795731923
+door.tscn::PackedScene::4218399724884738110::1795731909::0::1::::<><><>0<>0<><>::res://scripts/door.gd
+main.tscn::PackedScene::2816629571975499838::1795731923::0::1::::<><><>0<>0<><>::res://scripts/player.gd<>res://scenes/door.tscn
+::res://scripts/::1795731898
+door.gd::GDScript::1828172780026826508::1795731891::0::1::::<>Node3D<><>0<>0<><>::
+player.gd::GDScript::3527578152097482748::1795731898::0::1::::<>CharacterBody3D<><>0<>0<><>::
