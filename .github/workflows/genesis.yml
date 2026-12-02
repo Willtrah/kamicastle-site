@@ -1,0 +1,43 @@
+name: Genesis — contre-épreuves de cocréation
+on:
+  pull_request:
+    paths:
+      - 'source/genesis/**'
+      - '.github/workflows/genesis.yml'
+permissions:
+  contents: read
+jobs:
+  passation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: source/genesis
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lire les deux révisions publiées
+        run: >
+          git fetch --no-tags --depth=1 --filter=blob:none origin
+          e08cd0db69492787fdc348d9375f0a8cda7e4217
+          8a0fd18db6a978d29234e21ab9d56c908d85a1ae
+      - name: Rejouer, vérifier les objets Git et reproduire la livraison
+        working-directory: source/genesis
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test atelier.test.mjs passation.test.mjs
+          node atelier.mjs verifier-exemples "$RUNNER_TEMP/coffre" "$GITHUB_WORKSPACE"
+          node livrer.mjs --git "$GITHUB_WORKSPACE" "$RUNNER_TEMP/genesis"
+          cmp livraison/Table_Genesis.html "$RUNNER_TEMP/genesis/Table_Genesis.html"
+          cmp livraison/Passation_Genesis.json "$RUNNER_TEMP/genesis/Passation_Genesis.json"
+      - name: Ouvrir le HTML hors ligne, télécharger les choix et les relire dans un second coffre
+        working-directory: source/genesis
+        run: node recette-navigateur.mjs "$RUNNER_TEMP/genesis/Table_Genesis.html" "$RUNNER_TEMP/genesis/captures"
+      - name: Conserver les captures de l’épreuve
+        uses: actions/upload-artifact@v4
+        with:
+          name: Genesis-contre-epreuves
+          path: ${{ runner.temp }}/genesis/captures
+          retention-days: 7
+          if-no-files-found: error

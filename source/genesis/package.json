@@ -1,0 +1,16 @@
+{
+  "name": "kami-genesis-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "css-tree": "3.2.1",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
+  }
+}

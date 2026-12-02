@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 19 novembre 2026 — Genesis, table de montage BÊTA (Codex Astra)
+
+Branche indépendante de main. L’atelier local conserve des éditions et des propositions, compare les raccords entre TSX et CSS puis transmet les choix avec leurs contre-épreuves. Deux versions Git du château et un véritable inventaire médias alimentent le premier cas. Le navigateur a mesuré le socle Fable en kraft, puis noir avec la feuille croisée. Le processus en ligne de commande a importé les sept objets dans un second coffre. Deux clés de recette ont attesté le même montage. La PR #104 contient le HTML hors ligne, la passation et les commandes de reprise dans `source/genesis/README.md`. Le poste de Claude et un téléphone Android physique restent hors de cette recette.
+
 ## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
 - Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
 - `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.

@@ -1,0 +1,52 @@
+{
+  "v": 1,
+  "type": "edition",
+  "origine": {
+    "mode": "git",
+    "revision": "e08cd0db69492787fdc348d9375f0a8cda7e4217"
+  },
+  "dessin": {
+    "chemin": "source/client/src/beta/ChateauPapier.tsx",
+    "blob": "36ed7960f149fa991b1013f4dba470c03502b0db",
+    "racine": "chateau-papier"
+  },
+  "style": {
+    "chemin": "source/client/src/beta/chateau-papier.css",
+    "blob": "f6b4ac8a250991ca3ee1d83d1e4362bd80809b56",
+    "cibles": [
+      "chateau-papier",
+      "chateau-svg",
+      "cp-anneau",
+      "cp-botte",
+      "cp-bras",
+      "cp-cheveux",
+      "cp-collant",
+      "cp-coupole",
+      "cp-crayon",
+      "cp-ecran",
+      "cp-faisceau",
+      "cp-fanion",
+      "cp-halo",
+      "cp-haut",
+      "cp-kraft",
+      "cp-ombre",
+      "cp-pantin",
+      "cp-papier",
+      "cp-papier-2",
+      "cp-planete",
+      "cp-pont",
+      "cp-porte",
+      "cp-porte-cadre",
+      "cp-porte-lueur",
+      "cp-projecteur",
+      "cp-ruban",
+      "cp-serrure",
+      "cp-short",
+      "cp-tete",
+      "cp-toit",
+      "cp-trait"
+    ],
+    "incomplet": false
+  },
+  "catalogue": null
+}
