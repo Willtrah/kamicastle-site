@@ -25,6 +25,9 @@ jobs:
         run: |
           php -l client/public/veille/veille.php
           php -l client/public/veille/historique.php
+          php -l client/public/veille/qualite-catalogue.php
+          php -l client/public/veille/controle_liens.php
+          php -l client/public/veille/authenticite.php
           php tests/historique.php
           php tests/careerjet.php
           php tests/jooble.php
@@ -39,3 +42,4 @@ jobs:
           php tests/salaires.php
           php tests/google_jobs.php
           php tests/adresses_publiees.php
+          php tests/retention_permanente.php
