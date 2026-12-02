@@ -68,5 +68,39 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .signature-kami .signature-kami__lettre,
-  .signature-kami .signature-kami__bras { animation: none !important; }
+  .signature-kami .signature-kami__bras,
+  .signature-kami .signature-kami__hirondelle { animation: none !important; }
 }
+
+/* Origami de l'Hirondelle & Washi */
+.signature-kami__papier, .signature-kami__accent { filter: url(#kami-washi-grain); }
+.signature-kami__hirondelle {
+  transform-origin: 294px 24px;
+  filter: drop-shadow(0.5px 1.5px 1px var(--signature-ombre));
+  opacity: .88;
+  transition: opacity 200ms ease;
+}
+.signature-kami__origami-corps { fill: var(--paper, #F3F6FA); }
+.signature-kami__origami-aile { fill: color-mix(in srgb, var(--paper, #F3F6FA) 85%, var(--pal-bleu, #4D86D9)); }
+.signature-kami__origami-aile-ombre { fill: color-mix(in srgb, var(--paper, #F3F6FA) 70%, var(--kraft, #B98A5E)); }
+.signature-kami__origami-queue { fill: color-mix(in srgb, var(--paper, #F3F6FA) 80%, var(--pal-rouge, #C8174F)); }
+
+/* En pose clé : l'hirondelle déploie ses ailes et s'anime en 12 ips */
+.signature-kami--cle .signature-kami__hirondelle {
+  opacity: 1;
+  animation: signature-kami-swallow-glide 3.6s steps(12, end) infinite alternate;
+}
+@keyframes signature-kami-swallow-glide {
+  0%   { transform: rotate(-4deg) translateY(0); }
+  50%  { transform: rotate(5deg) translateY(-2px); }
+  100% { transform: rotate(-2deg) translateY(1px); }
+}
+.signature-kami--joue .signature-kami__hirondelle {
+  animation: signature-kami-swallow-arrive 2s steps(24, end);
+}
+@keyframes signature-kami-swallow-arrive {
+  0%   { transform: translateY(-12px) rotate(-18deg); opacity: .4; }
+  50%  { transform: translateY(2px) rotate(8deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+

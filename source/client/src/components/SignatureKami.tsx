@@ -57,7 +57,16 @@ export function SignatureKami({ poseCle, animation = true, className = '' }: Sig
       className={`signature-kami ${poseCle ? 'signature-kami--cle' : 'signature-kami--attente'}${joue ? ' signature-kami--joue' : ''} ${className}`}
       onPointerEnter={() => { if (animation) setJoue(true); }}
     >
-      <svg viewBox="0 0 304 112" role="img" aria-label="Kami" focusable="false">
+      <svg viewBox="0 0 316 112" role="img" aria-label="Kami" focusable="false">
+        <defs>
+          {/* Grain artisanal Washi japonais */}
+          <filter id="kami-washi-grain" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise" />
+            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.14 0" in="noise" result="grain" />
+            <feComposite operator="in" in2="SourceGraphic" />
+          </filter>
+        </defs>
+
         {/* Les articulations sont en coordonnées de viewBox : pièces échangeables. */}
         <g className="signature-kami__lettre signature-kami__k">
           <path className="signature-kami__papier" d="M14 19 29 17 31 94 15 96Z" />
@@ -86,6 +95,15 @@ export function SignatureKami({ poseCle, animation = true, className = '' }: Sig
             <path className="signature-kami__accent" d="m269 17 16 1-1 15-16-1Z" />
             <circle className="signature-kami__attache" cx="277" cy="50" r="2.5" />
           </g>
+        </g>
+
+        {/* L'Hirondelle d'Origami de Claude, Astra & Joanna */}
+        <g className="signature-kami__hirondelle" aria-hidden="true">
+          <polygon className="signature-kami__origami-aile" points="296,16 308,6 303,24" />
+          <polygon className="signature-kami__origami-corps" points="296,16 303,24 294,30 290,22" />
+          <polygon className="signature-kami__origami-aile-ombre" points="290,22 281,14 294,30" />
+          <polygon className="signature-kami__origami-queue" points="294,30 287,39 292,34 296,40" />
+          <path className="signature-kami__pli" d="m296 16-2 14" />
         </g>
       </svg>
     </span>

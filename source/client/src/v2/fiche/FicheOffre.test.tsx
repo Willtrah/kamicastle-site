@@ -4,6 +4,14 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { FicheOffre } from './FicheOffre';
 import type { OffreAnalysee } from '../../../../shared/types';
 
+vi.mock('../../components/Lettre', () => ({
+  LettreDialogue: ({ onFermer }: { onFermer: () => void }) => (
+    <div role="dialog" aria-label="Lettre de candidature">
+      <button onClick={onFermer}>Fermer</button>
+    </div>
+  ),
+}));
+
 afterEach(cleanup);
 
 const offre = (sur: Partial<OffreAnalysee['analyse']> = {}): OffreAnalysee => ({
@@ -69,4 +77,29 @@ describe('FicheOffre', () => {
     fireEvent.click(screen.getByRole('button', { name: /Garder/ }));
     expect(onStatut).toHaveBeenCalledWith('a_regarder');
   });
+
+  it('déploie l’Écho studio et le défi VirtuoSimulator, et permet de préparer la lettre', () => {
+    render(<FicheOffre offre={offre()} statut="nouvelle" nouveau={false} />);
+    const boutonVirtuo = screen.getByRole('button', { name: /Écho studio/ });
+    expect(boutonVirtuo).toBeTruthy();
+    expect(screen.queryByRole('region', { name: /Écho studio et entraînement VirtuoSimulator/ })).toBeNull();
+
+    // Déploiement du panneau
+    fireEvent.click(boutonVirtuo);
+    const region = screen.getByRole('region', { name: /Écho studio et entraînement VirtuoSimulator/ });
+    expect(region).toBeTruthy();
+    expect(region.textContent).toContain('Xilam Animation');
+    expect(region.textContent).toContain('Toon Boom Harmony');
+    expect(region.textContent).toContain('Squash & Stretch');
+
+    // Clic sur préparer la candidature
+    const boutonLettre = screen.getByRole('button', { name: /Préparer la candidature/ });
+    fireEvent.click(boutonLettre);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    // Repliement du panneau
+    fireEvent.click(screen.getByRole('button', { name: /Fermer l’écho/ }));
+    expect(screen.queryByRole('region', { name: /Écho studio et entraînement VirtuoSimulator/ })).toBeNull();
+  });
 });
+

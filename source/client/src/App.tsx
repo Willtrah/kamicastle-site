@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { lirePresentation, type Presentation } from './components/PresentationSite';
 import { SignatureKami } from './components/SignatureKami';
+import { MiroirJoanna } from './components/MiroirJoanna';
 import { GlypheAtelier } from './components/GlypheAtelier';
 import { ambianceEnPause, reglerPauseAmbiance, EVENEMENT_AMBIANCE } from './components/FondCinema';
 import { profil } from '../../shared/profil-joanna';
@@ -268,6 +269,8 @@ export default function App() {
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
   const nbPartout=useMemo(()=>toutes.filter(o=>o.origine==='reelle'&&o.contacts.some(c=>c.type==='email')).length,[toutes]);
   const nbFranceTotal=useMemo(()=>toutes.filter(estOffreEnFrance).length,[toutes]);
+  const nbTeletravailTotal=useMemo(()=>toutes.filter(o=>o.teletravail==='total').length,[toutes]);
+  const nbTeletravailHybride=useMemo(()=>toutes.filter(o=>o.teletravail==='hybride').length,[toutes]);
   const repartitionFrance=useMemo(()=>repartitionVillesFrance(toutes),[toutes]);
   // Historique : index des offres actuelles (au lieu de comparer chaque fiche à chacune) et analyses gardées en mémoire.
   // L'historique n'est préparé qu'une fois la page affichée et le téléphone au repos (ou tout de suite pour une fiche ou les salaires).
@@ -346,7 +349,7 @@ export default function App() {
     <main id="contenu" data-page={page} data-dock={admin ? 'true' : 'false'} className={`shell${freezing&&!decorPause?' is-shaking':''}${edition?' est-edition':''}`}>
       <div key={route} className="changement-plan" aria-hidden="true"/>
       <header className="topbar">
-        <span className="topbar-identite"><SignatureKami poseCle={pertinentes>0} animation={immersif&&!enBureau}/><span><strong className={`nom-site-texte${contenu.site.nom.trim().toLowerCase()==='kami'?' est-nom-defaut':''}`}><Ed k="site.nom" def="Kami"/></strong><Ed k="topbar.titre" def="Observatoire Studio"/> · <strong>Joanna Albert</strong></span></span>
+        <span className="topbar-identite"><SignatureKami poseCle={pertinentes>0} animation={immersif&&!enBureau}/><span><strong className={`nom-site-texte${contenu.site.nom.trim().toLowerCase()==='kami'?' est-nom-defaut':''}`}><Ed k="site.nom" def="Kami"/></strong><Ed k="topbar.titre" def="Observatoire Studio"/> · <strong>Joanna Albert</strong> <MiroirJoanna ambiance={ambianceV2} onAmbiance={choisirAmbiance}/></span></span>
         <div className="topbar-actions">
           {immersif&&<RaccourcisDimensions ambiance={ambianceV2} onAmbiance={choisirAmbiance}/>}
           <TiroirAmbiance immersif={immersif} ambiance={ambianceV2} onAmbiance={choisirAmbiance}
@@ -392,9 +395,9 @@ export default function App() {
               <div className="hub-location-wrap">
                 <input type="text" value={f.lieu} onChange={e=>filtre('lieu',e.target.value)} placeholder="Ville ou pays (Paris, Angoulême, Lille…)" aria-label="Filtrer par ville ou pays"/>
               </div>
-              {(f.recherche||f.lieu||f.specialites.length>0||f.scoreMin>0||f.salaire||selection)&&<button type="button" className="hub-reset-btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Tout afficher</button>}
+              {(f.recherche||f.lieu||f.specialites.length>0||f.scoreMin>0||f.salaire||f.teletravail||selection)&&<button type="button" className="hub-reset-btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Tout afficher</button>}
             </div>
-            <div className="villes-rapides" role="group" aria-label="Villes prioritaires"><span>Villes</span>{VILLES_PRIORITAIRES.filter(v=>v!=='Roubaix').map(v=><button key={v} type="button" aria-pressed={f.lieu===v} className={f.lieu===v?'is-active':''} onClick={()=>filtre('lieu',f.lieu===v?'':v)}>{v}</button>)}</div>
+            <div className="villes-rapides" role="group" aria-label="Villes prioritaires et télétravail"><span>Lieux</span>{VILLES_PRIORITAIRES.filter(v=>v!=='Roubaix').map(v=><button key={v} type="button" aria-pressed={f.lieu===v} className={f.lieu===v?'is-active':''} onClick={()=>filtre('lieu',f.lieu===v?'':v)}>{v}</button>)}<button type="button" aria-pressed={f.teletravail==='total'} className={`villes-rapides-tt ${f.teletravail==='total'?'is-active':''}`} onClick={()=>filtre('teletravail',f.teletravail==='total'?'':'total')}><span aria-hidden="true">🏠</span> 100% Télétravail ({nbTeletravailTotal})</button></div>
           </div>
           {immersif&&!enBureau&&<div className={`stage${sceneMode!=='astrolabe'?' est-large':''}`}>
             <div className="stage-mode-switch" role="group" aria-label="Mode de visualisation 3D">
@@ -464,7 +467,7 @@ export default function App() {
           <div id="filter-fields" className="filter-fields">
           <div className="filters-head"><h2>Spécialités <span>Calques</span></h2><button className="text-btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Réinitialiser</button></div>
           <div className="layer-list">{parCalque.map(({s,n})=>{const actif=f.specialites.includes(s),visible=!f.specialites.length||actif;return <button key={s} className="layer" aria-pressed={actif} onClick={()=>filtre('specialites',actif?f.specialites.filter(v=>v!==s):[...f.specialites,s])}><Oeil ouvert={visible}/><i className={`swatch ${s}`}/><span className="layer-name">{LIBELLE_SPECIALITE[s]}</span><span className="layer-count">{n}<span className="sr-only"> offre(s)</span></span></button>;})}</div>
-          <div className="quick-filters"><label>Rechercher<input type="search" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Poste, studio, logiciel…"/></label><label>Score minimum<select value={f.scoreMin} onChange={e=>filtre('scoreMin',Number(e.target.value))}>{[0,40,60,70,80,90].map(n=><option key={n} value={n}>{n===0?'Tous les scores':`${n} % et plus`}</option>)}</select></label><label>Salaire<select value={f.salaire} onChange={e=>{const v=e.target.value;filtre('salaire',v);if(v)setTri('salaire');}}><option value="">Tous les salaires</option><option value="publie">Salaire publié seulement</option>{SEUILS_SALAIRE.map(n=><option key={n} value={n}>{formaterEuros(n)} par an et plus</option>)}</select></label></div>
+          <div className="quick-filters"><label>Rechercher<input type="search" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Poste, studio, logiciel…"/></label><label>Score minimum<select value={f.scoreMin} onChange={e=>filtre('scoreMin',Number(e.target.value))}>{[0,40,60,70,80,90].map(n=><option key={n} value={n}>{n===0?'Tous les scores':`${n} % et plus`}</option>)}</select></label><label>Salaire<select value={f.salaire} onChange={e=>{const v=e.target.value;filtre('salaire',v);if(v)setTri('salaire');}}><option value="">Tous les salaires</option><option value="publie">Salaire publié seulement</option>{SEUILS_SALAIRE.map(n=><option key={n} value={n}>{formaterEuros(n)} par an et plus</option>)}</select></label><label>Télétravail<select value={f.teletravail} onChange={e=>filtre('teletravail',e.target.value)}><option value="">Tous les modes</option><option value="total">100 % Télétravail ({nbTeletravailTotal})</option><option value="hybride">Hybride ({nbTeletravailHybride})</option><option value="sur_site">Sur site</option></select></label></div>
           <details className="advanced"><summary>Autres filtres</summary><div className="advanced-grid"><label>Pays ou ville<input value={f.lieu} onChange={e=>filtre('lieu',e.target.value)} placeholder="France, Lille…"/></label>{([['contrat','Contrat',LIBELLE_CONTRAT],['teletravail','Télétravail',LIBELLE_TELETRAVAIL],['statut','Statut',LIBELLE_STATUT]] as const).map(([k,l,options])=><label key={k}>{l}<select value={f[k]} onChange={e=>filtre(k,e.target.value)}><option value="">Tous</option>{Object.entries(options).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>)}<label>Source<select value={f.source} onChange={e=>filtre('source',e.target.value)}><option value="">Toutes</option>{[...new Map(toutes.flatMap(o=>o.sources).map(s=>[s.sourceId,s.nom])).entries()].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><label>Publiée depuis<input type="date" value={f.depuis} onChange={e=>filtre('depuis',e.target.value)}/></label></div></details>
           </div>
         </section>
@@ -480,7 +483,7 @@ export default function App() {
             {tri!=='salaire'&&<button type="button" className="btn salaires-moment-trier" onClick={()=>{setTri('salaire');setSalaireCroissant(false);}}>Classer les offres par salaire</button>}
           </section>}
           <div className="results-heading">
-            <h2>{selection?'Ma sélection':accueil?'À l’affiche':'Les résultats'} <span>{visibles.length}</span></h2>
+            <h2>{selection?'Ma sélection':f.teletravail==='total'?'Offres en 100% télétravail':accueil?'À l’affiche':'Les résultats'} <span>{visibles.length}</span></h2>
             <p className="results-ordre">{tri==='recent'?(accueil&&immersif&&visibles.length>nbAccueil?`Les ${nbAccueil} plus récentes sur ${visibles.length}`:'De la plus récente à la plus ancienne'):tri==='salaire'?(!visiblesChiffrees?'De la plus récente à la plus ancienne':salaireCroissant?'Du salaire le moins élevé au plus élevé':'Du salaire le plus élevé au moins élevé'):(accueil&&immersif&&visibles.length>nbAccueil?`Les ${nbAccueil} meilleurs scores sur ${visibles.length}`:'Score décroissant')}</p>
             <div className="results-heading-actions">
               <div className="tri-bascule" role="group" aria-label="Ordre des annonces">
@@ -490,6 +493,15 @@ export default function App() {
               </div>
               <button type="button" className={`selection-filter-pill ${selection?'is-active':''}`} aria-pressed={selection} onClick={()=>setSelection(v=>!v)}>
                 <span aria-hidden="true">★</span> <span className="selection-texte">Ma sélection</span> <strong>{sauvees}</strong>
+              </button>
+              <button
+                type="button"
+                className={`teletravail-filter-pill ${f.teletravail==='total'?'is-active':''}`}
+                aria-pressed={f.teletravail==='total'}
+                onClick={()=>filtre('teletravail',f.teletravail==='total'?'':'total')}
+                title={f.teletravail==='total'?'Désactiver le filtre télétravail':'Afficher uniquement les offres en 100% télétravail'}
+              >
+                <span aria-hidden="true">🏠</span> <span className="teletravail-texte">Télétravail</span> <strong>{nbTeletravailTotal}</strong>
               </button>
               {accueil&&<a className="text-link" href="#offres">Toutes les offres</a>}
               <a className="text-link" href="#salaires">Salaires publiés</a>

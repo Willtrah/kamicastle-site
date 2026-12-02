@@ -25,14 +25,18 @@ html[data-theme="light"] .observatory-planet-stage {
 }
 
 html[data-theme="light"] .selection-filter-pill,
+html[data-theme="light"] .teletravail-filter-pill,
 html[data-theme="light"] .btn-bookmark-inline {
   background: rgba(255, 255, 255, 0.92);
   color: var(--ink);
   border-color: rgba(91, 75, 219, 0.28);
 }
-html[data-theme="light"] .selection-filter-pill strong { color: var(--kraft); }
+html[data-theme="light"] .selection-filter-pill strong,
+html[data-theme="light"] .teletravail-filter-pill strong { color: var(--kraft); }
 html[data-theme="light"] .selection-filter-pill:hover,
 html[data-theme="light"] .selection-filter-pill.is-active,
+html[data-theme="light"] .teletravail-filter-pill:hover,
+html[data-theme="light"] .teletravail-filter-pill.is-active,
 html[data-theme="light"] .btn-bookmark-inline:hover,
 html[data-theme="light"] .btn-bookmark-inline.is-saved {
   background: rgba(var(--pal-cool-rgb), 0.16);
