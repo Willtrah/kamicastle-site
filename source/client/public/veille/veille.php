@@ -131,6 +131,7 @@ if ($DOC === '' || !is_dir($DOC)) {
 }
 $PRIVE      = dirname($DOC) . '/kami_prive/veille';           // hors du web
 $SNAPSHOT   = $PRIVE . '/snapshot.json';
+$SNAPSHOT_BAK = $PRIVE . '/snapshot.bak.json';
 $ETAT       = $PRIVE . '/etat.json';
 $VERROU     = $PRIVE . '/verrou.lock';
 $JETON      = $PRIVE . '/jeton.txt';
@@ -4830,6 +4831,34 @@ function relire(): array
         }
     }
     $toutes = dedoublonner_offres(kami_offres_authentiques($toutes));
+
+    // Garde-fou durable : si le nouveau passage perd brutalement plus de la moitié d'un catalogue établi (>= 200 offres)
+    // à cause d'une panne, d'un quota ou d'une source désactivée, conserver les anciennes offres encore valables.
+    $nbAvant = count($anciennesOffres);
+    if ($nbAvant >= 200 && count($toutes) < (int)floor($nbAvant * 0.5)) {
+        $deja = [];
+        foreach ($toutes as $o) {
+            $deja[$o['id']] = true;
+        }
+        $sauvees = 0;
+        foreach ($anciennesOffres as $o) {
+            if (!isset($o['id']) || isset($deja[$o['id']])) {
+                continue;
+            }
+            $age = jours_depuis($o['datePublication'] ?? null);
+            if ($age !== null && $age > AGE_MAX_AGREGATEUR) {
+                continue;
+            }
+            $toutes[] = $o;
+            $deja[$o['id']] = true;
+            $sauvees++;
+        }
+        if ($sauvees > 0) {
+            $toutes = dedoublonner_offres(kami_offres_authentiques($toutes));
+            note('garde-fou catalogue : +' . $sauvees . ' offre(s) conservée(s) depuis le dernier état valide (' . $nbAvant . ' -> ' . count($toutes) . ')');
+        }
+    }
+
     usort($toutes, function ($a, $b) {
         return strcmp((string)($b['datePublication'] ?? ''), (string)($a['datePublication'] ?? '')) ?: strcmp((string)$a['titre'], (string)$b['titre']);
     });
@@ -4859,6 +4888,14 @@ function relire(): array
         $publiques[] = $o;
     }
 
+    // Ne jamais écraser un snapshot valide avec 0 offre : préserver l'état précédent.
+    if (empty($publiques) && !empty($anciennesOffres)) {
+        $duree = round(microtime(true) - $debut, 1);
+        note('garde-fou critique : collecte vide, snapshot précédent conservé (' . count($anciennesOffres) . ' offre(s))');
+        ecrire_etat_execution(['enCours' => false, 'debut' => (int)$debut, 'fin' => time(), 'ok' => false]);
+        return ['ok' => false, 'maj' => $ancien['maj'] ?? $maintenant, 'duree' => $duree, 'nbOffres' => count($anciennesOffres), 'journal' => $JOURNAL];
+    }
+
     // État des sources : celles de la veille d'abord, puis les autres pistes (inchangées).
     $statique = lire_json($STATIQUE . '/sources_status.json', []);
     $idsVivants = array_column($etats, 'id');
@@ -4883,6 +4920,10 @@ function relire(): array
         'suivi' => $nouveauSuivi,
         'journal' => $JOURNAL,
     ];
+    global $SNAPSHOT_BAK;
+    if (!empty($ancien['offres'])) {
+        ecrire_json($SNAPSHOT_BAK, $ancien);
+    }
     $ecrit = ecrire_json($SNAPSHOT, $snapshot);
     ecrire_etat_execution(['enCours' => false, 'debut' => (int)$debut, 'fin' => time(), 'ok' => $ecrit]);
     return ['ok' => $ecrit, 'maj' => $maintenant, 'duree' => $duree, 'nbOffres' => count($publiques), 'journal' => $JOURNAL];
@@ -4912,23 +4953,45 @@ function relire_si_libre(): ?array
 // ─── Lecture publique ────────────────────────────────────────────────────────
 function etat_public(): array
 {
-    global $SNAPSHOT, $STATIQUE;
+    global $SNAPSHOT, $SNAPSHOT_BAK, $STATIQUE;
     $s = lire_json($SNAPSHOT, []);
+    $offres = kami_offres_authentiques($s['offres'] ?? []);
+    if (empty($s['maj']) || empty($offres)) {
+        $bak = lire_json($SNAPSHOT_BAK, []);
+        $bakOffres = kami_offres_authentiques($bak['offres'] ?? []);
+        if (!empty($bak['maj']) && !empty($bakOffres)) {
+            $s = $bak;
+            $offres = $bakOffres;
+        }
+    }
+    if (empty($s['maj']) || empty($offres)) {
+        $statOffresFile = lire_json($STATIQUE . '/offres.json', []);
+        $statOffres = kami_offres_authentiques($statOffresFile['offres'] ?? []);
+        if (!empty($statOffres)) {
+            $majStat = (string)($statOffresFile['genereLe'] ?? gmdate('c'));
+            $statSources = lire_json($STATIQUE . '/sources_status.json', []);
+            $s = [
+                'maj' => $majStat,
+                'offres' => $statOffres,
+                'sources' => $statSources['sources'] ?? ($s['sources'] ?? []),
+                'historique' => $s['historique'] ?? [],
+            ];
+            $offres = $statOffres;
+        }
+    }
     $exec = lire_etat_execution();
     $enCours = !empty($exec['enCours']) && (time() - (int)($exec['debut'] ?? 0)) < 300;
     if (empty($s['maj'])) {
         return ['ok' => true, 'vide' => true, 'enCours' => $enCours, 'intervalle' => INTERVALLE_FRAIS];
     }
-    // Nettoyer également un snapshot antérieur à la correction, sans attendre le prochain passage.
-    $s['offres'] = kami_offres_authentiques($s['offres'] ?? []);
     return [
         'ok'         => true,
         'maj'        => $s['maj'],
         'ageSec'     => max(0, time() - (int)strtotime($s['maj'])),
         'intervalle' => INTERVALLE_FRAIS,
         'enCours'    => $enCours,
-        'offres'     => ['version' => 1, 'origine' => 'reelle', 'genereLe' => $s['maj'], 'offres' => $s['offres'] ?? []],
-        'historique' => ['version' => 1, 'origine' => 'reelle', 'genereLe' => $s['maj'], 'offres' => kami_archives(kami_historique(lire_json($STATIQUE . '/historique_initial.json', [])['offres'] ?? [], $s['historique'] ?? [], $s['offres'] ?? []), $s['offres'] ?? [])],
+        'offres'     => ['version' => 1, 'origine' => 'reelle', 'genereLe' => $s['maj'], 'offres' => $offres],
+        'historique' => ['version' => 1, 'origine' => 'reelle', 'genereLe' => $s['maj'], 'offres' => kami_archives(kami_historique(lire_json($STATIQUE . '/historique_initial.json', [])['offres'] ?? [], $s['historique'] ?? [], $offres), $offres)],
         'sources'    => ['version' => 1, 'origine' => 'reelle', 'genereLe' => $s['maj'], 'sources' => $s['sources'] ?? []],
     ];
 }
