@@ -5,6 +5,7 @@ import { dateLisible } from '../../components/Offre';
 import type { OffreAnalysee, Statut } from '../../../../shared/types';
 import { LIBELLE_CONTRAT, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_TELETRAVAIL } from '../../../../shared/types';
 import { formaterEquivalent, formaterSalaire, salaireDeOffre } from '../../../../shared/salaires';
+import { EchoStudioPanneau, IconePlume, utiliserSessionOffre } from '../../renaissance/EchoStudioPanneau';
 import './fiche.css';
 
 /**
@@ -36,6 +37,9 @@ export function FicheOffre({
   const lien = `#offre/${encodeURIComponent(o.id)}`;
   const garde = statut === 'a_regarder';
   const [lettre, setLettre] = useState(false);
+  const [echoOuvert, setEchoOuvert] = useState(false);
+  const sessionFil = utiliserSessionOffre(o.id);
+  const echoActif = Boolean(sessionFil && sessionFil.etat !== 'archive');
   const lieu = [o.lieu.ville, o.lieu.pays].filter(Boolean).join(', ') || 'Lieu non précisé';
   const date = `${o.datePublication ? 'Publiée le' : 'Repérée le'} ${dateLisible(o.datePublication ?? o.dateCollecte)}`;
   const source = o.sources[0]?.nom;
@@ -84,6 +88,24 @@ export function FicheOffre({
         <div className="fiche-actions">
           <BoutonPostuler offre={o} garde={garde} onGarder={onStatut ? () => onStatut('a_regarder') : undefined} onLettre={() => setLettre(true)} />
           <a className="fiche-ouvrir" href={lien}>Voir la fiche<span className="sr-only"> : {nettoyerTitre(o.titre)}</span></a>
+          <button
+            type="button"
+            className={`fiche-echo-toggle${echoOuvert ? ' est-ouvert' : ''}${echoActif ? ' est-actif' : ''}`}
+            aria-expanded={echoOuvert}
+            onClick={() => setEchoOuvert(v => !v)}
+          >
+            <IconePlume />
+            <span>
+              {echoOuvert
+                ? 'Fermer l’écho'
+                : sessionFil && sessionFil.etat !== 'archive'
+                  ? sessionFil.etat === 'termine'
+                    ? 'Écho · Terminé'
+                    : `Écho · ${sessionFil.etapesCochees.length}/${sessionFil.brief.etapes.length}`
+                  : 'Écho studio'}
+            </span>
+            <span className="sr-only"> : {nettoyerTitre(o.titre)}</span>
+          </button>
           {onStatut && (
             <button type="button" className={`fiche-garder${garde ? ' est-garde' : ''}`} aria-pressed={garde}
               onClick={() => onStatut(garde ? 'nouvelle' : 'a_regarder')}>
@@ -91,6 +113,7 @@ export function FicheOffre({
             </button>
           )}
         </div>
+        {echoOuvert && <EchoStudioPanneau offre={o} onLettre={() => setLettre(true)} />}
       </div>
       {lettre && <LettreDialogue offre={o} onFermer={() => setLettre(false)} />}
     </article>

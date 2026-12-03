@@ -406,3 +406,5 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | tests/fil-carriere.spec.ts | Rechargement réel et conflit entre onglets sous Chromium |
 | docs/FIL_CARRIERE.md | Signatures importables, exemple pour la fiche et conduite à tenir en cas d’erreur |
 | docs/JOURNAL.md | Base de départ, passe à Antigravity, contrôles et limites |
+| shared/renaissance/studio-sources.ts, shared/studios-adn.ts (+ test), shared/renaissance/brief-offre.ts (+ test), client/src/renaissance/fil-client.ts | Écho studio sourcé par alias entreprise uniquement, distinction source publique vs hypothèse pédagogique, raccord exclusif sur `session-store.ts` (PR #126 / `264c4c89`) |
+| client/src/renaissance/EchoStudioPanneau.tsx (+ css), BriefDock.tsx (+ css, test), FicheOffre.tsx (+ fiche.css, test), studio/Atelier.tsx, App.tsx | Raccord KAMI ORIGINAL fiche → Atelier (Table lumineuse / Pose clé) avec reprise après rechargement, dessin intact, retour fiche ou `#offres` |
