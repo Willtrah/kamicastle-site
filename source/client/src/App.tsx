@@ -11,7 +11,7 @@ import { normaliser } from '../../collector/scoring/normaliser';
 const ANALYSES=new Map<string,{cle:string;a:ReturnType<typeof analyserOffre>}>();
 const analyseMemo=(o:Offre)=>{const cle=`${o.titre}|${o.description.length}|${o.description.slice(0,60)}|${o.contrat}|${o.lieu.ville??''}|${o.teletravail}`;const d=ANALYSES.get(o.id);if(d&&d.cle===cle)return d.a;const a=analyserOffre(o,profil);ANALYSES.set(o.id,{cle,a});return a;};
 import { preparerImport, type ImportSaisie } from '../../shared/import-manuel';
-import { dedoublonner, estOffreEnFrance, filtrer, filtresInitiaux, indexOffres, memeOffre, repartitionVillesFrance, villeOffreEnFrance, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
+import { dedoublonner, estOffreEnFrance, filtrer, filtresInitiaux, fusionnerOffresActives, indexOffres, memeOffre, repartitionVillesFrance, villeOffreEnFrance, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
 import { offresFichierSchema, sourcesFichierSchema, SPECIALITES, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_CONTRAT, LIBELLE_TELETRAVAIL, type Offre, type SourcesFichier, type OffresFichier, type Statut } from '../../shared/types';
 import { etatVide, lireEtat, ecrireEtat, avecImport, avecStatut } from './state';
 import { Kami, KamiStatique } from './components/Kami';
@@ -264,7 +264,7 @@ export default function App() {
   const statutRef=useRef(statut);statutRef.current=statut;
   useEffect(()=>{const recevoir=(e:Event)=>{const d=(e as CustomEvent<{id?:unknown;statut?:unknown}>).detail;if(typeof d?.id==='string'&&d.statut==='postule')statutRef.current(d.id,'postule');};window.addEventListener('kami:statut',recevoir);return()=>window.removeEventListener('kami:statut',recevoir);},[]);
   const copier=async(s:string)=>{try{await navigator.clipboard.writeText(s);setNotice('Coordonnée copiée.');}catch{setNotice('Copie indisponible : sélectionnez le texte pour le copier.');}};
-  const toutes=useMemo(()=>{const reelles=donnees?.origine==='reelle'?donnees.offres:[];const actives=(offresVeille&&offresVeille.length>0)?offresVeille:reelles;const sel=[...actives.filter(o=>o.origine==='reelle'),...local.imports];return dedoublonner(sel).map(o=>({...o,analyse:analyseMemo(o)}));},[donnees,offresVeille,local.imports,demo]);
+  const toutes=useMemo(()=>fusionnerOffresActives(offresVeille,donnees,local.imports).map(o=>({...o,analyse:analyseMemo(o)})),[donnees,offresVeille,local.imports,demo]);
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
   const nbPartout=useMemo(()=>toutes.filter(o=>o.origine==='reelle'&&o.contacts.some(c=>c.type==='email')).length,[toutes]);
   const nbFranceTotal=useMemo(()=>toutes.filter(estOffreEnFrance).length,[toutes]);

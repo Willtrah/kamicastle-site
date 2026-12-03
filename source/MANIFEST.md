@@ -1,5 +1,14 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Protection permanente du catalogue — 3 décembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| client/public/veille/veille.php | `kami_charger_catalogue_secours()` : réhydratation automatique (`snapshot` -> `bak` -> `catalogue-reference` -> `offres.json`) |
+| client/public/veille/controle_liens.php | Double confirmation (`a_confirmer` -> `retiree`) avant tout retrait sur `404`/`410` |
+| shared/offres.ts, shared/offres.test.ts, client/src/App.tsx | `fusionnerOffresActives()` : préservation additive côté interface en cas de chute serveur |
+| tests/retention_permanente.php | Contrôles de réhydratation secours et double confirmation 404 |
+| .github/workflows/sauvegarder-catalogue-cpanel.yml | Sauvegarde hors-serveur cPanel vers la branche dédiée `sauvegardes/catalogue-cpanel` |
+
 ## Reprise catalogue (815 offres) & France Travail v2 — 2 décembre 2026
 | Fichier | Intervention |
 | --- | --- |

@@ -113,7 +113,21 @@ try {
     $rPost = http_multi_post_json('https://hote-non-autorise.example.invalid/', ['k' => ['a' => 1]]);
     verifier(($rPost['k']['erreur'] ?? '') === 'hôte non autorisé', 'http_multi_post_json sans variable indéfinie');
 
-    echo "7 contrôles rétention permanente et intégrité réussis\n";
+    // 5. Réhydratation automatique si snapshot.json est vide (catalogue-reference.json en secours)
+    file_put_contents($SNAPSHOT, json_encode(['version' => 1, 'maj' => gmdate('c'), 'offres' => []]));
+    $secours = kami_charger_catalogue_secours();
+    verifier(count($secours['_actives'] ?? []) === 3, 'Secours doit recharger depuis snapshot.bak/catalogue-reference si snapshot.json est vide (eu ' . count($secours['_actives'] ?? []) . ')');
+
+    // 6. Double confirmation requise avant retrait sur 404/410 (un seul 404 ne masque pas l'offre)
+    $uTest = 'https://studio-ts.fr/jobs/test-double-confirmation';
+    $m1 = memoriser_controle([], ['statut' => 'retiree', 'raison' => 'HTTP 404'], $uTest);
+    verifier(($m1['statut'] ?? '') === 'a_confirmer', 'Un premier 404 passe en a_confirmer, pas en retiree');
+    $m2 = memoriser_controle($m1, ['statut' => 'retiree', 'raison' => 'HTTP 404'], $uTest);
+    verifier(($m2['statut'] ?? '') === 'retiree', 'Un second 404 consécutif confirme retiree');
+    $mRecup = memoriser_controle($m1, ['statut' => 'accessible', 'raison' => 'HTTP 200'], $uTest);
+    verifier(($mRecup['statut'] ?? '') === 'accessible' && ($mRecup['echecsConsecutifs'] ?? -1) === 0, 'Une page rétablie repasse en accessible');
+
+    echo "11 contrôles rétention permanente, secours et double confirmation réussis\n";
 } finally {
     foreach (glob($dir . '/*') ?: [] as $f) {
         @unlink($f);

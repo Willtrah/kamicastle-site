@@ -4792,6 +4792,45 @@ function ecrire_etat_execution(array $e): void
     ecrire_json($ETAT, $e);
 }
 
+/** Charge le meilleur catalogue disponible : snapshot -> snapshot.bak -> catalogue-reference -> offres.json statique. */
+function kami_charger_catalogue_secours(): array
+{
+    global $SNAPSHOT, $SNAPSHOT_BAK, $PRIVE, $STATIQUE;
+    $pistes = [
+        ['fichier' => $SNAPSHOT, 'source' => 'snapshot'],
+        ['fichier' => $SNAPSHOT_BAK, 'source' => 'snapshot.bak'],
+        ['fichier' => ($PRIVE ?? '') . '/catalogue-reference.json', 'source' => 'catalogue-reference'],
+    ];
+    foreach ($pistes as $p) {
+        if (empty($p['fichier'])) {
+            continue;
+        }
+        $cand = lire_json($p['fichier'], []);
+        $offres = kami_actives($cand);
+        if (!empty($cand['maj']) && !empty($offres)) {
+            $cand['_sourceSecours'] = $p['source'];
+            $cand['_actives'] = $offres;
+            return $cand;
+        }
+    }
+    $statOffresFile = lire_json($STATIQUE . '/offres.json', []);
+    $statOffres = kami_offres_authentiques($statOffresFile['offres'] ?? []);
+    if (!empty($statOffres)) {
+        $majStat = (string)($statOffresFile['genereLe'] ?? gmdate('c'));
+        $statSources = lire_json($STATIQUE . '/sources_status.json', []);
+        return [
+            'maj' => $majStat,
+            'offres' => $statOffres,
+            'sources' => $statSources['sources'] ?? [],
+            'historique' => [],
+            'suivi' => [],
+            '_sourceSecours' => 'statique',
+            '_actives' => $statOffres,
+        ];
+    }
+    return [];
+}
+
 function relire(): array
 {
     global $SNAPSHOT, $STATIQUE, $JOURNAL;
@@ -4799,6 +4838,14 @@ function relire(): array
     @ignore_user_abort(true);
     $debut = microtime(true);
     $ancien = lire_json($SNAPSHOT, []);
+    if (empty($ancien['offres'])) {
+        $secours = kami_charger_catalogue_secours();
+        if (!empty($secours['offres'])) {
+            $ancien = $secours;
+            unset($ancien['_sourceSecours'], $ancien['_actives']);
+            note('réhydratation du catalogue depuis ' . ($secours['_sourceSecours'] ?? 'secours') . ' : ' . count($ancien['offres']) . ' offre(s)');
+        }
+    }
     $suivi = is_array($ancien['suivi'] ?? null) ? $ancien['suivi'] : [];
     $anciennesOffres = is_array($ancien['offres'] ?? null) ? $ancien['offres'] : [];
     ecrire_etat_execution(['enCours' => true, 'debut' => time()]);
@@ -5022,32 +5069,10 @@ function relire_si_libre(): ?array
 // ─── Lecture publique ────────────────────────────────────────────────────────
 function etat_public(): array
 {
-    global $SNAPSHOT, $SNAPSHOT_BAK, $STATIQUE;
-    $s = lire_json($SNAPSHOT, []);
-    $offres = kami_actives($s);
-    if (empty($s['maj']) || empty($offres)) {
-        $bak = lire_json($SNAPSHOT_BAK, []);
-        $bakOffres = kami_actives($bak);
-        if (!empty($bak['maj']) && !empty($bakOffres)) {
-            $s = $bak;
-            $offres = $bakOffres;
-        }
-    }
-    if (empty($s['maj']) || empty($offres)) {
-        $statOffresFile = lire_json($STATIQUE . '/offres.json', []);
-        $statOffres = kami_offres_authentiques($statOffresFile['offres'] ?? []);
-        if (!empty($statOffres)) {
-            $majStat = (string)($statOffresFile['genereLe'] ?? gmdate('c'));
-            $statSources = lire_json($STATIQUE . '/sources_status.json', []);
-            $s = [
-                'maj' => $majStat,
-                'offres' => $statOffres,
-                'sources' => $statSources['sources'] ?? ($s['sources'] ?? []),
-                'historique' => $s['historique'] ?? [],
-            ];
-            $offres = $statOffres;
-        }
-    }
+    global $STATIQUE;
+    $s = kami_charger_catalogue_secours();
+    $offres = $s['_actives'] ?? [];
+    unset($s['_sourceSecours'], $s['_actives']);
     $exec = lire_etat_execution();
     $enCours = !empty($exec['enCours']) && (time() - (int)($exec['debut'] ?? 0)) < 300;
     if (empty($s['maj'])) {

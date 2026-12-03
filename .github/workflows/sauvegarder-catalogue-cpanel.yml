@@ -1,0 +1,105 @@
+name: Sauvegarder le catalogue cPanel hors-serveur
+# Copie périodiquement le catalogue vivant du serveur (snapshot.json + data/offres.json) vers une branche de sauvegarde dédiée,
+# sans jamais toucher à main ni déclencher de publication.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Actualiser automatiquement les annonces']
+    types: [completed]
+permissions:
+  contents: write
+concurrency:
+  group: sauvegarde-catalogue-cpanel
+  cancel-in-progress: false
+jobs:
+  sauvegarder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extraire snapshot.json et data/offres.json depuis cPanel
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          mkdir -p /tmp/backup_cpanel
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+
+          HOST = 'https://server702.web-hosting.com:2083'
+          USER = 'jaunbxbm'
+          TOKEN = os.environ.get('CPANEL_TOKEN', '')
+          if not TOKEN:
+              raise SystemExit('CPANEL_TOKEN manquant')
+
+          class NoRedir(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          client = urllib.request.build_opener(NoRedir())
+
+          def read_remote(directory, filename):
+              req = urllib.request.Request(
+                  f'{HOST}/execute/Fileman/get_file_content',
+                  data=urllib.parse.urlencode({
+                      'dir': directory, 'file': filename,
+                      'from_charset': 'utf-8', 'to_charset': 'utf-8',
+                      'update_html_document_encoding': 0,
+                  }).encode(),
+                  headers={'Authorization': f'cpanel {USER}:{TOKEN}'},
+              )
+              with client.open(req, timeout=45) as r:
+                  doc = json.load(r)
+              if doc.get('status') != 1:
+                  raise RuntimeError(f'cPanel refuse {directory}/{filename}')
+              return json.loads(doc['data']['content'])
+
+          snap = read_remote('/home/jaunbxbm/kami_prive/veille', 'snapshot.json')
+          pub = read_remote('/home/jaunbxbm/kami-chateau-genesis/data', 'offres.json')
+          n_snap = len(snap.get('offres', []))
+          n_pub = len(pub.get('offres', []))
+          print(f'Sauvegarde cPanel : snapshot={n_snap} offres, public={n_pub} offres')
+          if n_snap < 100 or n_pub < 100:
+              raise SystemExit(f'Refus sauvegarde : catalogue trop petit (snapshot={n_snap}, public={n_pub})')
+
+          # Retirer le champ privé cles ou chemins internes éventuels ; ne conserver que le catalogue et son suivi.
+          clean_snap = {
+              'version': snap.get('version', 1),
+              'maj': snap.get('maj'),
+              'offres': snap.get('offres', []),
+              'suivi': snap.get('suivi', {}),
+              'qualite': snap.get('qualite', {}),
+          }
+          with open('/tmp/backup_cpanel/snapshot_catalogue.json', 'w', encoding='utf-8') as f:
+              json.dump(clean_snap, f, ensure_ascii=False, indent=2)
+          with open('/tmp/backup_cpanel/offres_cpanel.json', 'w', encoding='utf-8') as f:
+              json.dump(pub, f, ensure_ascii=False, indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalogue-cpanel-${{ github.run_id }}
+          path: /tmp/backup_cpanel/*.json
+          retention-days: 90
+      - name: Archiver sur la branche dédiée sauvegardes/catalogue-cpanel
+        run: |
+          set -euo pipefail
+          git fetch origin sauvegardes/catalogue-cpanel || true
+          if git show-ref --verify --quiet refs/remotes/origin/sauvegardes/catalogue-cpanel; then
+            git checkout -B sauvegardes/catalogue-cpanel origin/sauvegardes/catalogue-cpanel
+          else
+            git checkout -B sauvegardes/catalogue-cpanel
+          fi
+          mkdir -p cpanel/sauvegarde
+          cp /tmp/backup_cpanel/offres_cpanel.json cpanel/sauvegarde/offres_cpanel.json
+          cp /tmp/backup_cpanel/snapshot_catalogue.json cpanel/sauvegarde/snapshot_catalogue.json
+          git config user.name "kami-backup-bot"
+          git config user.email "noreply@kamicastle.art"
+          git add cpanel/sauvegarde/offres_cpanel.json cpanel/sauvegarde/snapshot_catalogue.json
+          if git diff --cached --quiet; then
+            echo "Catalogue inchangé."
+          else
+            git commit -m "chore(backup): sauvegarde automatique catalogue cPanel"
+            git push -u origin sauvegardes/catalogue-cpanel
+          fi

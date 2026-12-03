@@ -1,5 +1,13 @@
 # JOURNAL DE PASSATION
 
+## 3 décembre 2026 — Antigravity (Google) — Renforcement anti-disparition des offres (secours, double confirmation 404, interface et sauvegarde cPanel)
+- Suite à la demande du propriétaire (*aucune offre ne doit pouvoir disparaître à cause d’une API*) :
+  - `client/public/veille/veille.php` (`kami_charger_catalogue_secours()`) : réhydratation automatique dans `relire()` et `etat_public()` selon la chaîne `snapshot.json` → `snapshot.bak.json` → `catalogue-reference.json` → `data/offres.json` statique, empêchant toute collecte de repartir à zéro si un fichier serveur est vide.
+  - `client/public/veille/controle_liens.php` (`memoriser_controle()`, `controler_liens_si_libre()`) : double confirmation obligatoire (`a_confirmer` sur premier `404`/`410`/redirection puis `retiree` seulement après un second échec consécutif, avec repassage prioritaire après 6 h).
+  - `shared/offres.ts` (`fusionnerOffresActives()`) et `client/src/App.tsx` : garde-fou côté interface fusionnant additivement le secours statique si la réponse serveur chute sous 50 % d’un catalogue établi (≥ 100 offres).
+  - `.github/workflows/sauvegarder-catalogue-cpanel.yml` : sauvegarde périodique hors-serveur de `snapshot.json` et `data/offres.json` vers la branche dédiée `sauvegardes/catalogue-cpanel` (sans toucher à `main`).
+  - Tests : `shared/offres.test.ts` (garde-fou `fusionnerOffresActives`) et `tests/retention_permanente.php` (réhydratation secours + double confirmation 404).
+
 ## 2 décembre 2026 — Antigravity (Google) — Reprise post-suppression : catalogue rétabli (815 offres uniques) & France Travail v2 sur base PR #125
 - Contexte : reprise après suppression accidentelle d’une discussion Antigravity locale ; récupération et réconciliation des avancées de `google/france-travail-protection` (`2dbd54a`) par-dessus `origin/main` (`2c4b426`, PR #125 rétention permanente).
 - `client/public/data/offres.json` : rétablissement additif et dédoublonné (zéro suppression d’offres valides) combinant `offres_833.json` (796 fiches uniques après dédoublonnage `dedoublonner()`, +247 sources fusionnées), `verif/dist/data/offres.json` (+9 fiches uniques, +76 sources fusionnées) et `Explorateur H24` mission 004 (+10 fiches inédites), soit **815 offres réelles valides** (validées par `offresFichierSchema`, `dedoublonner()` et les règles d’`authenticite.php`).
