@@ -18,6 +18,8 @@ const retrouverApresRechargement = (id: string) => fil.retrouver(id);
 
 Transmettre seulement l’identifiant de session au parcours. Lire l’outil dans la copie validée pour choisir la Table lumineuse ou Pose clé. La fonction **lienOffre(brief: BriefV1): string** fournit le retour vers la fiche. Si l’offre ne figure plus au catalogue, l’atelier conserve l’exercice et peut proposer le retour à la liste.
 
+Sur une fiche réelle, composer `briefV1Schema.parse({ ...presetRelu, offreId: offre.id })`. Le preset fournit son propre titre d’exercice, son objectif, ses identifiants d’étapes et sa provenance. Pour Écho Studio, attribuer ces identifiants dans le preset avant sa traduction ou sa réorganisation. Le catalogue reste propriétaire du texte de l’annonce.
+
 ## Données acceptées
 
 Le schéma strict et le type **BriefV1** se trouvent dans **shared/renaissance/brief.ts**. Version 1, identifiants du brief et de l’offre, titre et objectif pédagogiques, outil **table** ou **pose-cle**, une à 24 étapes avec des identifiants uniques. Conserver les identifiants du preset lors d’une correction de libellé ou d’un changement d’ordre. **studio** (libellé collectif public) et **dureeMinutes** sont facultatifs.

@@ -392,3 +392,17 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | client/src/components/voix/VoixIrisee.tsx, voix-irisee.css | Kit vocal irisé commun aux discussions avec Kami (planète, chambre). | 7 nov. 2026 |
 | client/src/studio/CandidaturesGroupe.tsx, chambre/candidatures-file.php, chambre/candidatures-cron.php, App.tsx | « Postuler partout » : un appui, une confirmation, démo sans envoi, consentement global tracé. | 7 nov. 2026 |
 | client/public/veille/veille.php (adresses publiées), tests/adresses_publiees.php, studio/CandidaturesGroupe.tsx (rafale) | Plus d’adresses de candidature publiées trouvées ; rafale guidée des formulaires. | 7 nov. 2026 |
+
+## 3 décembre 2026 — Renaissance II, contrat et reprise du Fil de carrière
+
+| Fichier | Intervention |
+| --- | --- |
+| shared/renaissance/brief.ts | Schéma strict v1, provenance, étapes stables, copie figée et retour à l’offre |
+| shared/renaissance/session.ts | Validation de la session et transitions pures de progression |
+| shared/renaissance/brief-fictif.json | Exercice fictif des trois poses, sur la Table lumineuse |
+| client/src/renaissance/session-store.ts | Stockage versionné par session, recherche, révision, association et récupération après erreur |
+| shared/renaissance/brief.test.ts | Validation, confidentialité et immutabilité du brief |
+| client/src/renaissance/session-store.test.ts | Cycle de vie, révisions, erreurs de stockage et conservation du projet |
+| tests/fil-carriere.spec.ts | Rechargement réel et conflit entre onglets sous Chromium |
+| docs/FIL_CARRIERE.md | Signatures importables, exemple pour la fiche et conduite à tenir en cas d’erreur |
+| docs/JOURNAL.md | Base de départ, passe à Antigravity, contrôles et limites |
