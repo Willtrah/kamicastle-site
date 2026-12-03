@@ -69,4 +69,32 @@ describe('FicheOffre', () => {
     fireEvent.click(screen.getByRole('button', { name: /Garder/ }));
     expect(onStatut).toHaveBeenCalledWith('a_regarder');
   });
+
+  it('ouvre Écho studio avec sources datées, mention fictive et lien contextualisé vers l’atelier', () => {
+    localStorage.clear();
+    render(<FicheOffre offre={offre()} statut="nouvelle" nouveau={false} />);
+    const toggle = screen.getByRole('button', { name: /Écho studio/ });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+    expect(screen.getByText(/Studio identifié par alias entreprise/)).toBeTruthy();
+    expect(screen.getByText(/Exercice fictif \/ pédagogique/)).toBeTruthy();
+    const lienAtelier = screen.getByRole('link', { name: /Ouvrir l’exercice sur Pose clé/ });
+    expect(lienAtelier.getAttribute('href')).toBe('#atelier/pose-cle?session=sess-kami-xilam-cutout-paris-pose-cle');
+  });
+
+  it('ne confond pas un autre studio qui cite Arcane dans sa description avec Fortiche', () => {
+    localStorage.clear();
+    const autre: OffreAnalysee = {
+      ...offre(),
+      id: 'autre-studio-1',
+      entreprise: 'Atelier Pixel Nord',
+      description: 'Projet inspiré par Arcane et Wakfu.',
+    };
+    render(<FicheOffre offre={autre} statut="nouvelle" nouveau={false} />);
+    fireEvent.click(screen.getByRole('button', { name: /Écho studio/ }));
+    expect(screen.getByText(/Profil par spécialité \(hypothèse\)/)).toBeTruthy();
+    expect(screen.queryByText(/Fortiche/)).toBeNull();
+  });
 });

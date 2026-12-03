@@ -47,6 +47,7 @@ import { appliquerPalettePerso } from './palette';
 import { BoutonTeinte } from './components/BoutonTeinte';
 import { Ed, useStudio } from './studio/Studio';
 import { Atelier } from './studio/Atelier';
+import { EchoStudioPanneau } from './renaissance/EchoStudioPanneau';
 import { Chambre, Dock, ouvrirPostulerPartout } from './studio/Chambre';
 import { useVeille } from './useVeille';
 import { VeilleLigne } from './components/VeilleLigne';
@@ -288,10 +289,10 @@ export default function App() {
   const nbSalairesPublies=useMemo(()=>toutes.filter(o=>o.origine!=='exemple'&&salaireDeOffre(o)).length,[toutes]);
   const nouvelles=toutes.filter(o=>o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)).length, pertinentes=toutes.filter(o=>o.analyse.poseCle).length, sauvees=toutes.filter(o=>local.statuts[o.id]==='a_regarder').length;
   const filtre=<K extends keyof Filtres>(k:K,v:Filtres[K])=>setF(current=>({...current,[k]:v}));
-  const detailId=route.startsWith('offre/')?route.slice(6):null, detail=detailId?[...toutes,...archives].find(o=>o.id===detailId):null;
+  const detailIdBrut=route.startsWith('offre/')?route.slice(6):null, detailId=detailIdBrut?(()=>{try{return decodeURIComponent(detailIdBrut);}catch{return detailIdBrut;}})():null, detail=detailId?[...toutes,...archives].find(o=>o.id===detailId):null;
   // Une offre ouverte rejoint « Vues récemment » (igloo de la Glace) : on la retrouve sans chercher parmi les cubes.
   useEffect(()=>{if(detail&&detail.origine!=='exemple')noterConsultee(detail.id);},[detail?.id]);
-  const [routeBase='',sousRoute='']=route.split('/');
+  const sepRoute=route.indexOf('/'), routeBase=sepRoute>=0?route.slice(0,sepRoute):route, sousRoute=sepRoute>=0?route.slice(sepRoute+1):'';
   const page=detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:seulementFrance?'offres':navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
   const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementFrance?(villeSelection==='__sans_ville__'?'Offres sans ville précisée':villeDemandee?`Offres à ${villeDemandee}`:'Offres en France'):'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
   const analyser=(e:FormEvent)=>{e.preventDefault();setImportError('');try{setApercu(preparerImport(saisie,new Date().toISOString()));}catch(e){setApercu(null);setImportError(e instanceof Error&&!e.message.startsWith('[')?e.message:'Vérifiez le lien HTTP(S), le titre et le texte.');}};
@@ -455,7 +456,7 @@ export default function App() {
       {presentation!=='lecture'&&!enBureau&&<Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/>}
       </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{seulementFrance&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres</a>}{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
       {seulementFrance&&<VillesFrance villes={repartitionFrance.villes} sansVille={repartitionFrance.sansVille} selection={villeSelection}/>}
-      {page==='atelier'&&<Atelier sous={sousRoute} headingRef={heading}/>}
+      {page==='atelier'&&<Atelier sous={sousRoute} headingRef={heading} offresConnues={[...toutes,...archives]} catalogueCharge={donnees!==null||dataError!==''||offresVeille!==null}/>}
       {page==='chambre'&&<Chambre headingRef={heading} offres={toutes}/>}
       {(page==='today'||page==='offres')&&<div className="board">
         <section className={`filters${filtersOpen?' is-expanded':''}`} aria-label="Filtrer les offres">
@@ -508,6 +509,7 @@ export default function App() {
         <div className="detail-grid">
           <div className="detail-main">
             <section className="panel detail-summary"><Perforations/><div><p className="badge">{detail.analyse.poseCle?'✦ Pose Clé':LIBELLE_CONTRAT[detail.contrat]}</p><h2>{detail.entreprise.replace(/\s*\(fictif\)/gi,'')}</h2><p>{[detail.lieu.ville,detail.lieu.pays].filter(Boolean).join(', ')} / {LIBELLE_CONTRAT[detail.contrat]} / {LIBELLE_TELETRAVAIL[detail.teletravail]}</p>{(()=>{const s=salaireDeOffre(detail),n=s?null:noteSalaireDeOffre(detail);return <p className="detail-salaire">{s?<><strong>Salaire publié</strong>{'\u202f'}: {formaterSalaire(s)}{(s.devise!=='EUR'||s.periode!=='an')&&<>, soit {formaterEquivalent(s)}</>}.</>:<>Salaire non indiqué dans l’annonce{n&&<> ({minuscule(n)})</>}.</>} <a className="text-link" href="#salaires">Comparer les salaires</a></p>;})()}<RepereOffre offre={detail}/><p className="muted">Publication : {dateLisible(detail.datePublication)}<br/>Analyse : {dateLisible(detail.dateCollecte)}</p></div><Score offre={detail}/></section>
+            <section className="panel" aria-label="Écho studio et exercice d’atelier"><h2>Écho studio &amp; exercice d’atelier</h2><EchoStudioPanneau offre={detail}/></section>
             <section className="panel sheet"><h2>Pourquoi ce score ?</h2><p className="muted">Cinq critères issus de l’annonce et du profil studio de Joanna Albert.</p>
               <div className="exposure"><div className="exposure-head" aria-hidden="true"><span>Critère</span><span>L’annonce demande</span><span>Le CV indique</span></div>
                 {detail.analyse.criteres.map(c=><article key={c.cle}><div className="criterion-title"><h3>{c.nom}</h3><strong>{c.points} / {c.max}</strong><span className="cells" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} className={i<Math.round(c.points/Math.max(c.max,1)*12)?'on':''}/>)}</span></div><dl><div><dt>L’annonce demande</dt><dd>{c.demande}</dd></div><div><dt>Le CV indique</dt><dd>{c.possede}</dd></div></dl>{c.notes.length>0&&<div className="notes">{c.notes.map((n,i)=><p className="calculation" key={i}>{n}</p>)}</div>}</article>)}

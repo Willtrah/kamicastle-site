@@ -1,5 +1,17 @@
 # JOURNAL DE PASSATION
 
+## 3 décembre 2026 — Antigravity — RENAISSANCE II · Première pièce jouable sur KAMI ORIGINAL (raccordée sur PR #126 / `264c4c89`)
+- **Base Codex exacte** : branche `feat/renaissance-ii-fil-carriere-parcours` créée directement depuis le socle R0 de Codex (`feat/renaissance-ii-fil-carriere-socle`, PR #126, SHA `264c4c89f4635623c6c7cd2aa25c1be366900cf7`), sans stockage concurrent ni écriture sur `main` ou sur la branche de Codex.
+- **Reprise sélective depuis PR #123 (`origin/pr/123`) et correction d’identité studio (R2)** :
+  - `shared/renaissance/studio-sources.ts` et `shared/studios-adn.ts` : correspondance studio limitée exclusivement aux alias confirmés du champ `entreprise` (aucune détection sur les titres d’œuvres comme *Arcane* ou *Wakfu* dans la description). Séparation explicite entre sources publiques datées (`source_publique`) et entraînements / hypothèses pédagogiques (`hypothese_pedagogique`), sans brief interne inventé ni faux partenariat.
+- **Raccord au contrat v1 R0 et UI (R1 / R7 discret)** :
+  - `shared/renaissance/brief-offre.ts` : fabrique de `BriefV1` validée par `briefV1Schema` (`libelle`, `provenance`, `lienOffre`) pour chaque studio répertorié ou profil déduit.
+  - `client/src/renaissance/fil-client.ts` : adaptateur partagé branché exclusivement sur `creerStockageSessions()` de Codex (`kami-fil-carriere-v1:<id>`), sans modification ni écrasement de `kami-table-lumineuse-v1`.
+  - `client/src/renaissance/EchoStudioPanneau.tsx` (+ CSS) et `client/src/v2/fiche/FicheOffre.tsx` : tiroir « Écho studio » dépliable sur chaque carte d’offre et dans `#offre/<id>`, conservant à l’identique `BoutonPostuler`, `Voir la fiche`, `Garder` et `LettreDialogue`.
+  - `client/src/renaissance/BriefDock.tsx` (+ CSS) et `client/src/studio/Atelier.tsx` / `client/src/App.tsx` : bandeau de brief pliable au-dessus de `Table lumineuse` et `Pose clé` (`#atelier/table?session=<id>` et `#atelier/pose-cle?session=<id>`), progression persistée au rechargement, gestion des erreurs R0 (`ecriture-impossible` → Réessayer / Revenir ; `revision-obsolete` → Recharger), retour via `lienOffre(brief)` ou `#offres` si l’offre disparaît, accentuation discrète Washi / indigo / hirondelle SVG conforme à `DIRECTION_ARTISTIQUE.md` (desktop, mobile 360/390 px, thème clair/sombre, `prefers-reduced-motion`).
+- **Tests et recette** : `shared/studios-adn.test.ts`, `shared/renaissance/brief-offre.test.ts`, `client/src/renaissance/BriefDock.test.tsx`, extension de `client/src/v2/fiche/FicheOffre.test.tsx` + recette visuelle Playwright sur fixtures fictives.
+- **Limites déclarées** : association automatique d’un projet Table lumineuse non exposée tant que la Table ne fournit pas d’UUID v4 pérenne (conforme à `docs/FIL_CARRIERE.md`) ; aucune vérification sur smartphone physique réel ni avec lecteur d’écran matériel dans cette passe.
+
 ## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
 - Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
 - `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.

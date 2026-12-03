@@ -1,4 +1,7 @@
 import { lazy, Suspense, useMemo, useState, type RefObject } from 'react';
+import type { OffreAnalysee } from '../../../shared/types';
+import { analyserSousRouteAtelier } from '../../../shared/renaissance/brief-offre';
+import { BriefDock } from '../renaissance/BriefDock';
 import { CATEGORIES, CONTENU_DEFAUT, lecteurDepuisLien, lienSur, type CatId } from './api';
 import { Ed, useStudio } from './Studio';
 import { FeuxDeFee, Polaroid, Sceau, Visionneuse } from './Decors';
@@ -124,7 +127,17 @@ function Apropos() {
   );
 }
 
-export function Atelier({ sous, headingRef }: { sous: string; headingRef: RefObject<HTMLHeadingElement | null> }) {
+export function Atelier({
+  sous,
+  headingRef,
+  offresConnues = [],
+  catalogueCharge = true,
+}: {
+  sous: string;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  offresConnues?: readonly OffreAnalysee[];
+  catalogueCharge?: boolean;
+}) {
   const { contenu, indisponible, charge } = useStudio();
   const s = contenu.site;
   const liens = [
@@ -134,7 +147,8 @@ export function Atelier({ sous, headingRef }: { sous: string; headingRef: RefObj
     s.liens.email && { href: `mailto:${s.liens.email}`, nom: 'Écrire', signe: '✉' },
   ].filter(Boolean) as { href: string; nom: string; signe: string }[];
   // L'ancienne adresse du jeu (#atelier/pantin) mène à Pose clé, qui l'a remplacé.
-  const demande = sous === 'pantin' ? 'pose-cle' : sous;
+  const { onglet, sessionId, offreId } = analyserSousRouteAtelier(sous);
+  const demande = onglet === 'pantin' ? 'pose-cle' : onglet;
   const actif = ONGLETS.some(([id]) => id === demande) ? demande : '';
   return (
     <div className="atelier">
@@ -163,14 +177,32 @@ export function Atelier({ sous, headingRef }: { sous: string; headingRef: RefObj
       {indisponible && charge && <p className="notice-inline">Le mur de Kami n’est pas joignable depuis ici pour l’instant.</p>}
       {actif === '' && <Mur />}
       {actif === 'table' && (
-        <Suspense fallback={<p className="muted atelier-chargement">Allumage de la table lumineuse…</p>}>
-          <TableLumineuse />
-        </Suspense>
+        <>
+          <BriefDock
+            outil="table"
+            sessionIdParam={sessionId}
+            offreIdParam={offreId}
+            offresConnues={offresConnues}
+            catalogueCharge={catalogueCharge}
+          />
+          <Suspense fallback={<p className="muted atelier-chargement">Allumage de la table lumineuse…</p>}>
+            <TableLumineuse />
+          </Suspense>
+        </>
       )}
       {actif === 'pose-cle' && (
-        <Suspense fallback={<p className="muted atelier-chargement">Le pantin se met en place…</p>}>
-          <PoseCle />
-        </Suspense>
+        <>
+          <BriefDock
+            outil="pose-cle"
+            sessionIdParam={sessionId}
+            offreIdParam={offreId}
+            offresConnues={offresConnues}
+            catalogueCharge={catalogueCharge}
+          />
+          <Suspense fallback={<p className="muted atelier-chargement">Le pantin se met en place…</p>}>
+            <PoseCle />
+          </Suspense>
+        </>
       )}
       {actif === 'commissions' && <Commissions />}
       {actif === 'apropos' && <Apropos />}
