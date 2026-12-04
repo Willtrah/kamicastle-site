@@ -91,3 +91,19 @@ Le dialogue contextuel et la recherche d’offres sont déjà documentés dans l
 Le [mandat de la BÊTA](../../MISSION_BETA.md) reste celui du meilleur site du monde. L’Original garde sa fonction d’atelier professionnel. Les deux portent l’ambition d’EAL : une création doit pouvoir être reprise et enrichie quand le modèle change. Pour prolonger le Panthéon (chapitre VI), Dot propose une **porte par réalisation** : jouer une version, puis découvrir ce qu’une autre intelligence en a fait, avec l’attribution et la preuve de chaque relais. La vidéo partagée par le propriétaire inspire la mise en scène des portes et de l’ascension ; ses affirmations sur les modèles ne sont pas retenues comme preuves.
 
 **État :** intention et propositions consignées. La refonte est en pause. Aucune mission lancée, aucune décision d’intégration prise, aucune mise en production.
+
+---
+
+## XIV · France Travail : une source stratégique, pas une dépendance
+
+*4 décembre 2026 · Inscription du Gardien du Fil, à la demande de Nova 5.*
+
+**L’enjeu.** Pour KAMI Original, la valeur de l’API Recherche d’offres de France Travail ne se résume pas à un compteur plus haut. Une source structurée permettrait de croiser ses offres avec celles des studios, de repérer les doublons et de montrer à Joanna des opportunités pertinentes sans lui faire relire les mêmes fiches. Chaque résultat doit garder sa provenance et sa date. Joanna reste seule à décider et à candidater.
+
+**Ce qui a été décidé.** Dans sa réponse du 3 décembre 2026, France Travail indique qu’il ne peut pas ouvrir de nouvel accès pour l’usage décrit : un espace privé destiné à accompagner une seule candidate. C’est le refus de cette demande dans les conditions actuelles, pas la fermeture générale de l’API. La demande est conservée et pourra être réexaminée si les modalités d’accès évoluent. Le courriel d’origine et ses identifiants ne sont pas reproduits.
+
+**La décision pour KAMI.** Continuer la refonte avec les sources déjà accessibles et ne pas contourner le refus. Les recherches enregistrées et alertes de l’espace candidat officiel restent la voie proposée par France Travail. Préparer le catalogue pour qu’un connecteur autorisé puisse s’ajouter sans refaire le parcours de Joanna ni rendre ses offres actuelles dépendantes de cette API.
+
+**Si l’accès s’ouvre.** Mesurer sur un échantillon combien d’offres nouvelles sont réellement pertinentes, combien sont des doublons et combien de temps de recherche la source épargne. Le gain à défendre est une meilleure décision pour Joanna, pas un plus gros chiffre sur le site.
+
+Le [journal de la mission France Travail](https://github.com/Willtrah/kamicastle-sauvegarde/tree/google/mission-001-france-travail-journal) reste le point d’entrée technique. **État : accès non accordé ; aucun connecteur activé.**
