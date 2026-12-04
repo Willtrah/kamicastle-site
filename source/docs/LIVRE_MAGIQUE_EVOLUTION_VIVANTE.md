@@ -67,3 +67,27 @@ L'Explorateur revient de ses expéditions avec des connaissances qui deviennent 
 
 ### Continuité et réalisation
 Privilégier scripts déterministes et GitHub Actions pour la veille, LLM pour le discernement. Relier la Grande Bibliothèque (XI), le Jardin (VIII), le Panthéon (VI), la cartographie universelle et Nexus Mission Control (PR 3 du dépôt de sauvegarde). Genesis X a été transmis à Astra mais son quota a été épuisé ; aucune réalisation du Gardien ni installation de Find Skills n'est confirmée. Compatibilité Antigravity à vérifier. Préserver les travaux existants, aucun push direct sur main, aucune fusion ni mise en production automatique.
+
+---
+
+## XIII — Kami, à portée de geste (4 décembre 2026)
+
+### Intention du propriétaire
+
+Quand Joanna se perd dans le flux d’offres, dans l’atelier ou dans les réglages de son site, elle doit pouvoir demander de l’aide à **Kami** en langage naturel, là où elle se trouve. L’aide doit être à la hauteur d’une animatrice qui travaille en production : lui ouvrir le bon outil et lui permettre d’avancer, sans lui imposer un tutoriel débutant ni décider à sa place.
+
+| Situation | Exemple proposé | Résultat attendu |
+| --- | --- | --- |
+| Trop d’offres à parcourir | « Montre-moi les opportunités liées au jeu vidéo et au manga. » | Rechercher dans les offres réellement disponibles, distinguer les correspondances directes des rapprochements incertains, expliquer en une phrase ce qui correspond et ouvrir les fiches. Ne rien inventer et n’envoyer aucune candidature. |
+| Besoin d’un outil ou d’un exercice | « Aide-moi à travailler le rythme de cette scène. » | Donner accès à l’outil adapté et proposer un exercice lié au plan en cours : timing, posing, silhouettes ou décomposition d’un mouvement. Ne pas modifier le dessin existant sans action de Joanna. |
+| Quelque chose gêne sur le site | « Ce panneau me gêne quand je dessine. » | Proposition de mise en œuvre : montrer une variante réversible dans un aperçu. Joanna choisit de l’appliquer, de la corriger ou de la refuser. Aucun effet sur le site tant qu’elle n’a pas validé. |
+
+### Héritage à reprendre
+
+Le dialogue contextuel et la recherche d’offres sont déjà documentés dans la [PR #99](https://github.com/Willtrah/kamicastle-site/pull/99). Le contrat d’exercice et son raccord vers l’atelier sont documentés dans les [PR #126](https://github.com/Willtrah/kamicastle-site/pull/126) et [#127](https://github.com/Willtrah/kamicastle-site/pull/127). Pour la personnalisation, la **Chambre des possibles** de Dot reste une proposition : garder une intention artistique et ses variantes sans écraser l’original. Ces références sont des points de reprise en Git, pas la preuve que les trois parcours sont déjà disponibles sur le site.
+
+### Note du Gardien du Fil · L’EGO et le Panthéon
+
+Le [mandat de la BÊTA](../../MISSION_BETA.md) reste celui du meilleur site du monde. L’Original garde sa fonction d’atelier professionnel. Les deux portent l’ambition d’EAL : une création doit pouvoir être reprise et enrichie quand le modèle change. Pour prolonger le Panthéon (chapitre VI), Dot propose une **porte par réalisation** : jouer une version, puis découvrir ce qu’une autre intelligence en a fait, avec l’attribution et la preuve de chaque relais. La vidéo partagée par le propriétaire inspire la mise en scène des portes et de l’ascension ; ses affirmations sur les modèles ne sont pas retenues comme preuves.
+
+**État :** intention et propositions consignées. La refonte est en pause. Aucune mission lancée, aucune décision d’intégration prise, aucune mise en production.
