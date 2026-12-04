@@ -66,6 +66,43 @@ html[data-theme="light"] .table-transport select { background-color: #f6eefb; }
 html[data-theme="light"] .table-lumiere .table-frise button { background: #ede1f6; }
 html[data-theme="light"] .table-lumiere .table-frise button.est-selectionnee { background: #d4b9f0; border-color: #785095; box-shadow: 0 0 0 1px #785095; }
 html[data-theme="light"] .table-lumiere .table-nuancier button[aria-pressed="true"] { border-color: #785095; }
+.table-lumiere .table-essai-btn { border-color: rgba(141,180,240,.46); background: rgba(141,180,240,.13); font-weight: 700; }
+.table-essai-indice { color: var(--tl-secondaire); font-size: .76rem; margin: -6px 0 10px; }
+
+.essai-exposition { display: grid; gap: 10px; }
+.essai-en-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.essai-sur { margin: 0 0 2px; font-size: .74rem; color: var(--tl-secondaire); }
+.essai-statut { margin: 0; font-size: .92rem; font-variant-numeric: tabular-nums; color: var(--tl-encre); }
+.essai-statut span { color: var(--tl-secondaire); font-weight: 500; }
+.table-lumiere .essai-retour { background: var(--tl-encre); color: #24193d; border-color: var(--tl-encre); font-weight: 700; }
+.essai-plan canvas { cursor: pointer; }
+.essai-legende { font-variant-numeric: tabular-nums; }
+.essai-badge-temoin { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 999px; font-style: normal; font-weight: 700; font-size: .7rem; background: rgba(77,134,217,.16); color: #265194; border: 1px solid rgba(77,134,217,.36); }
+.essai-resume-contact { font-size: .73rem; }
+.essai-comparateur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.table-lumiere .essai-version-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 48px; padding: 8px 12px; text-align: left; transition: none; }
+.essai-version-btn span { font-size: .88rem; font-weight: 700; }
+.essai-version-btn small { font-size: .72rem; opacity: .82; font-variant-numeric: tabular-nums; }
+.table-lumiere button.essai-version-btn[aria-pressed="true"],
+.table-lumiere button.essai-version-btn[aria-pressed="true"]:hover { background: #dfc7ee; border-color: #4d86d9; color: #24193d; box-shadow: 0 0 0 1px #4d86d9; }
+.essai-transport .table-groupe { width: 100%; }
+.essai-transport .essai-lire-btn { flex: 1; }
+.essai-ruban { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+.table-lumiere .essai-cellule { min-height: 44px; min-width: 24px; padding: 4px 2px; font-size: .72rem; font-variant-numeric: tabular-nums; position: relative; }
+.table-lumiere .essai-cellule.est-contact { background: rgba(212,185,240,.18); border-color: rgba(212,185,240,.46); }
+.table-lumiere button.essai-cellule.est-courante,
+.table-lumiere button.essai-cellule.est-courante:hover { background: #dfc7ee; color: #24193d; border-color: #dfc7ee; font-weight: 700; }
+.table-lumiere .essai-cellule.est-temoin::after { content: ""; position: absolute; left: 3px; right: 3px; bottom: 4px; height: 3px; border-radius: 2px; background: #4d86d9; }
+.essai-note { margin: 0; font-size: .78rem; color: var(--tl-secondaire); }
+
+html[data-theme="light"] .table-lumiere .table-essai-btn { background: rgba(44,90,168,.1); border-color: rgba(44,90,168,.38); color: #1f1d4d; }
+html[data-theme="light"] .table-lumiere .essai-retour { background: #1f1d4d; color: #f4f1ea; border-color: #1f1d4d; }
+html[data-theme="light"] .table-lumiere button.essai-version-btn[aria-pressed="true"],
+html[data-theme="light"] .table-lumiere button.essai-version-btn[aria-pressed="true"]:hover { background: #1f1d4d; color: #f4f1ea; border-color: #2c5aa8; box-shadow: 0 0 0 1px #2c5aa8; }
+html[data-theme="light"] .table-lumiere .essai-cellule.est-contact { background: rgba(44,90,168,.1); border-color: rgba(44,90,168,.32); }
+html[data-theme="light"] .table-lumiere button.essai-cellule.est-courante,
+html[data-theme="light"] .table-lumiere button.essai-cellule.est-courante:hover { background: #1f1d4d; color: #f4f1ea; border-color: #1f1d4d; }
+
 @media (max-width: 620px) {
   .table-lumiere { border-radius: 18px; padding: 13px; }
   .table-entete { gap: 10px; margin-bottom: 18px; }
@@ -85,8 +122,11 @@ html[data-theme="light"] .table-lumiere .table-nuancier button[aria-pressed="tru
   .table-transport { gap: 8px; }
   .table-transport > .table-groupe { width: 100%; }
   .table-transport .table-jouer { flex: 1; }
+  .table-transport .table-essai-btn { width: 100%; }
   .table-sortie > div { width: 100%; }
   .table-lumiere .table-principal { width: 100%; }
   .table-actions-images > span { width: 100%; text-align: right; }
+  .essai-retour { width: 100%; }
+  .essai-ruban { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .table-lumiere *, .pantin-atelier * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
