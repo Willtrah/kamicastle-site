@@ -12,7 +12,7 @@ import './decor-peint.css';
  * (--decor-lumiere, --decor-accent, --decor-ombre) sur la racine du document, pour que les
  * feuilles d'offres reçoivent la même lumière.
  */
-export type AmbianceDecor = 'nuit' | 'nexus' | 'glace' | 'sakura' | 'bureau';
+export type AmbianceDecor = 'nuit' | 'nexus' | 'glace' | 'sakura' | 'dark' | 'bureau';
 
 /** Bureau : une photographie d'architecture, immobile. Pas de plan avant, pas de parallaxe, pas de châssis. */
 export const estPhotographie = (a: AmbianceDecor) => a === 'bureau';
@@ -34,6 +34,7 @@ export const PLAQUES: Record<AmbianceDecor, PlaqueDecor> = {
   nexus: { nom: 'Nexus', cadrage: '4% 70%', cadrageTelephone: '84% 58%', lumiere: '#FF5A3C', accent: '#FF8A6B', ombre: '#120201' },
   glace: { nom: 'Glace', cadrage: '70% 60%', cadrageTelephone: '94% 56%', lumiere: '#8FE8F0', accent: '#E8F4FF', ombre: '#04122A' },
   sakura: { nom: 'Sakura', cadrage: '60% 62%', cadrageTelephone: '88% 58%', lumiere: '#F3C9E6', accent: '#F7B8D0', ombre: '#170A2A' },
+  dark: { nom: 'Dark Kami', cadrage: '50% 45%', cadrageTelephone: '50% 45%', lumiere: '#38BDF8', accent: '#F2D59B', ombre: '#05050C' },
   bureau: { nom: 'Bureau', cadrage: '50% 55%', cadrageTelephone: '80% 50%', lumiere: '#E3B26B', accent: '#F2EEE6', ombre: '#0B0C10' },
 };
 
@@ -63,6 +64,13 @@ function useMouvementReduit(): boolean {
 function Plaque({ ambiance, etat }: { ambiance: AmbianceDecor; etat: 'stable' | 'sort' | 'entre' }) {
   const p = PLAQUES[ambiance];
   const style = { '--cadrage': p.cadrage, '--cadrage-tel': p.cadrageTelephone } as CSSProperties;
+  if (ambiance === 'dark') {
+    return (
+      <div className={`decor-plaque decor-plaque--${etat}`} data-ambiance={ambiance} style={style}>
+        <div className="decor-fond decor-fond--dark" data-prof="0.25" />
+      </div>
+    );
+  }
   return (
     <div className={`decor-plaque decor-plaque--${etat}`} data-ambiance={ambiance} style={style}>
       <img className="decor-fond" src={media(`${ambiance}.webp`)} alt="" decoding="async" draggable={false} data-prof="0.25" />

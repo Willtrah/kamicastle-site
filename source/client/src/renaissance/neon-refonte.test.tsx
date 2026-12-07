@@ -8,6 +8,10 @@ import type { Offre, OffreAnalysee } from '../../../shared/types';
 import { RechercheKamiBarre } from './RechercheKamiBarre';
 import { RevoirSiPanneau } from './RevoirSiPanneau';
 import { PortailChateauNeon } from './PortailChateauNeon';
+import { DarkKamiScene } from './DarkKamiScene';
+import { PrismeNeonSignature } from './PrismeNeonSignature';
+import { DecorPeint, PLAQUES } from '../v2/decor/DecorPeint';
+import { analyserPhraseCvDarkKami, repondreCerveauKami } from '../../../shared/renaissance/cerveau-kami';
 import { creerQuestionRevoirSi, PRESETS_REVOIR_SI } from '../../../shared/renaissance/revoir-si';
 
 function offreAnalysee(partiel: Partial<Offre> & { id: string; titre: string; entreprise: string }): OffreAnalysee {
@@ -73,6 +77,7 @@ describe('RechercheKamiBarre · recherche contextuelle sur les offres', () => {
         onBasculer={vi.fn()}
         demande={demande}
         resultat={r2}
+        offres={offres}
         onSoumettre={vi.fn()}
         onRetirerCritere={onRetirer}
         onReinitialiser={onReinit}
@@ -149,5 +154,122 @@ describe('PortailChateauNeon · château de papier 360° & portes', () => {
     expect(boutonsAtelier.length).toBeGreaterThanOrEqual(1);
     fireEvent.click(boutonsAtelier[0]!);
     expect(onOuvrirPorte).toHaveBeenCalledWith('atelier');
+  });
+});
+
+describe('Cerveau Kami & Dark Kami · zéro même pavé + canon complet', () => {
+  const offresTest = [
+    offreAnalysee({
+      id: 'ankama-1',
+      titre: 'Animatrice 2D Cut-out Harmony',
+      entreprise: 'Ankama Animations',
+      lieu: { ville: 'Roubaix', pays: 'France', codePays: 'FR' },
+      description: 'Animation cut-out 2D sur Toon Boom Harmony. Salaire : 36 000 € brut par an.',
+    }),
+    offreAnalysee({
+      id: 'fortiche-1',
+      titre: 'Layout Artist 2D',
+      entreprise: 'Fortiche Production',
+      lieu: { ville: 'Paris', pays: 'France', codePays: 'FR' },
+      description: 'Layout et posing narratif 2D, sensibilité acting. 42 000 € / an.',
+    }),
+  ];
+
+  it('ne répète jamais le même pavé sur des questions variées ou libres', () => {
+    const questions = [
+      'Quels sont les salaires publiés ?',
+      'Quelles sont mes meilleures offres ?',
+      'Comment aller plus vite sur Harmony ?',
+      'Parle-moi de Fortiche',
+      'Que penses-tu des nuages en aquarelle ?',
+      'Que penses-tu de la musique de film ?',
+    ];
+    const reponses: string[] = [];
+    questions.forEach((q, i) => {
+      const r = repondreCerveauKami(q, { offres: offresTest, persona: 'kami', tour: i, historiqueReponses: reponses });
+      expect(r.texte).not.toMatch(/Je n’ai pas compris\. Essaie un métier/i);
+      expect(reponses).not.toContain(r.texte);
+      reponses.push(r.texte);
+    });
+    expect(reponses[0]).toMatch(/42\s*000|36\s*000/);
+    expect(reponses[3]).toMatch(/Fortiche/i);
+  });
+
+  it('respecte le canon Dark Kami (Porte Interdite, Rose Intégral, Empathie, Crayon CV)', () => {
+    const porte = repondreCerveauKami('Ouvre ta porte interdite !', { offres: offresTest, persona: 'dark', tour: 0 });
+    expect(porte.humeur).toBe('porte');
+    expect(porte.texte).toMatch(/porte|Non/i);
+
+    const rose = repondreCerveauKami('T’es vraiment adorable Dark Kami', { offres: offresTest, persona: 'dark', tour: 0 });
+    expect(rose.humeur).toBe('rose');
+    expect(rose.cameo?.de).toBe('kami');
+
+    const empathie = repondreCerveauKami('J’ai encore eu un refus, je suis fatiguée', { offres: offresTest, persona: 'dark', tour: 1 });
+    expect(empathie.humeur).toBe('douce');
+    expect(empathie.texte).toMatch(/Wakfu|rythme|refus/i);
+
+    const diag = analyserPhraseCvDarkKami('Je me permets de vous écrire car je suis très motivée et passionnée.');
+    expect(diag.conseils.length).toBeGreaterThanOrEqual(2);
+    expect(diag.proposition).toMatch(/Harmony|Wakfu|cut-out/i);
+  });
+});
+
+describe('DarkKamiScene & 6e Dimension Dark Kami', () => {
+  const offresTest = [
+    offreAnalysee({
+      id: 'ankama-1',
+      titre: 'Animatrice 2D Cut-out',
+      entreprise: 'Ankama',
+      description: 'Toon Boom Harmony, 36 000 € brut par an.',
+    }),
+  ];
+
+  it('affiche Dark Kami, sa Porte Interdite et ses 4 onglets (Dialogue, Crayon CV, Contrechamp, Auto Defense)', () => {
+    render(<DarkKamiScene offres={offresTest} />);
+    expect(screen.getByText(/DK 🟢 Actif/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Porte Interdite/i }));
+    expect(screen.getAllByText(/atelier privé|verrouill|fermée|tranquillité/i).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Crayon CV/i }));
+    expect(screen.getByText(/Version studio/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Contrechamp/i }));
+    expect(screen.getByText(/Angle de la lampe/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Auto Defense/i }));
+    expect(screen.getByRole('button', { name: /Lancer Auto Defense/i })).toBeTruthy();
+  });
+
+  it('DecorPeint dark n’émet aucune requête image 404 et expose ses jetons obsidienne', () => {
+    const { container } = render(<DecorPeint ambiance="dark" pause />);
+    expect(container.querySelectorAll('img')).toHaveLength(0);
+    expect(document.documentElement.dataset.decor).toBe('dark');
+    expect(document.documentElement.style.getPropertyValue('--decor-lumiere')).toBe(PLAQUES.dark.lumiere);
+  });
+});
+
+describe('PrismeNeonSignature · Signature Neon (Calque Lumineux I19, Chrono 24 ips, Radar)', () => {
+  const offresTest = [
+    offreAnalysee({
+      id: 'ankama-1',
+      titre: 'Animatrice 2D Cut-out Harmony',
+      entreprise: 'Ankama',
+      lieu: { ville: 'Roubaix', pays: 'France', codePays: 'FR' },
+      description: 'Animation cut-out 2D sur Toon Boom Harmony. Salaire : 38 000 € brut par an.',
+    }),
+  ];
+
+  it('éteint les balises réelles du Calque Lumineux I19 pendant la frappe et avertit en crayon rouge hors CV', () => {
+    render(<PrismeNeonSignature offres={offresTest} ouvertParDefaut />);
+    const zone = screen.getByLabelText(/Rédiger sur le calque lumineux/i);
+    fireEvent.change(zone, { target: { value: 'Bonjour Ankama, animatrice cut-out sur Toon Boom Harmony à Roubaix, je connais aussi Maya.' } });
+    expect(screen.getByText(/Crayon rouge : Maya/i)).toBeTruthy();
+    expect(screen.getByText(/points couverts/i).textContent).toMatch(/[3-9]\//);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Chrono 24 ips/i }));
+    expect(screen.getByText(/Mémo Cadence · Toon Boom Harmony/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Radar Carrière Live/i }));
+    expect(screen.getByText(/Projection temps réel sur tes 1 offres/i)).toBeTruthy();
   });
 });

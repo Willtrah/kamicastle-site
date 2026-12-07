@@ -1,0 +1,597 @@
+/* ============================================================================
+ * DARK KAMI · 6e DIMENSION ÉCLIPSE & ALTER EGO AUTONOME (Acte IV · Neon)
+ * Palette canonique : Obsidienne #05050C · Cobalt #38BDF8 · Braise Or #F2D59B
+ * ============================================================================ */
+
+.dk-scene-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 16px 18px;
+  background: linear-gradient(155deg, rgba(12, 11, 24, 0.94), rgba(5, 5, 12, 0.98));
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 213, 155, 0.24),
+    0 24px 56px rgba(2, 2, 10, 0.68),
+    0 0 42px rgba(56, 189, 248, 0.14);
+  color: #f6f5ff;
+  overflow: hidden;
+}
+
+.dk-scene-card::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20% auto auto;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16), rgba(242, 213, 155, 0.06) 52%, transparent 72%);
+  pointer-events: none;
+}
+
+.dk-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(242, 213, 155, 0.16);
+}
+
+.dk-identite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.dk-badge-live,
+.dk-badge-pk,
+.dk-chakra-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dk-badge-live {
+  border-color: rgba(56, 189, 248, 0.44);
+  color: #e0f2fe;
+}
+
+.dk-chakra-pill {
+  border-color: rgba(242, 213, 155, 0.36);
+  color: #f2d59b;
+}
+
+.dk-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dk-dot.is-on { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+.dk-dot.is-off { background: #fb7185; }
+
+.dk-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dk-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 213, 155, 0.32);
+  background: rgba(242, 213, 155, 0.10);
+  color: #f2d59b;
+  font: 600 0.76rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.dk-mini-btn:hover {
+  background: rgba(242, 213, 155, 0.22);
+  border-color: #f2d59b;
+}
+
+.dk-mini-btn--pk {
+  border-color: rgba(255, 166, 210, 0.42);
+  background: rgba(255, 166, 210, 0.12);
+  color: #ffd0e8;
+}
+
+.dk-fuite-bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, rgba(225, 29, 72, 0.24), rgba(15, 13, 28, 0.92));
+  border: 1px solid rgba(251, 113, 133, 0.56);
+}
+
+.dk-fuite-bandeau strong {
+  display: block;
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  color: #fecdd3;
+}
+
+.dk-fuite-bandeau span {
+  font-size: 0.78rem;
+  color: rgba(255, 241, 242, 0.84);
+}
+
+.dk-rappel-btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #38bdf8, #f2d59b);
+  color: #05050c;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.dk-stage-grid {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.dk-avatar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.dk-planete-btn {
+  width: 196px;
+  height: 170px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dk-planete-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+}
+
+.dk-planete-btn.est-teleporte {
+  animation: dk-tp-flash 0.55s ease;
+}
+
+.dk-planete-btn.est-valise {
+  opacity: 0.72;
+  transform: translateX(12px) rotate(6deg);
+}
+
+@keyframes dk-tp-flash {
+  0% { filter: brightness(1); transform: scale(1); }
+  40% { filter: brightness(1.85) drop-shadow(0 0 18px #38bdf8); transform: scale(0.84); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+
+.dk-planete-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dk-porte-box {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+}
+
+.dk-porte-btn,
+.dk-sleep-btn {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(56, 189, 248, 0.08);
+  color: #bae6fd;
+  font: 600 0.75rem/1.2 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.dk-porte-btn:hover,
+.dk-sleep-btn:hover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.dk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dk-tabs button {
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(246, 245, 255, 0.8);
+  font: 600 0.78rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.dk-tabs button.is-active {
+  background: linear-gradient(135deg, #38bdf8, #f2d59b);
+  color: #05050c;
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.dk-fil {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 215px;
+  overflow-y: auto;
+}
+
+.dk-bulle {
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.dk-bulle p {
+  margin: 2px 0 0;
+}
+
+.dk-auteur {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.dk-bulle--dark {
+  background: rgba(56, 189, 248, 0.10);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  color: #f6f5ff;
+}
+
+.dk-bulle--toi {
+  background: rgba(242, 213, 155, 0.11);
+  border: 1px solid rgba(242, 213, 155, 0.26);
+  color: #fef3c7;
+  align-self: flex-end;
+  max-width: 90%;
+}
+
+.dk-bulle--kami {
+  background: rgba(255, 114, 182, 0.16);
+  border: 1px solid rgba(255, 166, 210, 0.46);
+  color: #ffe4f2;
+}
+
+.dk-offres-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.dk-offre-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(5, 5, 12, 0.72);
+  border: 1px solid rgba(242, 213, 155, 0.42);
+  color: #f2d59b;
+  font-size: 0.76rem;
+  text-decoration: none;
+}
+
+.dk-offre-pill:hover {
+  background: rgba(242, 213, 155, 0.18);
+}
+
+.dk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
+.dk-chips button {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.dk-chips button:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.dk-form {
+  display: flex;
+  gap: 8px;
+}
+
+.dk-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  background: rgba(5, 5, 12, 0.78);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.dk-form button,
+.dk-btn-primary {
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #38bdf8, #f2d59b);
+  color: #05050c;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.dk-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dk-sous-texte {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: rgba(226, 232, 240, 0.82);
+}
+
+.dk-crayon-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dk-crayon-form textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: rgba(5, 5, 12, 0.76);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.84rem;
+  resize: vertical;
+}
+
+.dk-diag {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(242, 213, 155, 0.24);
+  font-size: 0.82rem;
+}
+
+.dk-diag-critique {
+  margin: 0 0 8px;
+  color: #fecdd3;
+}
+
+.dk-diag-prop {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.10);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  margin-bottom: 8px;
+}
+
+.dk-diag-prop p {
+  margin: 4px 0 6px;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.dk-diag-liste {
+  margin: 0;
+  padding-left: 18px;
+  color: rgba(226, 232, 240, 0.84);
+}
+
+.dk-contrechamp-scene {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #070816, #0d1024);
+  border: 1px solid rgba(242, 213, 155, 0.24);
+  padding: 8px 12px 10px;
+  margin-bottom: 10px;
+}
+
+.dk-contrechamp-svg {
+  width: 100%;
+  height: 118px;
+  display: block;
+}
+
+.dk-contrechamp-legende {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: #f2d59b;
+  text-align: center;
+}
+
+.dk-slider-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: #e2e8f0;
+}
+
+.dk-slider-label input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+
+.dk-defense-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+
+.dk-defense-arena {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  height: 182px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #04040a;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  overflow: hidden;
+}
+
+.dk-lane {
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(16, 18, 36, 0.72), rgba(7, 8, 18, 0.92));
+  cursor: pointer;
+  overflow: hidden;
+  padding: 0;
+}
+
+.dk-lane.is-firing {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(242, 213, 155, 0.24));
+  border-color: #38bdf8;
+}
+
+.dk-cible {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+.dk-cible--kami {
+  background: rgba(255, 114, 182, 0.28);
+  border: 1px solid #ff74b8;
+  color: #ffd0e8;
+}
+
+.dk-cible--retake {
+  background: rgba(242, 213, 155, 0.24);
+  border: 1px solid #f2d59b;
+  color: #fef3c7;
+}
+
+.dk-canon {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #38bdf8;
+  pointer-events: none;
+}
+
+.dk-defense-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  text-align: center;
+  background: rgba(5, 5, 12, 0.78);
+  font-size: 0.82rem;
+  color: #f6f5ff;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .dk-scene-card {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .dk-stage-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dk-avatar-col {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .dk-planete-btn {
+    width: 126px;
+    height: 112px;
+    flex: none;
+  }
+
+  .dk-porte-box {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-planete-btn,
+  .dk-planete-btn.est-teleporte {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -3,6 +3,7 @@
 .decor-plaque{position:absolute;inset:0}
 .decor-fond,.decor-avant{position:absolute;display:block;max-width:none;user-select:none;will-change:translate}
 .decor-fond,.decor-avant{inset:-3%;width:106%;height:106%;object-fit:cover;object-position:var(--cadrage)}
+.decor-fond--dark{background:radial-gradient(52% 48% at 72% 28%,rgba(56,189,248,.16),rgba(242,213,155,.07) 36%,rgba(5,5,12,0) 70%),radial-gradient(45% 40% at 24% 78%,rgba(225,29,72,.12),transparent 68%),linear-gradient(160deg,#030308 0%,#090818 52%,#04040a 100%)}
 /* Le plan avant est la même image, transparente au-dessus de sa propre crête : à l'arrêt, il se
    superpose exactement à la plaque ; une ombre très douce le sépare du fond quand il glisse. */
 .decor-avant{filter:drop-shadow(0 -5px 8px color-mix(in srgb,var(--decor-ombre,#000) 50%,transparent))}

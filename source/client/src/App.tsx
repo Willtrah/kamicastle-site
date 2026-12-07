@@ -55,6 +55,8 @@ import { RechercheKamiBarre } from './renaissance/RechercheKamiBarre';
 import { AtelierLumiereCanvas } from './renaissance/AtelierLumiereCanvas';
 import { PortailChateauNeon, type PorteChateauId } from './renaissance/PortailChateauNeon';
 import { RailLiquideIndicateur } from './renaissance/RailLiquideIndicateur';
+import { DarkKamiScene } from './renaissance/DarkKamiScene';
+import { PrismeNeonSignature } from './renaissance/PrismeNeonSignature';
 import {
   aNouvelleObservation,
   creerQuestionRevoirSi,
@@ -147,15 +149,17 @@ export default function App() {
   // Tri « Salaire » : du plus élevé au moins élevé par défaut, inversable.
   const [salaireCroissant,setSalaireCroissant]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [sceneMode,setSceneMode]=useState<'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'>('chateau');
+  const [sceneMode,setSceneMode]=useState<'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'|'dark-kami'>('chateau');
   const [chateauMobileOuvert,setChateauMobileOuvert]=useState(false);
+  const [darkMobileOuvert,setDarkMobileOuvert]=useState(false);
   const [dark,setDark]=useState(()=>{try{const t=localStorage.getItem('kami-cosmos-v5');return t?t==='dark':true;}catch{return true;}});
   const [ice,setIce]=useState(false);
   const [nexus,setNexus]=useState(false);
   const [eden,setEden]=useState(false);
-  // Bureau, cinquième ambiance : exclusive des quatre autres, mémorisée comme elles.
+  const [darkKami,setDarkKami]=useState(false);
+  // Bureau, sixième ambiance : exclusive des cinq autres, mémorisée comme elles.
   const [bureau,setBureau]=useState(false);
-  useEffect(()=>{if(!immersif){setNexus(false);setIce(false);setEden(false);setBureau(false);stopIceSound();}},[immersif]);
+  useEffect(()=>{if(!immersif){setNexus(false);setIce(false);setEden(false);setDarkKami(false);setBureau(false);stopIceSound();}},[immersif]);
   const [soundOn,setSoundOn]=useState(isStudioSoundEnabled);
   const [decorPause,setDecorPause]=useState(ambianceEnPause);
   // Portail des dimensions ouvert : les couches vivantes sont suspendues derrière lui (la pause enregistrée n'est pas touchée).
@@ -191,14 +195,12 @@ export default function App() {
   // Le thème n'est mémorisé que si la personne l'a vraiment choisi ; sinon « Salle noire » (tous les modes sur OFF).
   const choisirTheme=(sombre:boolean)=>{setDark(sombre);try{localStorage.setItem('kami-cosmos-v5',sombre?'dark':'light');}catch{/* thème en mémoire */}};
   useEffect(()=>{let choisi=false;try{choisi=localStorage.getItem('kami-cosmos-v5')!==null;}catch{/* ignoré */}if(!choisi&&contenu.theme.mode)setDark(contenu.theme.mode==='dark');},[contenu.theme.mode]);
-  // L'ambiance choisie par Joanna s'applique partout, sauf dans les modes Glace et Nexus qui gardent leurs couleurs
-  // (le Nexus rouge prend la lumière Braise, le bleu d'origine la Nuit étoilée). La palette sur mesure pose ses propres jetons.
-  // Teinte du Nexus : le choix du visiteur (bouton-pastille de la barre du haut ou de l'hologramme, gardé dans son navigateur), sinon le réglage de la chambre.
+  // L'ambiance choisie par Joanna s'applique partout, sauf dans les modes Glace, Nexus et Dark Kami qui gardent leurs couleurs.
   const [teinteVisiteur,setTeinteVisiteur]=useState(lireTeinteVisiteur);
   useEffect(()=>ecouterTeinteVisiteur(setTeinteVisiteur),[]);
   const teinte=teinteAffichee(teinteVisiteur,contenu.theme.nexus);
-  useEffect(()=>{document.documentElement.dataset.palette=eden?'sakura':ice?'nuit':nexus?(teinte==='bleu'?'nuit':'braise'):contenu.theme.palette;},[eden,ice,nexus,contenu.theme.palette,teinte]);
-  useEffect(()=>{appliquerPalettePerso(!eden&&!ice&&!nexus&&contenu.theme.palette==='perso'?contenu.theme.perso:null,!dark);},[eden,ice,nexus,dark,contenu.theme.palette,contenu.theme.perso]);
+  useEffect(()=>{document.documentElement.dataset.palette=eden?'sakura':ice||darkKami?'nuit':nexus?(teinte==='bleu'?'nuit':'braise'):contenu.theme.palette;},[eden,ice,darkKami,nexus,contenu.theme.palette,teinte]);
+  useEffect(()=>{appliquerPalettePerso(!eden&&!ice&&!darkKami&&!nexus&&contenu.theme.palette==='perso'?contenu.theme.perso:null,!dark);},[eden,ice,darkKami,nexus,dark,contenu.theme.palette,contenu.theme.perso]);
   useEffect(()=>{appliquerTeinte(teinte);},[teinte]);
   useEffect(()=>{document.documentElement.dataset.fond=contenu.theme.fond;},[contenu.theme.fond]);
   // Entrée discrète vers la chambre : cinq clics rapides sur le sceau du menu.
@@ -207,30 +209,25 @@ export default function App() {
   useEffect(()=>{document.documentElement.dataset.ice=ice?'true':'false';try{localStorage.setItem('kami-ice-v1',ice?'true':'false');}catch{/* mode glace en mémoire */}},[ice]);
   useEffect(()=>{document.documentElement.dataset.nexus=nexus?'true':'false';try{localStorage.setItem('kami-nexus-v1',nexus?'true':'false');}catch{/* nexus en mémoire */}},[nexus]);
   useEffect(()=>{document.documentElement.dataset.eden=eden?'true':'false';try{localStorage.setItem('kami-eden-v1',eden?'true':'false');}catch{/* eden en mémoire */}},[eden]);
+  useEffect(()=>{document.documentElement.dataset.darkKami=darkKami?'true':'false';try{localStorage.setItem('kami-dark-v1',darkKami?'true':'false');}catch{/* dark kami en mémoire */}},[darkKami]);
   useEffect(()=>{try{localStorage.setItem('kami-bureau-v1',bureau?'true':'false');}catch{/* bureau en mémoire */}},[bureau]);
   // Le Nexus est partagé par tout le site : un changement fait ailleurs (studio, autre onglet) s'applique ici.
   const [fusionGlobal,setFusionGlobal]=useState(lireFusion);
-  useEffect(()=>{const f0=lireFusion();appliquerFusion(f0);setFusionGlobal(f0);return ecouterNexus(()=>{const n=lireNexus(),fCur=lireFusion();appliquerFusion(fCur);setFusionGlobal(fCur);setNexus(n);if(n){setIce(false);setEden(false);setBureau(false);setSceneMode(m=>m==='igloo'||m==='sanctuaire'?'kami':m);}else setSceneMode(m=>m==='kami'?'planete':m);});},[]);
+  useEffect(()=>{const f0=lireFusion();appliquerFusion(f0);setFusionGlobal(f0);return ecouterNexus(()=>{const n=lireNexus(),fCur=lireFusion();appliquerFusion(fCur);setFusionGlobal(fCur);setNexus(n);if(n){setIce(false);setEden(false);setDarkKami(false);setBureau(false);setSceneMode(m=>m==='igloo'||m==='sanctuaire'||m==='dark-kami'?'kami':m);}else setSceneMode(m=>m==='kami'?'planete':m);});},[]);
   /** `garderScene` : depuis l'hologramme, on ouvre le vrai Nexus sans quitter la console.
       `silencieux` : sortie sans son (entrée dans Bureau) ; le réglage du son n'est pas modifié. */
   const basculerNexus=(garderScene=false,silencieux=false)=>{
     const next=!nexus;window.clearTimeout(nexusTimer.current);
-    // Une seule dimension à la fois : préserver le calme et éviter deux scènes lourdes.
-    // Nexus ouvre la Planète Kami ; en sortant, on revient à la planète orbitale.
-    if(next){window.clearTimeout(freezeTimer.current);setIce(false);setEden(false);setBureau(false);setFreezing(false);stopIceSound();if(!garderScene)setSceneMode('kami');}
+    if(next){window.clearTimeout(freezeTimer.current);setIce(false);setEden(false);setDarkKami(false);setBureau(false);setFreezing(false);stopIceSound();if(!garderScene)setSceneMode('kami');}
     else setSceneMode(m=>m==='kami'?'planete':m);
     setNexus(next);if(!silencieux)playNexusActivationSound(next);
     if(next){setNexusActivating(true);nexusTimer.current=window.setTimeout(()=>setNexusActivating(false),1600);}
     else setNexusActivating(false);
   };
   const basculerGlace=()=>{
-    // Effets hors du state updater : StrictMode ne doit pas doubler le son.
-    // Annuler l'ancien délai évite qu'un clic rapide coupe le gel suivant.
     const next=!ice;window.clearTimeout(freezeTimer.current);
-    if(next){window.clearTimeout(nexusTimer.current);setNexus(false);setEden(false);setBureau(false);setNexusActivating(false);}
+    if(next){window.clearTimeout(nexusTimer.current);setNexus(false);setEden(false);setDarkKami(false);setBureau(false);setNexusActivating(false);}
     setIce(next);playFreezeShockwaveSound(next);setFreezing(next);
-    // Sur les appareils économes, ne pas superposer l'igloo WebGL aux premiers effets de gel.
-    // L'igloo reste disponible par son bouton, après l'entrée dans la dimension.
     setSceneMode(m=>next?(niveauGraphique()==='riche'?'igloo':'astrolabe'):(m==='igloo'?'planete':m));
     if(next)freezeTimer.current=window.setTimeout(()=>setFreezing(false),1900);
   };
@@ -241,6 +238,7 @@ export default function App() {
       window.clearTimeout(nexusTimer.current);
       setIce(false);
       setNexus(false);
+      setDarkKami(false);
       setBureau(false);
       setFreezing(false);
       setNexusActivating(false);
@@ -252,6 +250,27 @@ export default function App() {
       setSceneMode(m=>m==='sanctuaire'?'planete':m);
     }
     setEden(next);
+  };
+  const basculerDarkKami=()=>{
+    const next=!darkKami;
+    if(next){
+      window.clearTimeout(freezeTimer.current);
+      window.clearTimeout(nexusTimer.current);
+      setIce(false);
+      setNexus(false);
+      setEden(false);
+      setBureau(false);
+      setFreezing(false);
+      setNexusActivating(false);
+      stopIceSound();
+      setSceneMode('dark-kami');
+      setChateauMobileOuvert(false);
+      setDarkMobileOuvert(typeof window !== 'undefined' && window.innerWidth <= 700);
+    } else {
+      setSceneMode(m=>m==='dark-kami'?'chateau':m);
+      setDarkMobileOuvert(false);
+    }
+    setDarkKami(next);
   };
   // Quitter Sakura (portail, autre dimension, Bureau, autre présentation) fait taire sa présentation tout de suite.
   const edenAvant=useRef(eden);
@@ -489,17 +508,17 @@ export default function App() {
   const accueil=page==='today';
   // Chaque scène 3D appartient à sa dimension : en la quittant, on revient à la planète orbitale.
   useEffect(()=>{setSceneMode(m=>(m==='kami'&&!nexus)||(m==='sanctuaire'&&!eden)||(m==='igloo'&&!ice)?'planete':m);},[nexus,eden,ice]);
-  const ambianceV2:AmbianceDecor=ice?'glace':eden?'sakura':nexus?'nexus':bureau?'bureau':'nuit';
+  const ambianceV2:AmbianceDecor=ice?'glace':eden?'sakura':darkKami?'dark':nexus?'nexus':bureau?'bureau':'nuit';
   const enBureau=immersif&&ambianceV2==='bureau';
   const nbAccueil=enBureau?4:5;
   /** Un seul décor à la fois : on éteint l'ancien mode et on allume le nouveau avec ses bascules existantes. */
   const choisirAmbiance=(a:AmbianceDecor)=>{
     if(a===ambianceV2)return;
     // Bureau : on éteint le mode en cours (sans en allumer d'autre), puis on pose la photographie.
-    if(a==='bureau'){if(nexus)basculerNexus(false,true);else if(ice)basculerGlace();else if(eden)basculerEden();setBureau(true);return;}
+    if(a==='bureau'){if(nexus)basculerNexus(false,true);else if(ice)basculerGlace();else if(eden)basculerEden();else if(darkKami)basculerDarkKami();setBureau(true);return;}
     setBureau(false);
-    if(a==='nexus')basculerNexus();else if(a==='glace')basculerGlace();else if(a==='sakura')basculerEden();
-    else if(nexus)basculerNexus();else if(ice)basculerGlace();else if(eden)basculerEden();
+    if(a==='nexus')basculerNexus();else if(a==='glace')basculerGlace();else if(a==='sakura')basculerEden();else if(a==='dark')basculerDarkKami();
+    else if(nexus)basculerNexus();else if(ice)basculerGlace();else if(eden)basculerEden();else if(darkKami)basculerDarkKami();
   };
   const isFloreActive=f.specialites.length===2&&f.specialites.includes('video_mapping')&&f.specialites.includes('layout_posing');
   /** Le son du givre au survol d'une fiche (Glace, souris seulement). */
@@ -510,9 +529,9 @@ export default function App() {
   return <>
     {immersif&&<>
     {/* V2 : le plateau peint remplace les anciens fonds (pas d'empilement, pas de givre devant les fiches).
-        Priorité de compatibilité des anciens modes : Glace > Sakura > Nexus > Nuit.
+        Priorité de compatibilité des anciens modes : Glace > Sakura > Dark Kami > Nexus > Nuit.
         Seule exception gardée : la photo de fond choisie par Joanna, hors modes. */}
-    {!ice&&!eden&&!nexus&&contenu.theme.fond==='photo'&&contenu.theme.photo
+    {!ice&&!eden&&!nexus&&!darkKami&&contenu.theme.fond==='photo'&&contenu.theme.photo
       ?<FondPhoto src={urlMedia(contenu.theme.photo)} dark={dark}/>
       :<DecorPeint ambiance={ambianceV2} pause={decorPause}/>}
     {/* Ciel nocturne & table lumineuse procédurale Neon (parallaxe, halo ambre, astrolabe Chladni, ondes optiques) */}
@@ -557,28 +576,55 @@ export default function App() {
         <section className={`hero${sceneMode!=='astrolabe'&&sceneMode!=='chateau'?' hero-large':''}`}>
           <div className="hero-text">
             {immersif&&!enBureau&&<MotKami court="auto" as="p"/>}
-            <p className="page-context">{eden?'Sanctuaire Sakura · Éden de Kami & Carpes Koï':ice?'Dimension de Glace · Blizzard, Quartz & Aurores':nexus?'Dimension Nexus · Un univers de possibles':<Ed k="hero.kicker" def="Animation 2D · Layout Posing · Vidéo Mapping"/>}</p>
+            <p className="page-context">{darkKami?'Dimension Dark Kami · Éclipse d’Obsidienne & Crayon Impitoyable':eden?'Sanctuaire Sakura · Éden de Kami & Carpes Koï':ice?'Dimension de Glace · Blizzard, Quartz & Aurores':nexus?'Dimension Nexus · Un univers de possibles':<Ed k="hero.kicker" def="Animation 2D · Layout Posing · Vidéo Mapping"/>}</p>
             <div className="hero-titre-ligne">
               <h1 tabIndex={-1} ref={heading}><Ed k="hero.titre" def={titres.today??'Opportunités du jour'}/></h1>
               {immersif&&!enBureau&&(
-                <button
-                  type="button"
-                  className={`btn-chateau-mobile${chateauMobileOuvert?' est-ouvert':''}`}
-                  aria-expanded={chateauMobileOuvert}
-                  onClick={()=>setChateauMobileOuvert(v=>!v)}
-                >
-                  <img
-                    src={`${import.meta.env.BASE_URL}media/beta/chateau-nuit/orbite/00.webp`}
-                    alt=""
-                    className="btn-chateau-thumb"
-                    width={24}
-                    height={24}
-                    decoding="async"
-                  />
-                  <span>{chateauMobileOuvert?'Replier':'Château 360°'}</span>
-                </button>
+                <div className="hero-mobile-actions">
+                  <button
+                    type="button"
+                    className={`btn-dark-mobile${darkMobileOuvert?' est-ouvert':''}`}
+                    aria-expanded={darkMobileOuvert}
+                    onClick={()=>{
+                      if(!darkMobileOuvert){
+                        setChateauMobileOuvert(false);
+                        setDarkMobileOuvert(true);
+                        if(!darkKami)choisirAmbiance('dark');
+                      }else{
+                        setDarkMobileOuvert(false);
+                      }
+                    }}
+                  >
+                    ◈ {darkMobileOuvert?'Replier':'Dark Kami'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn-chateau-mobile${chateauMobileOuvert?' est-ouvert':''}`}
+                    aria-expanded={chateauMobileOuvert}
+                    onClick={()=>{setDarkMobileOuvert(false);setChateauMobileOuvert(v=>!v);}}
+                  >
+                    <img
+                      src={`${import.meta.env.BASE_URL}media/beta/chateau-nuit/orbite/00.webp`}
+                      alt=""
+                      className="btn-chateau-thumb"
+                      width={24}
+                      height={24}
+                      decoding="async"
+                    />
+                    <span>{chateauMobileOuvert?'Replier':'Château'}</span>
+                  </button>
+                </div>
               )}
             </div>
+            {darkMobileOuvert&&immersif&&!enBureau&&(
+              <div className="chateau-mobile-tiroir">
+                <DarkKamiScene
+                  offres={toutes}
+                  onBasculerPlaneteKami={()=>{setDarkMobileOuvert(false);choisirAmbiance('nexus');}}
+                  onOuvrirPrisme={()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'})}
+                />
+              </div>
+            )}
             {chateauMobileOuvert&&immersif&&!enBureau&&(
               <div className="chateau-mobile-tiroir">
                 <PortailChateauNeon
@@ -597,7 +643,7 @@ export default function App() {
               </div>
             )}
             <p className="intro">{`${pluriel(toutes.length,'opportunité à explorer','opportunités à explorer')}, dont `}<strong>{pluriel(pertinentes,'belle correspondance','belles correspondances')}</strong>{nouvelles>0?` (${pluriel(nouvelles,'nouvelle','nouvelles')})`:''}. Un prochain chapitre à dessiner.</p>
-            <div className="hero-paths"><a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#atelier/pose-cle">Jeu Pose clé</a></div>
+            <div className="hero-paths"><a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#prisme-neon" onClick={e=>{e.preventDefault();document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'});}}>◈ Prisme Neon</a></div>
             {enBureau?<IndicateursBureau total={toutes.length} enFrance={nbFranceTotal} nouvelles={nouvelles} selection={sauvees} premiereVisite={!visitePrecedente.current}/>:<dl className="day-sheet">
               <div><dt>Opportunités</dt><dd>{visibles.length}</dd></div>
               <div><dt>Correspondances ≥&nbsp;{seuil}&nbsp;%</dt><dd className={pertinentes?'key':''}>{pertinentes}</dd></div>
@@ -626,6 +672,7 @@ export default function App() {
           {immersif&&!enBureau&&<div className={`stage${sceneMode!=='astrolabe'&&sceneMode!=='chateau'?' est-large':''}`}>
             <div className="stage-mode-switch" role="group" aria-label="Mode de visualisation 3D">
               <button type="button" className={sceneMode==='chateau'?'is-active':''} aria-pressed={sceneMode==='chateau'} onClick={()=>setSceneMode('chateau')}>◈ Château 360°</button>
+              <button type="button" className={sceneMode==='dark-kami'?'is-active':''} aria-pressed={sceneMode==='dark-kami'} onClick={()=>{if(!darkKami)choisirAmbiance('dark');else setSceneMode('dark-kami');}}>⚡ Dark Kami</button>
               <button type="button" className={sceneMode==='astrolabe'?'is-active':''} aria-pressed={sceneMode==='astrolabe'} onClick={()=>setSceneMode('astrolabe')}>✦ Astrolabe 3D</button>
               <button type="button" className={sceneMode==='planete'?'is-active':''} aria-pressed={sceneMode==='planete'} onClick={()=>setSceneMode('planete')}>◌ Planète orbitale</button>
               <button type="button" className={sceneMode==='hologramme'?'is-active':''} aria-pressed={sceneMode==='hologramme'} onClick={()=>setSceneMode('hologramme')}>⬡ Hologramme du Nexus</button>
@@ -634,7 +681,13 @@ export default function App() {
               {eden&&<button type="button" className={sceneMode==='sanctuaire'?'is-active':''} aria-pressed={sceneMode==='sanctuaire'} onClick={()=>setSceneMode('sanctuaire')}>🌸 Arbre de Kami</button>}
               {ice&&<button type="button" className={sceneMode==='igloo'?'is-active':''} aria-pressed={sceneMode==='igloo'} onClick={()=>setSceneMode('igloo')}>❅ Igloo des offres</button>}
             </div>
-            {sceneMode==='chateau'?(
+            {sceneMode==='dark-kami'?(
+              <DarkKamiScene
+                offres={toutes}
+                onBasculerPlaneteKami={()=>choisirAmbiance('nexus')}
+                onOuvrirPrisme={()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'})}
+              />
+            ):sceneMode==='chateau'?(
               <PortailChateauNeon
                 pause={decorPause||portailOuvert}
                 nbOffres={visibles.length}
@@ -651,7 +704,7 @@ export default function App() {
               <>
                 <svg className="field-guide" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:6},(_,i)=><rect key={i} x={24+i*26} y={18+i*15} width={552-i*52} height={268-i*30}/>)}<path d="M300 137v34M283 154h34"/></svg>
                 <div className={`plane${sceneMode==='igloo'?' plane-igloo':sceneMode==='kami'||sceneMode==='sanctuaire'?' plane-kami':''}`}>
-                  {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
+                  {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null} onBasculerDarkKami={()=>choisirAmbiance('dark')}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
                 </div>
                 <svg className="peg-bar" viewBox="0 0 600 34" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect className="bar" x="0" y="10" width="600" height="16" rx="3"/><rect className="peg" x="186" y="4" width="54" height="12" rx="6"/><circle className="peg" cx="300" cy="10" r="9"/><rect className="peg" x="360" y="4" width="54" height="12" rx="6"/></svg>
               </>
@@ -698,6 +751,15 @@ export default function App() {
         </section>}
       </div>
       {presentation!=='lecture'&&!enBureau&&<Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/>}
+      {!enBureau&&(
+        <PrismeNeonSignature
+          offres={toutes}
+          onFiltrerSpecialite={s=>{filtre('specialites',[s]);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+          onVoirSalaires={()=>{location.hash='#salaires';}}
+          onVoirFrance={()=>{location.hash='#offres/france';}}
+          onVoirPosesCles={()=>{filtre('scoreMin',seuil);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+        />
+      )}
       </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{seulementFrance&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres</a>}{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
       {page!=='atelier'&&page!=='chambre'&&etatTable?.modifie&&(
         <div className="bandeau-continuite" role="status">
@@ -769,9 +831,11 @@ export default function App() {
             onBasculer={setKamiOuvert}
             demande={demandeKami}
             resultat={resultatKami}
+            offres={toutes}
             onSoumettre={soumettreKami}
             onRetirerCritere={retirerCritereKami}
             onReinitialiser={reinitialiserKami}
+            onOuvrirDarkKami={()=>{choisirAmbiance('dark');if(page!=='today')location.hash='#today';window.scrollTo({top:0,behavior:'smooth'});}}
           />
           <details className="historique-offres panel">
             <summary>Historique · {archives.length} fiches à revérifier</summary>

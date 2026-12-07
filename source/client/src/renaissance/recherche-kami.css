@@ -193,3 +193,107 @@ html[data-theme="light"] .recherche-kami-reponse {
 html[data-theme="light"] .recherche-kami-proches-note {
   color: #6b481d;
 }
+
+.recherche-kami-panneau.est-dark-kami {
+  background: rgba(7, 7, 16, 0.96);
+  border-color: rgba(56, 189, 248, 0.44);
+  color: #f6f5ff;
+}
+
+.recherche-kami-panneau.est-dark-kami .recherche-kami-titre {
+  color: #7dd3fc;
+}
+
+.recherche-kami-panneau.est-dark-kami .recherche-kami-envoyer {
+  background: linear-gradient(135deg, #38bdf8, #f2d59b);
+  color: #05050c;
+}
+
+.recherche-kami-identite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.recherche-kami-persona-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.recherche-kami-persona-switch button {
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 700 0.74rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.recherche-kami-persona-switch button.is-active {
+  background: rgba(247, 223, 168, 0.24);
+  color: #fff3c4;
+}
+
+.recherche-kami-panneau.est-dark-kami .recherche-kami-persona-switch button.is-active {
+  background: rgba(56, 189, 248, 0.26);
+  color: #bae6fd;
+}
+
+.recherche-kami-dark-scene {
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.46);
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  font: 700 0.78rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.recherche-kami-reponse-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 4px;
+}
+
+.recherche-kami-cameo {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 114, 182, 0.14);
+  border: 1px solid rgba(255, 166, 210, 0.4);
+  color: #ffe4f2;
+  font-size: 0.8rem;
+}
+
+.recherche-kami-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.recherche-kami-offre-lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(247, 223, 168, 0.36);
+  color: #f7dfa8;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.recherche-kami-panneau.est-dark-kami .recherche-kami-offre-lien {
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #bae6fd;
+}
+
