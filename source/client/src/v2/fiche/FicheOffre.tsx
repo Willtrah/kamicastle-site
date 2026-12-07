@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type PointerEvent } from 'react';
 import { LettreDialogue } from '../../components/Lettre';
 import { BoutonPostuler } from '../../components/BoutonPostuler';
 import { dateLisible } from '../../components/Offre';
@@ -68,9 +68,24 @@ export function FicheOffre({
   const salaire = salaireDeOffre(o);
   const titreId = `fiche-${o.id}`;
 
+  const surDeplacementCarte = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType === 'touch') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    const mx = ((e.clientX - r.left) / r.width) * 100;
+    const my = ((e.clientY - r.top) / r.height) * 100;
+    e.currentTarget.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+    e.currentTarget.style.setProperty('--my', `${my.toFixed(1)}%`);
+  };
+
   return (
-    <article className={`fiche ${spec ?? 'hors'}${afficherScore && a.poseCle ? ' fiche--cle' : ''}`} aria-labelledby={titreId}>
+    <article
+      className={`fiche ${spec ?? 'hors'}${a.poseCle ? ' est-pose-cle' : ''}${afficherScore && a.poseCle ? ' fiche--cle' : ''}`}
+      aria-labelledby={titreId}
+      onPointerMove={surDeplacementCarte}
+    >
       <span className="fiche-reperes" aria-hidden="true"><i /><i /></span>
+      <span className="fiche-pegbar" aria-hidden="true"><i /><b /><i /></span>
       <div className="fiche-corps">
         {noteKami && <p className="kami-piste-manque">{noteKami}</p>}
         {salaireEnAvant && salaire && (

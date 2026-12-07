@@ -7,6 +7,7 @@ import { profil } from '../../../shared/profil-joanna';
 import type { Offre, OffreAnalysee } from '../../../shared/types';
 import { RechercheKamiBarre } from './RechercheKamiBarre';
 import { RevoirSiPanneau } from './RevoirSiPanneau';
+import { PortailChateauNeon } from './PortailChateauNeon';
 import { creerQuestionRevoirSi, PRESETS_REVOIR_SI } from '../../../shared/renaissance/revoir-si';
 
 function offreAnalysee(partiel: Partial<Offre> & { id: string; titre: string; entreprise: string }): OffreAnalysee {
@@ -124,5 +125,29 @@ describe('RevoirSiPanneau · décision en suspens', () => {
     expect(screen.getByText(/Un extrait d’animation est demandé/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Marquer relue' }));
     expect(onChangerEtat).toHaveBeenCalledWith('sillage-1', 'relue');
+  });
+});
+
+describe('PortailChateauNeon · château de papier 360° & portes', () => {
+  it('expose les 5 portes cliquables et tourne au clavier sur 72 vues', () => {
+    const onOuvrirPorte = vi.fn();
+    render(
+      <PortailChateauNeon
+        pause
+        nbOffres={12}
+        nbPosesCles={4}
+        onOuvrirPorte={onOuvrirPorte}
+      />,
+    );
+
+    expect(screen.getByText(/VUE 00\/72/)).toBeTruthy();
+    const cadre = screen.getByRole('application');
+    fireEvent.keyDown(cadre, { key: 'ArrowRight' });
+    expect(screen.getByText(/VUE 01\/72/)).toBeTruthy();
+
+    const boutonsAtelier = screen.getAllByRole('button', { name: /L’Atelier/i });
+    expect(boutonsAtelier.length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(boutonsAtelier[0]!);
+    expect(onOuvrirPorte).toHaveBeenCalledWith('atelier');
   });
 });

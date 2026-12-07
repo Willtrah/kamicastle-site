@@ -8,6 +8,7 @@ import { FeuxDeFee, Polaroid, Sceau, Visionneuse } from './Decors';
 
 const TableLumineuse = lazy(() => import('./TableLumineuse'));
 const PoseCle = lazy(() => import('./PoseCle'));
+const SablierNexus = lazy(() => import('../renaissance/SablierNexus').then(m => ({ default: m.SablierNexus })));
 
 // La table lumineuse apparaît dès qu'elle est prête (mettre TABLE_PRETE à true).
 const TABLE_PRETE = true;
@@ -176,6 +177,7 @@ export function Atelier({
     }
   });
   const [apercuEpure, setApercuEpure] = useState<boolean | null>(null);
+  const [sablierOuvert, setSablierOuvert] = useState(false);
   const estEpure = apercuEpure !== null ? apercuEpure : epureApplique;
 
   const appliquerEpure = () => {
@@ -220,17 +222,34 @@ export function Atelier({
             ← {retourOffresLibelle}
           </a>
           {(actif === 'table' || actif === 'pose-cle') && (
-            <button
-              type="button"
-              className="atelier-btn-alleger"
-              aria-pressed={estEpure}
-              onClick={() => setApercuEpure(estEpure ? false : true)}
-            >
-              {estEpure ? 'Afficher l’en-tête' : 'Alléger l’atelier'}
-            </button>
+            <>
+              <button
+                type="button"
+                className={`atelier-btn-alleger${sablierOuvert ? ' est-actif' : ''}`}
+                aria-pressed={sablierOuvert}
+                onClick={() => setSablierOuvert(v => !v)}
+              >
+                ⏳ Sablier 3D
+              </button>
+              <button
+                type="button"
+                className="atelier-btn-alleger"
+                aria-pressed={estEpure}
+                onClick={() => setApercuEpure(estEpure ? false : true)}
+              >
+                {estEpure ? 'Afficher l’en-tête' : 'Alléger l’atelier'}
+              </button>
+            </>
           )}
         </div>
       </div>
+      {sablierOuvert && (actif === 'table' || actif === 'pose-cle') && (
+        <div className="atelier-sablier-tiroir">
+          <Suspense fallback={<p className="muted">Allumage du sablier ASCII…</p>}>
+            <SablierNexus initialMinutes={25} />
+          </Suspense>
+        </div>
+      )}
       {apercuEpure !== null && (
         <div className="atelier-apercu-bandeau" role="status" aria-live="polite">
           <span>

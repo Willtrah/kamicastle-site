@@ -1,0 +1,286 @@
+/* Portail Château 360° sur Table Lumineuse — Héritage BÊTA × Neon Doctrine EGO */
+
+.portail-chateau-neon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(16, 13, 30, 0.88), rgba(10, 8, 20, 0.94));
+  border: 1px solid rgba(242, 213, 155, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 204, 0.22),
+    0 24px 60px rgba(3, 2, 10, 0.62),
+    0 0 80px rgba(255, 224, 152, 0.08);
+  overflow: hidden;
+}
+
+html[data-theme="light"] .portail-chateau-neon {
+  background: linear-gradient(180deg, #1b162a, #120f1e);
+  border-color: rgba(168, 117, 50, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 194, 0.2),
+    0 18px 44px rgba(24, 18, 42, 0.22);
+}
+
+.pcn-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pcn-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Grotesk', ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(247, 233, 200, 0.84);
+}
+
+.pcn-point {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  box-shadow: 0 0 10px rgba(255, 233, 168, 0.9);
+}
+
+.pcn-code {
+  font-variant-numeric: tabular-nums;
+  color: #ffe9a8;
+  font-weight: 700;
+}
+
+.pcn-sep {
+  opacity: 0.45;
+}
+
+.pcn-stats {
+  color: rgba(238, 231, 220, 0.72);
+}
+
+.pcn-actions-tete {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.pcn-mini-btn {
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 213, 155, 0.3);
+  background: rgba(255, 233, 168, 0.08);
+  color: #f7e6bf;
+  font: 600 0.76rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.pcn-mini-btn:hover {
+  background: rgba(255, 233, 168, 0.18);
+  border-color: rgba(255, 233, 168, 0.58);
+}
+
+.pcn-cadre {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(70% 55% at 50% 82%, rgba(255, 224, 152, 0.28), #0d0a16 74%);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  border: 1px solid rgba(255, 233, 168, 0.14);
+}
+
+.pcn-cadre:active,
+.pcn-cadre.est-glisse {
+  cursor: grabbing;
+}
+
+.pcn-cadre:focus-visible {
+  outline: 2px solid #ffe9a8;
+  outline-offset: 2px;
+}
+
+.pcn-toile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pcn-biseau {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 220, 0.22),
+    inset 0 -24px 36px rgba(8, 6, 16, 0.48);
+}
+
+.pcn-portes-calque {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pcn-porte-hotspot {
+  position: absolute;
+  transform: translate(-50%, -60%);
+  width: max(40px, 6.2%);
+  height: max(44px, 12%);
+  padding: 0;
+  border: 1.5px solid rgba(255, 233, 168, 0.25);
+  border-radius: 50% 50% 6px 6px / 40% 40% 6px 6px;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 233, 168, 0.14), transparent 72%);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.pcn-porte-hotspot:hover,
+.pcn-porte-hotspot.est-active,
+.pcn-porte-hotspot:focus-visible {
+  border-color: #ffe9a8;
+  background: radial-gradient(circle at 50% 55%, rgba(255, 233, 168, 0.34), transparent 75%);
+  box-shadow: 0 0 22px 4px rgba(255, 233, 168, 0.55);
+  outline: none;
+}
+
+.pcn-porte-bulle {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(14, 11, 24, 0.94);
+  border: 1px solid rgba(255, 233, 168, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.pcn-porte-bulle strong {
+  font-size: 0.78rem;
+  color: #ffe9a8;
+}
+
+.pcn-porte-bulle small {
+  font-size: 0.68rem;
+  color: rgba(246, 240, 228, 0.8);
+}
+
+.pcn-porte-hotspot:hover .pcn-porte-bulle,
+.pcn-porte-hotspot.est-active .pcn-porte-bulle,
+.pcn-porte-hotspot:focus-visible .pcn-porte-bulle {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.pcn-passer {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 233, 168, 0.5);
+  background: rgba(12, 10, 22, 0.86);
+  color: #ffe9a8;
+  font: 600 0.78rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.pcn-repli {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  height: 100%;
+  padding: 20px;
+  color: #f6efe2;
+}
+
+.pcn-repli-titre {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: #ffe9a8;
+  margin: 0 0 6px;
+}
+
+/* Réglette des 5 portes */
+.pcn-reglette {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pcn-reglette-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 44px;
+  padding: 7px 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 213, 155, 0.16);
+  background: rgba(255, 245, 226, 0.04);
+  color: #f6f0e4;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.pcn-reglette-item:hover,
+.pcn-reglette-item.est-active {
+  background: rgba(255, 233, 168, 0.14);
+  border-color: rgba(255, 233, 168, 0.5);
+  transform: translateY(-1px);
+}
+
+.pcn-reglette-nom {
+  font: 700 0.72rem/1.15 'Space Grotesk', system-ui, sans-serif;
+  color: #ffe9a8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.pcn-reglette-detail {
+  font-size: 0.65rem;
+  line-height: 1.2;
+  color: rgba(241, 234, 222, 0.72);
+}
+
+@media (max-width: 700px) {
+  .pcn-reglette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pcn-stats {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcn-porte-hotspot,
+  .pcn-porte-bulle,
+  .pcn-reglette-item {
+    transition: none !important;
+  }
+}

@@ -1,16 +1,21 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
-## Opération Renaissance Souveraine (Neon · Doctrine EGO) — 7 décembre 2026
+## Opération Renaissance Souveraine · Acte I & II « L’Atelier de Lumière » (Neon · Doctrine EGO) — 7 décembre 2026
 | Fichier | Intervention |
 | --- | --- |
+| client/src/renaissance/AtelierLumiereCanvas.tsx | Ciel nocturne & table lumineuse procédurale plein écran (halo ambre, parallaxe 3 plans, astrolabe Chladni doré, ondes optiques, synchro thème clair/sombre) |
+| client/src/renaissance/PortailChateauNeon.tsx, portail-chateau.css | Portail Château de papier 360° (héritage BÊTA 34+72 vues WebP, 5 portes interactives, réglette, HUD 12/24 ips) |
+| client/src/renaissance/RailLiquideIndicateur.tsx | Indicateur de navigation liquide coulissant (`res_002`) et filtre optique SVG `#kami-verre-optique` (`res_104`) |
+| client/src/renaissance/SablierNexus.tsx, sablier-nexus.css | Sablier de séance 3D ASCII temps réel pliable dans l’Atelier (héritage BÊTA / `DfW-F-foqaB`) |
+| client/public/media/beta/chateau-nuit/{deplie,orbite}/*.webp | Séquences WebP officielles du Château pop-up sur table lumineuse (34 dépliage + 72 orbite) |
 | shared/renaissance/revoir-si.ts, revoir-si.test.ts | Moteur « Revoir si… » (4 questions pré-remplies, empreinte FNV-1a, passages verbatim datés, stockage isolé `kami-revoir-si-v1`) |
 | client/src/renaissance/RevoirSiPanneau.tsx, revoir-si.css | Panneau de décision en suspens sur cartes et `#offre/<id>` sans alerte ni reformulation |
 | client/src/renaissance/RechercheKamiBarre.tsx, recherche-kami.css | Recherche contextuelle multi-tours « Demander à Kami » branchée sur `shared/dialogue-planete.ts` |
-| client/src/renaissance/neon-refonte.css | Dock mobile/rail 390 px Washi indigo + Liquid Glass 1 px, hiérarchie premier écran mobile, continuité vivante et vue épurée réversible |
-| client/src/renaissance/neon-refonte.test.tsx | Tests UI Vitest / Testing Library (`RechercheKamiBarre`, `RevoirSiPanneau`) |
-| client/src/studio/TableLumineuse.tsx, Atelier.tsx | Surface montée en mémoire (`hidden` + `inert`), pause hors champ, retour direct `← Offres` / `← Fiche en cours` et aperçu réversible `Alléger l’atelier` |
-| client/src/v2/fiche/FicheOffre.tsx, client/src/App.tsx | Intégration `Revoir si…`, `Demander à Kami`, `En suspens (N)`, bandeau de continuité `Offres ↔ Atelier` et libellé dock `Annonce` |
-| docs/captures/neon-refonte/*.png | 7 captures Playwright vérifiées (`390×844` sombre/clair + `1440×900` desktop) |
+| client/src/renaissance/neon-refonte.css | Direction « Atelier de Lumière » obsidienne & ambre, rail verre sombre, capsule dock flottante 390 px, feuilles 24 ips & foil Pose Clé (`res_037`) |
+| client/src/renaissance/neon-refonte.test.tsx | Tests UI Vitest / Testing Library (`RechercheKamiBarre`, `RevoirSiPanneau`, `PortailChateauNeon`) |
+| client/src/studio/TableLumineuse.tsx, Atelier.tsx | Surface montée en mémoire (`hidden` + `inert`), pause hors champ, retour direct `← Offres` / `← Fiche en cours`, `Sablier 3D` et aperçu réversible `Alléger l’atelier` |
+| client/src/v2/fiche/FicheOffre.tsx, client/src/App.tsx | Intégration Ciel vivant, Château 360°, Rail liquide, Foil Pose Clé, `Revoir si…`, `Demander à Kami`, bandeau de continuité `Offres ↔ Atelier` |
+| docs/captures/neon-refonte/*.png | 9 captures Playwright vérifiées (`390×844` sombre/clair/château/atelier + `1440×900` accueil château & offres) |
 | docs/JOURNAL.md | Passation complète, attributions, preuves chiffrées et limites |
 
 ## Bouton Postuler améthyste-rose — 15 novembre 2026

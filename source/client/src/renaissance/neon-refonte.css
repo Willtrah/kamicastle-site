@@ -1,90 +1,194 @@
 /* ============================================================================
- * NEON · OPÉRATION RENAISSANCE SOUVERAINE (DOCTRINE EGO — TOP 1)
+ * NEON · OPÉRATION RENAISSANCE SOUVERAINE — ACTE II · L’ATELIER DE LUMIÈRE
+ * (DOCTRINE EGO — TOP 1 : OBSIDIENNE, AMBRE DE TABLE LUMINEUSE & VERRE OPTIQUE)
  * ----------------------------------------------------------------------------
- * 1. Dock Mobile 390 px Washi indigo presque opaque + biseau Liquid Glass 1 px,
- *    5 icônes uniformes 20×20 / 1,75 px, trait doré actif, capsule « + Annonce ».
- * 2. Premier écran mobile 390 × 844 : recherche + Demander à Kami + première offre
- *    immédiatement visibles au-dessus du dock (zéro défilement mort).
- * 3. Continuité vivante Offres ↔ Atelier (surface maintenue en mémoire + pilule
- *    de reprise) et Vue épurée réversible dans l’Atelier.
+ * Inspirations assumées (Bibliothèque Nova 5 + KAMI BÊTA Claude Fable 5.2) :
+ * - Ciel nocturne & astrolabe Chladni (res_045, res_051, res_068, res_091)
+ * - Barre latérale verre sombre à indicateur liquide étiré (res_002, res_104)
+ * - Portail Château de papier 360° sur disque ambre lumineux (KAMI BÊTA)
+ * - Cartes Feuilles d'exposition 24 ips à reflet spéculaire Pose Clé (res_037)
+ * - Continuité vivante Offres ↔ Atelier + Sablier 3D ASCII + Vue épurée
  * ============================================================================ */
 
-/* ── 1. Dock Mobile & Rail Latéral (Washi Indigo + Liquid Glass 1 px) ──────── */
-nav.tabs {
-  background: rgba(21, 19, 58, 0.97);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 rgba(247, 223, 168, 0.28),
-    0 -10px 28px rgba(5, 4, 18, 0.62);
+:root {
+  --neon-nuit: #08070f;
+  --neon-nuit-2: #110e1f;
+  --neon-surface: rgba(15, 12, 27, 0.78);
+  --neon-surface-dense: rgba(13, 11, 24, 0.92);
+  --neon-ambre: #ffe9a8;
+  --neon-or: #e2b063;
+  --neon-cuivre: #c47a42;
+  --neon-ivoire: #f7f2e8;
+  --neon-encre-douce: rgba(242, 235, 222, 0.72);
+  --neon-carmin: #d84a5a;
+  --neon-crayon-bleu: #73aee8;
+  --neon-filet: rgba(242, 213, 155, 0.18);
+  --neon-filet-fort: rgba(255, 233, 168, 0.42);
+}
+
+html[data-theme="light"] {
+  --neon-nuit: #faf5eb;
+  --neon-nuit-2: #f3ebd9;
+  --neon-surface: rgba(252, 248, 240, 0.88);
+  --neon-surface-dense: rgba(251, 246, 237, 0.97);
+  --neon-ambre: #a87532;
+  --neon-or: #8f5d22;
+  --neon-ivoire: #191526;
+  --neon-encre-douce: #585069;
+  --neon-filet: rgba(28, 22, 46, 0.14);
+  --neon-filet-fort: rgba(143, 93, 34, 0.4);
+}
+
+/* ── 1. Ciel Nocturne & Table Lumineuse Procédurale (plein écran) ─────────── */
+.atelier-lumiere-canvas {
   position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.decor-peint {
+  opacity: 0.42;
+}
+
+html[data-theme="light"] .decor-peint {
+  opacity: 0.18;
+}
+
+.kami-filtres-optiques {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ── 2. Navigation Liquide : Rail Verre Sombre (PC) & Capsule Flottante (390px) */
+nav.tabs {
+  background: rgba(10, 9, 20, 0.94);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 233, 168, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 220, 0.26),
+    0 14px 36px rgba(3, 2, 12, 0.68),
+    0 0 24px rgba(255, 224, 152, 0.06);
+  position: fixed;
+  overflow: visible;
+}
+
+/* Capsule flottante sur mobile (< 1024px) : 0 collage brutal en bas d'écran */
+@media (max-width: 1023px) {
+  nav.tabs {
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    inset: auto 10px max(10px, env(safe-area-inset-bottom)) 10px;
+    height: 64px;
+    padding: 4px 6px;
+    border-radius: 22px;
+  }
 }
 
 nav.tabs::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: 0 14px auto 14px;
   height: 1px;
   pointer-events: none;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.3) 18%,
-    rgba(247, 223, 168, 0.58) 50%,
-    rgba(255, 255, 255, 0.3) 82%,
+    rgba(255, 255, 255, 0.34) 22%,
+    rgba(255, 233, 168, 0.72) 50%,
+    rgba(255, 255, 255, 0.34) 78%,
     transparent 100%
   );
 }
 
 html[data-theme="light"] nav.tabs {
-  background: rgba(250, 246, 239, 0.98);
-  border-top: 1px solid rgba(35, 31, 84, 0.16);
+  background: rgba(252, 247, 238, 0.96);
+  border-color: rgba(28, 22, 46, 0.16);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 -8px 24px rgba(24, 20, 56, 0.12);
+    0 12px 30px rgba(24, 18, 42, 0.14);
 }
 
 html[data-theme="light"] nav.tabs::before {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(45, 40, 102, 0.18) 20%,
-    rgba(196, 146, 86, 0.55) 50%,
-    rgba(45, 40, 102, 0.18) 80%,
+    rgba(143, 93, 34, 0.2) 20%,
+    rgba(196, 146, 86, 0.62) 50%,
+    rgba(143, 93, 34, 0.2) 80%,
     transparent 100%
   );
 }
 
+/* Indicateur liquide coulissant (res_002) */
+.nav-liquide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 233, 168, 0.18), rgba(214, 158, 86, 0.11));
+  border: 1px solid rgba(255, 233, 168, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 224, 0.25),
+    0 0 18px rgba(255, 224, 152, 0.14);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1.18, 0.36, 1),
+    width 0.36s cubic-bezier(0.22, 1.18, 0.36, 1),
+    height 0.36s cubic-bezier(0.22, 1.18, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.nav-liquide-pill.est-visible {
+  opacity: 1;
+}
+
+html[data-theme="light"] .nav-liquide-pill {
+  background: linear-gradient(135deg, rgba(168, 117, 50, 0.15), rgba(35, 31, 84, 0.08));
+  border-color: rgba(143, 93, 34, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
 nav.tabs a {
   position: relative;
-  color: rgba(235, 232, 248, 0.84);
-  min-height: 56px;
+  z-index: 1;
+  color: rgba(240, 233, 220, 0.78);
+  min-height: 52px;
   padding: 4px 2px;
-  border-radius: 12px;
+  border-radius: 14px;
   gap: 3px;
-  font-size: 0.72rem;
-  letter-spacing: 0.01em;
+  font-size: 0.7rem;
+  letter-spacing: 0.015em;
+  background: transparent;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
 html[data-theme="light"] nav.tabs a {
-  color: #464166;
+  color: #544c69;
 }
 
 nav.tabs svg {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   stroke-width: 1.75;
 }
 
 nav.tabs a[aria-current="page"] {
-  color: #f7dfa8;
-  background: rgba(214, 174, 132, 0.13);
+  color: #ffe9a8;
+  background: transparent;
 }
 
 html[data-theme="light"] nav.tabs a[aria-current="page"] {
-  color: #1e1b3a;
-  background: rgba(45, 40, 102, 0.09);
+  color: #191526;
+  background: transparent;
 }
 
 nav.tabs a[aria-current="page"]:not(.add) > span:last-child {
@@ -94,48 +198,49 @@ nav.tabs a[aria-current="page"]:not(.add) > span:last-child {
 nav.tabs a[aria-current="page"]::after {
   content: '';
   position: absolute;
-  left: 20%;
-  right: 20%;
+  left: 24%;
+  right: 24%;
   bottom: 3px;
-  height: 2.5px;
+  height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #d6ae84, #f7dfa8);
+  background: linear-gradient(90deg, #c47a42, #ffe9a8);
+  box-shadow: 0 0 8px rgba(255, 233, 168, 0.65);
 }
 
 html[data-theme="light"] nav.tabs a[aria-current="page"]::after {
-  background: linear-gradient(90deg, #2d2866, #b88446);
+  background: linear-gradient(90deg, #191526, #a87532);
+  box-shadow: none;
 }
 
-/* Action « + Annonce » sobre, cohérente et lisible (fin de la pastille magenta anonyme) */
+/* Action « + Annonce » sobre & joaillière */
 nav.tabs a.add {
-  color: #f3effc;
+  color: #f7f0e4;
 }
 
 html[data-theme="light"] nav.tabs a.add {
-  color: #231f54;
+  color: #191526;
 }
 
 nav.tabs a.add .plus {
   width: 34px;
-  height: 26px;
+  height: 24px;
   border-radius: 999px;
-  background: rgba(214, 174, 132, 0.18);
-  border: 1px solid rgba(247, 223, 168, 0.56);
-  color: #f7dfa8;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  background: rgba(255, 233, 168, 0.14);
+  border: 1px solid rgba(255, 233, 168, 0.48);
+  color: #ffe9a8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 nav.tabs a.add .plus svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.1;
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.15;
 }
 
 html[data-theme="light"] nav.tabs a.add .plus {
-  background: rgba(35, 31, 84, 0.1);
-  border-color: rgba(35, 31, 84, 0.32);
-  color: #231f54;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  background: rgba(25, 21, 38, 0.08);
+  border-color: rgba(25, 21, 38, 0.28);
+  color: #191526;
 }
 
 nav.tabs a.add > span:last-child {
@@ -143,18 +248,29 @@ nav.tabs a.add > span:last-child {
 }
 
 nav.tabs a.add[aria-current="page"] .plus {
-  background: linear-gradient(135deg, #d6ae84, #f7dfa8);
-  color: #15133a;
+  background: linear-gradient(135deg, #e2b063, #ffe9a8);
+  color: #120e1e;
   border-color: transparent;
+}
+
+/* Pilule de dessin actif dans le rail latéral PC */
+.nav-table-vivante {
+  display: none !important;
 }
 
 @media (min-width: 1024px) {
   nav.tabs {
-    border-top: 0;
-    border-right: 1px solid rgba(247, 223, 168, 0.2);
+    border: 0;
+    border-right: 1px solid rgba(242, 213, 155, 0.18);
+    border-radius: 0;
+    background: rgba(9, 8, 18, 0.84);
     box-shadow:
-      inset -1px 0 0 rgba(255, 255, 255, 0.08),
-      8px 0 28px rgba(4, 3, 16, 0.35);
+      inset -1px 0 0 rgba(255, 240, 200, 0.1),
+      10px 0 36px rgba(3, 2, 10, 0.48);
+  }
+  html[data-theme="light"] nav.tabs {
+    background: rgba(250, 245, 235, 0.92);
+    border-right-color: rgba(28, 22, 46, 0.14);
   }
   nav.tabs::before {
     inset: 0 0 0 auto;
@@ -163,40 +279,466 @@ nav.tabs a.add[aria-current="page"] .plus {
     background: linear-gradient(
       180deg,
       transparent 0%,
-      rgba(247, 223, 168, 0.35) 30%,
-      rgba(255, 255, 255, 0.22) 70%,
+      rgba(255, 233, 168, 0.42) 32%,
+      rgba(255, 255, 255, 0.22) 68%,
       transparent 100%
     );
   }
   nav.tabs a {
     flex-direction: row;
     justify-content: flex-start;
-    padding: 10px 12px;
-    min-height: 46px;
-    font-size: 0.9rem;
-    gap: 10px;
+    padding: 10px 13px;
+    min-height: 44px;
+    font-size: 0.88rem;
+    gap: 11px;
+  }
+  nav.tabs a:hover {
+    color: #ffe9a8;
+  }
+  html[data-theme="light"] nav.tabs a:hover {
+    color: #191526;
   }
   nav.tabs a[aria-current="page"]::after {
     left: 0;
     right: auto;
-    top: 10px;
-    bottom: 10px;
+    top: 9px;
+    bottom: 9px;
     width: 3px;
     height: auto;
   }
   nav.tabs a.add .plus {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
+    flex: none;
+  }
+  .nav-table-vivante {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px 12px !important;
+    min-height: 38px !important;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 233, 168, 0.36);
+    background: rgba(255, 233, 168, 0.1) !important;
+    color: #ffe9a8 !important;
+    font-size: 0.78rem !important;
+    font-weight: 700;
+  }
+  .nav-table-point {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffe9a8;
+    box-shadow: 0 0 8px #ffe9a8;
     flex: none;
   }
 }
 
-/* Dégagement garanti au-dessus du dock sur tous les écrans */
+/* Dégagement garanti au-dessus du dock flottant sur tous les écrans */
 .shell {
-  padding-bottom: calc(102px + env(safe-area-inset-bottom));
+  padding-bottom: calc(118px + env(safe-area-inset-bottom));
+  position: relative;
+  z-index: 2;
 }
 
-/* ── 2. Continuité Vivante Offres ↔ Atelier ──────────────────────────────── */
+/* ── 3. Architecture Ouverte (Fin des boîtes empilées SaaS) ──────────────── */
+.shell .topbar {
+  background: rgba(10, 9, 20, 0.62) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0 !important;
+  border-bottom: 1px solid var(--neon-filet) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 242, 210, 0.14) !important;
+}
+
+html[data-theme="light"] .shell .topbar {
+  background: rgba(252, 247, 238, 0.84) !important;
+  border-bottom-color: rgba(28, 22, 46, 0.14) !important;
+  box-shadow: none !important;
+}
+
+.shell .chambre-entree {
+  background: linear-gradient(135deg, #f7e1ac, #d8a258) !important;
+  color: #141020 !important;
+  border: 1px solid rgba(255, 246, 220, 0.55) !important;
+  box-shadow: 0 4px 16px rgba(216, 162, 88, 0.25) !important;
+}
+
+.shell .astral-deck-unified {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.shell .deck-blue-signature-right {
+  display: none !important;
+}
+
+.shell .page-heading {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--neon-filet) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 2px 16px !important;
+  margin-bottom: 18px !important;
+  backdrop-filter: none !important;
+}
+
+.shell .page-heading h1,
+.shell .hero-text h1 {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif !important;
+  letter-spacing: -0.025em !important;
+  color: var(--neon-ivoire) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.shell .page-context {
+  color: var(--neon-ambre) !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+}
+
+/* Hero Desktop : Scène Éditoriale + Château 360° côte à côte */
+.hero-titre-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.btn-chateau-mobile {
+  display: none;
+}
+
+.chateau-mobile-tiroir {
+  margin: 8px 0 12px;
+}
+
+@media (min-width: 1024px) {
+  .shell[data-page="today"] .hero:not(.hero-large) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+    gap: 28px;
+    align-items: start;
+    padding: 8px 0 22px;
+  }
+  .shell[data-page="today"] .stage {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
+
+/* Sélecteur de scène 3D au-dessus du Château (jamais superposé au HUD du château) */
+.shell .stage .stage-mode-switch {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(12, 10, 24, 0.78) !important;
+  border: 1px solid var(--neon-filet) !important;
+  border-radius: 999px !important;
+  padding: 4px !important;
+  margin: 0 0 12px !important;
+  z-index: 3;
+}
+
+html[data-theme="light"] .shell .stage .stage-mode-switch {
+  background: rgba(252, 247, 238, 0.92) !important;
+  border-color: rgba(28, 22, 46, 0.16) !important;
+}
+
+.shell .stage .stage-mode-switch button {
+  color: rgba(242, 235, 222, 0.82) !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  padding: 6px 12px !important;
+  min-height: 34px !important;
+}
+
+html[data-theme="light"] .shell .stage .stage-mode-switch button {
+  color: #463f5c !important;
+}
+
+.shell .stage .stage-mode-switch button.is-active {
+  background: linear-gradient(135deg, #f6dda4, #d59c52) !important;
+  color: #141020 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(226, 176, 99, 0.3) !important;
+}
+
+html[data-theme="light"] .shell .stage .stage-mode-switch button.is-active {
+  background: #191526 !important;
+  color: #f8e2af !important;
+}
+
+/* Boutons d'accès du hero — capsules fines & cohérentes */
+.shell .hero-paths {
+  gap: 8px !important;
+}
+
+.shell .hero-paths .btn.primary {
+  background: linear-gradient(135deg, #f7e1ac 0%, #dca65a 60%, #c47a42 100%) !important;
+  color: #141020 !important;
+  border: 1px solid rgba(255, 246, 220, 0.5) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(216, 162, 88, 0.24) !important;
+}
+
+.shell .hero-paths .hero-atelier {
+  background: rgba(16, 13, 29, 0.72) !important;
+  border: 1px solid var(--neon-filet) !important;
+  border-radius: 999px !important;
+  padding: 8px 14px !important;
+  color: var(--neon-ivoire) !important;
+}
+
+html[data-theme="light"] .shell .hero-paths .hero-atelier {
+  background: rgba(252, 247, 238, 0.92) !important;
+  border-color: rgba(28, 22, 46, 0.18) !important;
+  color: #191526 !important;
+}
+
+html[data-theme="light"] body {
+  background: #faf5eb !important;
+}
+
+/* Compteurs du jour — ligne architecturale en verre sombre */
+.shell .day-sheet {
+  background: var(--neon-surface) !important;
+  border: 1px solid var(--neon-filet) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 242, 212, 0.14) !important;
+}
+
+.shell .day-sheet dd.key {
+  color: #ffe9a8 !important;
+  text-shadow: 0 0 18px rgba(255, 233, 168, 0.38) !important;
+}
+
+html[data-theme="light"] .shell .day-sheet dd.key {
+  color: #b03042 !important;
+  text-shadow: none !important;
+}
+
+/* Panneaux secondaires (Filtres, Historique, Résultats) */
+.shell .results-heading,
+.shell .historique-offres,
+.shell .filters,
+.shell .panel,
+.shell .kami-stories-bar {
+  background: var(--neon-surface) !important;
+  border: 1px solid var(--neon-filet) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 216, 0.12),
+    0 12px 32px rgba(4, 3, 12, 0.36) !important;
+}
+
+html[data-theme="light"] .shell .results-heading,
+html[data-theme="light"] .shell .historique-offres,
+html[data-theme="light"] .shell .filters,
+html[data-theme="light"] .shell .panel,
+html[data-theme="light"] .shell .kami-stories-bar {
+  background: var(--neon-surface-dense) !important;
+  border-color: rgba(28, 22, 46, 0.14) !important;
+  box-shadow: 0 8px 24px rgba(24, 18, 42, 0.08) !important;
+}
+
+.shell .tri-bascule {
+  background: rgba(9, 8, 18, 0.72) !important;
+  border: 1px solid var(--neon-filet) !important;
+}
+
+html[data-theme="light"] .shell .tri-bascule {
+  background: rgba(28, 22, 46, 0.06) !important;
+}
+
+.shell .tri-bascule button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #f7e1ac, #d8a258) !important;
+  color: #141020 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 12px rgba(216, 162, 88, 0.26) !important;
+}
+
+html[data-theme="light"] .shell .tri-bascule button[aria-pressed="true"] {
+  background: #191526 !important;
+  color: #faf5eb !important;
+}
+
+/* ── 4. Feuilles d'Exposition 24 ips (article.fiche) + Foil Pose Clé ─────── */
+.shell article.fiche {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, rgba(18, 14, 32, 0.88), rgba(11, 9, 21, 0.94)) !important;
+  border: 1px solid rgba(242, 213, 155, 0.2) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 222, 0.18),
+    0 16px 38px rgba(3, 2, 12, 0.44) !important;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.shell article.fiche:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 233, 168, 0.44) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 228, 0.28),
+    0 22px 48px rgba(3, 2, 12, 0.56),
+    0 0 34px rgba(255, 224, 152, 0.08) !important;
+}
+
+/* Reflet spéculaire holographique réactif au pointeur sur les Poses Clés (res_037) */
+.shell article.fiche.est-pose-cle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.72;
+  background: radial-gradient(
+    340px circle at var(--mx, 80%) var(--my, 12%),
+    rgba(255, 233, 168, 0.15),
+    rgba(214, 154, 78, 0.05) 38%,
+    transparent 68%
+  );
+  transition: opacity 0.25s ease;
+}
+
+html[data-theme="light"] .shell article.fiche {
+  background: linear-gradient(180deg, #fdfaf3, #f6efe0) !important;
+  border-color: rgba(28, 22, 46, 0.15) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 28px rgba(24, 18, 42, 0.09) !important;
+}
+
+html[data-theme="light"] .shell article.fiche.est-pose-cle::before {
+  background: radial-gradient(
+    340px circle at var(--mx, 80%) var(--my, 12%),
+    rgba(216, 162, 88, 0.16),
+    transparent 65%
+  );
+}
+
+/* Perforations de réglette d'animation (○ ▬ ○) discrètes en haut à droite de chaque feuille */
+.fiche-pegbar {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  opacity: 0.34;
+}
+
+.fiche-pegbar i {
+  width: 12px;
+  height: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--neon-ambre);
+}
+
+.fiche-pegbar b {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--neon-ambre);
+}
+
+.shell .fiche-titre a {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--neon-ivoire) !important;
+}
+
+/* Signature éditoriale : nom du studio en Instrument Serif italique couleur ambre */
+.shell .fiche-studio {
+  font-family: 'Instrument Serif', Georgia, serif !important;
+  font-style: italic !important;
+  font-size: 1.28rem !important;
+  line-height: 1.2 !important;
+  font-weight: 400 !important;
+  color: #f4d699 !important;
+  letter-spacing: 0.01em !important;
+}
+
+html[data-theme="light"] .shell .fiche-studio {
+  color: #87551c !important;
+}
+
+.shell .fiche-meta {
+  color: var(--neon-encre-douce) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nouveau bouton Postuler — Or bruni & laque chaude (fin du néon violet générique) */
+.shell .postuler-bouton {
+  background: linear-gradient(135deg, #f8e2af 0%, #dca65a 58%, #c47a42 100%) !important;
+  color: #141020 !important;
+  border: 1px solid rgba(255, 248, 224, 0.62) !important;
+  box-shadow:
+    0 6px 20px rgba(212, 152, 74, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.56) !important;
+}
+
+.shell .postuler-bouton .postuler-texte {
+  text-shadow: none !important;
+  color: #141020 !important;
+}
+
+.shell .postuler-bouton .postuler-aura {
+  background: linear-gradient(115deg, rgba(255, 233, 168, 0.62), rgba(212, 138, 66, 0.48)) !important;
+  opacity: 0.36 !important;
+}
+
+html[data-theme="light"] .shell .postuler-bouton {
+  background: linear-gradient(135deg, #1f1a33 0%, #141022 100%) !important;
+  color: #f8e2af !important;
+  border-color: rgba(196, 146, 86, 0.56) !important;
+  box-shadow: 0 6px 18px rgba(20, 16, 34, 0.22) !important;
+}
+
+html[data-theme="light"] .shell .postuler-bouton .postuler-texte {
+  color: #f8e2af !important;
+}
+
+/* Voir la fiche — Verre d'encre élégant (fin de la grosse pilule blanche éblouissante) */
+.shell .fiche-ouvrir {
+  background: rgba(255, 245, 224, 0.08) !important;
+  color: #f8f2e6 !important;
+  border: 1px solid rgba(242, 213, 155, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+.shell .fiche-ouvrir:hover {
+  background: rgba(255, 233, 168, 0.16) !important;
+  border-color: rgba(255, 233, 168, 0.62) !important;
+}
+
+html[data-theme="light"] .shell .fiche-ouvrir {
+  background: #ffffff !important;
+  color: #191526 !important;
+  border-color: rgba(28, 22, 46, 0.24) !important;
+}
+
+/* ── 5. Continuité Vivante Offres ↔ Atelier ──────────────────────────────── */
 .surface-atelier-vivante[hidden] {
   display: none !important;
 }
@@ -207,20 +749,22 @@ nav.tabs a.add[aria-current="page"] .plus {
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  margin: 0 0 10px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: rgba(21, 19, 58, 0.92);
-  border: 1px solid rgba(247, 223, 168, 0.34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  color: #f3f1fa;
+  margin: 0 0 12px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(24, 19, 42, 0.94), rgba(14, 11, 26, 0.96));
+  border: 1px solid rgba(255, 233, 168, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 222, 0.16),
+    0 10px 26px rgba(4, 3, 12, 0.42);
+  color: #f7f2e8;
   font-size: 0.84rem;
 }
 
 html[data-theme="light"] .bandeau-continuite {
-  background: #faf6ef;
-  border-color: rgba(45, 40, 102, 0.24);
-  color: #1e1b3a;
+  background: #fdf8ee;
+  border-color: rgba(143, 93, 34, 0.36);
+  color: #191526;
 }
 
 .bandeau-continuite-texte {
@@ -234,35 +778,37 @@ html[data-theme="light"] .bandeau-continuite {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #f7dfa8;
+  background: #ffe9a8;
+  box-shadow: 0 0 10px rgba(255, 233, 168, 0.85);
   flex: none;
 }
 
 html[data-theme="light"] .bandeau-continuite-point {
-  background: #2d2866;
+  background: #a87532;
+  box-shadow: none;
 }
 
 .bandeau-continuite-lien {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 6px 14px;
   border-radius: 999px;
   text-decoration: none;
   font-weight: 700;
-  font-size: 0.84rem;
-  background: linear-gradient(135deg, #d6ae84, #f7dfa8);
-  color: #15133a;
+  font-size: 0.82rem;
+  background: linear-gradient(135deg, #f8e2af, #d8a258);
+  color: #141020;
   white-space: nowrap;
 }
 
 html[data-theme="light"] .bandeau-continuite-lien {
-  background: #231f54;
-  color: #faf6ef;
+  background: #191526;
+  color: #f8e2af;
 }
 
-/* ── 3. Boutons Kami & En suspens sur la barre des offres ─────────────────── */
+/* ── 6. Boutons Kami, En suspens & Revoir si… ────────────────────────────── */
 .barre-actions-neon {
   display: flex;
   flex-wrap: wrap;
@@ -276,82 +822,82 @@ html[data-theme="light"] .bandeau-continuite-lien {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 12px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid rgba(214, 174, 132, 0.42);
-  background: rgba(21, 19, 58, 0.9);
-  color: #f7dfa8;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 233, 168, 0.36);
+  background: rgba(18, 14, 32, 0.86);
+  color: #ffe9a8;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 228, 0.12);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .btn-kami-direct[aria-pressed="true"],
 .btn-revoir-filtre[aria-pressed="true"] {
-  background: linear-gradient(135deg, #d6ae84, #f7dfa8);
-  color: #15133a;
+  background: linear-gradient(135deg, #f8e2af, #d8a258);
+  color: #141020;
   border-color: transparent;
 }
 
 html[data-theme="light"] .btn-kami-direct,
 html[data-theme="light"] .btn-revoir-filtre {
-  background: #faf6ef;
-  border-color: rgba(35, 31, 84, 0.28);
-  color: #1e1b3a;
+  background: #fdf8ee;
+  border-color: rgba(28, 22, 46, 0.24);
+  color: #191526;
 }
 
 html[data-theme="light"] .btn-kami-direct[aria-pressed="true"],
 html[data-theme="light"] .btn-revoir-filtre[aria-pressed="true"] {
-  background: #231f54;
-  color: #faf6ef;
-  border-color: #231f54;
+  background: #191526;
+  color: #f8e2af;
+  border-color: #191526;
 }
 
 .btn-revoir-fiche {
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 40px;
+  padding: 6px 12px;
   border-radius: 10px;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid rgba(214, 174, 132, 0.38);
-  background: rgba(21, 19, 58, 0.72);
-  color: #f7dfa8;
+  border: 1px solid rgba(242, 213, 155, 0.3);
+  background: rgba(18, 14, 32, 0.72);
+  color: #f4d699;
 }
 
 .btn-revoir-fiche.est-actif {
-  background: rgba(214, 174, 132, 0.22);
-  border-color: #f7dfa8;
+  background: rgba(255, 233, 168, 0.2);
+  border-color: #ffe9a8;
 }
 
 html[data-theme="light"] .btn-revoir-fiche {
-  background: #faf6ef;
-  border-color: rgba(35, 31, 84, 0.24);
-  color: #231f54;
+  background: #faf5eb;
+  border-color: rgba(28, 22, 46, 0.22);
+  color: #191526;
 }
 
-/* Indicateur discret sur les pistes approchantes Kami */
 .kami-piste-manque {
   margin: 0 0 8px;
   padding: 8px 12px;
   border-radius: 10px;
   font-size: 0.82rem;
-  background: rgba(214, 174, 132, 0.14);
-  border: 1px solid rgba(214, 174, 132, 0.34);
-  color: #f7dfa8;
+  background: rgba(255, 233, 168, 0.12);
+  border: 1px solid rgba(255, 233, 168, 0.34);
+  color: #ffe9a8;
 }
 
 html[data-theme="light"] .kami-piste-manque {
-  background: #f5ede0;
-  border-color: rgba(145, 97, 36, 0.3);
-  color: #5b3b12;
+  background: #f5ecdc;
+  border-color: rgba(143, 93, 34, 0.3);
+  color: #5c3a12;
 }
 
-/* ── 4. Vue Épurée Réversible dans l’Atelier ─────────────────────────────── */
+/* ── 7. Atelier : Vue Épurée Réversible + Tiroir Sablier 3D ASCII ────────── */
 .atelier-barre-nav {
   display: flex;
   flex-wrap: wrap;
@@ -378,28 +924,44 @@ html[data-theme="light"] .kami-piste-manque {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 6px 12px;
-  border-radius: 10px;
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 999px;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid rgba(214, 174, 132, 0.36);
-  background: rgba(21, 19, 58, 0.88);
-  color: #f3f1fa;
+  border: 1px solid rgba(242, 213, 155, 0.34);
+  background: rgba(16, 13, 29, 0.88);
+  color: #f7f2e8;
+}
+
+.atelier-btn-alleger.est-actif {
+  background: linear-gradient(135deg, #f8e2af, #d8a258);
+  color: #141020;
+  border-color: transparent;
 }
 
 html[data-theme="light"] .atelier-btn-retour-offres,
 html[data-theme="light"] .atelier-btn-alleger {
-  background: #faf6ef;
-  border-color: rgba(35, 31, 84, 0.24);
-  color: #1e1b3a;
+  background: #fdf8ee;
+  border-color: rgba(28, 22, 46, 0.24);
+  color: #191526;
 }
 
 .atelier.est-epure .atelier-hero {
   display: none;
+}
+
+.atelier-sablier-tiroir {
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(10, 8, 18, 0.92);
+  border: 1px solid rgba(255, 233, 168, 0.28);
+  display: flex;
+  justify-content: center;
 }
 
 .atelier-apercu-bandeau {
@@ -410,17 +972,17 @@ html[data-theme="light"] .atelier-btn-alleger {
   gap: 8px 12px;
   margin: 0 0 10px;
   padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(21, 19, 58, 0.94);
-  border: 1px solid rgba(247, 223, 168, 0.45);
-  color: #f3f1fa;
-  font-size: 0.85rem;
+  border-radius: 14px;
+  background: rgba(16, 13, 29, 0.94);
+  border: 1px solid rgba(255, 233, 168, 0.45);
+  color: #f7f2e8;
+  font-size: 0.84rem;
 }
 
 html[data-theme="light"] .atelier-apercu-bandeau {
-  background: #faf6ef;
-  border-color: rgba(45, 40, 102, 0.28);
-  color: #1e1b3a;
+  background: #fdf8ee;
+  border-color: rgba(143, 93, 34, 0.34);
+  color: #191526;
 }
 
 .atelier-apercu-actions {
@@ -428,22 +990,64 @@ html[data-theme="light"] .atelier-apercu-bandeau {
   gap: 8px;
 }
 
-/* ── 5. Premier Écran Mobile 390 × 844 : Première Offre Immédiatement Visible ─ */
+/* ── 8. Premier Écran Mobile 390 × 844 : ZÉRO FRÔLEMENT DU DOCK ────────────── */
 @media (max-width: 700px) {
-  .shell[data-page="today"] .hero-text > h1 {
-    font-size: 1.48rem !important;
-    line-height: 1.12 !important;
-    padding: 6px 12px !important;
-    margin-bottom: 6px !important;
+  .btn-chateau-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 233, 168, 0.45);
+    background: linear-gradient(135deg, rgba(255, 233, 168, 0.16), rgba(214, 154, 78, 0.1));
+    color: #ffe9a8;
+    font: 700 0.74rem/1 'Space Grotesk', system-ui, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    flex: none;
   }
 
-  /* Compacter la bande de chiffres en une rangée ultra-lisible pour faire remonter la 1re offre */
+  .btn-chateau-mobile.est-ouvert {
+    background: linear-gradient(135deg, #f8e2af, #d8a258);
+    color: #141020;
+    border-color: transparent;
+  }
+
+  html[data-theme="light"] .btn-chateau-mobile {
+    background: #191526;
+    color: #f8e2af;
+    border-color: rgba(143, 93, 34, 0.45);
+  }
+
+  .shell {
+    padding-top: 6px !important;
+  }
+
+  .shell .topbar {
+    margin-bottom: 6px !important;
+    padding: 4px 6px !important;
+    min-height: 42px !important;
+  }
+
+  .shell[data-page="today"] .hero-titre-ligne {
+    margin: 0 0 6px !important;
+  }
+
+  .shell[data-page="today"] .hero-text h1 {
+    font-size: 1.26rem !important;
+    line-height: 1.1 !important;
+    padding: 2px 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Bandeau chiffres compact sur une rangée ultra-nette */
   .shell[data-page="today"] .hero .day-sheet {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 6px !important;
-    padding: 8px 10px !important;
-    margin: 0 0 8px !important;
+    padding: 6px 8px !important;
+    margin: 0 0 6px !important;
   }
 
   .shell[data-page="today"] .hero .day-sheet > div:nth-child(3),
@@ -452,12 +1056,14 @@ html[data-theme="light"] .atelier-apercu-bandeau {
   }
 
   .shell[data-page="today"] .hero .day-sheet dt {
-    font-size: 0.68rem !important;
+    font-size: 0.64rem !important;
+    line-height: 1.15 !important;
   }
 
   .shell[data-page="today"] .hero .day-sheet dd {
-    font-size: 1.05rem !important;
+    font-size: 0.98rem !important;
     line-height: 1.15 !important;
+    margin-top: 2px !important;
   }
 
   .shell[data-page="today"] .hero .day-sheet > .day-sheet-france-card {
@@ -465,7 +1071,7 @@ html[data-theme="light"] .atelier-apercu-bandeau {
     grid-template-columns: 1fr !important;
     min-height: 0 !important;
     margin-top: 0 !important;
-    padding: 6px 8px !important;
+    padding: 4px 7px !important;
     border-radius: 10px !important;
     align-content: start !important;
   }
@@ -479,38 +1085,123 @@ html[data-theme="light"] .atelier-apercu-bandeau {
     line-height: 0 !important;
     align-items: flex-start !important;
     justify-content: flex-end !important;
-    padding: 5px 7px !important;
+    padding: 4px 6px !important;
   }
 
   .shell[data-page="today"] .hero .day-sheet-france-link span {
-    font-size: 0.9rem !important;
+    font-size: 0.85rem !important;
     line-height: 1 !important;
   }
 
-  /* La veille et les villes rapides restent accessibles sous la recherche sans repousser la 1re offre */
-  .shell[data-page="today"] .hero-text > .veille-ligne {
+  .shell[data-page="today"] .hero-text > .veille-ligne,
+  .shell[data-page="today"] .hero-text > .villes-rapides {
     order: 6 !important;
     margin-top: 8px !important;
   }
 
-  .shell[data-page="today"] .hero-text > .villes-rapides {
-    order: 6 !important;
-    margin-bottom: 8px !important;
+  .shell[data-page="today"] .hero-search-hub {
+    margin: 0 0 6px !important;
+    padding: 4px 6px !important;
+    gap: 6px !important;
+    border-radius: 14px !important;
+    background: var(--neon-surface) !important;
+    border: 1px solid var(--neon-filet) !important;
   }
 
-  .shell[data-page="today"] .hero-search-hub {
-    margin: 0 0 8px !important;
-    padding: 6px !important;
-    gap: 6px !important;
+  .shell[data-page="today"] .hero-search-hub input[type="search"] {
+    min-height: 36px !important;
+    font-size: 0.86rem !important;
   }
 
   .shell[data-page="today"] .hero-search-hub .hub-location-wrap {
     display: none;
   }
 
-  /* Sur Pose clé / Table mobile, assurer un dégagement impeccable au-dessus du dock 390 px */
+  /* Compacter la barre Kami + Tri sur #today mobile pour que TOUTE la 1re carte + Postuler respire au-dessus du dock */
+  .shell[data-page="today"] .barre-actions-neon {
+    margin: 0 0 6px !important;
+    gap: 6px !important;
+  }
+
+  .shell[data-page="today"] .btn-kami-direct,
+  .shell[data-page="today"] .btn-revoir-filtre {
+    min-height: 34px !important;
+    padding: 4px 12px !important;
+    font-size: 0.78rem !important;
+  }
+
+  .shell[data-page="today"] .results-heading {
+    padding: 6px 8px !important;
+    margin: 0 0 8px !important;
+    gap: 6px !important;
+  }
+
+  .shell[data-page="today"] .results-heading-actions {
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+  }
+
+  .shell[data-page="today"] .tri-bascule {
+    padding: 2px !important;
+  }
+
+  .shell[data-page="today"] .tri-bascule button {
+    min-height: 32px !important;
+    padding: 4px 9px !important;
+    font-size: 0.74rem !important;
+  }
+
+  .shell[data-page="today"] .selection-filter-pill {
+    min-height: 32px !important;
+    padding: 4px 9px !important;
+    font-size: 0.74rem !important;
+  }
+
+  /* Carte d'offre affinée sur mobile pour que Postuler & Voir la fiche ne touchent JAMAIS le dock */
+  .shell[data-page="today"] article.fiche {
+    padding: 13px 14px !important;
+  }
+
+  .shell[data-page="today"] article.fiche .fiche-titre {
+    font-size: 1.06rem !important;
+    line-height: 1.2 !important;
+    margin: 4px 0 2px !important;
+  }
+
+  .shell[data-page="today"] article.fiche .fiche-studio {
+    font-size: 1.12rem !important;
+    margin: 0 0 4px !important;
+  }
+
+  .shell[data-page="today"] article.fiche .fiche-meta {
+    font-size: 0.76rem !important;
+    line-height: 1.3 !important;
+    margin: 0 0 8px !important;
+  }
+
+  .shell[data-page="today"] article.fiche .fiche-raisons {
+    margin: 0 0 10px !important;
+    padding-top: 8px !important;
+    gap: 4px !important;
+    font-size: 0.78rem !important;
+  }
+
+  .shell[data-page="today"] article.fiche .fiche-actions {
+    gap: 6px !important;
+  }
+
+  .shell[data-page="today"] article.fiche .postuler-bouton,
+  .shell[data-page="today"] article.fiche .fiche-ouvrir,
+  .shell[data-page="today"] article.fiche .fiche-echo-toggle,
+  .shell[data-page="today"] article.fiche .btn-revoir-fiche {
+    min-height: 38px !important;
+    padding: 0 12px !important;
+    font-size: 0.8rem !important;
+  }
+
   .shell[data-page="atelier"] {
-    padding-bottom: calc(108px + env(safe-area-inset-bottom));
+    padding-bottom: calc(120px + env(safe-area-inset-bottom));
   }
 
   .shell[data-page="atelier"] .atelier-hero {
@@ -520,7 +1211,9 @@ html[data-theme="light"] .atelier-apercu-bandeau {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tabs a,
+  .nav-liquide-pill,
+  nav.tabs a,
+  .shell article.fiche,
   .bandeau-continuite-lien,
   .btn-kami-direct,
   .btn-revoir-filtre,
