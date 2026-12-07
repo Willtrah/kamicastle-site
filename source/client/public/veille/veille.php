@@ -1969,23 +1969,35 @@ function cles_api(): array
 function http_get_entetes(string $url, array $entetes, int $delai = 25): array
 {
     if (!hote_autorise($url)) {
-        return ['code' => 0, 'url' => $url, 'corps' => '', 'erreur' => 'hôte non autorisé'];
+        return ['code' => 0, 'url' => $url, 'corps' => '', 'erreur' => 'hôte non autorisé', 'entetes' => []];
     }
     $ch = curl_init();
     $o = options_curl($url, $delai);
     $o[CURLOPT_HTTPHEADER] = array_merge(['Accept: application/json'], $entetes);
+    $repEntetes = [];
+    $o[CURLOPT_HEADERFUNCTION] = static function ($curl, string $ligne) use (&$repEntetes): int {
+        $sep = strpos($ligne, ':');
+        if ($sep !== false) {
+            $nom = strtolower(trim(substr($ligne, 0, $sep)));
+            $val = trim(substr($ligne, $sep + 1));
+            if ($nom !== '') {
+                $repEntetes[$nom] = $val;
+            }
+        }
+        return strlen($ligne);
+    };
     curl_setopt_array($ch, $o);
     $corps = curl_exec($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $err = curl_error($ch);
     unset($ch);
-    return ['code' => $code, 'url' => $url, 'corps' => is_string($corps) ? $corps : '', 'erreur' => $err];
+    return ['code' => $code, 'url' => $url, 'corps' => is_string($corps) ? $corps : '', 'erreur' => $err, 'entetes' => $repEntetes];
 }
 
-/** Jeton d'accès France Travail (client_credentials). Renvoie [jeton, erreur]. */
+/** Jeton d'accès France Travail (client_credentials, endpoint officiel authentification-partenaire). Renvoie [jeton, erreur, expireDansSec]. */
 function jeton_france_travail(string $id, string $secret): array
 {
-    $ch = curl_init('https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=%2Fpartenaire');
+    $ch = curl_init('https://authentification-partenaire.francetravail.io/connexion/oauth2/access_token?realm=%2Fpartenaire');
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_USERAGENT => AGENT,
         CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded', 'Accept: application/json'],
         CURLOPT_POSTFIELDS => http_build_query(['grant_type' => 'client_credentials', 'client_id' => $id, 'client_secret' => $secret, 'scope' => 'api_offresdemploiv2 o2dsoffre'])]);
@@ -1994,12 +2006,58 @@ function jeton_france_travail(string $id, string $secret): array
     unset($ch);
     $j = is_string($corps) ? json_decode($corps, true) : null;
     $jeton = is_array($j) ? (string)($j['access_token'] ?? '') : '';
+    $ttl = is_array($j) && isset($j['expires_in']) ? max(60, (int)$j['expires_in']) : 1500;
     $cause = is_array($j) ? preg_replace('/[^a-z_]/', '', strtolower((string)($j['error'] ?? ''))) : '';
-    return $jeton !== '' ? [$jeton, ''] : ['', 'jeton refusé (HTTP ' . $code . ($cause !== '' ? ', ' . $cause : '') . ')'];
+    return $jeton !== '' ? [$jeton, '', $ttl] : ['', 'jeton refusé (HTTP ' . $code . ($cause !== '' ? ', ' . $cause : '') . ')', 0];
 }
 
-const FT_RECHERCHES = ['animateur 2D', 'animation 2D', 'animatrice', 'storyboard', 'layout animation', 'motion design', 'motion designer',
-    'mapping vidéo', 'régisseur vidéo', 'technicien vidéo', 'illustrateur', 'graphiste animation', 'décorateur animation', 'character design'];
+// Codes ROME vérifiés (L1510: Films d'animation/VFX, E1205: Contenus multimédias, E1104: Conception multimédia, L1509: Régie générale, L1504: Éclairage/mapping).
+const FT_CODES_ROME = ['L1510', 'E1205', 'E1104', 'L1509', 'L1504'];
+const FT_RECHERCHES = [
+    'animateur 2D', 'animateur cut-out', 'animation 2D', 'animatrice',
+    'layout artist', 'layout posing', 'storyboard', 'illustrateur',
+    'character designer', 'motion design', 'motion designer', 'vidéo mapping',
+    'Toon Boom Harmony', 'TVPaint', 'After Effects',
+    'régisseur vidéo', 'technicien vidéo', 'graphiste animation', 'décorateur animation',
+];
+const FT_PAGE_TAILLE = 150;
+const FT_MAX_PAGES = 5;          // Jusqu'à 750 offres par requête (pagination range + HTTP 206).
+const FT_DELAI_US = 270000;      // ~3,7 req/s, sous le plafond officiel de 4 appels/s par application.
+
+/** Exécute un GET France Travail avec respect du quota (<= 4 req/s), renouvellement 401 et repli Retry-After sur 429. */
+function ft_requete_paginee(string $url, string &$jeton, int &$expireLe, string $id, string $secret): array
+{
+    if (time() >= $expireLe - 60) {
+        [$nouveau, , $ttl] = jeton_france_travail($id, $secret);
+        if ($nouveau !== '') {
+            $jeton = $nouveau;
+            $expireLe = time() + $ttl;
+        }
+    }
+    usleep(FT_DELAI_US);
+    $r = http_get_entetes($url, ['Authorization: Bearer ' . $jeton]);
+    if ($r['code'] === 401) {
+        [$nouveau, , $ttl] = jeton_france_travail($id, $secret);
+        if ($nouveau !== '') {
+            $jeton = $nouveau;
+            $expireLe = time() + $ttl;
+            usleep(FT_DELAI_US);
+            $r = http_get_entetes($url, ['Authorization: Bearer ' . $jeton]);
+        }
+    } elseif ($r['code'] === 429) {
+        $retry = (int)($r['entetes']['retry-after'] ?? 2);
+        sleep(max(1, min(8, $retry)));
+        $r = http_get_entetes($url, ['Authorization: Bearer ' . $jeton]);
+    }
+    return $r;
+}
+
+/** Parse l'en-tête Content-Range ("offres 0-149/412") et retourne le total si connu, sinon null. */
+function ft_total_content_range(array $entetes): ?int
+{
+    $cr = (string)($entetes['content-range'] ?? '');
+    return preg_match('#/\s*(\d+)\s*$#', $cr, $m) ? (int)$m[1] : null;
+}
 
 function source_france_travail(): array
 {
@@ -2009,51 +2067,82 @@ function source_france_travail(): array
     $c = cles_api()['francetravail'] ?? [];
     if (empty($c['id']) || empty($c['secret'])) {
         $etat['statut'] = 'non_configuree';
-        $etat['message'] = 'France Travail a retiré l’API « Offres d’emploi » du catalogue libre (octobre 2026) : l’accès se demande sur data.gouv.fr ou francetravail.io/contact, puis les clés se posent dans la chambre.';
+        $etat['message'] = 'France Travail restreint l’API « Offres d’emploi » : demander l’accès sur francetravail.io/contact, puis enregistrer les clés dans /chambre.';
         return ['offres' => [], 'etat' => $etat];
     }
-    [$jeton, $err] = jeton_france_travail((string)$c['id'], (string)$c['secret']);
+    [$jeton, $err, $ttl] = jeton_france_travail((string)$c['id'], (string)$c['secret']);
     if ($jeton === '') {
         return ['offres' => [], 'etat' => etat_erreur($etat, 'connexion à l’API impossible : ' . $err)];
     }
+    $expireLe = time() + $ttl;
     $brutes = [];
+    $vusIds = [];
     $lues = 0;
+    $requetes = [];
+    foreach (FT_CODES_ROME as $rome) {
+        $requetes[] = 'codeROME=' . rawurlencode($rome);
+    }
     foreach (FT_RECHERCHES as $mots) {
-        $r = http_get_entetes('https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search?motsCles=' . rawurlencode($mots) . '&range=0-149&publieeDepuis=31', ['Authorization: Bearer ' . $jeton]);
-        if ($r['code'] === 204) {
+        $requetes[] = 'motsCles=' . rawurlencode($mots);
+    }
+    $refus403 = false;
+    foreach ($requetes as $filtre) {
+        for ($page = 0; $page < FT_MAX_PAGES; $page++) {
+            $debut = $page * FT_PAGE_TAILLE;
+            $fin = $debut + FT_PAGE_TAILLE - 1;
+            $url = 'https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search?' . $filtre . '&range=' . $debut . '-' . $fin . '&publieeDepuis=31';
+            $r = ft_requete_paginee($url, $jeton, $expireLe, (string)$c['id'], (string)$c['secret']);
+            if ($r['code'] === 204) {
+                $lues++;
+                break;
+            }
+            if ($r['code'] === 403) {
+                $refus403 = true;
+                break 2;
+            }
+            $d = ($r['code'] === 200 || $r['code'] === 206) ? json_decode($r['corps'], true) : null;
+            if (!is_array($d)) {
+                break;
+            }
             $lues++;
-            continue;
-        }
-        $d = ($r['code'] === 200 || $r['code'] === 206) ? json_decode($r['corps'], true) : null;
-        if (!is_array($d)) {
-            continue;
-        }
-        $lues++;
-        foreach (($d['resultats'] ?? []) as $o) {
-            if (!is_array($o) || empty($o['id'])) {
-                continue;
+            $res = $d['resultats'] ?? [];
+            foreach ($res as $o) {
+                if (!is_array($o) || empty($o['id'])) {
+                    continue;
+                }
+                $oid = (string)$o['id'];
+                if (isset($vusIds[$oid])) {
+                    continue;
+                }
+                $vusIds[$oid] = true;
+                $lien = (string)($o['origineOffre']['urlOrigine'] ?? '');
+                if (!preg_match('#^https://#', $lien)) {
+                    $lien = 'https://candidat.francetravail.fr/offres/recherche/detail/' . rawurlencode($oid);
+                }
+                $libelle = (string)($o['lieuTravail']['libelle'] ?? '');
+                $brutes[] = [
+                    'titre' => (string)($o['intitule'] ?? ''), 'lien' => $lien,
+                    'desc' => trim((string)($o['description'] ?? '') . "\n" . (string)($o['contact']['courriel'] ?? '')),
+                    'entreprise' => (string)($o['entreprise']['nom'] ?? ''),
+                    'ville' => trim((string)preg_replace('/^\d{2,3}\s*-\s*/', '', $libelle)), 'pays' => 'FR', 'texteLieu' => $libelle . ', France', 'distance' => false,
+                    'pub' => date_souple($o['dateCreation'] ?? ''), 'fin' => null,
+                    'type' => (string)($o['typeContratLibelle'] ?? $o['typeContrat'] ?? ''),
+                ];
             }
-            $lien = (string)($o['origineOffre']['urlOrigine'] ?? '');
-            if (!preg_match('#^https://#', $lien)) {
-                $lien = 'https://candidat.francetravail.fr/offres/recherche/detail/' . rawurlencode((string)$o['id']);
+            $total = ft_total_content_range($r['entetes'] ?? []);
+            if ($r['code'] === 200 || count($res) < FT_PAGE_TAILLE || ($total !== null && ($fin + 1) >= $total)) {
+                break;
             }
-            $libelle = (string)($o['lieuTravail']['libelle'] ?? '');
-            $brutes[] = [
-                'titre' => (string)($o['intitule'] ?? ''), 'lien' => $lien,
-                'desc' => trim((string)($o['description'] ?? '') . "\n" . (string)($o['contact']['courriel'] ?? '')),
-                'entreprise' => (string)($o['entreprise']['nom'] ?? ''),
-                'ville' => trim((string)preg_replace('/^\d{2,3}\s*-\s*/', '', $libelle)), 'pays' => 'FR', 'texteLieu' => $libelle . ', France', 'distance' => false,
-                'pub' => date_souple($o['dateCreation'] ?? ''), 'fin' => null,
-                'type' => (string)($o['typeContratLibelle'] ?? $o['typeContrat'] ?? ''),
-            ];
         }
-        usleep(150000);  // l'API limite le nombre d'appels par seconde
+    }
+    if ($refus403) {
+        return ['offres' => [], 'etat' => etat_erreur($etat, 'API Offres d’emploi v2 non autorisée sur l’application Kami (HTTP 403).')];
     }
     if ($lues === 0) {
         return ['offres' => [], 'etat' => etat_erreur($etat, 'recherche indisponible')];
     }
     $retenues = retenir_agregateur($brutes, $id, $nom, 'Contacts et candidature sur la page France Travail de l’offre.');
-    return ['offres' => $retenues, 'etat' => etat_ok($etat, count($brutes), count($retenues), $lues . ' recherche(s) lue(s).')];
+    return ['offres' => $retenues, 'etat' => etat_ok($etat, count($brutes), count($retenues), $lues . ' page(s) lue(s) (ROME + mots-clés).')];
 }
 
 /** Adzuna : un moteur d'annonces européen ; pays et mots de recherche. */
@@ -2669,7 +2758,7 @@ function source_careerjet(): array
     foreach (CAREERJET_RECHERCHES as [$loc, $m]) {
         $urls[$loc . '|' . $m] = 'https://search.api.careerjet.net/v4/query?' . http_build_query(['locale_code' => $loc, 'keywords' => $m, 'sort' => 'date', 'page_size' => 50, 'fragment_size' => 400, 'user_ip' => $ip, 'user_agent' => AGENT]);
     }
-    $pages = http_multi(array_values($urls), 6, 20, $entetes);
+    $pages = http_multi(array_values($urls), 8, 12, $entetes);
     foreach ($urls as $cle => $u) {
         $loc = explode('|', $cle)[0];
         $r = $pages[$u] ?? ['code' => 0, 'erreur' => '', 'corps' => ''];
@@ -4642,10 +4731,11 @@ function titres_proches(string $a, string $b): bool
 }
 
 /** La première version vue gagne (les flux officiels des studios passent avant les sites d'annonces). */
-function dedoublonner_offres(array $offres): array
+function dedoublonner_offres(array $offres, array &$fusions = []): array
 {
     $res = [];
     foreach ($offres as $o) {
+        $o = kami_compacter_offre($o);
         $doublon = null;
         foreach ($res as $i => $x) {
             if (norm($x['entreprise']) !== norm($o['entreprise'])) {
@@ -4665,26 +4755,17 @@ function dedoublonner_offres(array $offres): array
             $res[] = $o;
             continue;
         }
-        foreach ($o['sources'] as $s) {
-            $res[$doublon]['sources'][] = $s;
+        if (!empty($o['id']) && !empty($res[$doublon]['id']) && $o['id'] !== $res[$doublon]['id']) {
+            $fusions[(string)$o['id']] = (string)$res[$doublon]['id'];
         }
+        $res[$doublon]['sources'] = kami_compacter_sources(array_merge($res[$doublon]['sources'] ?? [], $o['sources'] ?? []));
         // Le salaire chiffré d'un doublon complète la version gardée (un champ chiffré passe avant une phrase).
         $garde = $res[$doublon]['salairePublie'] ?? null;
         $autre = $o['salairePublie'] ?? null;
         if (is_array($autre) && (empty($garde) || (!isset($garde['min']) && isset($autre['min'])))) {
             $res[$doublon]['salairePublie'] = $autre;
         }
-        foreach ($o['contacts'] as $c) {
-            $deja = false;
-            foreach ($res[$doublon]['contacts'] as $d) {
-                if ($d['type'] === $c['type'] && $d['valeur'] === $c['valeur']) {
-                    $deja = true;
-                }
-            }
-            if (!$deja) {
-                $res[$doublon]['contacts'][] = $c;
-            }
-        }
+        $res[$doublon]['contacts'] = kami_compacter_contacts(array_merge($res[$doublon]['contacts'] ?? [], $o['contacts'] ?? []));
     }
     return $res;
 }
@@ -4702,6 +4783,45 @@ function ecrire_etat_execution(array $e): void
     ecrire_json($ETAT, $e);
 }
 
+/** Charge le meilleur catalogue disponible : snapshot -> snapshot.bak -> catalogue-reference -> offres.json statique. */
+function kami_charger_catalogue_secours(): array
+{
+    global $SNAPSHOT, $SNAPSHOT_BAK, $PRIVE, $STATIQUE;
+    $pistes = [
+        ['fichier' => $SNAPSHOT, 'source' => 'snapshot'],
+        ['fichier' => $SNAPSHOT_BAK, 'source' => 'snapshot.bak'],
+        ['fichier' => ($PRIVE ?? '') . '/catalogue-reference.json', 'source' => 'catalogue-reference'],
+    ];
+    foreach ($pistes as $p) {
+        if (empty($p['fichier'])) {
+            continue;
+        }
+        $cand = lire_json($p['fichier'], []);
+        $offres = kami_actives($cand);
+        if (!empty($cand['maj']) && !empty($offres)) {
+            $cand['_sourceSecours'] = $p['source'];
+            $cand['_actives'] = $offres;
+            return $cand;
+        }
+    }
+    $statOffresFile = lire_json($STATIQUE . '/offres.json', []);
+    $statOffres = array_map('kami_compacter_offre', kami_offres_authentiques($statOffresFile['offres'] ?? []));
+    if (!empty($statOffres)) {
+        $majStat = (string)($statOffresFile['genereLe'] ?? gmdate('c'));
+        $statSources = lire_json($STATIQUE . '/sources_status.json', []);
+        return [
+            'maj' => $majStat,
+            'offres' => $statOffres,
+            'sources' => $statSources['sources'] ?? [],
+            'historique' => [],
+            'suivi' => [],
+            '_sourceSecours' => 'statique',
+            '_actives' => $statOffres,
+        ];
+    }
+    return [];
+}
+
 function relire(): array
 {
     global $SNAPSHOT, $STATIQUE, $JOURNAL;
@@ -4709,8 +4829,22 @@ function relire(): array
     @ignore_user_abort(true);
     $debut = microtime(true);
     $ancien = lire_json($SNAPSHOT, []);
+    if (empty($ancien['offres'])) {
+        $secours = kami_charger_catalogue_secours();
+        if (!empty($secours['offres'])) {
+            $ancien = $secours;
+            unset($ancien['_sourceSecours'], $ancien['_actives']);
+            note('réhydratation du catalogue depuis ' . ($secours['_sourceSecours'] ?? 'secours') . ' : ' . count($ancien['offres']) . ' offre(s)');
+        }
+    }
     $suivi = is_array($ancien['suivi'] ?? null) ? $ancien['suivi'] : [];
-    $anciennesOffres = is_array($ancien['offres'] ?? null) ? $ancien['offres'] : [];
+    $anciennesOffres = is_array($ancien['offres'] ?? null) ? array_map('kami_compacter_offre', $ancien['offres']) : [];
+    if (!empty($ancien['offres'])) {
+        $ancien['offres'] = $anciennesOffres;
+    }
+    if (!empty($ancien['historique']) && is_array($ancien['historique'])) {
+        $ancien['historique'] = array_map('kami_compacter_offre', $ancien['historique']);
+    }
     ecrire_etat_execution(['enCours' => true, 'debut' => time()]);
     note('relecture démarrée');
 
@@ -4829,7 +4963,25 @@ function relire(): array
             $toutes[$i]['salairePublie'] = $p !== '' ? ['texte' => couper($p, 600), 'source' => 'texte'] : null;
         }
     }
-    $toutes = dedoublonner_offres(kami_offres_authentiques($toutes));
+    $fusions = [];
+    $toutes = dedoublonner_offres(kami_offres_authentiques($toutes), $fusions);
+    foreach ($fusions as $ancienId => $cibleId) {
+        if (!isset($suivi[$ancienId])) {
+            continue;
+        }
+        $sAncien = $suivi[$ancienId];
+        $sCible = $suivi[$cibleId] ?? [];
+        if (!empty($sAncien['premiereVue']) && (empty($sCible['premiereVue']) || strcmp((string)$sAncien['premiereVue'], (string)$sCible['premiereVue']) < 0)) {
+            $sCible['premiereVue'] = $sAncien['premiereVue'];
+        }
+        if (!empty($sAncien['dernierOk']) && (empty($sCible['dernierOk']) || strcmp((string)$sAncien['dernierOk'], (string)$sCible['dernierOk']) > 0)) {
+            $sCible['dernierOk'] = $sAncien['dernierOk'];
+        }
+        if (empty($sCible['valableJusqua']) && !empty($sAncien['valableJusqua'])) {
+            $sCible['valableJusqua'] = $sAncien['valableJusqua'];
+        }
+        $suivi[$cibleId] = $sCible;
+    }
 
     usort($toutes, function ($a, $b) {
         return strcmp((string)($b['datePublication'] ?? ''), (string)($a['datePublication'] ?? '')) ?: strcmp((string)$a['titre'], (string)$b['titre']);
@@ -4848,6 +5000,7 @@ function relire(): array
     $publiques = [];
     $nouveauSuivi = [];
     foreach ($toutes as $o) {
+        $o = kami_compacter_offre($o);
         $id = $o['id'];
         $prem = $suivi[$id]['premiereVue'] ?? $maintenant;
         $nouveauSuivi[$id] = ['premiereVue' => $prem, 'valableJusqua' => $o['_fin'] ?? $suivi[$id]['valableJusqua'] ?? null, 'dernierOk' => kami_dernier_ok($o, $suivi[$id]['dernierOk'] ?? null, $maintenant)];
@@ -4859,6 +5012,7 @@ function relire(): array
         $o['dateCollecte'] = $prem;
         $publiques[] = $o;
     }
+    unset($toutes);
 
     // Ne jamais écraser un snapshot valide avec 0 offre : préserver l'état précédent.
     if (empty($publiques) && !empty($anciennesOffres)) {
@@ -4891,7 +5045,9 @@ function relire(): array
         'historique' => kami_historique(kami_historique(lire_json($STATIQUE . '/historique_initial.json', [])['offres'] ?? [], $ancien['historique'] ?? [], []), $anciennesOffres, $publiques),
         'suivi' => $nouveauSuivi,
         'journal' => $JOURNAL,
+        '_fusions' => $fusions,
     ];
+    unset($anciennesOffres, $publiques, $offresFichier);
     global $SNAPSHOT_BAK;
     if (!empty($ancien['offres'])) {
         ecrire_json($SNAPSHOT_BAK, $ancien);
@@ -4905,7 +5061,7 @@ function relire(): array
         $ecrit = false;
     }
     ecrire_etat_execution(['enCours' => false, 'debut' => (int)$debut, 'fin' => time(), 'ok' => $ecrit]);
-    return ['ok' => $ecrit, 'maj' => $maintenant, 'duree' => $duree, 'nbOffres' => $qualite['activesApres'] ?? count($anciennesOffres), 'qualite' => $qualite, 'journal' => $JOURNAL];
+    return ['ok' => $ecrit, 'maj' => $maintenant, 'duree' => $duree, 'nbOffres' => $qualite['activesApres'] ?? count($ancien['offres'] ?? []), 'qualite' => $qualite, 'journal' => $JOURNAL];
 }
 
 /** Lance la relecture si personne d'autre ne la fait déjà. */
@@ -4930,34 +5086,12 @@ function relire_si_libre(): ?array
 }
 
 // ─── Lecture publique ────────────────────────────────────────────────────────
-function etat_public(): array
+function etat_public(bool $avecHistorique = true): array
 {
-    global $SNAPSHOT, $SNAPSHOT_BAK, $STATIQUE;
-    $s = lire_json($SNAPSHOT, []);
-    $offres = kami_actives($s);
-    if (empty($s['maj']) || empty($offres)) {
-        $bak = lire_json($SNAPSHOT_BAK, []);
-        $bakOffres = kami_actives($bak);
-        if (!empty($bak['maj']) && !empty($bakOffres)) {
-            $s = $bak;
-            $offres = $bakOffres;
-        }
-    }
-    if (empty($s['maj']) || empty($offres)) {
-        $statOffresFile = lire_json($STATIQUE . '/offres.json', []);
-        $statOffres = kami_offres_authentiques($statOffresFile['offres'] ?? []);
-        if (!empty($statOffres)) {
-            $majStat = (string)($statOffresFile['genereLe'] ?? gmdate('c'));
-            $statSources = lire_json($STATIQUE . '/sources_status.json', []);
-            $s = [
-                'maj' => $majStat,
-                'offres' => $statOffres,
-                'sources' => $statSources['sources'] ?? ($s['sources'] ?? []),
-                'historique' => $s['historique'] ?? [],
-            ];
-            $offres = $statOffres;
-        }
-    }
+    global $STATIQUE;
+    $s = kami_charger_catalogue_secours();
+    $offres = $s['_actives'] ?? [];
+    unset($s['_sourceSecours'], $s['_actives']);
     $exec = lire_etat_execution();
     $enCours = !empty($exec['enCours']) && (time() - (int)($exec['debut'] ?? 0)) < 300;
     if (empty($s['maj'])) {
@@ -4969,7 +5103,7 @@ function etat_public(): array
         $e['message'] = ($s['qualite']['aReverifier'] ?? 0) . ' fiches à revérifier. Dernière référence complète conservée.';
         $s['sources'][] = $e;
     }
-    return [
+    $reponse = [
         'ok'         => true,
         'maj'        => $s['maj'],
         'qualite'    => $s['qualite'] ?? null,
@@ -4977,9 +5111,17 @@ function etat_public(): array
         'intervalle' => INTERVALLE_FRAIS,
         'enCours'    => $enCours,
         'offres'     => ['version' => 1, 'origine' => 'reelle', 'genereLe' => $s['maj'], 'offres' => $offres],
-        'historique' => ['version' => 1, 'origine' => 'reelle', 'genereLe' => $s['maj'], 'offres' => kami_archives(kami_historique(lire_json($STATIQUE . '/historique_initial.json', [])['offres'] ?? [], $s['historique'] ?? [], $offres), $offres)],
         'sources'    => ['version' => 1, 'origine' => 'reelle', 'genereLe' => $s['maj'], 'sources' => $s['sources'] ?? []],
     ];
+    if ($avecHistorique) {
+        $reponse['historique'] = [
+            'version' => 1,
+            'origine' => 'reelle',
+            'genereLe' => $s['maj'],
+            'offres' => kami_archives(kami_historique(lire_json($STATIQUE . '/historique_initial.json', [])['offres'] ?? [], $s['historique'] ?? [], $offres), $offres),
+        ];
+    }
+    return $reponse;
 }
 
 function reponse_puis_travail(array $reponse, callable $travail): void
@@ -5039,7 +5181,7 @@ if ($a === 'etat') {
 }
 
 if ($a === 'rafraichir') {
-    $e = etat_public();
+    $e = etat_public(false);
     $force = ($_GET['force'] ?? '') === '1';
     $age = $e['ageSec'] ?? PHP_INT_MAX;
     $seuil = $force ? INTERVALLE_MANUEL : INTERVALLE_FRAIS;

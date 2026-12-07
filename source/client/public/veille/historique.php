@@ -7,7 +7,7 @@ function kami_historique(array $historique, array $precedentes, array $courantes
     $parId = [];
     foreach (array_merge($historique, $precedentes, $courantes) as $offre) {
         if (is_array($offre) && !empty($offre['id']) && ($offre['origine'] ?? '') === 'reelle') {
-            $parId[(string)$offre['id']] = $offre;
+            $parId[(string)$offre['id']] = kami_compacter_offre($offre);
         }
     }
     // Fiches reconnues non réelles (accueil de site sans annonce) : jamais affichées, même si un ancien état les garde.

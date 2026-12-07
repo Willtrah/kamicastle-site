@@ -16,9 +16,36 @@ function verdict_page_offre(array $r): array
 
 function memoriser_controle(array $ancien, array $nouveau, string $url): array
 {
-    if (($nouveau['statut'] ?? '') === 'indeterminee' && ($ancien['statut'] ?? '') === 'retiree') {
-        $nouveau['statut'] = 'retiree';
-        $nouveau['raison'] = ($ancien['raison'] ?? 'Retrait constaté') . ' ; nouvelle lecture impossible';
+    $ancienStatut = $ancien['statut'] ?? '';
+    $echecs = (int)($ancien['echecsConsecutifs'] ?? ($ancienStatut === 'retiree' ? 2 : ($ancienStatut === 'a_confirmer' ? 1 : 0)));
+    if (($nouveau['statut'] ?? '') === 'retiree') {
+        if ($ancienStatut === 'retiree' || ($ancienStatut === 'a_confirmer' && $echecs >= 1)) {
+            $nouveau['statut'] = 'retiree';
+            $nouveau['echecsConsecutifs'] = $echecs + 1;
+            if (!empty($ancien['premierEchec'])) {
+                $nouveau['premierEchec'] = $ancien['premierEchec'];
+            }
+        } else {
+            // Premier constat 404/410/fermeture : garder l'offre visible jusqu'à une seconde vérification indépendante.
+            $nouveau['statut'] = 'a_confirmer';
+            $nouveau['echecsConsecutifs'] = 1;
+            $nouveau['premierEchec'] = gmdate('c');
+        }
+    } elseif (($nouveau['statut'] ?? '') === 'indeterminee') {
+        if ($ancienStatut === 'retiree') {
+            $nouveau['statut'] = 'retiree';
+            $nouveau['raison'] = ($ancien['raison'] ?? 'Retrait constaté') . ' ; nouvelle lecture impossible';
+            $nouveau['echecsConsecutifs'] = max(2, $echecs);
+        } elseif ($ancienStatut === 'a_confirmer') {
+            $nouveau['statut'] = 'a_confirmer';
+            $nouveau['raison'] = ($ancien['raison'] ?? 'Retrait à confirmer') . ' ; nouvelle lecture impossible';
+            $nouveau['echecsConsecutifs'] = max(1, $echecs);
+            if (!empty($ancien['premierEchec'])) {
+                $nouveau['premierEchec'] = $ancien['premierEchec'];
+            }
+        }
+    } else {
+        $nouveau['echecsConsecutifs'] = 0;
     }
     return $nouveau + ['url'=>$url, 'verifieLe'=>gmdate('c')];
 }
@@ -41,12 +68,28 @@ function controler_liens_si_libre(): array
             $u = (string)($o['urlOrigine'] ?? '');
             if (kami_raison_exclusion($o, false) === null) $urls[$u] = strtotime($pages[hash('sha256',$u)]['verifieLe'] ?? '1970-01-01');
         }
-        // Revoir également les pages retirées : une vraie réouverture peut lever le retrait.
+        unset($offres);
+        // Revoir également les pages retirées ou à confirmer : une vraie réouverture peut lever le retrait.
         foreach ($pages as $p) {
-            if (($p['statut'] ?? '') === 'retiree' && isset($p['url'])) $urls[$p['url']] = strtotime($p['verifieLe'] ?? '1970-01-01');
+            if (in_array($p['statut'] ?? '', ['retiree', 'a_confirmer'], true) && isset($p['url'])) {
+                $urls[$p['url']] = strtotime($p['verifieLe'] ?? '1970-01-01');
+            }
         }
         asort($urls);
-        $lot = array_keys(array_slice(array_filter($urls, fn($t)=>time()-(int)$t >= 86400), 0, 40, true));
+        $aRevoir = [];
+        $standard = [];
+        $maintenant = time();
+        foreach ($urls as $u => $ts) {
+            $cle = hash('sha256', $u);
+            if (($pages[$cle]['statut'] ?? '') === 'a_confirmer') {
+                if ($maintenant - (int)$ts >= 21600) {
+                    $aRevoir[] = $u;
+                }
+            } elseif ($maintenant - (int)$ts >= 86400) {
+                $standard[] = $u;
+            }
+        }
+        $lot = array_slice(array_merge($aRevoir, $standard), 0, 40);
         $courantes = []; $resultats = [];
         foreach ($lot as $u) {
             if (autoriser_hote_externe($u)) $courantes[$u] = $u;
@@ -83,3 +126,4 @@ function controler_liens_si_libre(): array
         return ['ok'=>true, 'verifies'=>count($resultats), 'resultats'=>$compte];
     } finally { flock($h, LOCK_UN); fclose($h); }
 }
+

@@ -113,7 +113,43 @@ try {
     $rPost = http_multi_post_json('https://hote-non-autorise.example.invalid/', ['k' => ['a' => 1]]);
     verifier(($rPost['k']['erreur'] ?? '') === 'hôte non autorisé', 'http_multi_post_json sans variable indéfinie');
 
-    echo "7 contrôles rétention permanente et intégrité réussis\n";
+    // 5. Réhydratation automatique si snapshot.json est vide (catalogue-reference.json en secours)
+    file_put_contents($SNAPSHOT, json_encode(['version' => 1, 'maj' => gmdate('c'), 'offres' => []]));
+    $secours = kami_charger_catalogue_secours();
+    verifier(count($secours['_actives'] ?? []) === 3, 'Secours doit recharger depuis snapshot.bak/catalogue-reference si snapshot.json est vide (eu ' . count($secours['_actives'] ?? []) . ')');
+
+    // 6. Double confirmation requise avant retrait sur 404/410 (un seul 404 ne masque pas l'offre)
+    $uTest = 'https://studio-ts.fr/jobs/test-double-confirmation';
+    $m1 = memoriser_controle([], ['statut' => 'retiree', 'raison' => 'HTTP 404'], $uTest);
+    verifier(($m1['statut'] ?? '') === 'a_confirmer', 'Un premier 404 passe en a_confirmer, pas en retiree');
+    $m2 = memoriser_controle($m1, ['statut' => 'retiree', 'raison' => 'HTTP 404'], $uTest);
+    verifier(($m2['statut'] ?? '') === 'retiree', 'Un second 404 consécutif confirme retiree');
+    $mRecup = memoriser_controle($m1, ['statut' => 'accessible', 'raison' => 'HTTP 200'], $uTest);
+    verifier(($mRecup['statut'] ?? '') === 'accessible' && ($mRecup['echecsConsecutifs'] ?? -1) === 0, 'Une page rétablie repasse en accessible');
+
+    // 7. Anti-bloat : dedoublonner_offres compacte les sources par sourceId et kami_preparer_catalogue ne ressuscite pas les doublons fusionnés
+    $b1 = $offre('adz-1', 'adzuna', '2026-12-01', 'https://adzuna.example/land/1');
+    $b2 = $offre('adz-2', 'adzuna', '2026-12-01', 'https://adzuna.example/land/2');
+    $b2['titre'] = $b1['titre'];
+    $b2['entreprise'] = $b1['entreprise'];
+    $b1['sources'] = array_fill(0, 50, ['sourceId' => 'adzuna', 'nom' => 'Adzuna', 'url' => 'https://adzuna.example/land/1', 'vuLe' => '2026-12-01T10:00:00Z']);
+    $fusions = [];
+    $dedup = dedoublonner_offres([$b2, $b1], $fusions);
+    verifier(count($dedup) === 1, 'Doublons fusionnés en une offre');
+    verifier(count($dedup[0]['sources']) === 1, 'Sources compactées à 1 par sourceId (eu ' . count($dedup[0]['sources']) . ')');
+    verifier(($fusions['adz-1'] ?? '') === 'adz-2', 'La table des fusions identifie adz-1 -> adz-2');
+
+    $avantDup = ['version' => 1, 'maj' => gmdate('c', time() - 3600), 'offres' => [$b1, $b2], 'suivi' => [], 'historique' => []];
+    $apresDup = ['version' => 1, 'maj' => gmdate('c'), 'offres' => $dedup, 'sources' => [], 'suivi' => [], '_fusions' => $fusions];
+    $prep = kami_preparer_catalogue($avantDup, $apresDup);
+    verifier(count($prep['offres']) === 1 && !isset($prep['_fusions']), 'kami_preparer_catalogue ne ressuscite pas le doublon fusionné');
+    verifier(!$prep['qualite']['incidentOuvert'], 'Une fusion dédoublonnée ne déclenche pas un faux incident');
+
+    // 8. kami_historique compacte aussi les sources historiques
+    $histComp = kami_historique([], [$b1], $dedup);
+    verifier(count($histComp) === 2 && count($histComp[0]['sources']) === 1, 'Historique compacté (1 source par sourceId)');
+
+    echo "11 contrôles rétention permanente, anti-bloat et double confirmation réussis\n";
 } finally {
     foreach (glob($dir . '/*') ?: [] as $f) {
         @unlink($f);

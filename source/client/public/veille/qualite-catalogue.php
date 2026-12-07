@@ -13,9 +13,9 @@ function kami_echeance_depassee(?string $date): bool
 function kami_actives(array $s): array
 {
     $offres = array_filter($s['offres'] ?? [], function ($o) use ($s) {
-        return !kami_echeance_depassee($s['suivi'][$o['id']]['valableJusqua'] ?? null);
+        return is_array($o) && !kami_echeance_depassee($s['suivi'][$o['id']]['valableJusqua'] ?? null);
     });
-    return kami_offres_authentiques($offres);
+    return array_map('kami_compacter_offre', kami_offres_authentiques($offres));
 }
 
 /** Conserver l'identité déjà connue lors du renouvellement du lien de suivi de Careerjet.
@@ -44,6 +44,18 @@ function kami_stabiliser_ids(array $avant, array $apres, array $aliases): array
     return $apres;
 }
 
+/** Clé canonique faible pour repérer qu'une ancienne offre existe déjà dans le catalogue actif sous un autre identifiant. */
+function kami_urls_actives(array $actives): array
+{
+    $urls = [];
+    foreach ($actives as $id => $o) {
+        if (!empty($o['urlOrigine'])) {
+            $urls[kami_url_canonique_source((string)$o['urlOrigine'])] = $id;
+        }
+    }
+    return $urls;
+}
+
 /** L'appelant détient verrou.lock. La dernière référence complète se copie sur le même disque, par renommage. */
 function kami_copier_reference(string $depuis, string $vers): bool
 {
@@ -57,8 +69,11 @@ function kami_copier_reference(string $depuis, string $vers): bool
 function kami_preparer_catalogue(array $avant, array $apres): array
 {
     global $RETRAITS_PASSAGE;
+    $fusions = is_array($apres['_fusions'] ?? null) ? $apres['_fusions'] : [];
+    unset($apres['_fusions']);
     $anciennes = array_column($avant['offres'] ?? [], null, 'id');
     $actives = array_column(kami_actives($apres), null, 'id');
+    $urlsActives = kami_urls_actives($actives);
     $attente = $avant['aReverifier'] ?? [];
     $totaux = []; $pertes = []; $retenues = 0; $closes = 0;
     $raison = []; $instant = $apres['maj'] ?? gmdate('c');
@@ -76,13 +91,17 @@ function kami_preparer_catalogue(array $avant, array $apres): array
         $source = $o['sources'][0]['sourceId'] ?? 'inconnue';
         $totaux[$source] = 1 + ($totaux[$source] ?? 0);
         if (isset($actives[$id])) continue;
+        $cibleFusion = $fusions[$id] ?? ($urlsActives[kami_url_canonique_source((string)($o['urlOrigine'] ?? ''))] ?? null);
+        if ($cibleFusion !== null && isset($actives[$cibleFusion])) {
+            $closes++; unset($attente[$id]); continue;
+        }
         $suivi = $avant['suivi'][$id] ?? [];
         if (isset($RETRAITS_PASSAGE[$o['urlOrigine']]) || kami_echeance_depassee($suivi['valableJusqua'] ?? null)
             || kami_raison_exclusion($o) !== null) {
             $closes++; unset($attente[$id]); continue;
         }
         // Une annonce déjà présente sur KAMI reste publiée indépendamment des API, quotas ou abonnements d'origine.
-        $actives[$id] = $o;
+        $actives[$id] = kami_compacter_offre($o);
         $apres['suivi'][$id] = $suivi;
         $retenues++;
         if (empty($enPause[$source])) {
@@ -159,16 +178,21 @@ function kami_verifier_publication(): array
     if (!$lock || !flock($lock,LOCK_SH)) throw new RuntimeException('Lecture cohérente du catalogue impossible.');
     try {
         $s = lire_json($SNAPSHOT,[]);
-        $visible = etat_public()['offres'] ?? [];
+        $maj = $s['maj'] ?? '';
+        $aReverifier = $s['qualite']['aReverifier'] ?? 0;
+        unset($s);
+        $visible = etat_public(false)['offres'] ?? [];
         $secours = lire_json($STATIQUE.'/offres.json',[]);
         $ids = array_column($visible['offres'] ?? [],'id');
         if (empty($visible['offres']) || ($visible['genereLe'] ?? null) !== ($secours['genereLe'] ?? null)
             || ($visible['offres'] ?? null) !== ($secours['offres'] ?? null) || count(array_unique($ids)) !== count($ids))
             throw new RuntimeException('La veille et son secours divergent.');
+        unset($visible);
         $restaurees = lire_json($PRIVE.'/derniere-reconciliation.json',[])['ajouts'] ?? [];
         $enCours = array_values(array_intersect(array_column($restaurees,'id'),$ids));
-        return ['date'=>maintenant(),'maj'=>$s['maj'],'actives'=>count($ids),'secours'=>count($secours['offres']),
+        return ['date'=>maintenant(),'maj'=>$maj,'actives'=>count($ids),'secours'=>count($secours['offres']),
             'identiques'=>true,'idsUniques'=>true,'dernieresRestaurationsEncoreActives'=>count($enCours),
-            'aReverifier'=>$s['qualite']['aReverifier'] ?? 0];
+            'aReverifier'=>$aReverifier];
     } finally { flock($lock,LOCK_UN); fclose($lock); }
 }
+

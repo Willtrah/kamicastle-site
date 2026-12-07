@@ -11,7 +11,7 @@ import { normaliser } from '../../collector/scoring/normaliser';
 const ANALYSES=new Map<string,{cle:string;a:ReturnType<typeof analyserOffre>}>();
 const analyseMemo=(o:Offre)=>{const cle=`${o.titre}|${o.description.length}|${o.description.slice(0,60)}|${o.contrat}|${o.lieu.ville??''}|${o.teletravail}`;const d=ANALYSES.get(o.id);if(d&&d.cle===cle)return d.a;const a=analyserOffre(o,profil);ANALYSES.set(o.id,{cle,a});return a;};
 import { preparerImport, type ImportSaisie } from '../../shared/import-manuel';
-import { dedoublonner, estOffreEnFrance, filtrer, filtresInitiaux, indexOffres, memeOffre, repartitionVillesFrance, villeOffreEnFrance, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
+import { dedoublonner, estOffreEnFrance, filtrer, filtresInitiaux, fusionnerOffresActives, indexOffres, memeOffre, repartitionVillesFrance, villeOffreEnFrance, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
 import { offresFichierSchema, sourcesFichierSchema, SPECIALITES, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_CONTRAT, LIBELLE_TELETRAVAIL, type Offre, type SourcesFichier, type OffresFichier, type Statut } from '../../shared/types';
 import { etatVide, lireEtat, ecrireEtat, avecImport, avecStatut } from './state';
 import { Kami, KamiStatique } from './components/Kami';
@@ -123,7 +123,7 @@ export default function App() {
   const [local,setLocal]=useState(lecture.etat), [storageError,setStorageError]=useState(lecture.erreur);
   const visitePrecedente=useRef(lecture.etat.derniereVisite);
   const [donnees,setDonnees]=useState<OffresFichier|null>(null), [sources,setSources]=useState<SourcesFichier|null>(null);
-  const [dataError,setDataError]=useState(''), [demo,setDemo]=useState(false), [tri,setTri]=useState<'score'|'recent'|'salaire'>('recent');
+  const [dataError,setDataError]=useState(''), [authExpired,setAuthExpired]=useState(false), [demo,setDemo]=useState(false), [tri,setTri]=useState<'score'|'recent'|'salaire'>('recent');
   const [f,setF]=useState<Filtres>(filtresInitiaux), [notice,setNotice]=useState('');
   const [selection,setSelection]=useState(false);
   // Tri « Salaire » : du plus élevé au moins élevé par défaut, inversable.
@@ -238,6 +238,7 @@ export default function App() {
   const edenAvant=useRef(eden);
   useEffect(()=>{if(edenAvant.current&&!eden)arreterVoixKamiSi('eden-bienvenue');edenAvant.current=eden;},[eden]);
   const [offresVeille,setOffresVeille]=useState<Offre[]|null>(null);
+  const veilleRecue=useRef(false);
   const [historique,setHistorique]=useState<Offre[]>([]);
   useEffect(()=>{
     const c=new AbortController();
@@ -250,14 +251,42 @@ export default function App() {
   useEffect(()=>{
     if(!lecture.erreur){try{const e={...lecture.etat,derniereVisite:new Date().toISOString()};ecrireEtat(localStorage,e);setLocal(e);}catch{setStorageError('Stockage indisponible : changements non conservés.');}}
     const c=new AbortController();
-    void Promise.allSettled([
-      fetch(`${import.meta.env.BASE_URL}data/offres.json`,{signal:c.signal,cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('offres');return offresFichierSchema.parse(await r.json());}),
-      fetch(`${import.meta.env.BASE_URL}data/sources_status.json`,{signal:c.signal,cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('sources');return sourcesFichierSchema.parse(await r.json());}),
-    ]).then(([a,b])=>{if(c.signal.aborted)return;if(a.status==='fulfilled'){setDonnees(a.value);setDemo(a.value.origine==='exemple');}else if(!offresVeille?.length)setDataError('Fichier des offres absent ou invalide. Seuls les exemples et imports locaux restent consultables.');if(b.status==='fulfilled')setSources(b.value);else setDataError(s=>`${s} État des sources indisponible.`.trim());});
+    void fetch(`${import.meta.env.BASE_URL}data/offres.json`,{signal:c.signal,cache:'no-store'}).then(async r=>{
+      if(r.status===401)throw Error('auth');
+      if(!r.ok)throw Error('offres');
+      return offresFichierSchema.parse(await r.json());
+    }).then(v=>{
+      if(c.signal.aborted)return;
+      setDonnees(v);setDemo(v.origine==='exemple');setAuthExpired(false);
+    }).catch(err=>{
+      if(c.signal.aborted||veilleRecue.current)return;
+      if(err instanceof Error&&err.message==='auth'){
+        setAuthExpired(true);
+        setDataError('Session du château expirée : reconnectez-vous pour consulter les offres.');
+      }else{
+        setDataError('Fichier des offres absent ou invalide. Seuls les exemples et imports locaux restent consultables.');
+      }
+    });
+    void fetch(`${import.meta.env.BASE_URL}data/sources_status.json`,{signal:c.signal,cache:'no-store'}).then(async r=>{
+      if(r.status===401)throw Error('auth');
+      if(!r.ok)throw Error('sources');
+      return sourcesFichierSchema.parse(await r.json());
+    }).then(v=>{
+      if(c.signal.aborted)return;
+      setSources(v);
+    }).catch(err=>{
+      if(c.signal.aborted)return;
+      if(err instanceof Error&&err.message==='auth'){
+        setAuthExpired(true);
+        setDataError(s=>s||'Session du château expirée : reconnectez-vous pour consulter les offres.');
+      }else{
+        setDataError(s=>s.includes('État des sources indisponible.')?s:`${s} État des sources indisponible.`.trim());
+      }
+    });
     return()=>c.abort();
   },[lecture]);
   // La collecte fait autorité pour les offres actuelles ; les absentes restent dans un historique distinct.
-  const {vue:veille,actualiser:actualiserVeille}=useVeille(e=>{if(e.offres.offres.length>0){setOffresVeille(e.offres.offres);setDataError('');}if(e.historique)setHistorique(prev=>dedoublonner([...e.historique!.offres,...prev]));setDonnees(prev=>prev??(e.offres.offres.length>0?e.offres:null));setDemo(false);if(e.sources)setSources(e.sources);});
+  const {vue:veille,actualiser:actualiserVeille}=useVeille(e=>{if(e.offres.offres.length>0){veilleRecue.current=true;setOffresVeille(e.offres.offres);setDataError('');setAuthExpired(false);}if(e.historique)setHistorique(prev=>dedoublonner([...e.historique!.offres,...prev]));setDonnees(prev=>prev??(e.offres.offres.length>0?e.offres:null));setDemo(false);if(e.sources)setSources(e.sources);});
   const enregistrer=(e:typeof local):boolean=>{if(storageError){setNotice('Enregistrement bloqué pour préserver les données locales.');return false;}try{ecrireEtat(localStorage,e);setLocal(e);return true;}catch{setNotice('Enregistrement impossible : stockage bloqué ou plein. Rien n’a été confirmé.');return false;}};
   const statut=(id:string,s:Statut)=>{if(ice)playIceCrackClickSound();if(enregistrer(avecStatut(local,id,s)))setNotice('Statut enregistré dans ce navigateur. Aucune candidature envoyée.');};
   // Synchronisation des candidatures envoyées (chambre + fiche) vers le suivi des offres.
@@ -304,7 +333,7 @@ export default function App() {
     });
   },[candidatures,storageError]);
   const copier=async(s:string)=>{try{await navigator.clipboard.writeText(s);setNotice('Coordonnée copiée.');}catch{setNotice('Copie indisponible : sélectionnez le texte pour le copier.');}};
-  const toutes=useMemo(()=>{const reelles=donnees?.origine==='reelle'?donnees.offres:[];const actives=(offresVeille&&offresVeille.length>0)?offresVeille:reelles;const sel=[...actives.filter(o=>o.origine==='reelle'),...local.imports];return dedoublonner(sel).map(o=>({...o,analyse:analyseMemo(o)}));},[donnees,offresVeille,local.imports,demo]);
+  const toutes=useMemo(()=>fusionnerOffresActives(offresVeille,donnees,local.imports).map(o=>({...o,analyse:analyseMemo(o)})),[donnees,offresVeille,local.imports,demo]);
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
   const nbPartout=useMemo(()=>toutes.filter(o=>o.origine==='reelle'&&o.contacts.some(c=>c.type==='email')).length,[toutes]);
   const nbFranceTotal=useMemo(()=>toutes.filter(estOffreEnFrance).length,[toutes]);
@@ -399,7 +428,7 @@ export default function App() {
           <a className="chambre-entree" href="#chambre"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-5-5 3-3m0 6 3-3"/></svg></span> <span className="chambre-texte">Ma chambre</span></a>
         </div>
       </header>
-      {dataError&&<p className="error" role="alert">{dataError}</p>}{storageError&&<p className="error" role="alert">{storageError}</p>}<div className="notice" role="status" aria-live="polite">{notice}</div>
+      {dataError&&<p className="error" role="alert">{dataError}{authExpired&&<> <a className="text-link" href="porte-kami.php">Se reconnecter</a></>}</p>}{storageError&&<p className="error" role="alert">{storageError}</p>}<div className="notice" role="status" aria-live="polite">{notice}</div>
       {accueil?<>
       <div className="astral-deck-unified">
         {/* Sillon lumineux bleu "Men in Black / Indestructibles" qui signe vers la droite */}
