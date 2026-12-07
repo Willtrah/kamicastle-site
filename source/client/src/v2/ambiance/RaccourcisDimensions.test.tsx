@@ -10,7 +10,7 @@ describe('RaccourcisDimensions', () => {
     render(<RaccourcisDimensions ambiance="sakura" onAmbiance={vi.fn()} />);
     const groupe = screen.getByRole('group', { name: 'Changer de dimension en un clic' });
     const noms = within(groupe).getAllByRole('button').map(b => b.getAttribute('aria-label'));
-    expect(noms).toEqual(['Retour aux étoiles filantes', 'Ouvrir le Nexus', 'Glacer le site', 'Sakura, dimension actuelle', 'Passer au Bureau']);
+    expect(noms).toEqual(['Retour aux étoiles filantes', 'Ouvrir le Nexus', 'Glacer le site', 'Sakura, dimension actuelle', 'Invoquer Dark Kami', 'Passer au Bureau']);
     expect(groupe.querySelector('[role="menu"], [aria-haspopup], [aria-expanded]')).toBeNull();
   });
 

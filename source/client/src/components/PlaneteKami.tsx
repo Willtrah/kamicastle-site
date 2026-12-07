@@ -1,6 +1,7 @@
 import { Component, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LIBELLE_CONTRAT, type OffreAnalysee, type Specialite } from '../../../shared/types';
-import { chercher, comprendre, lexiqueOffres, reponse, typo, type Demande, type Recherche } from '../../../shared/dialogue-planete';
+import { comprendre, lexiqueOffres, typo, type Demande, type Recherche } from '../../../shared/dialogue-planete';
+import { repondreCerveauKami } from '../../../shared/renaissance/cerveau-kami';
 import { profil } from '../../../shared/profil-joanna';
 import { isStudioSoundEnabled, playPlaneteBulleSound } from '../utils/sound';
 import { arreterVoixKami, choisirCleVoixKami, parlerVoixKami } from '../utils/voix-kami';
@@ -38,7 +39,7 @@ const VOILES: Array<[number, number, number, number, number, number]> = [[-0.5, 
 type Batisse = 'maisonnette' | 'tour' | 'dome' | 'champignon';
 
 interface Ile { o: OffreAnalysee; neuve: boolean; type: Batisse; toit: string; graine: number; nom: string }
-interface Props { offres: OffreAnalysee[]; depuisVisite: string | null }
+interface Props { offres: OffreAnalysee[]; depuisVisite: string | null; onBasculerDarkKami?: () => void }
 type Humeur = 'pense' | 'contente' | 'desolee' | 'neutre';
 interface Api { aller: (delta: number) => void; ouvrir: () => void; recentrer: () => void; humeur: (h: Humeur) => void; tournee: (active: boolean) => void }
 
@@ -448,8 +449,9 @@ interface Goutte { x: number; y: number; v: number; l: number; c: string }
 interface Filante { t0: number; x: number; y: number; dx: number; dy: number; d: number }
 interface Cible { k: number; x: number; y: number; x0: number; x1: number; y0: number; y1: number; prof: number }
 
-function Planete({ offres, depuisVisite }: Props) {
+function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
   const boite = useRef<HTMLDivElement | null>(null);
+  const tourCerveauRef = useRef(0);
   const toile = useRef<HTMLCanvasElement | null>(null);
   const bas = useRef<HTMLDivElement | null>(null);
   const grain = useRef<HTMLDivElement | null>(null);
@@ -966,14 +968,35 @@ function Planete({ offres, depuisVisite }: Props) {
       ajouterBulle({ de: 'kami', texte: phrase, annonces: annonces.slice(0, 12), ...extra });
     };
     const local = () => {
-      const r = chercher(offresDispo, d);
-      const trouve = r.complets.length + r.proches.length > 0;
-      // Une petite phrase seule (« merci ») laisse la recherche en cours telle quelle.
-      if (d.tout) { demandeRef.current = null; setRecherche(null); setRaisons(null); }
-      else if (d.criteres.length) { demandeRef.current = d; setRecherche(trouve ? r : null); setRaisons(null); }
+      const historiqueReponses = histoire.current.map(h => h.reponse);
+      const rep = repondreCerveauKami(t, {
+        offres: offresDispo,
+        persona: 'kami',
+        tour: tourCerveauRef.current++,
+        historiqueReponses,
+        demandePrecedente: demandeRef.current,
+        lexique,
+      });
+      if (d.tout) {
+        demandeRef.current = null;
+        setRecherche(null);
+        setRaisons(null);
+      } else if (rep.recherche) {
+        if (rep.demande && rep.demande.criteres.length) demandeRef.current = rep.demande;
+        const trouve = rep.recherche.complets.length + rep.recherche.proches.length > 0;
+        setRecherche(trouve ? rep.recherche : null);
+        setRaisons(null);
+      }
       setParAvance(false);
-      finir(reponse(r), reponse(r, true), d.tout || trouve || Boolean(d.intention) ? 'contente' : 'desolee',
-        [...r.complets, ...r.proches].map(x => ({ id: x.offre.id })), { avance: false, exact: r.complets.length > 0 });
+      const texteFinal = rep.cameo ? `${rep.texte} — (${rep.cameo.de === 'dark' ? 'Dark Kami' : 'Kami'} : « ${rep.cameo.texte} »)` : rep.texte;
+      const humeurPlanete: Humeur = rep.humeur === 'desolee' ? 'desolee' : 'contente';
+      finir(
+        texteFinal,
+        rep.texteOral,
+        humeurPlanete,
+        rep.offresIds.map(id => ({ id })),
+        { avance: false, exact: rep.exact },
+      );
     };
     // Chambre ouverte : une demande nette de changement du site part tout de suite vers Kami ; sans raisonnement
     // avancé, les demandes à composer (« une palette vert sapin ») et les idées de structure aussi.
@@ -1237,6 +1260,16 @@ function Planete({ offres, depuisVisite }: Props) {
               aria-label="Écouter la voix kawaii de Kami"
             >
               <IconeVoix />Voix
+            </button>
+          )}
+          {!pense && onBasculerDarkKami && (
+            <button
+              type="button"
+              className="vi-pastille kami-voix-btn"
+              onClick={onBasculerDarkKami}
+              title="Invoquer Dark Kami (alter ego lucide)"
+            >
+              ◈ Dark Kami
             </button>
           )}
           {aConfier && !pense ? (

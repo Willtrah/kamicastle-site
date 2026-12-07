@@ -29,11 +29,11 @@ describe('TiroirAmbiance', () => {
     expect(document.activeElement).toBe(declencheur);
   });
 
-  it('cinq châssis ; survol, toucher et flèches ouvrent l’aperçu sans rien changer ; seul le bouton confirme', () => {
+  it('six châssis ; survol, toucher et flèches ouvrent l’aperçu sans rien changer ; seul le bouton confirme', () => {
     const r = monter({ pause: true });
     ouvrir();
     const chassis = [...document.querySelectorAll<HTMLElement>('button[data-ambiance]')];
-    expect(chassis.map(x => x.getAttribute('data-ambiance'))).toEqual(['nuit', 'nexus', 'glace', 'sakura', 'bureau']);
+    expect(chassis.map(x => x.getAttribute('data-ambiance'))).toEqual(['nuit', 'nexus', 'glace', 'sakura', 'dark', 'bureau']);
     // Aucun bouton d'entrée n'est imbriqué dans un autre contrôle.
     for (const c of chassis) expect(c.querySelector('button')).toBeNull();
     fireEvent.mouseEnter(chassis[3]!.closest('li')!);

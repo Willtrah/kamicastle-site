@@ -93,9 +93,11 @@ export function CouchesVivantes({ ambiance, pause, suspendu = false, dark, gel, 
   ouvertureNexus: boolean;
   etiquettes: string[];
 }) {
-  const glace = ambiance === 'glace', nexus = ambiance === 'nexus';
+  const glace = ambiance === 'glace', nexus = ambiance === 'nexus', darkEclipse = ambiance === 'dark';
+  const niv = niveauGraphique();
+  const leger = niv !== 'riche';
   // Sur téléphone ou matériel limité, le poster reste animé par le ciel Canvas sans décodage vidéo simultané.
-  const glaceLegere = glace && (niveauGraphique() !== 'riche' || (typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches));
+  const glaceLegere = glace && (leger || (typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches));
   const anime = !pause;
   // Onglet masqué : les animations CSS (portail, givre) sont mises en pause explicitement, sans compter sur le navigateur.
   const [cache, setCache] = useState(() => typeof document !== 'undefined' && document.hidden);
@@ -110,11 +112,13 @@ export function CouchesVivantes({ ambiance, pause, suspendu = false, dark, gel, 
   const cachee = cache ? ' est-cachee' : '';
   return (
     <>
-      {/* 1. Fond vivant, sous les zones de lecture (.shell est à 1). */}
+      {/* 1. Fond vivant, sous les zones de lecture (.shell est à 1).
+          Sur Redmi Note 11 / mode fluide, on évite d'empiler un second CosmosCanvas plein écran derrière AtelierLumiereCanvas. */}
       <div className={`couches-vivantes${cachee}`} aria-hidden="true">
-        {ambiance === 'nuit' && <CosmosCanvas dark={dark} clicAuPremierPlan/>}
-        {glace && <><FondCinema key="glace" dimension="glace" dark imageFixe={glaceLegere}/><CosmosCanvas dark={dark} ice videoOverlay/></>}
+        {ambiance === 'nuit' && !leger && <CosmosCanvas dark={dark} clicAuPremierPlan/>}
+        {glace && <><FondCinema key="glace" dimension="glace" dark imageFixe={glaceLegere}/>{niv !== 'sobre' && <CosmosCanvas dark={dark} ice videoOverlay/>}</>}
         {nexus && <NexusCanvas active etiquettes={etiquettes}/>}
+        {darkEclipse && <div className="dark-eclipse-voile" />}
       </div>
       {/* 2. Premier plan, sans contexte d'empilement : Sakura et les étoiles du clic à 12 (sous le menu, à 20) ;
           le gel (38 et 88 pendant l'entrée, puis 0 derrière le texte), le portail du Nexus (86) et les cristaux du

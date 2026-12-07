@@ -3,28 +3,28 @@
    épais (forme, pas seulement couleur). Au téléphone, « Ambiance » devient une icône et la pause passe
    dans les réglages du portail, pour que tout tienne sur une ligne sans repousser la première offre. */
 .rd{
-  --rd-nuit:#C9B8FF;--rd-nexus:#FF7A5C;--rd-glace:#8FE8F0;--rd-sakura:#F7B8D0;--rd-bureau:#E3B26B;
+  --rd-nuit:#C9B8FF;--rd-nexus:#FF7A5C;--rd-glace:#8FE8F0;--rd-sakura:#F7B8D0;--rd-dark:#38BDF8;--rd-bureau:#E3B26B;
   --rd-fond:rgba(10,10,22,.42);--rd-bord:rgba(255,255,255,.14);--rd-encre:#F6F2EA;--rd-bulle:rgba(10,10,22,.94);
   display:flex;align-items:center;gap:2px;padding:0;border-radius:999px;
   background:var(--rd-fond);box-shadow:inset 0 0 0 1px var(--rd-bord);
 }
-/* Papier clair : encres sombres, sauf en Glace et Nexus qui gardent leur nuit (mesuré : 1,9:1 sinon). */
-html[data-theme="light"]:not([data-decor="glace"],[data-decor="nexus"]) .rd{
-  --rd-nuit:#5B47B8;--rd-nexus:#B8361C;--rd-glace:#0B6F7C;--rd-sakura:#A8325F;--rd-bureau:#7A4E0E;
+/* Papier clair : encres sombres, sauf en Glace, Nexus et Dark Kami qui gardent leur nuit. */
+html[data-theme="light"]:not([data-decor="glace"],[data-decor="nexus"],[data-decor="dark"]) .rd{
+  --rd-nuit:#5B47B8;--rd-nexus:#B8361C;--rd-glace:#0B6F7C;--rd-sakura:#A8325F;--rd-dark:#0369A1;--rd-bureau:#7A4E0E;
   --rd-fond:rgba(244,241,234,.72);--rd-bord:rgba(31,29,77,.18);--rd-encre:#1F1D4D;--rd-bulle:#F4F1EA;
 }
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   .rd{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 }
-.rd-nuit{--c:var(--rd-nuit)}.rd-nexus{--c:var(--rd-nexus)}.rd-glace{--c:var(--rd-glace)}.rd-sakura{--c:var(--rd-sakura)}.rd-bureau{--c:var(--rd-bureau)}
+.rd-nuit{--c:var(--rd-nuit)}.rd-nexus{--c:var(--rd-nexus)}.rd-glace{--c:var(--rd-glace)}.rd-sakura{--c:var(--rd-sakura)}.rd-dark{--c:var(--rd-dark)}.rd-bureau{--c:var(--rd-bureau)}
 .rd-b{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;padding:0 10px;
   border-radius:999px;border:1px solid transparent;background:transparent;color:var(--c);cursor:pointer;font:inherit;
   transition:background-color .2s,border-color .2s}
 .rd-glyphe{display:grid;place-items:center;width:22px;height:22px;flex:none}
 .rd-glyphe svg{width:22px;height:22px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 45%,transparent))}
 .rd-coeur{fill:#3a1528}
-html[data-theme="light"]:not([data-decor="glace"],[data-decor="nexus"]) .rd-coeur{fill:#F4F1EA}
-html[data-theme="light"]:not([data-decor="glace"],[data-decor="nexus"]) .rd-b[aria-current="true"]{background:color-mix(in srgb,var(--c) 10%,var(--rd-fond))}
+html[data-theme="light"]:not([data-decor="glace"],[data-decor="nexus"],[data-decor="dark"]) .rd-coeur{fill:#F4F1EA}
+html[data-theme="light"]:not([data-decor="glace"],[data-decor="nexus"],[data-decor="dark"]) .rd-b[aria-current="true"]{background:color-mix(in srgb,var(--c) 10%,var(--rd-fond))}
 .rd-b:hover{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:color-mix(in srgb,var(--c) 40%,transparent)}
 .rd-b:focus-visible{outline:2px solid var(--rd-encre);outline-offset:2px}
 .rd-b[aria-current="true"]{cursor:default;background:color-mix(in srgb,var(--c) 24%,transparent);border:2px solid var(--c);padding-right:14px}
@@ -47,17 +47,18 @@ html[data-decor="bureau"] .rd-glyphe svg{filter:none}
   html[data-presentation="immersif"] .shell .topbar-identite > span:last-child{display:none}
 }
 @media (min-width:360px) and (max-width:700px){
-  .rd{gap:3px;padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .rd-b{width:44px;padding:0;background:var(--rd-fond);border-color:var(--rd-bord)}
+  .rd{gap:2px;padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .rd-b{width:38px;min-width:38px;height:40px;padding:0;background:var(--rd-fond);border-color:var(--rd-bord)}
+  .rd-glyphe,.rd-glyphe svg{width:19px;height:19px}
   .rd-b[aria-current="true"]{padding:0}
   .rd-bulle{display:none}
-  html[data-presentation="immersif"] .shell .topbar-actions{gap:3px}
+  html[data-presentation="immersif"] .shell .topbar-actions{gap:2px}
   html[data-presentation="immersif"] .shell .topbar-actions .decor-pause{display:none}
-  html[data-presentation="immersif"] .shell .topbar-actions .ambiance-declencheur{width:44px;min-width:44px;padding:0;justify-content:center}
+  html[data-presentation="immersif"] .shell .topbar-actions .ambiance-declencheur{width:38px;min-width:38px;height:40px;padding:0;justify-content:center}
   html[data-presentation="immersif"] .shell .topbar-actions .ambiance-declencheur :is(.ambiance-pastille,.ambiance-texte){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   html[data-presentation="immersif"] .shell .topbar-actions .ambiance-glyphe{display:grid;place-items:center}
-  .ambiance-glyphe svg{width:22px;height:22px}
+  .ambiance-glyphe svg{width:20px;height:20px}
 }
-/* Sous 360 px (ou fort zoom), sept boutons de 44 px ne tiennent pas sur une ligne : seul le portail reste. */
+/* Sous 360 px (ou fort zoom), huit boutons ne tiennent pas sur une ligne : seul le portail reste. */
 @media (max-width:359px){.rd{display:none}}
 @media (prefers-reduced-motion:reduce){.rd-b,.rd-bulle{transition:none}}

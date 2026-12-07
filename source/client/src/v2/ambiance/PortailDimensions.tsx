@@ -10,18 +10,24 @@ import './portail-dimensions.css';
  * - Entrée : le châssis choisi s'agrandit jusqu'au plein écran (0,58 s, puis un temps de pose), et la dimension prend le relais
  *   (son propre effet d'entrée). En pause ou en mouvement réduit : changement immédiat, miniatures figées.
  */
-export const ORDRE_DIMENSIONS: AmbianceDecor[] = ['nuit', 'nexus', 'glace', 'sakura', 'bureau'];
+export const ORDRE_DIMENSIONS: AmbianceDecor[] = ['nuit', 'nexus', 'glace', 'sakura', 'dark', 'bureau'];
 const TEXTES: Record<AmbianceDecor, { phrase: string; vie: string; entrer: string; rester: string }> = {
   nuit: { phrase: 'La pluie d’étoiles filantes du cosmos de Kami, comme au premier jour.', vie: 'pluie d’étoiles filantes, étincelles, constellations ; une étoile part de là où tu cliques.', entrer: 'Entrer sous les étoiles', rester: 'Rester sous les étoiles' },
   nexus: { phrase: 'Planète de papier et maisons-studios.', vie: 'pluie de signes, portail qui s’ouvre, la Planète Kami.', entrer: 'Ouvrir le Nexus', rester: 'Rester dans le Nexus' },
   glace: { phrase: 'Glacier de papier et lune froide.', vie: 'le gel envahit l’écran à l’entrée, le givre suit ta souris, neige, cristaux, l’Igloo des offres.', entrer: 'Entrer dans la Glace', rester: 'Rester dans la Glace' },
   sakura: { phrase: 'Jardin de cerisiers au crépuscule.', vie: 'pétales, carpes koï qui suivent ton doigt, lucioles, l’Arbre de Kami.', entrer: 'Entrer dans Sakura', rester: 'Rester dans Sakura' },
+  dark: { phrase: 'Royaume d’obsidienne de Dark Kami, derrière sa Porte Interdite.', vie: 'éclipse cobalt & or, braises d’encre, Dark Kami autonome, Crayon CV et Auto Defense.', entrer: 'Invoquer Dark Kami', rester: 'Rester chez Dark Kami' },
   bureau: { phrase: 'Studio de production au crépuscule. Sobre, pour lire et décider.', vie: 'la lumière du soir à travers le verre. Aucun effet.', entrer: 'Passer au Bureau', rester: 'Rester au Bureau' },
 };
 /** Durée de l'agrandissement du châssis choisi jusqu'au plein écran. */
 export const DUREE_ENTREE = 760;
 
 const media = (a: AmbianceDecor) => `${import.meta.env.BASE_URL}media/v2/${a}.webp?v=20261029b`;
+const stylePlaque = (a: AmbianceDecor): CSSProperties => ({
+  ...(a !== 'dark' ? { backgroundImage: `url("${media(a)}")` } : {}),
+  '--cadrage': PLAQUES[a].cadrage,
+  '--cadrage-tel': PLAQUES[a].cadrageTelephone,
+} as CSSProperties);
 const reduit = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
 /** Graines déterministes : les miniatures sont identiques d'une ouverture à l'autre. */
@@ -98,7 +104,7 @@ export function PortailDimensions({ titreId, ambiance, pause, onAmbiance, onFerm
             <li key={a} ref={el => { chassis.current[a] = el; }}
               className={`pd-dim${ouvert ? ' est-ouvert' : ''}${actuelle ? ' est-actuelle' : ''}`}
               onMouseEnter={() => setApercu(a)}>
-              <span className="pd-plaque" aria-hidden="true" style={{ backgroundImage: `url("${media(a)}")`, '--cadrage': PLAQUES[a].cadrage, '--cadrage-tel': PLAQUES[a].cadrageTelephone } as CSSProperties} />
+              <span className={`pd-plaque${a === 'dark' ? ' pd-plaque--dark' : ''}`} aria-hidden="true" style={stylePlaque(a)} />
               <Vivant a={a} />
               <button type="button" ref={el => { apercus.current[a] = el; }} className="pd-apercu" data-ambiance={a}
                 aria-expanded={ouvert} aria-controls={detail}
@@ -128,7 +134,7 @@ export function PortailDimensions({ titreId, ambiance, pause, onAmbiance, onFerm
       {entree && (
         <div className={`pd-entree${entree.plein ? ' est-plein' : ''}`} aria-hidden="true"
           style={entree.plein ? undefined : { top: entree.cadre.top, left: entree.cadre.left, width: entree.cadre.width, height: entree.cadre.height }}>
-          <span className="pd-plaque" style={{ backgroundImage: `url("${media(entree.a)}")`, '--cadrage': PLAQUES[entree.a].cadrage, '--cadrage-tel': PLAQUES[entree.a].cadrageTelephone } as CSSProperties} />
+          <span className={`pd-plaque${entree.a === 'dark' ? ' pd-plaque--dark' : ''}`} style={stylePlaque(entree.a)} />
           <span className="pd-entree-nom">{PLAQUES[entree.a].nom}</span>
         </div>
       )}

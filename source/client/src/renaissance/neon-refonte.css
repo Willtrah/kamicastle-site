@@ -131,8 +131,30 @@ html[data-decor="bureau"] {
   --k8-h1-grad: linear-gradient(108deg, #ffffff 0%, #f4ead6 60%, #d8b577 100%);
 }
 
-/* Mode Papier Washi Clair (hors Glace & Nexus qui gardent leur nuit lumineuse) */
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) {
+/* Dimension 5 : Dark Kami · Éclipse d'Obsidienne (canonique #05050C / #38BDF8 / #F2D59B) */
+html[data-decor="dark"],
+html[data-dark-kami="true"] {
+  --k8-bg: #05050c;
+  --k8-accent: #38bdf8;
+  --k8-accent-2: #f2d59b;
+  --k8-accent-rgb: 56, 189, 248;
+  --k8-glow: rgba(56, 189, 248, 0.28);
+  --k8-rim: rgba(56, 189, 248, 0.28);
+  --k8-rim-strong: rgba(242, 213, 155, 0.62);
+  --k8-surface: rgba(9, 9, 20, 0.80);
+  --k8-surface-solid: rgba(7, 7, 16, 0.95);
+  --k8-card-a: rgba(14, 13, 28, 0.88);
+  --k8-card-b: rgba(5, 5, 12, 0.96);
+  --k8-ink: #f6f5ff;
+  --k8-ink-soft: rgba(226, 232, 240, 0.78);
+  --k8-btn-bg: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 48%, #f2d59b 100%);
+  --k8-btn-ink: #05050c;
+  --k8-studio: #f2d59b;
+  --k8-h1-grad: linear-gradient(108deg, #ffffff 0%, #bae6fd 48%, #f2d59b 100%);
+}
+
+/* Mode Papier Washi Clair (hors Glace, Nexus & Dark Kami qui gardent leur nuit lumineuse) */
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) {
   --k8-bg: #faf5eb;
   --k8-accent: #a66c28;
   --k8-accent-2: #7b4815;
@@ -188,7 +210,7 @@ html[data-decor="bureau"] .decor-peint {
   opacity: 0.42 !important;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .decor-peint {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .decor-peint {
   opacity: 0.12 !important;
 }
 
@@ -381,7 +403,7 @@ nav.tabs a[aria-current="page"] {
   font-weight: 700;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) nav.tabs a[aria-current="page"] {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) nav.tabs a[aria-current="page"] {
   color: #191526 !important;
 }
 
@@ -529,7 +551,7 @@ nav.tabs a.add[aria-current="page"] .plus {
   box-shadow: inset 0 0 0 1px var(--k8-rim), 0 4px 18px rgba(0, 0, 0, 0.28) !important;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .rd {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .shell .rd {
   background: rgba(255, 252, 245, 0.85) !important;
 }
 
@@ -934,7 +956,7 @@ html .shell[data-page="today"] .mot-kami {
   border-radius: 14px !important;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .pellicule-image {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .shell .pellicule-image {
   background: linear-gradient(165deg, rgba(24, 19, 40, 0.94), rgba(13, 10, 24, 0.98)) !important;
   border-color: rgba(242, 213, 155, 0.24) !important;
 }
@@ -964,7 +986,7 @@ html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not
   color: var(--k8-studio) !important;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .pellicule-studio {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .shell .pellicule-studio {
   color: #f6da9c !important;
 }
 
@@ -978,7 +1000,7 @@ html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not
   color: var(--k8-accent) !important;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .pellicule-voir {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .shell .pellicule-voir {
   color: #ffe9a8 !important;
 }
 
@@ -1005,7 +1027,7 @@ html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not
     0 14px 36px rgba(2, 2, 12, 0.34) !important;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell :is(.results-heading, .historique-offres, .filters, .panel, .kami-stories-bar, .day-sheet) {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .shell :is(.results-heading, .historique-offres, .filters, .panel, .kami-stories-bar, .day-sheet) {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     0 10px 28px rgba(24, 18, 42, 0.08) !important;
@@ -1033,7 +1055,7 @@ html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not
   border: 1px solid var(--k8-rim) !important;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .tri-bascule {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .shell .tri-bascule {
   background: rgba(28, 22, 46, 0.06) !important;
 }
 
@@ -1094,7 +1116,7 @@ html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not
   transition: opacity 0.25s ease;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell article.fiche {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .shell article.fiche {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     0 12px 28px rgba(24, 18, 42, 0.09) !important;
@@ -1186,7 +1208,7 @@ html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not
   border-color: var(--k8-rim-strong) !important;
 }
 
-html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .fiche-ouvrir {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .shell .fiche-ouvrir {
   background: #ffffff !important;
   color: #191526 !important;
   border-color: rgba(28, 22, 46, 0.22) !important;
@@ -1458,7 +1480,7 @@ html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not
     border-color: transparent;
   }
 
-  html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .btn-chateau-mobile {
+  html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-decor="dark"]):not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .btn-chateau-mobile {
     background: #191526;
     color: #f8e2af;
     border-color: rgba(143, 93, 34, 0.45);
@@ -1669,3 +1691,116 @@ html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not
     animation: none !important;
   }
 }
+
+/* ── 11. Dark Kami Éclipse & Fluidité Extrême Mobile / Redmi Note 11 ───────── */
+.dark-eclipse-voile {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 75% 22%, rgba(56, 189, 248, 0.12), transparent 65%),
+    radial-gradient(50% 45% at 18% 82%, rgba(225, 29, 72, 0.09), transparent 68%);
+}
+
+.hero-mobile-actions {
+  display: none;
+}
+
+@media (min-width: 701px) {
+  .chateau-mobile-tiroir {
+    display: none !important;
+  }
+
+  .shell .hero.hero-large {
+    align-items: start !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-mobile-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+  }
+
+  .btn-dark-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.56);
+    background: linear-gradient(135deg, rgba(14, 14, 30, 0.94), rgba(5, 5, 12, 0.98));
+    color: #7dd3fc;
+    font: 700 0.72rem/1 'Space Grotesk', system-ui, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.22);
+  }
+
+  .btn-dark-mobile.est-ouvert {
+    background: linear-gradient(135deg, #38bdf8, #f2d59b);
+    color: #05050c;
+    border-color: transparent;
+  }
+}
+
+/* Élimination des tueurs GPU sur Redmi Note 11 (Snapdragon 680 · Adreno 610) :
+   zéro feTurbulence plein écran, zéro WebGL FBM, zéro backdrop-filter empilé sur les cartes en défilement,
+   remplacés par des surfaces obsidienne satinées à filet spéculaire 1 px (0 ms de coût flou). */
+html[data-fluidite="fluide"] body::after,
+html[data-fluidite="sobre"] body::after,
+html[data-fluidite="fluide"] .univers-shader-gl,
+html[data-fluidite="sobre"] .univers-shader-gl {
+  display: none !important;
+}
+
+html[data-fluidite="fluide"] .shell :is(
+  article.fiche,
+  .panel,
+  .day-sheet,
+  .hero-search-hub,
+  .results-heading,
+  .kami-stories-bar,
+  .filters,
+  .historique-offres,
+  .bandeau-continuite,
+  .recherche-kami-panneau,
+  .prisme-neon-deck,
+  .dk-scene-card
+),
+html[data-fluidite="sobre"] .shell :is(
+  article.fiche,
+  .panel,
+  .day-sheet,
+  .hero-search-hub,
+  .results-heading,
+  .kami-stories-bar,
+  .filters,
+  .historique-offres,
+  .bandeau-continuite,
+  .recherche-kami-panneau,
+  .prisme-neon-deck,
+  .dk-scene-card,
+  .topbar,
+  .table-lumiere
+),
+html[data-fluidite="sobre"] nav.tabs {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--k8-surface-solid) !important;
+}
+
+html[data-fluidite="fluide"] .shell article.fiche,
+html[data-fluidite="sobre"] .shell article.fiche {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
+html[data-fluidite="fluide"] .shell article.fiche:hover,
+html[data-fluidite="sobre"] .shell article.fiche:hover {
+  transform: none;
+}
+

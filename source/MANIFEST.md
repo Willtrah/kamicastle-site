@@ -1,5 +1,19 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Opération Renaissance Souveraine · Acte IV « Dark Kami, Cerveau Zéro-Pavé, Fluidité Redmi Note 11 & Prisme de Neon » — 7 décembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| shared/renaissance/cerveau-kami.ts | Moteur conversationnel local non répétitif Planète Kami & Dark Kami (salaires réels, ADN studios sourcés, coaching Harmony 24 ips, canon Dark Kami & Crayon CV) |
+| client/src/renaissance/DarkKamiScene.tsx, dark-kami.css | Scène autonome Dark Kami obsidienne (`DK 🟢 / PK 🔴`, Chakra, Porte Interdite, Rose Intégral, Valise gag, Crayon CV, Contrechamp d’Ombre, Auto Defense 3 voies) |
+| client/src/renaissance/PrismeNeonSignature.tsx, prisme-neon.css | Signature de Neon : Calque Lumineux (I19) sur exigences réelles, Chrono 24 ips & mémo Harmony, Radar Carrière Live cliquable |
+| client/src/studio/Assistante.tsx | Suppression des captures regex parasites (`\bdit\b`, `\bpostul\w*\b`), branchement `cerveau-kami.ts` et bascule `Super Kami ↔ Dark Kami` |
+| client/src/components/PlaneteKami.tsx, client/src/renaissance/RechercheKamiBarre.tsx, recherche-kami.css | Dialogue local non répétitif (`cerveau-kami.ts`), sélecteur `PK / DK` et accès direct Dark Kami |
+| client/src/v2/decor/DecorPeint.tsx, decor-peint.css, client/src/v2/ambiance/PortailDimensions.tsx, portail-dimensions.css, RaccourcisDimensions.tsx, raccourcis-dimensions.css | Extension à 6 dimensions (`dark` · Dark Kami sans image 404, 6 raccourcis tenant sur 390 px sans débordement) |
+| client/src/renaissance/AtelierLumiereCanvas.tsx, client/src/v2/vivant/CouchesVivantes.tsx, client/src/renaissance/neon-refonte.css | Mode 6 Éclipse WebGL/2D + optimisation Redmi Note 11 (`sobriete.ts`, contournement WebGL FBM et `backdrop-filter` sur `fluide`/`sobre`, `content-visibility: auto`) |
+| client/src/App.tsx | Intégration 6e dimension Dark Kami, `DarkKamiScene` (desktop & tiroir mobile 1 tap), `PrismeNeonSignature` et passe de continuité |
+| client/src/renaissance/neon-refonte.test.tsx, TiroirAmbiance.test.tsx, RaccourcisDimensions.test.tsx | Tests Acte IV (`cerveau-kami`, `DarkKamiScene`, `PrismeNeonSignature`, `DecorPeint` dark, 6 dimensions) — 41 fichiers, 334 tests réussis |
+| docs/captures/neon-refonte/*.png, docs/JOURNAL.md | Nouvelles captures vérifiées (Dark Kami desktop/mobile, Prisme Calque & Chrono, Demander à Kami) et journal Acte IV |
+
 ## Opération Renaissance Souveraine · Actes I, II & III « Souveraineté 8K » (Neon · Doctrine EGO) — 7 décembre 2026
 | Fichier | Intervention |
 | --- | --- |

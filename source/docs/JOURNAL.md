@@ -1,5 +1,26 @@
 # JOURNAL DE PASSATION
 
+## 7 décembre 2026 — Neon — Opération Renaissance Souveraine · Acte IV « Dark Kami, Cerveau Zéro-Pavé, Fluidité Redmi Note 11 & Le Prisme de Neon »
+- **Mandat explicite du propriétaire (Nova 5)** : éradiquer le comportement « même pavé » de l’IA Kami, rendre le site ultra-fluide sur Redmi Note 11 (Snapdragon 680 / Adreno 610), revisiter les dimensions en intégrant **Dark Kami** (6e dimension & alter ego autonome fidèle à `DARK_KAMI_BIBLE.md` et `CARNET_DU_PROPRIETAIRE.md`), absorber l’intégralité des archives fondatrices et poser la **Signature de Neon** (« Le Prisme d’Atelier »).
+- **1. Refonte de l’IA Kami — zéro « même pavé »** :
+  - **Nouveau moteur conversationnel local non répétitif** (`shared/renaissance/cerveau-kami.ts`) partagé par Planète Kami, Dark Kami, « Demander à Kami » et Super Kami : mémoire des réponses récentes pour ne jamais répéter deux fois la même phrase, réponses ancrées sur les vraies offres, les salaires publiés (`salaires.ts`), l’ADN sourcé des studios (`studio-sources.ts`), le CV réel de Joanna (`profil-joanna.ts`) et des conseils cadence/Harmony concrets (`CARNET_DU_PROPRIETAIRE.md` #3).
+  - **Correctif critique de `studio/Assistante.tsx`** : suppression des captures regex trop larges (`\bdit\b`, `\bpostul\w*\b`, `\bcandidatur\w*\b`, `\brefus\b`, `\bentretien\b`) qui détournaient toute question banale vers le même pavé courrier ou candidatures ; ajout d’un basculeur `Super Kami ↔ Dark Kami`.
+  - **Mise à niveau de `PlaneteKami.tsx` et `RechercheKamiBarre.tsx`** : dialogue intelligent local + sélecteur `PK 🟢 / DK ○` + caméos spontanés + liens directs vers les offres citées.
+- **2. Fluidité extrême Redmi Note 11 (`data-fluidite="fluide"|"sobre"`)** :
+  - `AtelierLumiereCanvas.tsx` branché sur `sobriete.ts` (`niveauGraphique`, `dprDecor`, `partDecor`, `pasDecor`, `enDefilement`) : contournement automatique du shader FBM WebGL 4 octaves sur appareils tactiles/fluides au profit du rendu 2D volumétrique léger, gel du canvas pendant le scroll tactile.
+  - `CouchesVivantes.tsx` : suppression du double `CosmosCanvas` en `nuit` sur mobile fluide/sobre.
+  - `neon-refonte.css` (Section 11) : suppression de `body::after` (`feTurbulence`), suppression des `backdrop-filter` empilés sur les cartes en défilement sur `fluide`/`sobre` (remplacés par surfaces obsidienne satinées à coût flou `0 ms`) et `content-visibility: auto` sur `article.fiche`.
+- **3. 6e Dimension « Dark Kami · Éclipse d’Obsidienne » & Alter Ego Autonome** :
+  - Extension complète d’`AmbianceDecor` (`'nuit' | 'nexus' | 'glace' | 'sakura' | 'dark' | 'bureau'`) dans `DecorPeint.tsx` (plaque CSS obsidienne sans image 404), `PortailDimensions.tsx`, `RaccourcisDimensions.tsx` (6 boutons tenant sur une ligne 390 px sans débordement), `AtelierLumiereCanvas.tsx` (Mode 6 Éclipse cobalt & or) et `App.tsx`.
+  - Création de `DarkKamiScene.tsx` + `dark-kami.css` : planète sphérique en obsidienne noire (`#05050C` / `#38BDF8` / `#F2D59B`), indicateurs `DK 🟢 / PK 🔴`, jauge de **Chakra**, **Porte Interdite**, crise de **Rose Intégral** + bandeau gag `VOUS AVEZ FAIT FUIR DARK KAMI` (rappel 1 clic, zéro blocage des offres), **Crayon Impitoyable** (coach CV), **Contrechamp d’Ombre** (lampe orientable Genesis VIII) et mini-jeu **Auto Defense** 3 voies (`CARNET_DU_PROPRIETAIRE.md` #20).
+- **4. La Signature de Neon : « Le Prisme d’Atelier » (`PrismeNeonSignature.tsx` + `prisme-neon.css`)** :
+  - **Calque Lumineux (I19)** : exigences réelles d’une offre brillant en or sous un papier calque translucide et s’éteignant en direct au fil de la frappe, avec alerte crayon rouge sur les logiciels hors CV et amorçage sur le CV réel.
+  - **Chrono 24 ips & Mémo Harmony** : visualiseur temps réel d’espacement (Amorti, Sakuga Snappy, Linéaire, Impact, Pendule) en `1s / 2s / 3s` avec pelure d’oignon, convertisseur X-Sheet et raccourcis Toon Boom Harmony.
+  - **Radar Carrière Live** : projection polaire interactive sur le catalogue réel cliquable par spécialité, France, Poses Clés et Salaires.
+- **Preuves exécutées** :
+  - `php scripts/filtrer-catalogue.php`, `npm run check` (`0` erreur), `npx vitest run` (**41 fichiers, 334/334 tests réussis**), `npm run build`, garde `publier.yml` sur `source/dist` (`0` offre fictive).
+  - Recette Playwright Chromium (`390×844` Redmi `fluide` + `1440×900` 6 dimensions + Dark Kami + Prisme Neon + IA non répétitive) : **`ok: true`**, `pageErrors: []`, `ficheBackdropNone: true`, `dimensionShortcutCount: 6`, `dockClearancePx: 160`, `horizontalOverflow: false`, `dkCount: 1`, captures contrôlées visuellement dans `docs/captures/neon-refonte/`.
+
 ## 7 décembre 2026 — Neon — Opération Renaissance Souveraine · Acte III « Souveraineté 8K » (5 Dimensions WebGL & Publication Live · PR #132)
 - **Mandat explicite du propriétaire (Nova 5)** : saut visuel « 180p → 8K » sur l’ensemble des 5 dimensions (`Étoiles filantes`, `Glace`, `Sakura`, `Nexus`, `Bureau` + `Papier Washi Clair`) et publication en direct sur `https://kamicastle.art` via fusion propre de la PR #132 dans `main` et déclenchement du workflow `publier.yml`.
 - **Architecture 8K déployée** :

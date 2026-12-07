@@ -23,6 +23,7 @@ import { paletteDepuisTexte } from '../../../shared/palette-perso';
 import { TEINTES_NEXUS } from '../nexus';
 import { appliquerPalettePerso } from '../palette';
 import { useStudio, type Patch } from './Studio';
+import { repondreCerveauKami, type PersonaKami } from '../../../shared/renaissance/cerveau-kami';
 import './assistante.css';
 import SuperKamiAvatar from './SuperKamiAvatar';
 
@@ -201,6 +202,8 @@ export default function TiroirAssistante({
   const [brouillon, setBrouillon] = useState('');
   const [pense, setPense] = useState(false);
   const [avance, setAvance] = useState<boolean | null>(null);
+  const [persona, setPersona] = useState<PersonaKami>('kami');
+  const tourCerveauRef = useRef(0);
   const [, setHumeur] = useState<Humeur>('ecoute');
   const [apercu, setApercu] = useState<string | null>(null);
   const [bilanCourrier, setBilanCourrier] = useState<BilanCompagnon | null>(null);
@@ -384,7 +387,37 @@ export default function TiroirAssistante({
     return r.slice(-16);
   };
 
-  const repondreLocal = (c: Comprehension, prefixe = '') => {
+  const repondreLocal = (c: Comprehension, prefixe = '', texteOriginal = '') => {
+    const doitDeleguerCerveau =
+      Boolean(texteOriginal) &&
+      (c.genre === 'inconnu' ||
+        c.genre === 'question' ||
+        (persona === 'dark' && c.genre !== 'modification' && c.genre !== 'tiroir' && c.genre !== 'edition'));
+
+    if (doitDeleguerCerveau) {
+      const historiqueReponses = filRef.current.filter(b => b.de === 'kami').map(b => b.texte);
+      const rep = repondreCerveauKami(texteOriginal, {
+        offres,
+        persona,
+        tour: tourCerveauRef.current++,
+        historiqueReponses,
+      });
+      ajouter({
+        de: 'kami',
+        texte: typo(prefixe + rep.texte),
+        ...(rep.offresIds[0] ? { lien: `#offre/${encodeURIComponent(rep.offresIds[0])}` } : {}),
+        ...(c.idee ? { idee: c.idee } : {}),
+      });
+      if (rep.cameo) {
+        ajouter({
+          de: 'kami',
+          texte: typo(`${rep.cameo.de === 'dark' ? '◈ Dark Kami' : '✿ Planète Kami'} (caméo) : ${rep.cameo.texte}`),
+        });
+      }
+      humer(rep.humeur === 'desolee' ? 'surprise' : 'contente');
+      return;
+    }
+
     const base: Omit<Bulle, 'id' | 'heure'> = {
       de: 'kami', texte: typo(prefixe + c.texte),
       ...(c.choix ? { choix: c.choix } : {}), ...(c.tiroir ? { tiroir: c.tiroir } : {}), ...(c.idee ? { idee: c.idee } : {}),
@@ -441,8 +474,8 @@ export default function TiroirAssistante({
     dictee.arreter();
     setBrouillon('');
 
-    // 1. Demande d'envoi de candidatures à chaque offre / toutes les offres (style compagnon Nintendo DS)
-    const demandeCandidatures = /\b(candidatur\w*|postul\w*|lettre.*motivation|chaque\s+(?:nouvelle\s+)?offre|toutes?\s+les\s+offres|envoyer\s+un\s+(?:e-?)?mail\s+[àa]\s+(?:chaque|tout))\b/i.test(texte);
+    // 1. Demande explicite d'envoi / préparation groupée de candidatures (ne capture plus les questions de conseil CV/postuler)
+    const demandeCandidatures = /\b(envoyer\s+un\s+(?:e-?)?mail\s+[àa]\s+(?:chaque|tout)|postuler\s+(?:partout|[àa]\s+tout)|chaque\s+(?:nouvelle\s+)?offre|toutes?\s+les\s+offres|pr[eé]parer\s+(?:mes|toutes\s+les)\s+candidatures)\b/i.test(texte);
     if (demandeCandidatures) {
       ajouter({ de: 'toi', texte });
       const total = nbEligibles;
@@ -459,8 +492,8 @@ export default function TiroirAssistante({
       return;
     }
 
-    // 2. Demande sur le courrier / les réponses de studios
-    if (/\b(mail|mails|email|emails|courrier|bo[iî]te|entretien|entretiens|refus|refusées?|r[eé]pondu|dit)\b/i.test(texte)) {
+    // 2. Demande explicite sur la boîte mail / le courrier (ne capture plus les mots courants comme « dit » ou « refus »)
+    if (/\b(mes\s+mails?|nouveaux?\s+mails?|mon\s+courrier|ma\s+bo[iî]te(?:\s+mail)?|lire\s+(?:mes|les)\s+(?:e-?)?mails?|m['’]a\s+dit|m['’]ont\s+dit|r[eé]ponses?\s+de\s+studios?|check(?:er)?\s+(?:mes|les)\s+mails?)\b/i.test(texte)) {
       ajouter({ de: 'toi', texte, privee: true });
       const msgRecent = bilanCourrier?.messages.find(m => !m.technique);
       const resumeCourrier = `${resumeBilanCompagnon(bilanCourrier)} ${msgRecent
@@ -497,10 +530,10 @@ export default function TiroirAssistante({
         humer('surprise');
         return;
       }
-      repondreLocal(local, 'Le raisonnement avancé ne répond pas pour l’instant ; je réponds avec mon moteur local. ');
+      repondreLocal(local, '', texte);
       return;
     }
-    repondreLocal(local);
+    repondreLocal(local, '', texte);
   };
 
   const dejaDemande = useRef(-1);
@@ -547,12 +580,20 @@ export default function TiroirAssistante({
           <div className="ds-ecran-haut">
             <div className="ds-avatar-cadre">
               <SuperKamiAvatar evolue parle={pense} />
-              <span className="ds-statut-pilule">● En ligne avec toi</span>
+              <span className="ds-statut-pilule">{persona === 'dark' ? '◈ Dark Kami actif' : '● En ligne avec toi'}</span>
             </div>
             <div className="ds-dialogue">
               <div className="ds-dialogue-entete">
-                <span className="ds-badge">Super Kami · Ta planète compagnon</span>
+                <span className="ds-badge">{persona === 'dark' ? '◈ Dark Kami · Alter ego lucide' : 'Super Kami · Ta planète compagnon'}</span>
                 <div className="ds-compteurs">
+                  <button
+                    type="button"
+                    className="ds-replique"
+                    onClick={() => setPersona(p => (p === 'kami' ? 'dark' : 'kami'))}
+                    aria-pressed={persona === 'dark'}
+                  >
+                    {persona === 'dark' ? '✿ Revenir à Super Kami' : '◈ Passer à Dark Kami'}
+                  </button>
                   <span>✉ {bilanCourrier ? `${bilanCourrier.aujourdHui} mail${bilanCourrier.aujourdHui > 1 ? 's' : ''} aujourd’hui` : 'Ouvrir mon courrier'}</span>
                   <span>🚀 {nbEligibles} offres éligibles</span>
                 </div>

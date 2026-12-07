@@ -50,6 +50,9 @@
 @keyframes pd-balayage{to{background-position:0 120px}}
 .pd-v-bureau::before{content:"";position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,236,200,.16) 50%,transparent 60%);animation:pd-reflet 6s ease-in-out infinite}
 @keyframes pd-reflet{0%,20%{translate:-60% 0}60%,100%{translate:60% 0}}
+.pd-plaque--dark{background:radial-gradient(64% 52% at 50% 38%,rgba(56,189,248,.22),rgba(242,213,155,.08) 42%,#05050c 78%),linear-gradient(180deg,#04040a,#0d0b1a)}
+.pd-v-dark::before{content:"";position:absolute;left:50%;top:38%;width:52%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#05050c 58%,transparent 62%);border:2px solid rgba(56,189,248,.72);box-shadow:0 0 38px rgba(56,189,248,.46),inset 0 0 22px rgba(242,213,155,.32);animation:pd-anneau 4.5s ease-in-out infinite}
+.pd-v-dark::after{content:"";position:absolute;left:50%;top:38%;width:82%;height:20%;translate:-50% -50%;rotate:-14deg;border-radius:50%;border:2px solid rgba(242,213,155,.68);box-shadow:0 0 24px rgba(242,213,155,.36)}
 .pd--fige .pd-vie,.pd--fige .pd-vie *,.pd--fige .pd-vie::before,.pd--fige .pd-vie::after{animation-play-state:paused!important}
 
 /* Réglages : rangée en bas sur ordinateur. */

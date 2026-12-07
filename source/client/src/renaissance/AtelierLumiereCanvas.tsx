@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AmbianceDecor } from '../v2/decor/DecorPeint';
+import { dprDecor, enDefilement, niveauGraphique, partDecor, pasDecor } from '../utils/sobriete';
 
 interface Etoile {
   x: number;
@@ -102,6 +103,20 @@ const PALETTES_SOMBRES: Record<AmbianceDecor, PaletteCiel> = {
     etoileChaude: '#ffba73',
     etoileClaire: '#ffece0',
     onde: 'rgba(255, 126, 78, 0.62)',
+  },
+  dark: {
+    modeId: 6,
+    fondHaut: '#030308',
+    fondMilieu: '#070714',
+    fondBas: '#0f0a1a',
+    haloCentre: 'rgba(56, 189, 248, 0.28)',
+    haloBord: 'rgba(242, 213, 155, 0.12)',
+    auroreA: 'rgba(56, 189, 248, 0.16)',
+    auroreB: 'rgba(225, 29, 72, 0.12)',
+    filigrane: 'rgba(56, 189, 248, 0.34)',
+    etoileChaude: '#f2d59b',
+    etoileClaire: '#38bdf8',
+    onde: 'rgba(56, 189, 248, 0.62)',
   },
   bureau: {
     modeId: 4,
@@ -253,7 +268,7 @@ void main() {
     col = mix(vec3(0.10, 0.09, 0.13), vec3(0.04, 0.04, 0.065), uv.y);
     float lamp = exp(-length(p - vec2(0.28 * aspect, 0.25)) * 1.8);
     col += vec3(0.92, 0.74, 0.46) * lamp * (0.24 + 0.06 * n);
-  } else {
+  } else if (uMode < 5.5) {
     // 5 · PAPIER WASHI CLAIR (Grain papier artisanal + rayons de soleil d'atelier)
     float fiber = fbm(uv * vec2(18.0, 12.0)) * 0.04 + hash(floor(uv * uRes * 0.5)) * 0.012;
     vec3 warmPaper = vec3(0.985, 0.962, 0.916);
@@ -261,11 +276,25 @@ void main() {
     col = mix(deepPaper, warmPaper, clamp(uv.y * 0.9 + 0.12, 0.0, 1.0)) - vec3(fiber * 0.55);
     float shaft = exp(-pow((uv.x - uv.y * 0.65 - 0.15) * 3.2, 2.0));
     col += vec3(0.075, 0.055, 0.018) * shaft;
+  } else {
+    // 6 · DARK KAMI · ÉCLIPSE D'OBSIDIENNE (Disque noir, couronne cobalt/or & ondes de Chladni)
+    float n = fbm(wp * 2.5 + vec2(-t * 0.035, t * 0.025));
+    col = mix(vec3(0.03, 0.022, 0.065), vec3(0.012, 0.012, 0.032), uv.y);
+    vec2 ecPos = vec2(0.24 * aspect, 0.16) - m * 0.22;
+    float dEc = length(p - ecPos);
+    float ring = exp(-abs(dEc - 0.21) * 26.0);
+    float core = smoothstep(0.19, 0.215, dEc);
+    float halo = exp(-dEc * 2.3);
+    col += vec3(0.22, 0.74, 0.97) * ring * 0.68;
+    col += vec3(0.95, 0.84, 0.61) * ring * (0.45 + 0.25 * n);
+    col += vec3(0.22, 0.68, 0.96) * halo * 0.18;
+    col += vec3(0.88, 0.12, 0.28) * smoothstep(0.55, 0.92, n) * 0.10;
+    col *= mix(0.18, 1.0, core);
   }
 
   // Vignette cinématographique subtile
   float vig = smoothstep(1.35, 0.25, length(p));
-  if (uMode < 4.5) col *= (0.76 + 0.24 * vig);
+  if (uMode < 4.5 || uMode >= 5.5) col *= (0.76 + 0.24 * vig);
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -364,18 +393,21 @@ export function AtelierLumiereCanvas({
     let reduit = mq?.matches ?? false;
     let W = window.innerWidth;
     let H = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
+    let dpr = dprDecor(W < 700 ? 1.25 : 2);
     let raf = 0;
 
-    // Initialiser le moteur shader WebGL (si GPU disponible ; sinon repli 2D volumétrique transparent)
-    const glCtx = cvGl ? initWebGL(cvGl) : null;
+    // Fluidité Redmi Note 11 : sur fluide/sobre ou petit écran tactile, on évite le shader FBM WebGL 4 octaves
+    // et on rend la toile 2D volumétrique ultra-rapide (zéro surchauffe Adreno 610).
+    const autoriserWebGL = niveauGraphique() === 'riche' && W >= 768;
+    const glCtx = cvGl && autoriserWebGL ? initWebGL(cvGl) : null;
 
     const estClairDom = () => document.documentElement.dataset.theme === 'light';
-    let estSombre = dark && !estClairDom();
+    const gardeNuit = () => ambiance === 'glace' || ambiance === 'nexus' || ambiance === 'dark';
+    let estSombre = gardeNuit() || (dark && !estClairDom());
     let palette = estSombre ? PALETTES_SOMBRES[ambiance] : PALETTE_CLAIRE;
     const rand = genererGraine(ambiance.charCodeAt(0) * 1301 + (dark ? 23 : 71));
 
-    const nbEtoiles = W < 700 ? 72 : 136;
+    const nbEtoiles = partDecor(W < 700 ? 64 : 132);
     const etoiles: Etoile[] = Array.from({ length: nbEtoiles }, () => ({
       x: rand(),
       y: rand(),
@@ -386,7 +418,7 @@ export function AtelierLumiereCanvas({
       chaude: rand() > 0.42,
     }));
 
-    const nbParticules = W < 700 ? 22 : 42;
+    const nbParticules = partDecor(W < 700 ? 18 : 40);
     const particules: Particule[] = Array.from({ length: nbParticules }, (_, idx) => ({
       x: rand(),
       y: rand(),
@@ -408,7 +440,7 @@ export function AtelierLumiereCanvas({
     const redimensionner = () => {
       W = window.innerWidth;
       H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
+      dpr = dprDecor(W < 700 ? 1.25 : 2);
       cvOv.width = Math.max(1, Math.floor(W * dpr));
       cvOv.height = Math.max(1, Math.floor(H * dpr));
       cvOv.style.width = `${W}px`;
@@ -416,7 +448,7 @@ export function AtelierLumiereCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (cvGl && glCtx) {
-        const glScale = W < 700 ? 0.65 : 0.85;
+        const glScale = W < 700 ? 0.55 : 0.85;
         cvGl.width = Math.max(1, Math.floor(W * glScale));
         cvGl.height = Math.max(1, Math.floor(H * glScale));
         cvGl.style.width = `${W}px`;
@@ -437,7 +469,7 @@ export function AtelierLumiereCanvas({
         gl.drawArrays(gl.TRIANGLES, 0, 6);
         ctx.clearRect(0, 0, W, H);
       } else {
-        // Repli 2D volumétrique 8K (identique en richesse visuelle)
+        // Repli 2D volumétrique 8K (léger et net pour Redmi Note 11 / appareils fluides)
         const grad = ctx.createLinearGradient(0, 0, 0, H);
         grad.addColorStop(0, palette.fondHaut);
         grad.addColorStop(0.52, palette.fondMilieu);
@@ -463,11 +495,26 @@ export function AtelierLumiereCanvas({
         ctx.fillStyle = aurore;
         ctx.fillRect(0, 0, W, H);
 
-        const basHalo = ctx.createRadialGradient(W * 0.5, H * 1.06, 0, W * 0.5, H * 1.06, Math.max(W, H) * 0.5);
-        basHalo.addColorStop(0, palette.haloBord);
-        basHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = basHalo;
-        ctx.fillRect(0, 0, W, H);
+        // Disque d'éclipse solaire obsidienne en mode Dark Kami (rendu 2D ultra-rapide)
+        if (estSombre && ambiance === 'dark') {
+          const ex = W >= 1024 ? W * 0.76 : W * 0.78;
+          const ey = W >= 1024 ? H * 0.24 : H * 0.16;
+          const er = Math.min(W, H) * (W >= 1024 ? 0.11 : 0.14);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(ex, ey, er, 0, Math.PI * 2);
+          ctx.fillStyle = '#030308';
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(ex, ey, er * 1.07, 0, Math.PI * 2);
+          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = 'rgba(242, 213, 155, 0.54)';
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       // ── COUCHE 2 : ASTROLABE HARMONIQUE CHLADNI 24 IPS (FIL D'OR / CRISTAL) ──
@@ -495,11 +542,11 @@ export function AtelierLumiereCanvas({
         ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
         ctx.stroke();
       }
-      // Courbe harmonique nodale de Chladni (res_051 / res_068)
+      // Courbe harmonique nodale de Chladni (segmentée plus légèrement sur mobile fluide)
       ctx.beginPath();
-      const pas = 108;
+      const pas = niveauGraphique() === 'riche' ? 108 : 64;
       const phaseH = reduit || pause ? 0.75 : tSec * 0.24;
-      const harmA = ambiance === 'glace' ? 6 : ambiance === 'nexus' ? 7 : 5;
+      const harmA = ambiance === 'glace' ? 6 : ambiance === 'nexus' || ambiance === 'dark' ? 7 : 5;
       for (let i = 0; i <= pas; i++) {
         const th = (i / pas) * Math.PI * 2;
         const mod = 1 + 0.10 * Math.sin(harmA * th + phaseH) * Math.cos(3 * th - phaseH * 0.6);
@@ -552,7 +599,6 @@ export function AtelierLumiereCanvas({
         ctx.strokeStyle = palette.etoileChaude;
 
         if (estSombre && ambiance === 'glace') {
-          // Flocon cristallin à 6 branches
           ctx.save();
           ctx.translate(px, py);
           ctx.rotate(p.phase + (reduit || pause ? 0 : tSec * 0.25 * p.spin));
@@ -567,7 +613,6 @@ export function AtelierLumiereCanvas({
           }
           ctx.restore();
         } else if (estSombre && ambiance === 'sakura') {
-          // Pétale de cerisier lumineux
           ctx.save();
           ctx.translate(px, py);
           ctx.rotate(p.phase + (reduit || pause ? 0 : tSec * 0.4 * p.spin));
@@ -575,19 +620,17 @@ export function AtelierLumiereCanvas({
           ctx.ellipse(0, 0, p.r * 2.2, p.r * 1.05, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-        } else if (estSombre && ambiance === 'nexus') {
-          // Glyphe quantique flottant (res_105 / Sablier)
+        } else if (estSombre && (ambiance === 'nexus' || ambiance === 'dark')) {
           ctx.font = `600 ${Math.round(9 + p.r * 2)}px ui-monospace, monospace`;
           ctx.fillText(p.glyphe, px, py);
         } else {
-          // Poussière lumineuse d'atelier dorée
           ctx.beginPath();
           ctx.arc(px, py, p.r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // ── DOUBLE ONDE OPTIQUE CONCENTRIQUE AU CLIC (res_102 / res_104) ──
+      // ── DOUBLE ONDE OPTIQUE CONCENTRIQUE AU CLIC ──
       for (let i = ondes.length - 1; i >= 0; i--) {
         const o = ondes[i]!;
         o.r += 4.8;
@@ -617,12 +660,15 @@ export function AtelierLumiereCanvas({
         raf = 0;
         return;
       }
-      const minInterval = W < 700 ? 30 : 16;
-      if (ts - derniere >= minInterval) {
-        derniere = ts;
-        pointeur.x += (pointeur.tx - pointeur.x) * 0.075;
-        pointeur.y += (pointeur.ty - pointeur.y) * 0.075;
-        peindre(ts * 0.001);
+      // Pause fluide pendant le défilement tactile (Redmi Note 11 : zéro saccade au scroll)
+      if (!enDefilement(ts)) {
+        const minInterval = pasDecor(W < 700 ? 24 : 60);
+        if (ts - derniere >= minInterval) {
+          derniere = ts;
+          pointeur.x += (pointeur.tx - pointeur.x) * 0.075;
+          pointeur.y += (pointeur.ty - pointeur.y) * 0.075;
+          peindre(ts * 0.001);
+        }
       }
       raf = requestAnimationFrame(boucle);
     };
@@ -642,9 +688,9 @@ export function AtelierLumiereCanvas({
     };
 
     const surPointerDown = (e: PointerEvent) => {
-      if (reduit || pause) return;
+      if (reduit || pause || niveauGraphique() === 'sobre') return;
       ondes.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 155, alpha: 0.72 });
-      if (ondes.length > 5) ondes.shift();
+      if (ondes.length > 4) ondes.shift();
     };
 
     const surVisibilite = () => {
@@ -664,7 +710,7 @@ export function AtelierLumiereCanvas({
     };
 
     const observateurTheme = new MutationObserver(() => {
-      estSombre = !estClairDom();
+      estSombre = gardeNuit() || !estClairDom();
       palette = estSombre ? PALETTES_SOMBRES[ambiance] : PALETTE_CLAIRE;
       peindre(performance.now() * 0.001);
     });
