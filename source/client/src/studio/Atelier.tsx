@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState, type RefObject } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type RefObject } from 'react';
 import type { OffreAnalysee } from '../../../shared/types';
 import { analyserSousRouteAtelier } from '../../../shared/renaissance/brief-offre';
 import { BriefDock } from '../renaissance/BriefDock';
@@ -127,16 +127,26 @@ function Apropos() {
   );
 }
 
+const STOCKAGE_ATELIER_EPURE = 'kami-atelier-epure-v1';
+
 export function Atelier({
   sous,
   headingRef,
   offresConnues = [],
   catalogueCharge = true,
+  surfaceActive = true,
+  retourOffresHref = '#offres',
+  retourOffresLibelle = 'Offres',
+  onEtatTable,
 }: {
   sous: string;
   headingRef: RefObject<HTMLHeadingElement | null>;
   offresConnues?: readonly OffreAnalysee[];
   catalogueCharge?: boolean;
+  surfaceActive?: boolean;
+  retourOffresHref?: string;
+  retourOffresLibelle?: string;
+  onEtatTable?: (etat: { imageIndex: number; totalImages: number; modifie: boolean; titre: string }) => void;
 }) {
   const { contenu, indisponible, charge } = useStudio();
   const s = contenu.site;
@@ -150,8 +160,38 @@ export function Atelier({
   const { onglet, sessionId, offreId } = analyserSousRouteAtelier(sous);
   const demande = onglet === 'pantin' ? 'pose-cle' : onglet;
   const actif = ONGLETS.some(([id]) => id === demande) ? demande : '';
+
+  // Maintenir la Table lumineuse montée dès sa première ouverture (zéro perte de trait ou d'Annuler).
+  const [tableMontee, setTableMontee] = useState(actif === 'table');
+  useEffect(() => {
+    if (actif === 'table') setTableMontee(true);
+  }, [actif]);
+
+  // Personnalisation réversible de l'Atelier (« Alléger l'atelier » avec aperçu avant application).
+  const [epureApplique, setEpureApplique] = useState(() => {
+    try {
+      return localStorage.getItem(STOCKAGE_ATELIER_EPURE) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [apercuEpure, setApercuEpure] = useState<boolean | null>(null);
+  const estEpure = apercuEpure !== null ? apercuEpure : epureApplique;
+
+  const appliquerEpure = () => {
+    const cible = apercuEpure ?? !epureApplique;
+    setEpureApplique(cible);
+    setApercuEpure(null);
+    try {
+      if (cible) localStorage.setItem(STOCKAGE_ATELIER_EPURE, '1');
+      else localStorage.removeItem(STOCKAGE_ATELIER_EPURE);
+    } catch {
+      /* stockage indisponible : appliqué en mémoire */
+    }
+  };
+
   return (
-    <div className="atelier">
+    <div className={`atelier${estEpure ? ' est-epure' : ''}`}>
       <header className="atelier-hero">
         <FeuxDeFee />
         <div className="atelier-id">
@@ -166,29 +206,69 @@ export function Atelier({
         </div>
         <Sceau className="atelier-sceau" />
       </header>
-      <nav className="atelier-onglets" aria-label="Sections de l’atelier">
-        {ONGLETS.map(([id, nom]) => (
-          <a key={id} href={id ? `#atelier/${id}` : '#atelier'} aria-current={actif === id ? 'page' : undefined}>
-            {nom}
-            {id === 'commissions' && contenu.commissions.ouvert && <i className="atelier-pastille" title="Ouvertes" />}
+      <div className="atelier-barre-nav">
+        <nav className="atelier-onglets" aria-label="Sections de l’atelier">
+          {ONGLETS.map(([id, nom]) => (
+            <a key={id} href={id ? `#atelier/${id}` : '#atelier'} aria-current={actif === id ? 'page' : undefined}>
+              {nom}
+              {id === 'commissions' && contenu.commissions.ouvert && <i className="atelier-pastille" title="Ouvertes" />}
+            </a>
+          ))}
+        </nav>
+        <div className="atelier-actions-rapides">
+          <a className="atelier-btn-retour-offres" href={retourOffresHref}>
+            ← {retourOffresLibelle}
           </a>
-        ))}
-      </nav>
+          {(actif === 'table' || actif === 'pose-cle') && (
+            <button
+              type="button"
+              className="atelier-btn-alleger"
+              aria-pressed={estEpure}
+              onClick={() => setApercuEpure(estEpure ? false : true)}
+            >
+              {estEpure ? 'Afficher l’en-tête' : 'Alléger l’atelier'}
+            </button>
+          )}
+        </div>
+      </div>
+      {apercuEpure !== null && (
+        <div className="atelier-apercu-bandeau" role="status" aria-live="polite">
+          <span>
+            {apercuEpure
+              ? 'Aperçu vue épurée : l’en-tête est replié sans toucher à ton dessin.'
+              : 'Aperçu vue complète : l’en-tête de l’atelier revient au-dessus de la feuille.'}
+          </span>
+          <div className="atelier-apercu-actions">
+            <button type="button" className="revoir-si-btn revoir-si-btn-primaire" onClick={appliquerEpure}>
+              Appliquer
+            </button>
+            <button type="button" className="revoir-si-btn" onClick={() => setApercuEpure(null)}>
+              Annuler l’aperçu
+            </button>
+          </div>
+        </div>
+      )}
       {indisponible && charge && <p className="notice-inline">Le mur de Kami n’est pas joignable depuis ici pour l’instant.</p>}
       {actif === '' && <Mur />}
       {actif === 'table' && (
-        <>
-          <BriefDock
-            outil="table"
-            sessionIdParam={sessionId}
-            offreIdParam={offreId}
-            offresConnues={offresConnues}
-            catalogueCharge={catalogueCharge}
-          />
+        <BriefDock
+          outil="table"
+          sessionIdParam={sessionId}
+          offreIdParam={offreId}
+          offresConnues={offresConnues}
+          catalogueCharge={catalogueCharge}
+        />
+      )}
+      {tableMontee && (
+        <div
+          className="surface-atelier-vivante"
+          hidden={actif !== 'table'}
+          inert={actif !== 'table' ? true : undefined}
+        >
           <Suspense fallback={<p className="muted atelier-chargement">Allumage de la table lumineuse…</p>}>
-            <TableLumineuse />
+            <TableLumineuse actif={surfaceActive && actif === 'table'} onEtatTable={onEtatTable} />
           </Suspense>
-        </>
+        </div>
       )}
       {actif === 'pose-cle' && (
         <>

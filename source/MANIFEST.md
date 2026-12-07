@@ -1,5 +1,18 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Opération Renaissance Souveraine (Neon · Doctrine EGO) — 7 décembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| shared/renaissance/revoir-si.ts, revoir-si.test.ts | Moteur « Revoir si… » (4 questions pré-remplies, empreinte FNV-1a, passages verbatim datés, stockage isolé `kami-revoir-si-v1`) |
+| client/src/renaissance/RevoirSiPanneau.tsx, revoir-si.css | Panneau de décision en suspens sur cartes et `#offre/<id>` sans alerte ni reformulation |
+| client/src/renaissance/RechercheKamiBarre.tsx, recherche-kami.css | Recherche contextuelle multi-tours « Demander à Kami » branchée sur `shared/dialogue-planete.ts` |
+| client/src/renaissance/neon-refonte.css | Dock mobile/rail 390 px Washi indigo + Liquid Glass 1 px, hiérarchie premier écran mobile, continuité vivante et vue épurée réversible |
+| client/src/renaissance/neon-refonte.test.tsx | Tests UI Vitest / Testing Library (`RechercheKamiBarre`, `RevoirSiPanneau`) |
+| client/src/studio/TableLumineuse.tsx, Atelier.tsx | Surface montée en mémoire (`hidden` + `inert`), pause hors champ, retour direct `← Offres` / `← Fiche en cours` et aperçu réversible `Alléger l’atelier` |
+| client/src/v2/fiche/FicheOffre.tsx, client/src/App.tsx | Intégration `Revoir si…`, `Demander à Kami`, `En suspens (N)`, bandeau de continuité `Offres ↔ Atelier` et libellé dock `Annonce` |
+| docs/captures/neon-refonte/*.png | 7 captures Playwright vérifiées (`390×844` sombre/clair + `1440×900` desktop) |
+| docs/JOURNAL.md | Passation complète, attributions, preuves chiffrées et limites |
+
 ## Bouton Postuler améthyste-rose — 15 novembre 2026
 | Fichier | Intervention |
 | --- | --- |

@@ -1,0 +1,531 @@
+/* ============================================================================
+ * NEON · OPÉRATION RENAISSANCE SOUVERAINE (DOCTRINE EGO — TOP 1)
+ * ----------------------------------------------------------------------------
+ * 1. Dock Mobile 390 px Washi indigo presque opaque + biseau Liquid Glass 1 px,
+ *    5 icônes uniformes 20×20 / 1,75 px, trait doré actif, capsule « + Annonce ».
+ * 2. Premier écran mobile 390 × 844 : recherche + Demander à Kami + première offre
+ *    immédiatement visibles au-dessus du dock (zéro défilement mort).
+ * 3. Continuité vivante Offres ↔ Atelier (surface maintenue en mémoire + pilule
+ *    de reprise) et Vue épurée réversible dans l’Atelier.
+ * ============================================================================ */
+
+/* ── 1. Dock Mobile & Rail Latéral (Washi Indigo + Liquid Glass 1 px) ──────── */
+nav.tabs {
+  background: rgba(21, 19, 58, 0.97);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(247, 223, 168, 0.28),
+    0 -10px 28px rgba(5, 4, 18, 0.62);
+  position: fixed;
+}
+
+nav.tabs::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 18%,
+    rgba(247, 223, 168, 0.58) 50%,
+    rgba(255, 255, 255, 0.3) 82%,
+    transparent 100%
+  );
+}
+
+html[data-theme="light"] nav.tabs {
+  background: rgba(250, 246, 239, 0.98);
+  border-top: 1px solid rgba(35, 31, 84, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 -8px 24px rgba(24, 20, 56, 0.12);
+}
+
+html[data-theme="light"] nav.tabs::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(45, 40, 102, 0.18) 20%,
+    rgba(196, 146, 86, 0.55) 50%,
+    rgba(45, 40, 102, 0.18) 80%,
+    transparent 100%
+  );
+}
+
+nav.tabs a {
+  position: relative;
+  color: rgba(235, 232, 248, 0.84);
+  min-height: 56px;
+  padding: 4px 2px;
+  border-radius: 12px;
+  gap: 3px;
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+}
+
+html[data-theme="light"] nav.tabs a {
+  color: #464166;
+}
+
+nav.tabs svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+
+nav.tabs a[aria-current="page"] {
+  color: #f7dfa8;
+  background: rgba(214, 174, 132, 0.13);
+}
+
+html[data-theme="light"] nav.tabs a[aria-current="page"] {
+  color: #1e1b3a;
+  background: rgba(45, 40, 102, 0.09);
+}
+
+nav.tabs a[aria-current="page"]:not(.add) > span:last-child {
+  text-decoration: none;
+}
+
+nav.tabs a[aria-current="page"]::after {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 3px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d6ae84, #f7dfa8);
+}
+
+html[data-theme="light"] nav.tabs a[aria-current="page"]::after {
+  background: linear-gradient(90deg, #2d2866, #b88446);
+}
+
+/* Action « + Annonce » sobre, cohérente et lisible (fin de la pastille magenta anonyme) */
+nav.tabs a.add {
+  color: #f3effc;
+}
+
+html[data-theme="light"] nav.tabs a.add {
+  color: #231f54;
+}
+
+nav.tabs a.add .plus {
+  width: 34px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(214, 174, 132, 0.18);
+  border: 1px solid rgba(247, 223, 168, 0.56);
+  color: #f7dfa8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+nav.tabs a.add .plus svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.1;
+}
+
+html[data-theme="light"] nav.tabs a.add .plus {
+  background: rgba(35, 31, 84, 0.1);
+  border-color: rgba(35, 31, 84, 0.32);
+  color: #231f54;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+nav.tabs a.add > span:last-child {
+  display: block;
+}
+
+nav.tabs a.add[aria-current="page"] .plus {
+  background: linear-gradient(135deg, #d6ae84, #f7dfa8);
+  color: #15133a;
+  border-color: transparent;
+}
+
+@media (min-width: 1024px) {
+  nav.tabs {
+    border-top: 0;
+    border-right: 1px solid rgba(247, 223, 168, 0.2);
+    box-shadow:
+      inset -1px 0 0 rgba(255, 255, 255, 0.08),
+      8px 0 28px rgba(4, 3, 16, 0.35);
+  }
+  nav.tabs::before {
+    inset: 0 0 0 auto;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(247, 223, 168, 0.35) 30%,
+      rgba(255, 255, 255, 0.22) 70%,
+      transparent 100%
+    );
+  }
+  nav.tabs a {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 10px 12px;
+    min-height: 46px;
+    font-size: 0.9rem;
+    gap: 10px;
+  }
+  nav.tabs a[aria-current="page"]::after {
+    left: 0;
+    right: auto;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    height: auto;
+  }
+  nav.tabs a.add .plus {
+    width: 28px;
+    height: 28px;
+    flex: none;
+  }
+}
+
+/* Dégagement garanti au-dessus du dock sur tous les écrans */
+.shell {
+  padding-bottom: calc(102px + env(safe-area-inset-bottom));
+}
+
+/* ── 2. Continuité Vivante Offres ↔ Atelier ──────────────────────────────── */
+.surface-atelier-vivante[hidden] {
+  display: none !important;
+}
+
+.bandeau-continuite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(21, 19, 58, 0.92);
+  border: 1px solid rgba(247, 223, 168, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #f3f1fa;
+  font-size: 0.84rem;
+}
+
+html[data-theme="light"] .bandeau-continuite {
+  background: #faf6ef;
+  border-color: rgba(45, 40, 102, 0.24);
+  color: #1e1b3a;
+}
+
+.bandeau-continuite-texte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bandeau-continuite-point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f7dfa8;
+  flex: none;
+}
+
+html[data-theme="light"] .bandeau-continuite-point {
+  background: #2d2866;
+}
+
+.bandeau-continuite-lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.84rem;
+  background: linear-gradient(135deg, #d6ae84, #f7dfa8);
+  color: #15133a;
+  white-space: nowrap;
+}
+
+html[data-theme="light"] .bandeau-continuite-lien {
+  background: #231f54;
+  color: #faf6ef;
+}
+
+/* ── 3. Boutons Kami & En suspens sur la barre des offres ─────────────────── */
+.barre-actions-neon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.btn-kami-direct,
+.btn-revoir-filtre {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(214, 174, 132, 0.42);
+  background: rgba(21, 19, 58, 0.9);
+  color: #f7dfa8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.btn-kami-direct[aria-pressed="true"],
+.btn-revoir-filtre[aria-pressed="true"] {
+  background: linear-gradient(135deg, #d6ae84, #f7dfa8);
+  color: #15133a;
+  border-color: transparent;
+}
+
+html[data-theme="light"] .btn-kami-direct,
+html[data-theme="light"] .btn-revoir-filtre {
+  background: #faf6ef;
+  border-color: rgba(35, 31, 84, 0.28);
+  color: #1e1b3a;
+}
+
+html[data-theme="light"] .btn-kami-direct[aria-pressed="true"],
+html[data-theme="light"] .btn-revoir-filtre[aria-pressed="true"] {
+  background: #231f54;
+  color: #faf6ef;
+  border-color: #231f54;
+}
+
+.btn-revoir-fiche {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(214, 174, 132, 0.38);
+  background: rgba(21, 19, 58, 0.72);
+  color: #f7dfa8;
+}
+
+.btn-revoir-fiche.est-actif {
+  background: rgba(214, 174, 132, 0.22);
+  border-color: #f7dfa8;
+}
+
+html[data-theme="light"] .btn-revoir-fiche {
+  background: #faf6ef;
+  border-color: rgba(35, 31, 84, 0.24);
+  color: #231f54;
+}
+
+/* Indicateur discret sur les pistes approchantes Kami */
+.kami-piste-manque {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  background: rgba(214, 174, 132, 0.14);
+  border: 1px solid rgba(214, 174, 132, 0.34);
+  color: #f7dfa8;
+}
+
+html[data-theme="light"] .kami-piste-manque {
+  background: #f5ede0;
+  border-color: rgba(145, 97, 36, 0.3);
+  color: #5b3b12;
+}
+
+/* ── 4. Vue Épurée Réversible dans l’Atelier ─────────────────────────────── */
+.atelier-barre-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.atelier-barre-nav .atelier-onglets {
+  margin: 0;
+  flex: 1 1 auto;
+}
+
+.atelier-actions-rapides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.atelier-btn-retour-offres,
+.atelier-btn-alleger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(214, 174, 132, 0.36);
+  background: rgba(21, 19, 58, 0.88);
+  color: #f3f1fa;
+}
+
+html[data-theme="light"] .atelier-btn-retour-offres,
+html[data-theme="light"] .atelier-btn-alleger {
+  background: #faf6ef;
+  border-color: rgba(35, 31, 84, 0.24);
+  color: #1e1b3a;
+}
+
+.atelier.est-epure .atelier-hero {
+  display: none;
+}
+
+.atelier-apercu-bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(21, 19, 58, 0.94);
+  border: 1px solid rgba(247, 223, 168, 0.45);
+  color: #f3f1fa;
+  font-size: 0.85rem;
+}
+
+html[data-theme="light"] .atelier-apercu-bandeau {
+  background: #faf6ef;
+  border-color: rgba(45, 40, 102, 0.28);
+  color: #1e1b3a;
+}
+
+.atelier-apercu-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ── 5. Premier Écran Mobile 390 × 844 : Première Offre Immédiatement Visible ─ */
+@media (max-width: 700px) {
+  .shell[data-page="today"] .hero-text > h1 {
+    font-size: 1.48rem !important;
+    line-height: 1.12 !important;
+    padding: 6px 12px !important;
+    margin-bottom: 6px !important;
+  }
+
+  /* Compacter la bande de chiffres en une rangée ultra-lisible pour faire remonter la 1re offre */
+  .shell[data-page="today"] .hero .day-sheet {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    margin: 0 0 8px !important;
+  }
+
+  .shell[data-page="today"] .hero .day-sheet > div:nth-child(3),
+  .shell[data-page="today"] .hero .day-sheet > div:nth-child(4) {
+    display: none !important;
+  }
+
+  .shell[data-page="today"] .hero .day-sheet dt {
+    font-size: 0.68rem !important;
+  }
+
+  .shell[data-page="today"] .hero .day-sheet dd {
+    font-size: 1.05rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .shell[data-page="today"] .hero .day-sheet > .day-sheet-france-card {
+    grid-column: auto !important;
+    grid-template-columns: 1fr !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    padding: 6px 8px !important;
+    border-radius: 10px !important;
+    align-content: start !important;
+  }
+
+  .shell[data-page="today"] .hero .day-sheet-france-link {
+    position: absolute !important;
+    inset: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    align-items: flex-start !important;
+    justify-content: flex-end !important;
+    padding: 5px 7px !important;
+  }
+
+  .shell[data-page="today"] .hero .day-sheet-france-link span {
+    font-size: 0.9rem !important;
+    line-height: 1 !important;
+  }
+
+  /* La veille et les villes rapides restent accessibles sous la recherche sans repousser la 1re offre */
+  .shell[data-page="today"] .hero-text > .veille-ligne {
+    order: 6 !important;
+    margin-top: 8px !important;
+  }
+
+  .shell[data-page="today"] .hero-text > .villes-rapides {
+    order: 6 !important;
+    margin-bottom: 8px !important;
+  }
+
+  .shell[data-page="today"] .hero-search-hub {
+    margin: 0 0 8px !important;
+    padding: 6px !important;
+    gap: 6px !important;
+  }
+
+  .shell[data-page="today"] .hero-search-hub .hub-location-wrap {
+    display: none;
+  }
+
+  /* Sur Pose clé / Table mobile, assurer un dégagement impeccable au-dessus du dock 390 px */
+  .shell[data-page="atelier"] {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
+  }
+
+  .shell[data-page="atelier"] .atelier-hero {
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs a,
+  .bandeau-continuite-lien,
+  .btn-kami-direct,
+  .btn-revoir-filtre,
+  .atelier-btn-alleger {
+    transition: none !important;
+    animation: none !important;
+  }
+}

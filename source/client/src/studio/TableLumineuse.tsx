@@ -48,8 +48,21 @@ function creerFilmDemo(): ImageTable[] {
   });
 }
 
+export interface EtatTableVivante {
+  imageIndex: number;
+  totalImages: number;
+  modifie: boolean;
+  titre: string;
+}
+
 /** Atelier autonome : aucun envoi ni enregistrement serveur avant le clic « Épingler ». */
-export default function TableLumineuse() {
+export default function TableLumineuse({
+  actif = true,
+  onEtatTable,
+}: {
+  actif?: boolean;
+  onEtatTable?: (etat: EtatTableVivante) => void;
+} = {}) {
   const { admin, ajouterOeuvre } = useStudio();
   const [images, setImages] = useState<ImageTable[]>(() => creerFilmDemo());
   const [index, setIndex] = useState(0);
@@ -112,7 +125,11 @@ export default function TableLumineuse() {
     }
   };
 
-  useEffect(() => { if (!essaiOuvert) demanderDessin(); }, [images, index, pelure, lecture, essaiOuvert, demanderDessin]);
+  useEffect(() => { if (!essaiOuvert && actif) demanderDessin(); }, [images, index, pelure, lecture, essaiOuvert, actif, demanderDessin]);
+  useEffect(() => { if (!actif) setLecture(false); }, [actif]);
+  useEffect(() => {
+    onEtatTable?.({ imageIndex: index, totalImages: images.length, modifie, titre });
+  }, [index, images.length, modifie, titre, onEtatTable]);
   useEffect(() => {
     vivant.current = true;
     try { const texte = localStorage.getItem(STOCKAGE_TABLE); if (texte) { const projet = lireProjet(texte); if (projet) setReprise(projet); else setMessage('L’ancienne sauvegarde est illisible. Elle reste conservée sur cet appareil.'); } } catch { setMessage('Le stockage local est indisponible. Tu peux toujours exporter tes dessins.'); }

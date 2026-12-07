@@ -1,5 +1,25 @@
 # JOURNAL DE PASSATION
 
+## 7 décembre 2026 — Neon — Opération Renaissance Souveraine (Doctrine EGO, branche isolée `feat/neon-refonte-souveraine-ego`)
+- **Mandat et gouvernance** : refonte progressive de KAMI ORIGINAL sur branche isolée (`feat/neon-refonte-souveraine-ego`, PR en brouillon vers `main`), assemblant le socle `main` (`d341d2e`, regroupement des variantes PR #131) et la chaîne Renaissance II (`5480136`, PR #126 socle R0 Fil de carrière + PR #127 Écho studio / BriefDock + PR #128 « Prêter une image ») sans toucher `main` ni aucune branche d’un autre agent.
+- **Ce qui a été conservé et unifié (attributions)** :
+  - **Claude** : moteur d’analyse et score 24 ips, Table lumineuse (`kami-table-lumineuse-v1`), Pose clé, 5 dimensions, `Postuler` / `Ma chambre`, moteur de recherche conversationnelle `shared/dialogue-planete.ts` (PR #99).
+  - **Codex / Dot** : contrat de session R0 (`kami-fil-carriere-v1:<id>`, PR #126) et regroupement d’affichage des variantes (`shared/offres-affichage.ts`, PR #131).
+  - **Astra 1** : « Écho studio », `BriefDock`, et « Prêter une image » (PR #127 / #128).
+  - **Astra 2 (*Procès du plan*)** : moteur « Revoir si… » de décision en suspens sans alerte.
+  - **Antigravity Compte 2** : spécification validée du dock mobile 390 px Washi indigo + biseau spéculaire 1 px Liquid Glass + action `+ Annonce` libellée.
+- **Ce qui a été remplacé et inventé** :
+  - **Continuité vivante `Offres ↔ Atelier`** (`client/src/App.tsx`, `client/src/studio/Atelier.tsx`, `client/src/studio/TableLumineuse.tsx`) : la Table lumineuse reste montée en mémoire dès sa première ouverture (`hidden` + `inert`, lecture mise en pause hors champ) avec retour direct `← Fiche en cours` / `← Offres` et pilule discrète `Dessin actif sur la Table · image XX/YY → Reprendre le dessin`. Prouve l’invariant formulé dans le Livre Magique : un aller-retour `Offres ↔ Atelier` restitue l’image courante, le dernier trait non enregistré et la pile `Annuler`, sans jamais altérer `kami-table-lumineuse-v1`.
+  - **Moteur « Revoir si… »** (`shared/renaissance/revoir-si.ts`, `client/src/renaissance/RevoirSiPanneau.tsx`, `revoir-si.css`) : 4 questions métier pré-remplies ou texte libre sur chaque offre, persistance locale isolée (`kami-revoir-si-v1`), extraction d’un passage verbatim daté et attribué au studio, empilement d’une nouvelle observation datée uniquement si le texte de l’offre change à la réouverture, filtre `En suspens (N)`, zéro alerte pendant le dessin.
+  - **« Demander à Kami » natif sur les offres** (`client/src/renaissance/RechercheKamiBarre.tsx`, `recherche-kami.css`) : branche `shared/dialogue-planete.ts` directement dans la barre des offres avec affinement multi-tours (`storyboard à Paris` → `Et en Suisse ?`), puces de critères retirables, pistes approchantes expliquant le critère manquant et retour en un geste `Toutes les offres`.
+  - **Direction Artistique TOP 1 & Vue épurée réversible** (`client/src/renaissance/neon-refonte.css`, `Atelier.tsx`) : dock mobile 390 px Washi indigo opaque (`rgba(21,19,58,0.97)`) / Washi ivoire clair (`rgba(250,246,239,0.98)`), filet spéculaire 1 px, 5 icônes 20×20 / 1,75 px, filet doré actif unique, capsule `+ Annonce` sobre ; premier écran mobile `#today` compacté (3 indicateurs + recherche + 1re offre visible à `y = 494 px` au-dessus du dock à `768 px`, zéro débordement) ; dans l’Atelier, bouton `Alléger l’atelier` avec aperçu réversible (`Appliquer` / `Annuler l’aperçu`, clé `kami-atelier-epure-v1`).
+- **Preuves exécutées** :
+  - `npm run check` (`tsc --noEmit`) : 0 erreur.
+  - `npm test` (Vitest) : **41 fichiers, 328 tests réussis** (dont 5 nouveaux tests dédiés `revoir-si.test.ts` et `neon-refonte.test.tsx`).
+  - `npm run build` (Vite 7.3.7) : réussi ; garde `publier.yml` vérifiée sur `source/dist` (zéro offre fictive).
+  - Recette Playwright Chromium headless réelle sur `dist` (fixtures injectées par `page.route` uniquement) : **0 `pageerror`**, `390×844` (Salle noire + Papier clair + `prefers-reduced-motion: reduce`) et `1440×900` (0 débordement horizontal), 7 captures visuellement vérifiées dans `docs/captures/neon-refonte/`.
+- **Limites assumées et suite** : tests mobiles effectués sur Chromium headless émulé `390×844` (pas encore sur smartphone physique réel ni VoiceOver/TalkBack matériel) ; aucun déploiement ni envoi automatique de candidature. Prochaine étape : revue humaine de la Draft PR puis recette sur téléphone physique avant toute fusion dans `main`.
+
 ## 7 décembre 2026 — Dot — Regrouper les doublons à l’affichage
 - Audit en production : des variantes Hraymo ont un même lien d’annonce dans des sources secondaires. Une correspondance exige un lien d’annonce précis, le même employeur et le même intitulé normalisé (hors suffixe de télétravail).
 - Correctif de présentation : un représentant par groupe, priorité à un état utilisateur déjà saisi ; les filtres s’appliquent avant le regroupement dans la liste. Les anciens liens directs et les entrées de Ma chambre continuent d’utiliser les fiches originales. Aucune donnée serveur effacée, aucun historique de candidature modifié.

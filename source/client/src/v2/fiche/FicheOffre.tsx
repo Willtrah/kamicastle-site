@@ -6,6 +6,8 @@ import type { OffreAnalysee, Statut } from '../../../../shared/types';
 import { LIBELLE_CONTRAT, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_TELETRAVAIL } from '../../../../shared/types';
 import { formaterEquivalent, formaterSalaire, salaireDeOffre } from '../../../../shared/salaires';
 import { EchoStudioPanneau, IconePlume, utiliserSessionOffre } from '../../renaissance/EchoStudioPanneau';
+import { RevoirSiPanneau } from '../../renaissance/RevoirSiPanneau';
+import { aNouvelleObservation, type EtatQuestionRevoirSi, type QuestionRevoirSi } from '../../../../shared/renaissance/revoir-si';
 import './fiche.css';
 
 /**
@@ -21,7 +23,18 @@ const nettoyerTitre = (t: string) => t.replace(/^\[EXEMPLE\]\s*/i, '');
 const nettoyerStudio = (s: string) => s.replace(/\s*\(fictif\)/gi, '');
 
 export function FicheOffre({
-  offre: o, statut, nouveau, afficherScore = false, salaireEnAvant = false, rang, onStatut,
+  offre: o,
+  statut,
+  nouveau,
+  afficherScore = false,
+  salaireEnAvant = false,
+  rang,
+  onStatut,
+  questionRevoirSi = null,
+  onEnregistrerRevoirSi,
+  onEtatRevoirSi,
+  onRetirerRevoirSi,
+  noteKami,
 }: {
   offre: OffreAnalysee;
   statut: Statut;
@@ -31,6 +44,11 @@ export function FicheOffre({
   salaireEnAvant?: boolean;
   rang?: number;
   onStatut?: (s: Statut) => void;
+  questionRevoirSi?: QuestionRevoirSi | null;
+  onEnregistrerRevoirSi?: (offre: OffreAnalysee, question: string) => void;
+  onEtatRevoirSi?: (offreId: string, etat: EtatQuestionRevoirSi) => void;
+  onRetirerRevoirSi?: (offreId: string) => void;
+  noteKami?: string;
 }) {
   const a = o.analyse;
   const spec = a.specialitePrincipale;
@@ -38,8 +56,10 @@ export function FicheOffre({
   const garde = statut === 'a_regarder';
   const [lettre, setLettre] = useState(false);
   const [echoOuvert, setEchoOuvert] = useState(false);
+  const [revoirOuvert, setRevoirOuvert] = useState(false);
   const sessionFil = utiliserSessionOffre(o.id);
   const echoActif = Boolean(sessionFil && sessionFil.etat !== 'archive');
+  const majRevoir = questionRevoirSi ? aNouvelleObservation(questionRevoirSi) : false;
   const lieu = [o.lieu.ville, o.lieu.pays].filter(Boolean).join(', ') || 'Lieu non précisé';
   const date = `${o.datePublication ? 'Publiée le' : 'Repérée le'} ${dateLisible(o.datePublication ?? o.dateCollecte)}`;
   const source = o.sources[0]?.nom;
@@ -52,6 +72,7 @@ export function FicheOffre({
     <article className={`fiche ${spec ?? 'hors'}${afficherScore && a.poseCle ? ' fiche--cle' : ''}`} aria-labelledby={titreId}>
       <span className="fiche-reperes" aria-hidden="true"><i /><i /></span>
       <div className="fiche-corps">
+        {noteKami && <p className="kami-piste-manque">{noteKami}</p>}
         {salaireEnAvant && salaire && (
           <div className="fiche-salaire-tete">
             {rang !== undefined && <span className="fiche-salaire-rang"><span className="sr-only">Rang </span>{rang}</span>}
@@ -106,6 +127,23 @@ export function FicheOffre({
             </span>
             <span className="sr-only"> : {nettoyerTitre(o.titre)}</span>
           </button>
+          {onEnregistrerRevoirSi && onEtatRevoirSi && onRetirerRevoirSi && (
+            <button
+              type="button"
+              className={`btn-revoir-fiche${questionRevoirSi ? ' est-actif' : ''}`}
+              aria-expanded={revoirOuvert}
+              onClick={() => setRevoirOuvert(v => !v)}
+            >
+              {questionRevoirSi
+                ? majRevoir
+                  ? 'Revoir · Maj'
+                  : questionRevoirSi.etat === 'relue'
+                    ? 'Relue'
+                    : 'En suspens'
+                : 'Revoir si…'}
+              <span className="sr-only"> : {nettoyerTitre(o.titre)}</span>
+            </button>
+          )}
           {onStatut && (
             <button type="button" className={`fiche-garder${garde ? ' est-garde' : ''}`} aria-pressed={garde}
               onClick={() => onStatut(garde ? 'nouvelle' : 'a_regarder')}>
@@ -114,6 +152,16 @@ export function FicheOffre({
           )}
         </div>
         {echoOuvert && <EchoStudioPanneau offre={o} onLettre={() => setLettre(true)} />}
+        {revoirOuvert && onEnregistrerRevoirSi && onEtatRevoirSi && onRetirerRevoirSi && (
+          <RevoirSiPanneau
+            offre={o}
+            questionActive={questionRevoirSi}
+            onEnregistrer={onEnregistrerRevoirSi}
+            onChangerEtat={onEtatRevoirSi}
+            onRetirer={onRetirerRevoirSi}
+            compact
+          />
+        )}
       </div>
       {lettre && <LettreDialogue offre={o} onFermer={() => setLettre(false)} />}
     </article>
