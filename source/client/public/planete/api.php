@@ -1029,7 +1029,7 @@ function verifier_cles_veille(string $service, string $id, string $secret): arra
     }
     $ch = curl_init();
     if ($service === 'francetravail') {
-        curl_setopt_array($ch, [CURLOPT_URL => 'https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=%2Fpartenaire', CURLOPT_POST => true,
+        curl_setopt_array($ch, [CURLOPT_URL => 'https://authentification-partenaire.francetravail.io/connexion/oauth2/access_token?realm=%2Fpartenaire', CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => http_build_query(['grant_type' => 'client_credentials', 'client_id' => $id, 'client_secret' => $secret, 'scope' => 'api_offresdemploiv2 o2dsoffre']),
             CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded']]);
     } elseif ($service === 'reed') {
@@ -1047,7 +1047,25 @@ function verifier_cles_veille(string $service, string $id, string $secret): arra
     $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     unset($ch);
     if ($code === 200 && ($service !== 'francetravail' || str_contains((string)$corps, 'access_token'))) {
-        return [true, 'Clés vérifiées : les annonces arrivent à la prochaine relecture de la veille.'];
+        if ($service === 'francetravail') {
+            $j = json_decode((string)$corps, true);
+            $jeton = is_array($j) ? (string)($j['access_token'] ?? '') : '';
+            if ($jeton !== '') {
+                $chApi = curl_init('https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search?range=0-0');
+                curl_setopt_array($chApi, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 6,
+                    CURLOPT_USERAGENT => 'kami-planete/1', CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $jeton, 'Accept: application/json']]);
+                curl_exec($chApi);
+                $codeApi = (int)curl_getinfo($chApi, CURLINFO_RESPONSE_CODE);
+                unset($chApi);
+                if (in_array($codeApi, [401, 403], true)) {
+                    return [false, 'Jeton OAuth obtenu, mais l’API « Offres d’emploi v2 » refuse l’accès (HTTP ' . $codeApi . ') : vérifie que l’API est bien rattachée à l’application Kami sur francetravail.io.'];
+                }
+                if ($codeApi !== 200 && $codeApi !== 204 && $codeApi !== 206) {
+                    return [null, 'Jeton OAuth vérifié, mais l’API Offres d’emploi répond HTTP ' . $codeApi . ' pour l’instant : les clés sont gardées, la veille réessaiera.'];
+                }
+            }
+        }
+        return [true, 'Clés vérifiées (OAuth et API Offres d’emploi) : les annonces arrivent à la prochaine relecture de la veille.'];
     }
     if (in_array($code, [400, 401, 403], true)) {
         $nom = SERVICES_VEILLE[$service];

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { exemples } from './exemples';
 import { offreSchema, offresFichierSchema } from './types';
-import { dedoublonner, estOffreEnFrance, filtresInitiaux, filtrer, rangLieu, repartitionVillesFrance, villeOffreEnFrance } from './offres';
+import { dedoublonner, estOffreEnFrance, filtresInitiaux, filtrer, fusionnerOffresActives, rangLieu, repartitionVillesFrance, villeOffreEnFrance } from './offres';
 import { analyserOffre } from '../collector/scoring/score';
 import { profil } from './profil-joanna';
 
@@ -81,3 +81,33 @@ it('France, outre-mer et Belgique passent avant le reste de l’Europe', () => {
   expect(rangLieu(lieu('Liège', 'Belgique', 'BE'))).toBe(1);
   expect(rangLieu(lieu('Barcelona', 'Espagne', 'ES'))).toBe(2);
 });
+
+it('fusionnerOffresActives préserve le secours statique si la veille serveur chute brutalement', () => {
+  const mk = (i: number) => ({
+    ...exemples.offres[0]!,
+    id: `offre-${i}`,
+    origine: 'reelle' as const,
+    titre: `Animateur 2D #${i}`,
+    urlOrigine: `https://studio.invalid/jobs/${i}`,
+    sources: [{ ...exemples.offres[0]!.sources[0]!, url: `https://studio.invalid/jobs/${i}` }],
+  });
+  const statique = { origine: 'reelle' as const, offres: Array.from({ length: 120 }, (_, i) => mk(i)) };
+  const degradee = fusionnerOffresActives([mk(999)], statique, []);
+  expect(degradee).toHaveLength(121);
+  const saine = fusionnerOffresActives(Array.from({ length: 110 }, (_, i) => mk(i)), statique, []);
+  expect(saine).toHaveLength(110);
+});
+
+it('dedoublonner borne le nombre de liens ajoutés pour un même sourceId', () => {
+  const base = { ...exemples.offres[0]!, origine: 'reelle' as const, urlOrigine: 'https://studio.invalid/jobs/99' };
+  const clones = Array.from({ length: 10 }, (_, i) => ({
+    ...base,
+    id: `offre-clone-${i}`,
+    urlOrigine: `https://tracker.invalid/ad/${i}`,
+    sources: [{ ...base.sources[0]!, url: `https://tracker.invalid/ad/${i}` }],
+  }));
+  const res = dedoublonner([base, ...clones]);
+  expect(res).toHaveLength(1);
+  expect(res[0]!.sources.length).toBeLessThanOrEqual(4);
+});
+

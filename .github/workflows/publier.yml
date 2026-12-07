@@ -143,11 +143,10 @@ jobs:
           O="set cmd:fail-exit yes; set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate yes; set net:max-retries 2"
           lftp -u "$KAMI_FTP_UTILISATEUR,$KAMI_FTP_MOT_DE_PASSE" server702.web-hosting.com -e "$O; cd /; cls -1a; bye" > "$RUNNER_TEMP/kami-racine.txt"
           grep -Eq '(^|/)porte-kami[.]php$' "$RUNNER_TEMP/kami-racine.txt" || { echo 'Chargeur absent du dossier FTPS. Transfert annulé.'; exit 1; }
-          rm -f source/dist/.htaccess source/dist/porte-kami.php source/dist/data/offres.json source/dist/sw.js
+          rm -f source/dist/.htaccess source/dist/porte-kami.php source/dist/data/offres.json source/dist/sw.js source/dist/veille/offres.json
           find source/dist -type f \( -name .htaccess -o -name .user.ini -o -name php.ini \) -delete
-          if [[ -d source/dist/veille ]]; then rm -r -- source/dist/veille; fi
           bash "$RUNNER_TEMP/verifier-porte-kami"
-          lftp -u "$KAMI_FTP_UTILISATEUR,$KAMI_FTP_MOT_DE_PASSE" server702.web-hosting.com -e "$O; mirror -R --no-perms --verbose --exclude-glob veille --exclude-glob veille/* --exclude-glob .htaccess --exclude-glob */.htaccess --exclude-glob sw.js --exclude-glob porte-kami.php --exclude-glob data/offres.json source/dist /; bye" | tee publication.txt
+          lftp -u "$KAMI_FTP_UTILISATEUR,$KAMI_FTP_MOT_DE_PASSE" server702.web-hosting.com -e "$O; mirror -R --no-perms --verbose --exclude-glob veille/offres.json --exclude-glob veille/error_log --exclude-glob .htaccess --exclude-glob */.htaccess --exclude-glob sw.js --exclude-glob porte-kami.php --exclude-glob data/offres.json source/dist /; bye" | tee publication.txt
           bash "$RUNNER_TEMP/verifier-porte-kami"
       - name: Archiver le journal de publication
         uses: actions/upload-artifact@v4

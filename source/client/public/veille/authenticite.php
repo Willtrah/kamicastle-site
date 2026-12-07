@@ -67,3 +67,91 @@ function kami_dernier_ok(array $offre, ?string $precedent, string $maintenant): 
     // Gardée faute de source lisible, ou absente de ce passage : sa dernière vue réelle ne change pas.
     return (!empty($offre['_sourceEnPanne']) && empty($offre['_verifie'])) || !empty($offre['_absente']) ? $precedent : $maintenant;
 }
+
+function kami_url_canonique_source(string $url): string
+{
+    $p = parse_url(trim($url));
+    if (!is_array($p) || empty($p['host'])) {
+        return rtrim(strtolower(trim($url)), '/');
+    }
+    $scheme = strtolower($p['scheme'] ?? 'https');
+    $host = strtolower($p['host']);
+    $port = isset($p['port']) ? ':' . $p['port'] : '';
+    $path = rtrim((string)($p['path'] ?? ''), '/');
+    $query = '';
+    if (!empty($p['query'])) {
+        parse_str($p['query'], $q);
+        foreach (array_keys($q) as $k) {
+            if (preg_match('/^(utm_|fbclid$|gclid$|se$|v$)/i', (string)$k)) {
+                unset($q[$k]);
+            }
+        }
+        if ($q) {
+            ksort($q);
+            $query = '?' . http_build_query($q);
+        }
+    }
+    return $scheme . '://' . $host . $port . $path . $query;
+}
+
+/** Garde au plus une entrée par sourceId (évite l'explosion exponentielle des URL de suivi Careerjet/Adzuna). */
+function kami_compacter_sources(array $sources): array
+{
+    $parCle = [];
+    foreach ($sources as $idx => $s) {
+        if (!is_array($s)) {
+            continue;
+        }
+        $sid = trim((string)($s['sourceId'] ?? ''));
+        $url = trim((string)($s['url'] ?? ''));
+        $cle = $sid !== '' ? 'id:' . strtolower($sid) : ($url !== '' ? 'url:' . kami_url_canonique_source($url) : 'idx:' . $idx);
+        if (!isset($parCle[$cle])) {
+            $parCle[$cle] = $s;
+            continue;
+        }
+        $existant = $parCle[$cle];
+        if (!empty($s['vuLe']) && (empty($existant['vuLe']) || strcmp((string)$s['vuLe'], (string)$existant['vuLe']) > 0)) {
+            $existant['vuLe'] = $s['vuLe'];
+            if ($url !== '' && preg_match('#^https?://#i', $url)) {
+                $existant['url'] = $url;
+            }
+        } elseif (empty($existant['url']) && $url !== '') {
+            $existant['url'] = $url;
+        }
+        if (empty($existant['nom']) && !empty($s['nom'])) {
+            $existant['nom'] = $s['nom'];
+        }
+        $parCle[$cle] = $existant;
+    }
+    return array_slice(array_values($parCle), 0, 12);
+}
+
+function kami_compacter_contacts(array $contacts): array
+{
+    $vus = [];
+    $res = [];
+    foreach ($contacts as $c) {
+        if (!is_array($c)) {
+            continue;
+        }
+        $cle = ((string)($c['type'] ?? '')) . '|' . ((string)($c['valeur'] ?? ''));
+        if (isset($vus[$cle])) {
+            continue;
+        }
+        $vus[$cle] = true;
+        $res[] = $c;
+    }
+    return $res;
+}
+
+function kami_compacter_offre(array $o): array
+{
+    if (isset($o['sources']) && is_array($o['sources'])) {
+        $o['sources'] = kami_compacter_sources($o['sources']);
+    }
+    if (isset($o['contacts']) && is_array($o['contacts'])) {
+        $o['contacts'] = kami_compacter_contacts($o['contacts']);
+    }
+    return $o;
+}
+

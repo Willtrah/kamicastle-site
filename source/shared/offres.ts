@@ -1,5 +1,5 @@
 import { normaliser } from '../collector/scoring/normaliser';
-import { offreSchema, type Offre, type OffreAnalysee, type Statut, type Specialite } from './types';
+import { offreSchema, type Offre, type OffreAnalysee, type OffresFichier, type Statut, type Specialite } from './types';
 import { passeFiltreSalaire } from './salaires';
 
 export function urlCanonique(url: string): string {
@@ -82,7 +82,12 @@ export function dedoublonner(offres: Offre[]): Offre[] {
         if (k.sig !== null && !parSig.has(k.sig)) parSig.set(k.sig, i);
       } else exemples.push(i);
     } else {
-      for (const s of offre.sources) if (!existante.sources.some(x => urlCanonique(x.url) === urlCanonique(s.url))) existante.sources.push(s);
+      for (const s of offre.sources) {
+        const canon = urlCanonique(s.url);
+        const dejaUrl = existante.sources.some(x => urlCanonique(x.url) === canon);
+        const nbMemeSource = existante.sources.filter(x => x.sourceId === s.sourceId).length;
+        if (!dejaUrl && nbMemeSource < 4) existante.sources.push(s);
+      }
       for (const c of offre.contacts) if (!existante.contacts.some(x => x.type === c.type && x.valeur === c.valeur)) existante.contacts.push(c);
     }
   }
@@ -162,3 +167,22 @@ export function filtrer(offres: OffreAnalysee[], f: Filtres, statuts: Record<str
       passeFiltreSalaire(o, f.salaire ?? '');
   }).sort((a, b) => b.analyse.score - a.analyse.score || rangLieu(a) - rangLieu(b) || b.dateCollecte.localeCompare(a.dateCollecte) || a.id.localeCompare(b.id));
 }
+
+/**
+ * Fusionne la veille serveur avec le catalogue statique et les imports manuels.
+ * En fonctionnement normal la veille serveur fait autorité ; si elle chute brutalement (< 50 % d'un catalogue établi >= 100 offres),
+ * on préserve additivement le secours statique pour qu'aucune panne d'API n'efface l'affichage.
+ */
+export function fusionnerOffresActives(
+  offresVeille: readonly Offre[] | null,
+  donnees: Pick<OffresFichier, 'origine' | 'offres'> | null,
+  imports: readonly Offre[],
+): Offre[] {
+  const reelles = donnees?.origine === 'reelle' ? donnees.offres : [];
+  const veilleReelles = (offresVeille ?? []).filter(o => o.origine === 'reelle');
+  if (veilleReelles.length === 0) return dedoublonner([...reelles, ...imports]);
+  const chuteDegradee = reelles.length >= 100 && veilleReelles.length < Math.floor(reelles.length * 0.5);
+  const sel = chuteDegradee ? [...veilleReelles, ...reelles, ...imports] : [...veilleReelles, ...imports];
+  return dedoublonner(sel);
+}
+
