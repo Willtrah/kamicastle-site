@@ -1,5 +1,10 @@
 # JOURNAL DE PASSATION
 
+## 7 décembre 2026 — Dot — Regrouper les doublons à l’affichage
+- Audit en production : des variantes Hraymo ont un même lien d’annonce dans des sources secondaires. Une correspondance exige un lien d’annonce précis, le même employeur et le même intitulé normalisé (hors suffixe de télétravail).
+- Correctif de présentation : un représentant par groupe, priorité à un état utilisateur déjà saisi ; les filtres s’appliquent avant le regroupement dans la liste. Les anciens liens directs et les entrées de Ma chambre continuent d’utiliser les fiches originales. Aucune donnée serveur effacée, aucun historique de candidature modifié.
+- Cinq contrôles déterministes de la fonction ont réussi localement ; tests Vitest dédiés ajoutés. Pas de déploiement. À vérifier sur le site privé seulement après validation et publication, en reprenant Hraymo et en contrôlant un ancien lien.
+
 ## 15 novembre 2026 — GPT-6 — Postuler, aura violet-rose premium
 - Demande du propriétaire : garder le caractère lumineux de « Postuler » sans effet arc-en-ciel. La couleur cyan/jaune du dégradé rotatif détonnait avec l'Observatoire créatif.
 - `client/src/components/bouton-postuler.css` : remplace le dégradé rose/violet/cyan et le halo conique rose/jaune/cyan/violet par un fond améthyste → violet → rose framboise, une bordure nacrée et un halo bicolore diffus. La rotation est remplacée par une respiration lente d'opacité très faible et de légère échelle.
