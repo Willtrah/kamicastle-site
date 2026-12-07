@@ -1,0 +1,277 @@
+/* Panneau Écho Studio (Renaissance II) : décodage sourcé / hypothétique + lancement exercice fictif.
+   Compatible Thème Sombre (Salle noire) et Papier Clair, sans effet bloquant ni émoji. */
+
+.echo-panneau {
+  margin-top: 14px;
+  padding: 14px 16px 14px 20px;
+  border-radius: 14px;
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--fiche-encre, #edeff7) 18%, transparent);
+  background: color-mix(in srgb, var(--fiche-encre, #edeff7) 4%, var(--fiche-fond, #15133a));
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-panneau::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--decor-lumiere, #8db4f0), var(--fiche-marge, #6f4bff));
+  opacity: 0.78;
+}
+
+.echo-tete {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--fiche-encre, #edeff7) 16%, transparent);
+}
+
+.echo-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.echo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--fiche-encre, #edeff7) 22%, transparent);
+  background: color-mix(in srgb, var(--fiche-encre, #edeff7) 8%, transparent);
+  color: var(--fiche-douce, #c3c8db);
+}
+
+.echo-badge--source {
+  border-color: rgba(141, 180, 240, 0.5);
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-badge--progression {
+  border-color: rgba(123, 224, 176, 0.55);
+  color: #7be0b0;
+}
+
+.echo-nom {
+  margin: 0 0 4px;
+  font: 700 1.08rem/1.25 'Bricolage Grotesque', system-ui, sans-serif;
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-mention {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  color: var(--fiche-douce, #c3c8db);
+}
+
+.echo-signature {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.echo-bloc {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--fiche-encre, #edeff7) 12%, transparent);
+  background: color-mix(in srgb, var(--fiche-encre, #edeff7) 3%, transparent);
+}
+
+.echo-etiquette {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--fiche-douce, #c3c8db);
+  margin-bottom: 4px;
+}
+
+.echo-bloc p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-attribution {
+  margin-top: 5px !important;
+  font-size: 0.78rem !important;
+  color: var(--fiche-douce, #c3c8db) !important;
+}
+
+.echo-sources {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--fiche-encre, #edeff7) 12%, transparent);
+  font-size: 0.82rem;
+}
+
+.echo-sources summary {
+  cursor: pointer;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-sources ul {
+  margin: 6px 0 2px;
+  padding-left: 18px;
+}
+
+.echo-sources li {
+  margin-bottom: 6px;
+  color: var(--fiche-douce, #c3c8db);
+}
+
+.echo-sources a {
+  color: var(--fiche-encre, #edeff7);
+  font-weight: 600;
+}
+
+.echo-exercice {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fiche-fond, #15133a) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fiche-marge, #8db4f0) 42%, transparent);
+}
+
+.echo-exercice-avert {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fiche-douce, #c3c8db);
+}
+
+.echo-exercice-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.echo-chrono {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 700 0.76rem/1 'Bricolage Grotesque', system-ui, sans-serif;
+  background: var(--fiche-encre, #edeff7);
+  color: var(--fiche-fond, #15133a);
+}
+
+.echo-exercice-titre {
+  margin: 0;
+  font: 700 0.98rem/1.25 'Bricolage Grotesque', system-ui, sans-serif;
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-exercice-obj {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  color: var(--fiche-douce, #c3c8db);
+}
+
+.echo-etapes {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-etapes li {
+  margin-bottom: 4px;
+}
+
+.echo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.echo-btn-atelier,
+.echo-btn-candidature {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 700 0.88rem/1 'Atkinson Next', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.echo-btn-atelier {
+  background: var(--fiche-encre, #edeff7);
+  border: 1px solid var(--fiche-encre, #edeff7);
+  color: var(--fiche-fond, #15133a);
+}
+
+.echo-btn-atelier:hover {
+  opacity: 0.92;
+}
+
+.echo-btn-candidature {
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--fiche-encre, #edeff7) 26%, transparent);
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-btn-candidature:hover {
+  border-color: var(--fiche-encre, #edeff7);
+}
+
+html[data-theme="light"] .echo-panneau {
+  --fiche-fond: #f4f1ea;
+  --fiche-encre: #1f1d4d;
+  --fiche-douce: #4a4d6b;
+}
+
+html[data-theme="light"] .echo-badge--progression {
+  color: #1b6b45;
+  border-color: rgba(27, 107, 69, 0.45);
+}
+
+@media (max-width: 700px) {
+  .echo-panneau {
+    padding: 12px 12px 12px 18px;
+  }
+  .echo-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .echo-btn-atelier,
+  .echo-btn-candidature {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .echo-panneau,
+  .echo-panneau * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

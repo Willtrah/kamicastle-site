@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "exercice-fictif-trois-poses",
+  "offreId": "offre-fictive-silhouette",
+  "titre": "Exercice fictif — trois poses pour un saut",
+  "objectif": "Rendre le départ, la suspension et la réception lisibles en silhouette.",
+  "dureeMinutes": 20,
+  "outil": "table",
+  "etapes": [
+    { "id": "anticipation", "libelle": "Dessiner la pose juste avant le saut." },
+    { "id": "suspension", "libelle": "Placer la silhouette au sommet de sa trajectoire." },
+    { "id": "reception", "libelle": "Marquer le contact des pieds avec le sol." }
+  ],
+  "provenance": { "type": "preset-pedagogique", "date": "2026-12-03", "presetVersion": 1 }
+}
