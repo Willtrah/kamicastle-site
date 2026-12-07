@@ -1,0 +1,315 @@
+/* Portail Château 360° sur Table Lumineuse — Héritage BÊTA × Neon 8K (5 Dimensions) */
+
+.portail-chateau-neon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 22px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--k8-card-a, rgba(16, 13, 30, 0.78)) 92%, transparent),
+    color-mix(in srgb, var(--k8-card-b, rgba(10, 8, 20, 0.90)) 96%, transparent)
+  );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--k8-rim, rgba(242, 213, 155, 0.26));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 28px 72px rgba(2, 2, 10, 0.68),
+    0 0 90px var(--k8-glow, rgba(255, 224, 152, 0.14));
+  overflow: hidden;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .portail-chateau-neon {
+  background: linear-gradient(180deg, #1b162a, #110d1d);
+  border-color: rgba(168, 117, 50, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 194, 0.24),
+    0 20px 50px rgba(24, 18, 42, 0.22);
+}
+
+.pcn-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pcn-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Grotesk', ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(247, 238, 224, 0.86);
+}
+
+.pcn-point {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--k8-accent, #ffe9a8);
+  box-shadow: 0 0 12px var(--k8-accent, #ffe9a8);
+}
+
+.pcn-code {
+  font-variant-numeric: tabular-nums;
+  color: var(--k8-accent, #ffe9a8);
+  font-weight: 700;
+}
+
+.pcn-sep {
+  opacity: 0.42;
+}
+
+.pcn-stats {
+  color: rgba(238, 234, 228, 0.72);
+}
+
+.pcn-actions-tete {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.pcn-mini-btn {
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--k8-rim, rgba(242, 213, 155, 0.32));
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--k8-accent, #ffe9a8);
+  font: 600 0.74rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.pcn-mini-btn:hover {
+  background: color-mix(in srgb, var(--k8-accent, #ffe9a8) 18%, transparent);
+  border-color: var(--k8-rim-strong, rgba(255, 233, 168, 0.6));
+}
+
+.pcn-cadre {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 15px;
+  overflow: hidden;
+  background: radial-gradient(70% 55% at 50% 82%, var(--k8-glow, rgba(255, 224, 152, 0.28)), #0a0814 76%);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  border: 1px solid color-mix(in srgb, var(--k8-accent, #ffe9a8) 20%, transparent);
+  transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+  will-change: transform;
+}
+
+.pcn-cadre:active,
+.pcn-cadre.est-glisse {
+  cursor: grabbing;
+  transform: none;
+}
+
+.pcn-cadre:focus-visible {
+  outline: 2px solid var(--k8-accent, #ffe9a8);
+  outline-offset: 2px;
+}
+
+.pcn-toile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.06) saturate(1.08);
+}
+
+/* Vignette optique sans couture + reflet spéculaire dynamique */
+.pcn-biseau {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      420px circle at var(--gx, 50%) var(--gy, 22%),
+      rgba(var(--k8-accent-rgb, 255, 233, 168), 0.14),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 88% 82% at 50% 50%,
+      transparent 62%,
+      rgba(5, 4, 12, 0.62) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -28px 42px rgba(6, 5, 14, 0.54);
+}
+
+.pcn-portes-calque {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pcn-porte-hotspot {
+  position: absolute;
+  transform: translate(-50%, -60%);
+  width: max(40px, 6.2%);
+  height: max(44px, 12%);
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--k8-accent, #ffe9a8) 38%, transparent);
+  border-radius: 50% 50% 6px 6px / 40% 40% 6px 6px;
+  background: radial-gradient(circle at 50% 60%, rgba(var(--k8-accent-rgb, 255, 233, 168), 0.16), transparent 72%);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.pcn-porte-hotspot:hover,
+.pcn-porte-hotspot.est-active,
+.pcn-porte-hotspot:focus-visible {
+  border-color: var(--k8-accent, #ffe9a8);
+  background: radial-gradient(circle at 50% 55%, rgba(var(--k8-accent-rgb, 255, 233, 168), 0.36), transparent 75%);
+  box-shadow: 0 0 26px 5px rgba(var(--k8-accent-rgb, 255, 233, 168), 0.55);
+  outline: none;
+}
+
+.pcn-porte-bulle {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(10, 8, 20, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--k8-rim-strong, rgba(255, 233, 168, 0.5));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.pcn-porte-bulle strong {
+  font-size: 0.78rem;
+  color: var(--k8-accent, #ffe9a8);
+}
+
+.pcn-porte-bulle small {
+  font-size: 0.68rem;
+  color: rgba(246, 240, 228, 0.84);
+}
+
+.pcn-porte-hotspot:hover .pcn-porte-bulle,
+.pcn-porte-hotspot.est-active .pcn-porte-bulle,
+.pcn-porte-hotspot:focus-visible .pcn-porte-bulle {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.pcn-passer {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--k8-rim-strong, rgba(255, 233, 168, 0.52));
+  background: rgba(10, 8, 20, 0.88);
+  color: var(--k8-accent, #ffe9a8);
+  font: 600 0.78rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.pcn-repli {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  height: 100%;
+  padding: 20px;
+  color: #f6efe2;
+}
+
+.pcn-repli-titre {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--k8-accent, #ffe9a8);
+  margin: 0 0 6px;
+}
+
+/* Réglette des 5 portes */
+.pcn-reglette {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pcn-reglette-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 44px;
+  padding: 7px 8px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--k8-accent, #ffe9a8) 18%, transparent);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f6f0e4;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.pcn-reglette-item:hover,
+.pcn-reglette-item.est-active {
+  background: rgba(var(--k8-accent-rgb, 255, 233, 168), 0.15);
+  border-color: var(--k8-rim-strong, rgba(255, 233, 168, 0.52));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.pcn-reglette-nom {
+  font: 700 0.72rem/1.15 'Space Grotesk', system-ui, sans-serif;
+  color: var(--k8-accent, #ffe9a8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.pcn-reglette-detail {
+  font-size: 0.64rem;
+  line-height: 1.2;
+  color: rgba(241, 234, 222, 0.72);
+}
+
+@media (max-width: 700px) {
+  .pcn-reglette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pcn-stats {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcn-cadre,
+  .pcn-porte-hotspot,
+  .pcn-porte-bulle,
+  .pcn-reglette-item {
+    transition: none !important;
+    transform: none !important;
+  }
+}

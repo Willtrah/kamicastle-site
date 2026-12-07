@@ -1,0 +1,234 @@
+/* Revoir si… — Décision en suspens (Washi indigo / Papier clair, contraste AA, cibles ≥ 44 px) */
+
+.revoir-si-panneau {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(21, 19, 58, 0.92);
+  border: 1px solid rgba(214, 174, 132, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #f3f1fa;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.revoir-si-panneau.est-compact {
+  padding: 12px 14px;
+}
+
+.revoir-si-panneau.est-maj {
+  border-color: rgba(247, 223, 168, 0.65);
+  box-shadow: inset 0 1px 0 rgba(247, 223, 168, 0.22), 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="light"] .revoir-si-panneau {
+  background: #faf6ef;
+  border-color: rgba(45, 40, 102, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #1e1b3a;
+}
+
+.revoir-si-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.revoir-si-titre-groupe {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.revoir-si-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(214, 174, 132, 0.16);
+  color: #f7dfa8;
+  border: 1px solid rgba(214, 174, 132, 0.36);
+}
+
+html[data-theme="light"] .revoir-si-badge {
+  background: rgba(45, 40, 102, 0.08);
+  color: #2d2866;
+  border-color: rgba(45, 40, 102, 0.24);
+}
+
+.revoir-si-question {
+  margin: 6px 0 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.revoir-si-intro {
+  margin: 6px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #cfcbe2;
+}
+
+html[data-theme="light"] .revoir-si-intro {
+  color: #464266;
+}
+
+.revoir-si-actions-tete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.revoir-si-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.revoir-si-preset,
+.revoir-si-btn {
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.revoir-si-preset:hover,
+.revoir-si-btn:hover {
+  background: rgba(214, 174, 132, 0.18);
+  border-color: rgba(247, 223, 168, 0.5);
+}
+
+html[data-theme="light"] .revoir-si-preset,
+html[data-theme="light"] .revoir-si-btn {
+  border-color: rgba(30, 27, 58, 0.2);
+  background: #ffffff;
+  color: #1e1b3a;
+}
+
+html[data-theme="light"] .revoir-si-preset:hover,
+html[data-theme="light"] .revoir-si-btn:hover {
+  background: #f1ece2;
+  border-color: #2d2866;
+}
+
+.revoir-si-btn-primaire {
+  background: linear-gradient(135deg, #d6ae84, #f0cf93);
+  color: #15133a;
+  border-color: transparent;
+}
+
+html[data-theme="light"] .revoir-si-btn-primaire {
+  background: #231f54;
+  color: #faf6ef;
+  border-color: #231f54;
+}
+
+.revoir-si-btn-primaire:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.revoir-si-btn-retirer {
+  border-color: rgba(232, 132, 152, 0.36);
+}
+
+.revoir-si-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.revoir-si-form input {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(11, 10, 32, 0.72);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+html[data-theme="light"] .revoir-si-form input {
+  background: #ffffff;
+  border-color: rgba(30, 27, 58, 0.22);
+  color: #1e1b3a;
+}
+
+.revoir-si-observations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.revoir-si-observations li {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(10, 9, 28, 0.52);
+  border-left: 3px solid rgba(214, 174, 132, 0.45);
+}
+
+.revoir-si-observations li.est-derniere {
+  border-left-color: #f7dfa8;
+}
+
+html[data-theme="light"] .revoir-si-observations li {
+  background: #f2ede3;
+  border-left-color: #2d2866;
+}
+
+.revoir-si-obs-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #c8c4dc;
+  margin-bottom: 4px;
+}
+
+html[data-theme="light"] .revoir-si-obs-meta {
+  color: #464266;
+}
+
+.revoir-si-observations blockquote {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.revoir-si-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b7b3cc;
+}
+
+html[data-theme="light"] .revoir-si-note {
+  color: #555172;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revoir-si-preset,
+  .revoir-si-btn {
+    transition: none;
+  }
+}

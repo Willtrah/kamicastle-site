@@ -1,0 +1,195 @@
+/* Demander à Kami — Barre de recherche contextuelle Washi indigo / Papier clair */
+
+.recherche-kami-panneau {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(21, 19, 58, 0.94);
+  border: 1px solid rgba(214, 174, 132, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.24);
+  color: #f3f1fa;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html[data-theme="light"] .recherche-kami-panneau {
+  background: #faf6ef;
+  border-color: rgba(45, 40, 102, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 14px rgba(30, 27, 58, 0.08);
+  color: #1e1b3a;
+}
+
+.recherche-kami-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.recherche-kami-titre {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f7dfa8;
+  white-space: nowrap;
+}
+
+html[data-theme="light"] .recherche-kami-titre {
+  color: #2d2866;
+}
+
+.recherche-kami-actions-tete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.recherche-kami-actions-tete button {
+  white-space: nowrap;
+}
+
+.recherche-kami-reset,
+.recherche-kami-fermer,
+.recherche-kami-envoyer,
+.recherche-kami-exemple {
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+}
+
+html[data-theme="light"] .recherche-kami-reset,
+html[data-theme="light"] .recherche-kami-fermer,
+html[data-theme="light"] .recherche-kami-exemple {
+  background: #ffffff;
+  border-color: rgba(30, 27, 58, 0.2);
+  color: #1e1b3a;
+}
+
+.recherche-kami-envoyer {
+  background: linear-gradient(135deg, #d6ae84, #f0cf93);
+  color: #15133a;
+  border-color: transparent;
+}
+
+html[data-theme="light"] .recherche-kami-envoyer {
+  background: #231f54;
+  color: #faf6ef;
+  border-color: #231f54;
+}
+
+.recherche-kami-envoyer:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.recherche-kami-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recherche-kami-form input {
+  flex: 1 1 210px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(9, 8, 26, 0.78);
+  color: inherit;
+  font: inherit;
+  font-size: 0.94rem;
+}
+
+html[data-theme="light"] .recherche-kami-form input {
+  background: #ffffff;
+  border-color: rgba(30, 27, 58, 0.24);
+  color: #1e1b3a;
+}
+
+.recherche-kami-exemples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recherche-kami-exemple {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.recherche-kami-criteres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recherche-kami-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: rgba(214, 174, 132, 0.18);
+  border: 1px solid rgba(247, 223, 168, 0.42);
+  color: #f7dfa8;
+}
+
+.recherche-kami-chip.est-negatif {
+  background: rgba(232, 132, 152, 0.16);
+  border-color: rgba(232, 132, 152, 0.45);
+  color: #ffd5de;
+}
+
+html[data-theme="light"] .recherche-kami-chip {
+  background: rgba(45, 40, 102, 0.1);
+  border-color: rgba(45, 40, 102, 0.28);
+  color: #1e1b3a;
+}
+
+.recherche-kami-chip button {
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1;
+}
+
+html[data-theme="light"] .recherche-kami-chip button {
+  background: rgba(30, 27, 58, 0.12);
+}
+
+.recherche-kami-reponse {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #e4e0f4;
+}
+
+html[data-theme="light"] .recherche-kami-reponse {
+  color: #2d2866;
+}
+
+.recherche-kami-proches-note {
+  color: #f7dfa8;
+}
+
+html[data-theme="light"] .recherche-kami-proches-note {
+  color: #6b481d;
+}

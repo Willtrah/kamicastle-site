@@ -1,0 +1,147 @@
+/* Sablier Nexus — Rendu ASCII 3D temps réel pour l'atelier Joanna */
+
+.sablier-nexus-cadre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: radial-gradient(circle at center, rgba(23, 18, 38, 0.95) 0%, rgba(14, 11, 22, 0.98) 100%);
+  border: 1px solid rgba(255, 233, 168, 0.22);
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(255, 233, 168, 0.05);
+  max-width: 620px;
+  margin: 1.5rem auto;
+  color: #fbf4e6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  user-select: none;
+}
+
+.sablier-nexus-titre {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffe9a8;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.sablier-nexus-titre span.nexus-badge {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background: rgba(218, 103, 142, 0.25);
+  border: 1px solid #da678e;
+  color: #da678e;
+  letter-spacing: 0.04em;
+}
+
+.sablier-canvas-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 320px;
+  background: rgba(10, 8, 16, 0.9);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: grab;
+}
+
+.sablier-canvas-container:active {
+  cursor: grabbing;
+}
+
+.sablier-canvas-container canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sablier-infos-seance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.sablier-temps-restant {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #ffe9a8;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.sablier-commandes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sablier-btn {
+  background: rgba(255, 233, 168, 0.12);
+  border: 1px solid rgba(255, 233, 168, 0.35);
+  color: #fbf4e6;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.sablier-btn:hover {
+  background: rgba(255, 233, 168, 0.25);
+  border-color: #ffe9a8;
+  transform: translateY(-1px);
+}
+
+.sablier-btn.principal {
+  background: #f6c365;
+  color: #171226;
+  border-color: #ffe9a8;
+  font-weight: 700;
+}
+
+.sablier-btn.principal:hover {
+  background: #ffe9a8;
+  box-shadow: 0 0 12px rgba(255, 233, 168, 0.4);
+}
+
+.sablier-presets {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.sablier-preset-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #bbc7d5;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.sablier-preset-btn.actif,
+.sablier-preset-btn:hover {
+  background: rgba(255, 233, 168, 0.18);
+  border-color: #ffe9a8;
+  color: #ffe9a8;
+}
+
+.sablier-note-geste {
+  font-size: 0.75rem;
+  color: #8f9cae;
+  text-align: center;
+  margin: 0;
+}

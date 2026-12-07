@@ -10,6 +10,7 @@ import './finition.css';
 import './immersion.css';
 import './lecture.css';
 import './sobriete.css';
+import './renaissance/neon-refonte.css';
 import { demarrerSobriete } from './utils/sobriete';
 import { lirePresentation } from './components/PresentationSite';
 document.documentElement.dataset.presentation=lirePresentation();

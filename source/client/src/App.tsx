@@ -13,7 +13,7 @@ const analyseMemo=(o:Offre)=>{const cle=`${o.titre}|${o.description.length}|${o.
 import { preparerImport, type ImportSaisie } from '../../shared/import-manuel';
 import { dedoublonner, estOffreEnFrance, filtrer, filtresInitiaux, fusionnerOffresActives, indexOffres, memeOffre, repartitionVillesFrance, villeOffreEnFrance, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
 import { regrouperOffresAffichees } from '../../shared/offres-affichage';
-import { offresFichierSchema, sourcesFichierSchema, SPECIALITES, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_CONTRAT, LIBELLE_TELETRAVAIL, type Offre, type SourcesFichier, type OffresFichier, type Statut } from '../../shared/types';
+import { offresFichierSchema, sourcesFichierSchema, SPECIALITES, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_CONTRAT, LIBELLE_TELETRAVAIL, type Offre, type OffreAnalysee, type SourcesFichier, type OffresFichier, type Statut } from '../../shared/types';
 import { etatVide, lireEtat, ecrireEtat, avecImport, avecStatut } from './state';
 import { Kami, KamiStatique } from './components/Kami';
 import { Planete } from './components/Planete';
@@ -48,6 +48,23 @@ import { appliquerPalettePerso } from './palette';
 import { BoutonTeinte } from './components/BoutonTeinte';
 import { Ed, useStudio } from './studio/Studio';
 import { Atelier } from './studio/Atelier';
+import type { EtatTableVivante } from './studio/TableLumineuse';
+import { EchoStudioPanneau } from './renaissance/EchoStudioPanneau';
+import { RevoirSiPanneau } from './renaissance/RevoirSiPanneau';
+import { RechercheKamiBarre } from './renaissance/RechercheKamiBarre';
+import { AtelierLumiereCanvas } from './renaissance/AtelierLumiereCanvas';
+import { PortailChateauNeon, type PorteChateauId } from './renaissance/PortailChateauNeon';
+import { RailLiquideIndicateur } from './renaissance/RailLiquideIndicateur';
+import {
+  aNouvelleObservation,
+  creerQuestionRevoirSi,
+  ecrireQuestionsRevoirSi,
+  lireQuestionsRevoirSi,
+  synchroniserObservation,
+  type EtatQuestionRevoirSi,
+  type RegistreRevoirSi,
+} from '../../shared/renaissance/revoir-si';
+import { chercher, comprendre, lexiqueOffres, type Demande } from '../../shared/dialogue-planete';
 import { Chambre, Dock, ouvrirPostulerPartout } from './studio/Chambre';
 import { useVeille } from './useVeille';
 import { VeilleLigne } from './components/VeilleLigne';
@@ -58,7 +75,7 @@ import { comparerSalaires, formaterEquivalent, formaterEuros, formaterSalaire, n
 
 function Icon({ nom }: { nom:string }) {
   const paths:Record<string,string>={atelier:'M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.5-1-2.6 0-1 .8-1.6 1.9-1.6H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8ZM7.5 11.2h.01M10 7.4h.01M14.5 7.4h.01',today:'M3 18h18M7 18a5 5 0 0 1 10 0M12 4v3M4 8l2 2M20 8l-2 2',offres:'M4 7h13v14H4zM8 3h13v14',ajouter:'M12 5v14M5 12h14',contacts:'M3 5h18v14H3zM3 6l9 7 9-7',profil:'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M5 21a7 7 0 0 1 14 0',salaires:'M3 6.5h18v11H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M6.5 9.5v5M17.5 9.5v5',theme:'M3 8h11v8H3zM14 10l7-3v10l-7-3M7 12h1'};
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[nom]??paths.offres}/></svg>;
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[nom]??paths.offres}/></svg>;
 }
 /** Icône Nexus — hexagone quantique */
 function NexusIcon() {
@@ -96,7 +113,7 @@ function SakuraIcon() {
   );
 }
 // « Salaires » et « Contacts » : colonne latérale sur ordinateur ; au téléphone, on y entre depuis la liste des offres.
-const navigation=[['today','Aujourd’hui'],['offres','Offres'],['salaires','Salaires'],['ajouter','Ajouter'],['atelier','Atelier'],['contacts','Contacts'],['profil','Profil']] as const;
+const navigation=[['today','Aujourd’hui'],['offres','Offres'],['salaires','Salaires'],['ajouter','Annonce'],['atelier','Atelier'],['contacts','Contacts'],['profil','Profil']] as const;
 /** « Selon profil ou expérience » → « selon profil ou expérience », pour une parenthèse. */
 const minuscule=(s:string)=>s.charAt(0).toLocaleLowerCase('fr-FR')+s.slice(1);
 function ContactsPublies({offre,copier}:{offre:Offre;copier:(s:string)=>void}) {
@@ -130,7 +147,8 @@ export default function App() {
   // Tri « Salaire » : du plus élevé au moins élevé par défaut, inversable.
   const [salaireCroissant,setSalaireCroissant]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [sceneMode,setSceneMode]=useState<'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'>('astrolabe');
+  const [sceneMode,setSceneMode]=useState<'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'>('chateau');
+  const [chateauMobileOuvert,setChateauMobileOuvert]=useState(false);
   const [dark,setDark]=useState(()=>{try{const t=localStorage.getItem('kami-cosmos-v5');return t?t==='dark':true;}catch{return true;}});
   const [ice,setIce]=useState(false);
   const [nexus,setNexus]=useState(false);
@@ -345,11 +363,87 @@ export default function App() {
   const [archivesPretes,setArchivesPretes]=useState(()=>/^(offre\/|salaires)/.test(route));
   useEffect(()=>{if(archivesPretes)return;if(/^(offre\/|salaires)/.test(route)){setArchivesPretes(true);return;}const viaRepos=typeof window.requestIdleCallback==='function';const id=viaRepos?window.requestIdleCallback(()=>setArchivesPretes(true),{timeout:4000}):window.setTimeout(()=>setArchivesPretes(true),2500);return()=>{if(viaRepos)window.cancelIdleCallback(id);else clearTimeout(id);};},[archivesPretes,route]);
   const archives=useMemo(()=>{if(!archivesPretes)return [];const actuelle=indexOffres(offresOriginales);return dedoublonner(historique).filter(o=>!actuelle(o)).map(o=>({...o,analyse:analyseMemo(o)})).sort(ordrePublication);},[historique,offresOriginales,archivesPretes]);
-  const visibles=useMemo(()=>{const l=regrouperOffresAffichees(filtrer(offresOriginales,f,local.statuts).filter(o=>
-    (!selection||local.statuts[o.id]==='a_regarder')&&
-    (!seulementFrance||estOffreEnFrance(o))&&
-    (!villeSelection||(villeSelection==='__sans_ville__'?!villeOffreEnFrance(o):normaliser(villeOffreEnFrance(o)??'')===villeSelection))
-  ),local.statuts);return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;},[offresOriginales,f,local.statuts,selection,tri,salaireCroissant,seulementFrance,villeSelection]);
+  const [revoirSi,setRevoirSi]=useState<RegistreRevoirSi>(()=>lireQuestionsRevoirSi(localStorage).registre);
+  const [seulementRevoirSi,setSeulementRevoirSi]=useState(false);
+  const [kamiOuvert,setKamiOuvert]=useState(false);
+  const [demandeKami,setDemandeKami]=useState<Demande|null>(null);
+  const [atelierMonte,setAtelierMonte]=useState(()=>route==='atelier'||route.startsWith('atelier/'));
+  const [dernierSousAtelier,setDernierSousAtelier]=useState(()=>route.startsWith('atelier/')?route.slice('atelier/'.length):'');
+  const [derniereRouteOffres,setDerniereRouteOffres]=useState<{href:string;libelle:string}>({href:'#offres',libelle:'Offres'});
+  const [etatTable,setEtatTable]=useState<EtatTableVivante|null>(null);
+
+  const sauvegarderRevoirSi=(suivant:RegistreRevoirSi)=>{
+    setRevoirSi(suivant);
+    if(!ecrireQuestionsRevoirSi(localStorage,suivant))setNotice('Stockage local bloqué : question conservée en mémoire uniquement.');
+  };
+  const enregistrerRevoirSi=(offre:OffreAnalysee,question:string)=>{
+    const entree=creerQuestionRevoirSi(offre,question);
+    sauvegarderRevoirSi({...revoirSi,[offre.id]:entree});
+    setNotice('Question « Revoir si… » enregistrée dans Offres. Aucune alerte pendant le dessin.');
+  };
+  const changerEtatRevoirSi=(offreId:string,etat:EtatQuestionRevoirSi)=>{
+    const courante=revoirSi[offreId];
+    if(!courante)return;
+    sauvegarderRevoirSi({...revoirSi,[offreId]:{...courante,etat}});
+    setNotice(etat==='relue'?'Question marquée comme relue.':'Question rouverte.');
+  };
+  const retirerRevoirSi=(offreId:string)=>{
+    const copie={...revoirSi};
+    delete copie[offreId];
+    sauvegarderRevoirSi(copie);
+    setNotice('Question « Revoir si… » retirée.');
+  };
+
+  const lexiqueKami=useMemo(()=>lexiqueOffres(toutes),[toutes]);
+  const resultatKami=useMemo(()=>{
+    if(!demandeKami||demandeKami.tout||!demandeKami.criteres.length)return null;
+    return chercher(toutes,demandeKami);
+  },[toutes,demandeKami]);
+  const soumettreKami=(texte:string)=>{
+    const d=comprendre(texte,demandeKami,lexiqueKami);
+    if(d.tout){setDemandeKami(null);return;}
+    setDemandeKami(d);
+    setKamiOuvert(true);
+  };
+  const retirerCritereKami=(cle:string)=>{
+    if(!demandeKami)return;
+    const reste=demandeKami.criteres.filter(c=>c.cle!==cle);
+    setDemandeKami(reste.length?{...demandeKami,criteres:reste}:null);
+  };
+  const reinitialiserKami=()=>{setDemandeKami(null);};
+
+  const nbRevoirSiOuvertes=useMemo(()=>Object.values(revoirSi).filter(q=>q.etat==='ouverte').length,[revoirSi]);
+  const nbRevoirSiMaj=useMemo(()=>Object.values(revoirSi).filter(aNouvelleObservation).length,[revoirSi]);
+
+  const notesKamiParOffre=useMemo(()=>{
+    const map=new Map<string,string>();
+    if(!resultatKami||resultatKami.complets.length>0)return map;
+    for(const r of resultatKami.proches){
+      if(r.manques.length>0){
+        map.set(r.offre.id,`Piste approchante · manque : ${r.manques.map(m=>m.libelle).join(', ')}`);
+      }
+    }
+    return map;
+  },[resultatKami]);
+
+  const visibles=useMemo(()=>{
+    if(resultatKami&&demandeKami&&!demandeKami.tout&&demandeKami.criteres.length>0){
+      const source=resultatKami.complets.length?resultatKami.complets:resultatKami.proches;
+      return source.map(r=>r.offre).filter(o=>
+        (!selection||local.statuts[o.id]==='a_regarder')&&
+        (!seulementRevoirSi||Boolean(revoirSi[o.id]))&&
+        (!seulementFrance||estOffreEnFrance(o))&&
+        (!villeSelection||(villeSelection==='__sans_ville__'?!villeOffreEnFrance(o):normaliser(villeOffreEnFrance(o)??'')===villeSelection))
+      );
+    }
+    const l=regrouperOffresAffichees(filtrer(offresOriginales,f,local.statuts).filter(o=>
+      (!selection||local.statuts[o.id]==='a_regarder')&&
+      (!seulementRevoirSi||Boolean(revoirSi[o.id]))&&
+      (!seulementFrance||estOffreEnFrance(o))&&
+      (!villeSelection||(villeSelection==='__sans_ville__'?!villeOffreEnFrance(o):normaliser(villeOffreEnFrance(o)??'')===villeSelection))
+    ),local.statuts);
+    return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;
+  },[offresOriginales,f,local.statuts,selection,seulementRevoirSi,revoirSi,tri,salaireCroissant,seulementFrance,villeSelection,resultatKami,demandeKami]);
   const nbFranceVisible=useMemo(()=>visibles.filter(estOffreEnFrance).length,[visibles]);
   const visiblesChiffrees=tri==='salaire'?visibles.filter(o=>salaireDeOffre(o)).length:0;
   // Rang de chaque salaire (du plus élevé au moins élevé, ex aequo compris), le même dans les deux sens d'affichage.
@@ -359,11 +453,31 @@ export default function App() {
   const nbSalairesPublies=useMemo(()=>toutes.filter(o=>o.origine!=='exemple'&&salaireDeOffre(o)).length,[toutes]);
   const nouvelles=toutes.filter(o=>o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)).length, pertinentes=toutes.filter(o=>o.analyse.poseCle).length, sauvees=toutes.filter(o=>local.statuts[o.id]==='a_regarder').length;
   const filtre=<K extends keyof Filtres>(k:K,v:Filtres[K])=>setF(current=>({...current,[k]:v}));
-  const detailId=route.startsWith('offre/')?route.slice(6):null, detail=detailId?[...offresOriginales,...archives].find(o=>o.id===detailId):null;
+  const detailIdBrut=route.startsWith('offre/')?route.slice(6):null, detailId=detailIdBrut?(()=>{try{return decodeURIComponent(detailIdBrut);}catch{return detailIdBrut;}})():null, detail=detailId?[...offresOriginales,...archives].find(o=>o.id===detailId):null;
   // Une offre ouverte rejoint « Vues récemment » (igloo de la Glace) : on la retrouve sans chercher parmi les cubes.
   useEffect(()=>{if(detail&&detail.origine!=='exemple')noterConsultee(detail.id);},[detail?.id]);
-  const [routeBase='',sousRoute='']=route.split('/');
+  // Si Joanna rouvre une fiche suivie par « Revoir si… », comparer localement la version observée.
+  useEffect(()=>{
+    if(!detail)return;
+    const existante=revoirSi[detail.id];
+    if(!existante)return;
+    const {entree,modifiee}=synchroniserObservation(existante,detail);
+    if(modifiee)sauvegarderRevoirSi({...revoirSi,[detail.id]:entree});
+  },[detail?.id,detail?.description]);
+  const sepRoute=route.indexOf('/'), routeBase=sepRoute>=0?route.slice(0,sepRoute):route, sousRoute=sepRoute>=0?route.slice(sepRoute+1):'';
   const page=detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:seulementFrance?'offres':navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
+  useEffect(()=>{
+    if(page==='atelier'){
+      setAtelierMonte(true);
+      setDernierSousAtelier(sousRoute);
+    }else if(page==='detail'&&detail){
+      setDerniereRouteOffres({href:`#offre/${encodeURIComponent(detail.id)}`,libelle:'Fiche en cours'});
+    }else if(page==='offres'){
+      setDerniereRouteOffres({href:`#${route}`,libelle:'Offres'});
+    }else if(page==='today'){
+      setDerniereRouteOffres({href:'#today',libelle:'Accueil'});
+    }
+  },[page,sousRoute,route,detail?.id]);
   const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementFrance?(villeSelection==='__sans_ville__'?'Offres sans ville précisée':villeDemandee?`Offres à ${villeDemandee}`:'Offres en France'):'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
   const analyser=(e:FormEvent)=>{e.preventDefault();setImportError('');try{setApercu(preparerImport(saisie,new Date().toISOString()));}catch(e){setApercu(null);setImportError(e instanceof Error&&!e.message.startsWith('[')?e.message:'Vérifiez le lien HTTP(S), le titre et le texte.');}};
   const importer=()=>{if(!apercu)return;if(offresOriginales.some(o=>memeOffre(o,apercu))){setImportError('Cette annonce est déjà présente. Aucun doublon ajouté.');return;}if(enregistrer(avecImport(local,apercu))){location.hash=`offre/${apercu.id}`;setApercu(null);setSaisie({titre:'',entreprise:'',url:'',texte:''});setNotice('Annonce enregistrée localement, non vérifiée. Aucun envoi.');}};
@@ -390,7 +504,8 @@ export default function App() {
   const isFloreActive=f.specialites.length===2&&f.specialites.includes('video_mapping')&&f.specialites.includes('layout_posing');
   /** Le son du givre au survol d'une fiche (Glace, souris seulement). */
   const sonGivre=(event:React.PointerEvent<HTMLDivElement>)=>{if(!ice||event.pointerType!=='mouse')return;const card=event.target instanceof Element?event.target.closest('.offer-panel, .fiche'):null;const from=event.relatedTarget instanceof Node?event.relatedTarget:null;if(card&&event.currentTarget.contains(card)&&(!from||!card.contains(from)))playIceCrackHoverSound();};
-  const carteOffre=(o:typeof visibles[number],i:number)=>immersif?<FicheOffre key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)}/>:<OffreCarte key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} vedette={accueil&&i===0} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)}/>;
+  const carteOffre=(o:typeof visibles[number],i:number)=>immersif?<FicheOffre key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)} questionRevoirSi={revoirSi[o.id]??null} onEnregistrerRevoirSi={enregistrerRevoirSi} onEtatRevoirSi={changerEtatRevoirSi} onRetirerRevoirSi={retirerRevoirSi} noteKami={notesKamiParOffre.get(o.id)}/>:<OffreCarte key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} vedette={accueil&&i===0} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)}/>;
+  const hrefAtelierNav=dernierSousAtelier?`#atelier/${dernierSousAtelier}`:'#atelier';
 
   return <>
     {immersif&&<>
@@ -400,6 +515,8 @@ export default function App() {
     {!ice&&!eden&&!nexus&&contenu.theme.fond==='photo'&&contenu.theme.photo
       ?<FondPhoto src={urlMedia(contenu.theme.photo)} dark={dark}/>
       :<DecorPeint ambiance={ambianceV2} pause={decorPause}/>}
+    {/* Ciel nocturne & table lumineuse procédurale Neon (parallaxe, halo ambre, astrolabe Chladni, ondes optiques) */}
+    <AtelierLumiereCanvas ambiance={ambianceV2} dark={dark} pause={decorPause||portailOuvert}/>
     {/* Le vivant de chaque dimension, par-dessus le tableau peint (pause : le tableau seul reste). */}
     <CouchesVivantes ambiance={ambianceV2} pause={decorPause} suspendu={portailOuvert} dark={dark} gel={freezing} ouvertureNexus={nexusActivating}
       etiquettes={[...toutes].sort((a,b)=>b.dateCollecte.localeCompare(a.dateCollecte)).slice(0,6).map(o=>o.entreprise.replace(/\s*\(fictif\)/gi,''))}/>
@@ -410,8 +527,10 @@ export default function App() {
     </>}
     <a className="skip" href="#contenu" onClick={e=>{e.preventDefault();heading.current?.focus();}}>Aller au contenu</a>
     <nav className="tabs" aria-label="Navigation principale">
+      <RailLiquideIndicateur route={route}/>
       <a className="nav-brand" href="#today" aria-label="Kami, accueil" onClick={sceauKami}><SignatureKami poseCle={pertinentes>0} animation={false}/><span>Veille emploi</span></a>
-      {navigation.map(([id,label])=><a key={id} aria-label={label} className={id==='ajouter'?'add':id==='contacts'||id==='salaires'?'nav-secondary':''} href={`#${id}`} aria-current={page===id||(id==='offres'&&page==='detail')||(id==='profil'&&page==='sources')?'page':undefined}><span className={id==='ajouter'?'plus':''}><Icon nom={id}/></span><span>{label}</span></a>)}
+      {navigation.map(([id,label])=><a key={id} aria-label={id==='ajouter'?'Ajouter une annonce':label} className={id==='ajouter'?'add':id==='contacts'||id==='salaires'?'nav-secondary':''} href={id==='atelier'?hrefAtelierNav:`#${id}`} aria-current={page===id||(id==='offres'&&page==='detail')||(id==='profil'&&page==='sources')?'page':undefined}><span className={id==='ajouter'?'plus':''}><Icon nom={id}/></span><span>{label}</span></a>)}
+      {etatTable?.modifie&&<a className="nav-table-vivante" href="#atelier/table" aria-label="Reprendre le dessin actif sur la Table lumineuse"><span className="nav-table-point" aria-hidden="true"/><span>Table · {String(etatTable.imageIndex+1).padStart(2,'0')}/{String(etatTable.totalImages).padStart(2,'0')}</span></a>}
       <ul className="nav-note" aria-label="Spécialités suivies">{SPECIALITES.map(s=><li key={s}><i className={`dot ${s}`}/>{LIBELLE_SPECIALITE[s]}</li>)}</ul>
     </nav>
     <main id="contenu" data-page={page} data-dock={admin ? 'true' : 'false'} className={`shell${freezing&&!decorPause?' is-shaking':''}${edition?' est-edition':''}`}>
@@ -435,11 +554,48 @@ export default function App() {
       <div className="astral-deck-unified">
         {/* Sillon lumineux bleu "Men in Black / Indestructibles" qui signe vers la droite */}
         <span className="deck-blue-signature-right" aria-hidden="true"/>
-        <section className={`hero${sceneMode!=='astrolabe'?' hero-large':''}`}>
+        <section className={`hero${sceneMode!=='astrolabe'&&sceneMode!=='chateau'?' hero-large':''}`}>
           <div className="hero-text">
             {immersif&&!enBureau&&<MotKami court="auto" as="p"/>}
             <p className="page-context">{eden?'Sanctuaire Sakura · Éden de Kami & Carpes Koï':ice?'Dimension de Glace · Blizzard, Quartz & Aurores':nexus?'Dimension Nexus · Un univers de possibles':<Ed k="hero.kicker" def="Animation 2D · Layout Posing · Vidéo Mapping"/>}</p>
-            <h1 tabIndex={-1} ref={heading}><Ed k="hero.titre" def={titres.today??'Opportunités du jour'}/></h1>
+            <div className="hero-titre-ligne">
+              <h1 tabIndex={-1} ref={heading}><Ed k="hero.titre" def={titres.today??'Opportunités du jour'}/></h1>
+              {immersif&&!enBureau&&(
+                <button
+                  type="button"
+                  className={`btn-chateau-mobile${chateauMobileOuvert?' est-ouvert':''}`}
+                  aria-expanded={chateauMobileOuvert}
+                  onClick={()=>setChateauMobileOuvert(v=>!v)}
+                >
+                  <img
+                    src={`${import.meta.env.BASE_URL}media/beta/chateau-nuit/orbite/00.webp`}
+                    alt=""
+                    className="btn-chateau-thumb"
+                    width={24}
+                    height={24}
+                    decoding="async"
+                  />
+                  <span>{chateauMobileOuvert?'Replier':'Château 360°'}</span>
+                </button>
+              )}
+            </div>
+            {chateauMobileOuvert&&immersif&&!enBureau&&(
+              <div className="chateau-mobile-tiroir">
+                <PortailChateauNeon
+                  pause={decorPause||portailOuvert}
+                  nbOffres={visibles.length}
+                  nbPosesCles={pertinentes}
+                  onReplier={()=>setChateauMobileOuvert(false)}
+                  onOuvrirPorte={(id: PorteChateauId)=>{
+                    if(id==='vigie') location.hash='#offres';
+                    else if(id==='atelier') location.hash='#atelier/table';
+                    else if(id==='mur') location.hash='#atelier';
+                    else if(id==='chambre') location.hash='#chambre';
+                    else if(id==='observatoire') document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'});
+                  }}
+                />
+              </div>
+            )}
             <p className="intro">{`${pluriel(toutes.length,'opportunité à explorer','opportunités à explorer')}, dont `}<strong>{pluriel(pertinentes,'belle correspondance','belles correspondances')}</strong>{nouvelles>0?` (${pluriel(nouvelles,'nouvelle','nouvelles')})`:''}. Un prochain chapitre à dessiner.</p>
             <div className="hero-paths"><a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#atelier/pose-cle">Jeu Pose clé</a></div>
             {enBureau?<IndicateursBureau total={toutes.length} enFrance={nbFranceTotal} nouvelles={nouvelles} selection={sauvees} premiereVisite={!visitePrecedente.current}/>:<dl className="day-sheet">
@@ -467,8 +623,9 @@ export default function App() {
             </div>
             <div className="villes-rapides" role="group" aria-label="Villes prioritaires"><span>Villes</span>{VILLES_PRIORITAIRES.filter(v=>v!=='Roubaix').map(v=><button key={v} type="button" aria-pressed={f.lieu===v} className={f.lieu===v?'is-active':''} onClick={()=>filtre('lieu',f.lieu===v?'':v)}>{v}</button>)}</div>
           </div>
-          {immersif&&!enBureau&&<div className={`stage${sceneMode!=='astrolabe'?' est-large':''}`}>
+          {immersif&&!enBureau&&<div className={`stage${sceneMode!=='astrolabe'&&sceneMode!=='chateau'?' est-large':''}`}>
             <div className="stage-mode-switch" role="group" aria-label="Mode de visualisation 3D">
+              <button type="button" className={sceneMode==='chateau'?'is-active':''} aria-pressed={sceneMode==='chateau'} onClick={()=>setSceneMode('chateau')}>◈ Château 360°</button>
               <button type="button" className={sceneMode==='astrolabe'?'is-active':''} aria-pressed={sceneMode==='astrolabe'} onClick={()=>setSceneMode('astrolabe')}>✦ Astrolabe 3D</button>
               <button type="button" className={sceneMode==='planete'?'is-active':''} aria-pressed={sceneMode==='planete'} onClick={()=>setSceneMode('planete')}>◌ Planète orbitale</button>
               <button type="button" className={sceneMode==='hologramme'?'is-active':''} aria-pressed={sceneMode==='hologramme'} onClick={()=>setSceneMode('hologramme')}>⬡ Hologramme du Nexus</button>
@@ -477,11 +634,28 @@ export default function App() {
               {eden&&<button type="button" className={sceneMode==='sanctuaire'?'is-active':''} aria-pressed={sceneMode==='sanctuaire'} onClick={()=>setSceneMode('sanctuaire')}>🌸 Arbre de Kami</button>}
               {ice&&<button type="button" className={sceneMode==='igloo'?'is-active':''} aria-pressed={sceneMode==='igloo'} onClick={()=>setSceneMode('igloo')}>❅ Igloo des offres</button>}
             </div>
-            <svg className="field-guide" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:6},(_,i)=><rect key={i} x={24+i*26} y={18+i*15} width={552-i*52} height={268-i*30}/>)}<path d="M300 137v34M283 154h34"/></svg>
-            <div className={`plane${sceneMode==='igloo'?' plane-igloo':sceneMode==='kami'||sceneMode==='sanctuaire'?' plane-kami':''}`}>
-              {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
-            </div>
-            <svg className="peg-bar" viewBox="0 0 600 34" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect className="bar" x="0" y="10" width="600" height="16" rx="3"/><rect className="peg" x="186" y="4" width="54" height="12" rx="6"/><circle className="peg" cx="300" cy="10" r="9"/><rect className="peg" x="360" y="4" width="54" height="12" rx="6"/></svg>
+            {sceneMode==='chateau'?(
+              <PortailChateauNeon
+                pause={decorPause||portailOuvert}
+                nbOffres={visibles.length}
+                nbPosesCles={pertinentes}
+                onOuvrirPorte={(id: PorteChateauId)=>{
+                  if(id==='vigie') location.hash='#offres';
+                  else if(id==='atelier') location.hash='#atelier/table';
+                  else if(id==='mur') location.hash='#atelier';
+                  else if(id==='chambre') location.hash='#chambre';
+                  else if(id==='observatoire') document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'});
+                }}
+              />
+            ):(
+              <>
+                <svg className="field-guide" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:6},(_,i)=><rect key={i} x={24+i*26} y={18+i*15} width={552-i*52} height={268-i*30}/>)}<path d="M300 137v34M283 154h34"/></svg>
+                <div className={`plane${sceneMode==='igloo'?' plane-igloo':sceneMode==='kami'||sceneMode==='sanctuaire'?' plane-kami':''}`}>
+                  {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
+                </div>
+                <svg className="peg-bar" viewBox="0 0 600 34" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect className="bar" x="0" y="10" width="600" height="16" rx="3"/><rect className="peg" x="186" y="4" width="54" height="12" rx="6"/><circle className="peg" cx="300" cy="10" r="9"/><rect className="peg" x="360" y="4" width="54" height="12" rx="6"/></svg>
+              </>
+            )}
           </div>}
         </section>
         {!enBureau&&<section className="kami-stories-bar" aria-label="Filtrage par univers créatifs et centres d’intérêt">
@@ -525,21 +699,80 @@ export default function App() {
       </div>
       {presentation!=='lecture'&&!enBureau&&<Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/>}
       </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{seulementFrance&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres</a>}{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
+      {page!=='atelier'&&page!=='chambre'&&etatTable?.modifie&&(
+        <div className="bandeau-continuite" role="status">
+          <span className="bandeau-continuite-texte">
+            <span className="bandeau-continuite-point" aria-hidden="true"/>
+            <span>Dessin actif sur la Table · image {String(etatTable.imageIndex+1).padStart(2,'0')}/{String(etatTable.totalImages).padStart(2,'0')}</span>
+          </span>
+          <a className="bandeau-continuite-lien" href="#atelier/table">
+            Reprendre le dessin
+          </a>
+        </div>
+      )}
       {seulementFrance&&<VillesFrance villes={repartitionFrance.villes} sansVille={repartitionFrance.sansVille} selection={villeSelection}/>}
-      {page==='atelier'&&<Atelier sous={sousRoute} headingRef={heading}/>}
+      {atelierMonte&&(
+        <div
+          className="surface-atelier-vivante"
+          hidden={page!=='atelier'}
+          inert={page!=='atelier'?true:undefined}
+        >
+          <Atelier
+            sous={page==='atelier'?sousRoute:dernierSousAtelier}
+            headingRef={heading}
+            offresConnues={[...offresOriginales,...archives]}
+            catalogueCharge={donnees!==null||dataError!==''||offresVeille!==null}
+            surfaceActive={page==='atelier'}
+            retourOffresHref={derniereRouteOffres.href}
+            retourOffresLibelle={derniereRouteOffres.libelle}
+            onEtatTable={setEtatTable}
+          />
+        </div>
+      )}
       {page==='chambre'&&<Chambre headingRef={heading} offres={offresOriginales} archives={archives}/>}
       {(page==='today'||page==='offres')&&<div className="board">
         <section className={`filters${filtersOpen?' is-expanded':''}`} aria-label="Filtrer les offres">
           <div className="filtres-rapides"><input type="search" className="recherche-rapide" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Poste, studio, logiciel…" aria-label="Rechercher une offre"/>
           <button className="filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="filter-fields" onClick={()=>setFiltersOpen(v=>!v)}>Affiner la sélection <span>{filtersOpen?'−':'+'}</span></button></div>
           <div id="filter-fields" className="filter-fields">
-          <div className="filters-head"><h2>Spécialités <span>Calques</span></h2><button className="text-btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Réinitialiser</button></div>
+          <div className="filters-head"><h2>Spécialités <span>Calques</span></h2><button className="text-btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);setSeulementRevoirSi(false);reinitialiserKami();}}>Réinitialiser</button></div>
           <div className="layer-list">{parCalque.map(({s,n})=>{const actif=f.specialites.includes(s),visible=!f.specialites.length||actif;return <button key={s} className="layer" aria-pressed={actif} onClick={()=>filtre('specialites',actif?f.specialites.filter(v=>v!==s):[...f.specialites,s])}><Oeil ouvert={visible}/><i className={`swatch ${s}`}/><span className="layer-name">{LIBELLE_SPECIALITE[s]}</span><span className="layer-count">{n}<span className="sr-only"> offre(s)</span></span></button>;})}</div>
           <div className="quick-filters"><label>Rechercher<input type="search" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Poste, studio, logiciel…"/></label><label>Score minimum<select value={f.scoreMin} onChange={e=>filtre('scoreMin',Number(e.target.value))}>{[0,40,60,70,80,90].map(n=><option key={n} value={n}>{n===0?'Tous les scores':`${n} % et plus`}</option>)}</select></label><label>Salaire<select value={f.salaire} onChange={e=>{const v=e.target.value;filtre('salaire',v);if(v)setTri('salaire');}}><option value="">Tous les salaires</option><option value="publie">Salaire publié seulement</option>{SEUILS_SALAIRE.map(n=><option key={n} value={n}>{formaterEuros(n)} par an et plus</option>)}</select></label></div>
           <details className="advanced"><summary>Autres filtres</summary><div className="advanced-grid"><label>Pays ou ville<input value={f.lieu} onChange={e=>filtre('lieu',e.target.value)} placeholder="France, Lille…"/></label>{([['contrat','Contrat',LIBELLE_CONTRAT],['teletravail','Télétravail',LIBELLE_TELETRAVAIL],['statut','Statut',LIBELLE_STATUT]] as const).map(([k,l,options])=><label key={k}>{l}<select value={f[k]} onChange={e=>filtre(k,e.target.value)}><option value="">Tous</option>{Object.entries(options).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>)}<label>Source<select value={f.source} onChange={e=>filtre('source',e.target.value)}><option value="">Toutes</option>{[...new Map(toutes.flatMap(o=>o.sources).map(s=>[s.sourceId,s.nom])).entries()].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><label>Publiée depuis<input type="date" value={f.depuis} onChange={e=>filtre('depuis',e.target.value)}/></label></div></details>
           </div>
         </section>
         <div className="results">
+          <div className="barre-actions-neon" role="group" aria-label="Aide à la recherche et questions en suspens">
+            <button
+              type="button"
+              className="btn-kami-direct"
+              aria-pressed={kamiOuvert||Boolean(demandeKami&&demandeKami.criteres.length)}
+              onClick={()=>setKamiOuvert(v=>!v)}
+            >
+              Demander à Kami
+              {demandeKami&&demandeKami.criteres.length>0&&<span>({demandeKami.criteres.length})</span>}
+            </button>
+            {(nbRevoirSiOuvertes>0||seulementRevoirSi)&&(
+              <button
+                type="button"
+                className="btn-revoir-filtre"
+                aria-pressed={seulementRevoirSi}
+                onClick={()=>setSeulementRevoirSi(v=>!v)}
+              >
+                En suspens ({nbRevoirSiOuvertes})
+                {nbRevoirSiMaj>0&&<span> · {nbRevoirSiMaj} maj</span>}
+              </button>
+            )}
+          </div>
+          <RechercheKamiBarre
+            ouvert={kamiOuvert}
+            onBasculer={setKamiOuvert}
+            demande={demandeKami}
+            resultat={resultatKami}
+            onSoumettre={soumettreKami}
+            onRetirerCritere={retirerCritereKami}
+            onReinitialiser={reinitialiserKami}
+          />
           <details className="historique-offres panel">
             <summary>Historique · {archives.length} fiches à revérifier</summary>
             <p>Ces fiches ne figurent pas dans la collecte actuelle. Elles restent accessibles, mais leur disponibilité et leurs informations ne sont pas confirmées. Certaines anciennes entrées renvoient à une page de studio.</p>
@@ -551,7 +784,7 @@ export default function App() {
             {tri!=='salaire'&&<button type="button" className="btn salaires-moment-trier" onClick={()=>{setTri('salaire');setSalaireCroissant(false);}}>Classer les offres par salaire</button>}
           </section>}
           <div className="results-heading">
-            <h2>{selection?'Ma sélection':accueil?'À l’affiche':'Les résultats'} <span>{visibles.length}</span></h2>
+            <h2>{seulementRevoirSi?'Questions en suspens':selection?'Ma sélection':accueil?'À l’affiche':'Les résultats'} <span>{visibles.length}</span></h2>
             <p className="results-ordre">{tri==='recent'?(accueil&&immersif&&visibles.length>nbAccueil?`Les ${nbAccueil} plus récentes sur ${visibles.length}`:'De la plus récente à la plus ancienne'):tri==='salaire'?(!visiblesChiffrees?'De la plus récente à la plus ancienne':salaireCroissant?'Du salaire le moins élevé au plus élevé':'Du salaire le plus élevé au moins élevé'):(accueil&&immersif&&visibles.length>nbAccueil?`Les ${nbAccueil} meilleurs scores sur ${visibles.length}`:'Score décroissant')}</p>
             <div className="results-heading-actions">
               <div className="tri-bascule" role="group" aria-label="Ordre des annonces">
@@ -568,7 +801,7 @@ export default function App() {
           </div>
           {admin&&nbPartout>0&&<div className="postuler-partout"><button type="button" className="postuler-bouton" onClick={ouvrirPostulerPartout}><span className="postuler-aura" aria-hidden="true"/><span className="postuler-texte">Postuler partout ({nbPartout})</span></button><p>Une lettre personnalisée par studio, un appui pour tout envoyer depuis ta chambre. Démo possible avant.</p></div>}
           {tri==='salaire'&&<p className="tri-salaire-legende">{visiblesChiffrees?<>{pluriel(visiblesChiffrees,'salaire publié','salaires publiés')} sur {visibles.length}{visiblesChiffrees<visibles.length?', puis les annonces sans salaire':''}. </>:<>Aucune de ces annonces ne publie de salaire. </>}{visiblesChiffrees>1&&<button type="button" className="text-btn" onClick={()=>setSalaireCroissant(v=>!v)}>{salaireCroissant?'Plus élevé d’abord':'Moins élevé d’abord'}</button>}</p>}
-          {!visibles.length?<section className="empty panel"><KamiStatique poseCle={false} className="empty-kami"/><h2>{toutes.length===0?'Aucune annonce vérifiée pour le moment':'Aucune offre dans cette sélection'}</h2><p>{toutes.length===0?'La veille relit les sources toutes les six heures et n’affiche que des annonces dont le lien répond encore. Revenez bientôt, ou ajoutez une annonce à la main.':'Ajustez vos filtres ou élargissez la recherche pour explorer toutes les opportunités.'}</p><button className="btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Effacer les filtres</button><a className="btn primary" href="#ajouter">Ajouter une annonce</a></section>:(()=>{const affichees=accueil&&immersif?visibles.slice(0,nbAccueil):visibles;if(tri!=='salaire')return <div className="offers" onPointerOver={sonGivre}>{affichees.map((o,i)=>carteOffre(o,i))}</div>;const avec=affichees.filter(o=>rangsSalaire.has(o.id)),sans=affichees.filter(o=>!rangsSalaire.has(o.id));return <>{avec.length>0&&<div className="offers" onPointerOver={sonGivre}>{avec.map((o,i)=>carteOffre(o,i))}</div>}{sans.length>0&&<><h3 className="tri-salaire-separateur">Salaires non indiqués <span>{visibles.length-visiblesChiffrees}</span></h3><div className="offers" onPointerOver={sonGivre}>{sans.map((o,i)=>carteOffre(o,avec.length+i))}</div></>}</>;})()}
+          {!visibles.length?<section className="empty panel"><KamiStatique poseCle={false} className="empty-kami"/><h2>{toutes.length===0?'Aucune annonce vérifiée pour le moment':'Aucune offre dans cette sélection'}</h2><p>{toutes.length===0?'La veille relit les sources toutes les six heures et n’affiche que des annonces dont le lien répond encore. Revenez bientôt, ou ajoutez une annonce à la main.':'Ajustez vos filtres ou élargissez la recherche pour explorer toutes les opportunités.'}</p><button className="btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);setSeulementRevoirSi(false);reinitialiserKami();}}>Effacer les filtres</button><a className="btn primary" href="#ajouter">Ajouter une annonce</a></section>:(()=>{const affichees=accueil&&immersif?visibles.slice(0,nbAccueil):visibles;if(tri!=='salaire')return <div className="offers" onPointerOver={sonGivre}>{affichees.map((o,i)=>carteOffre(o,i))}</div>;const avec=affichees.filter(o=>rangsSalaire.has(o.id)),sans=affichees.filter(o=>!rangsSalaire.has(o.id));return <>{avec.length>0&&<div className="offers" onPointerOver={sonGivre}>{avec.map((o,i)=>carteOffre(o,i))}</div>}{sans.length>0&&<><h3 className="tri-salaire-separateur">Salaires non indiqués <span>{visibles.length-visiblesChiffrees}</span></h3><div className="offers" onPointerOver={sonGivre}>{sans.map((o,i)=>carteOffre(o,avec.length+i))}</div></>}</>;})()}
           {accueil&&enBureau&&visibles.length>0&&<a className="bureau-toutes" href="#offres">Toutes les offres <span>({visibles.length})</span></a>}
         </div>
       </div>}
@@ -579,6 +812,14 @@ export default function App() {
         <div className="detail-grid">
           <div className="detail-main">
             <section className="panel detail-summary"><Perforations/><div><p className="badge">{detail.analyse.poseCle?'✦ Pose Clé':LIBELLE_CONTRAT[detail.contrat]}</p><h2>{detail.entreprise.replace(/\s*\(fictif\)/gi,'')}</h2><p>{[detail.lieu.ville,detail.lieu.pays].filter(Boolean).join(', ')} / {LIBELLE_CONTRAT[detail.contrat]} / {LIBELLE_TELETRAVAIL[detail.teletravail]}</p>{(()=>{const s=salaireDeOffre(detail),n=s?null:noteSalaireDeOffre(detail);return <p className="detail-salaire">{s?<><strong>Salaire publié</strong>{'\u202f'}: {formaterSalaire(s)}{(s.devise!=='EUR'||s.periode!=='an')&&<>, soit {formaterEquivalent(s)}</>}.</>:<>Salaire non indiqué dans l’annonce{n&&<> ({minuscule(n)})</>}.</>} <a className="text-link" href="#salaires">Comparer les salaires</a></p>;})()}<RepereOffre offre={detail}/><p className="muted">Publication : {dateLisible(detail.datePublication)}<br/>Analyse : {dateLisible(detail.dateCollecte)}</p></div><Score offre={detail}/></section>
+            <RevoirSiPanneau
+              offre={detail}
+              questionActive={revoirSi[detail.id]??null}
+              onEnregistrer={enregistrerRevoirSi}
+              onChangerEtat={changerEtatRevoirSi}
+              onRetirer={retirerRevoirSi}
+            />
+            <section className="panel" aria-label="Écho studio et exercice d’atelier"><h2>Écho studio &amp; exercice d’atelier</h2><EchoStudioPanneau offre={detail}/></section>
             <section className="panel sheet"><h2>Pourquoi ce score ?</h2><p className="muted">Cinq critères issus de l’annonce et du profil studio de Joanna Albert.</p>
               <div className="exposure"><div className="exposure-head" aria-hidden="true"><span>Critère</span><span>L’annonce demande</span><span>Le CV indique</span></div>
                 {detail.analyse.criteres.map(c=><article key={c.cle}><div className="criterion-title"><h3>{c.nom}</h3><strong>{c.points} / {c.max}</strong><span className="cells" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} className={i<Math.round(c.points/Math.max(c.max,1)*12)?'on':''}/>)}</span></div><dl><div><dt>L’annonce demande</dt><dd>{c.demande}</dd></div><div><dt>Le CV indique</dt><dd>{c.possede}</dd></div></dl>{c.notes.length>0&&<div className="notes">{c.notes.map((n,i)=><p className="calculation" key={i}>{n}</p>)}</div>}</article>)}

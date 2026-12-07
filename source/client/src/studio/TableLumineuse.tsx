@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useStudio } from './Studio';
 import { LARGEUR, HAUTEUR, MAX_IMAGES, MAX_TRAITS, MAX_POINTS, STOCKAGE_TABLE, TAILLE_SAUVEGARDE, borner, creerImage, copierTraits, lireProjet, dessinerImage, dessinerTrait, exporterSVG, type ImageTable, type Point, type ProjetTable, type Trait } from './tableModel';
+import { EssaiExposition } from './EssaiExposition';
+import { analyserTenueSuivante, creerPlanAtterrissageFictif } from './essai-exposition';
 import './table-lumineuse.css';
 
 type Historique = { avant: Trait[][]; apres: Trait[][] };
@@ -46,8 +48,21 @@ function creerFilmDemo(): ImageTable[] {
   });
 }
 
+export interface EtatTableVivante {
+  imageIndex: number;
+  totalImages: number;
+  modifie: boolean;
+  titre: string;
+}
+
 /** Atelier autonome : aucun envoi ni enregistrement serveur avant le clic « Épingler ». */
-export default function TableLumineuse() {
+export default function TableLumineuse({
+  actif = true,
+  onEtatTable,
+}: {
+  actif?: boolean;
+  onEtatTable?: (etat: EtatTableVivante) => void;
+} = {}) {
   const { admin, ajouterOeuvre } = useStudio();
   const [images, setImages] = useState<ImageTable[]>(() => creerFilmDemo());
   const [index, setIndex] = useState(0);
@@ -67,9 +82,11 @@ export default function TableLumineuse() {
   const [travail, setTravail] = useState<'video' | 'mur' | null>(null);
   const [publier, setPublier] = useState(false);
   const [publicMur, setPublicMur] = useState(false);
-  const [confirmation, setConfirmation] = useState<'effacer' | 'supprimer' | 'nouveau' | 'reprendre' | null>(null);
+  const [confirmation, setConfirmation] = useState<'effacer' | 'supprimer' | 'nouveau' | 'reprendre' | 'exemple' | null>(null);
+  const [essaiOuvert, setEssaiOuvert] = useState(false);
   const [revision, setRevision] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const essaiTriggerRef = useRef<HTMLButtonElement>(null);
   const courant = useRef<Trait | null>(null);
   const historique = useRef(new Map<string, Historique>());
   const couches = useRef<HTMLCanvasElement[]>([]);
@@ -82,7 +99,8 @@ export default function TableLumineuse() {
   const vivant = useRef(true);
   const interrompreExport = useRef<(() => void) | null>(null);
   const image = images[index] ?? images[0]!;
-  const bloque = lecture || travail !== null;
+  const analyseEssai = useMemo(() => analyserTenueSuivante(images, index), [images, index]);
+  const bloque = lecture || travail !== null || essaiOuvert;
   const histoire = historique.current.get(image.id);
   void revision; // Les piles restent hors du modèle sauvegardé ; ce compteur actualise leurs boutons.
 
@@ -107,7 +125,11 @@ export default function TableLumineuse() {
     }
   };
 
-  useEffect(() => { demanderDessin(); }, [images, index, pelure, lecture, demanderDessin]);
+  useEffect(() => { if (!essaiOuvert && actif) demanderDessin(); }, [images, index, pelure, lecture, essaiOuvert, actif, demanderDessin]);
+  useEffect(() => { if (!actif) setLecture(false); }, [actif]);
+  useEffect(() => {
+    onEtatTable?.({ imageIndex: index, totalImages: images.length, modifie, titre });
+  }, [index, images.length, modifie, titre, onEtatTable]);
   useEffect(() => {
     vivant.current = true;
     try { const texte = localStorage.getItem(STOCKAGE_TABLE); if (texte) { const projet = lireProjet(texte); if (projet) setReprise(projet); else setMessage('L’ancienne sauvegarde est illisible. Elle reste conservée sur cet appareil.'); } } catch { setMessage('Le stockage local est indisponible. Tu peux toujours exporter tes dessins.'); }
@@ -186,11 +208,27 @@ export default function TableLumineuse() {
     if (images.length >= MAX_IMAGES || bloque) return; const nouvelle = creerImage(copierTraits(traits));
     setImages(l => [...l.slice(0, index + 1), nouvelle, ...l.slice(index + 1)]); setIndex(index + 1); setModifie(true);
   };
+  const ouvrirExempleAtterrissage = () => {
+    const plan = creerPlanAtterrissageFictif();
+    setImages(plan.images);
+    setIndex(5);
+    setTitre(plan.titre);
+    setIps(plan.ips);
+    historique.current.clear();
+    setModifie(false);
+    setEssaiOuvert(false);
+    setMessage('Exemple fictif d’atterrissage ouvert sur l’image 06 (contact).');
+  };
+  const fermerEssai = useCallback(() => {
+    setEssaiOuvert(false);
+    requestAnimationFrame(() => { essaiTriggerRef.current?.focus(); });
+  }, []);
   const confirmer = () => {
     if (confirmation === 'effacer') remplacer([]);
     if (confirmation === 'supprimer' && images.length > 1) { historique.current.delete(image.id); setImages(l => l.filter(i => i.id !== image.id)); setIndex(Math.max(0, index - 1)); setModifie(true); }
     if (confirmation === 'nouveau') { setImages([creerImage()]); setIndex(0); setTitre('Mon petit film'); historique.current.clear(); setModifie(false); }
     if (confirmation === 'reprendre' && reprise) { setImages(reprise.images); setIndex(0); setTitre(reprise.titre); setIps(reprise.ips); historique.current.clear(); setModifie(false); setMessage('Ton dernier film est ouvert. La sauvegarde reste disponible.'); }
+    if (confirmation === 'exemple') { ouvrirExempleAtterrissage(); }
     setConfirmation(null);
   };
   const sauvegarder = () => {
@@ -246,23 +284,36 @@ export default function TableLumineuse() {
 
   return <section className="table-lumiere" aria-labelledby="table-titre">
     <header className="table-entete"><div><h2 id="table-titre">Une idée. Quelques images. Un mouvement.</h2><p>Dessine, décale un détail, regarde-le prendre vie.</p></div><span className="table-cadence" aria-label={`${ips} images par seconde`}>{ips}<small>images / s</small></span></header>
-    <div className="table-nom"><label htmlFor="table-nom-film">Titre du film</label><input id="table-nom-film" value={titre} maxLength={80} disabled={bloque} onChange={e => { setTitre(e.target.value); setModifie(true); }} /><span>{modifie ? 'Modifications non enregistrées' : reprise ? 'Sauvegarde locale disponible' : 'Création sur cet appareil'}</span></div>
-    <div className="table-outils" aria-label="Outils de dessin">
-      <div className="table-groupe" role="group" aria-label="Instrument"><button type="button" aria-pressed={outil === 'stylo'} disabled={bloque} onClick={() => setOutil('stylo')}>✎ Stylo</button><button type="button" aria-pressed={outil === 'gomme'} disabled={bloque} onClick={() => setOutil('gomme')}>Gomme</button></div>
-      <div className="table-nuancier" role="group" aria-label="Couleur du trait">{NUANCIER.map(([hex, nom]) => <button key={hex} type="button" aria-label={nom} title={nom} aria-pressed={couleur === hex} disabled={bloque} onClick={() => { setCouleur(hex); setOutil('stylo'); }}><span style={{ backgroundColor: hex }} /></button>)}</div>
-      <label className="table-epaisseur">Trait <input aria-label="Épaisseur du trait" type="range" min="1" max="16" value={taille} disabled={bloque} onChange={e => setTaille(Number(e.target.value))} /><output>{taille}</output></label>
-      <div className="table-groupe"><button type="button" disabled={bloque || !histoire?.avant.length} onClick={() => annuler()}>↶ Annuler</button><button type="button" disabled={bloque || !histoire?.apres.length} onClick={() => annuler(true)}>↷ Rétablir</button></div>
-    </div>
-    <div className="table-plan"><span className="table-perforations" aria-hidden="true" /><canvas ref={canvas} width={LARGEUR} height={HAUTEUR} tabIndex={bloque ? -1 : 0} aria-label={`Surface de dessin, image ${index + 1} sur ${images.length}`} aria-describedby="table-aide-clavier" onPointerDown={commencer} onPointerMove={tracer} onPointerUp={e => { if (e.pointerId === pointeur.current) finirTrait(); }} onPointerCancel={finirTrait} onLostPointerCapture={finirTrait} onFocus={() => { focusClavier.current = true; demanderDessin(); }} onBlur={() => { focusClavier.current = false; if (courant.current) finirTrait(); demanderDessin(); }} onKeyDown={clavier} /><div className="table-legende"><span><b>{String(index + 1).padStart(2, '0')}</b> / {String(images.length).padStart(2, '0')}</span><label><input type="checkbox" checked={pelure} onChange={e => setPelure(e.target.checked)} disabled={lecture} /> Pelure d’oignon</label><span className="table-voisines"><i /> Avant <i /> Après</span></div></div>
-    <div className="table-transport"><div className="table-groupe"><button type="button" disabled={bloque || index === 0} aria-label="Image précédente" onClick={() => setIndex(n => Math.max(0, n - 1))}>←</button><button className="table-jouer" type="button" disabled={travail !== null || reduit || images.length < 2} aria-pressed={lecture} onClick={() => { if (courant.current) finirTrait(); setLecture(v => !v); }}>{lecture ? 'Ⅱ Pause' : '▷ Lire le film'}</button><button type="button" disabled={bloque || index >= images.length - 1} aria-label="Image suivante" onClick={() => setIndex(n => Math.min(images.length - 1, n + 1))}>→</button></div><label>Cadence <select aria-label="Cadence de lecture" value={ips} disabled={bloque} onChange={e => { setIps(Number(e.target.value)); setModifie(true); }}><option value={6}>6 images / s</option><option value={12}>12 images / s</option><option value={24}>24 images / s</option></select></label><label><input type="checkbox" checked={boucle} onChange={e => setBoucle(e.target.checked)} disabled={travail !== null} /> En boucle</label><span>{(images.length / ips).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} s</span></div>
-    {reduit && <p className="table-information">Mouvement réduit activé : parcours les images avec les flèches. L’export du film reste disponible.</p>}
-    <div className="table-frise" role="group" aria-label="Images du film">{images.map((i, n) => <button key={i.id} type="button" className={n === index ? 'est-selectionnee' : ''} aria-pressed={n === index} aria-label={`Sélectionner l’image ${n + 1}`} disabled={bloque} onClick={() => setIndex(n)}><Vignette image={i} /><span>{String(n + 1).padStart(2, '0')}</span></button>)}</div>
-    <div className="table-actions-images"><button type="button" disabled={bloque || images.length >= MAX_IMAGES} onClick={() => inserer()}>＋ Image vide</button><button type="button" disabled={bloque || images.length >= MAX_IMAGES} onClick={() => inserer(image.traits)}>Dupliquer</button><button type="button" disabled={bloque} onClick={() => { setCopie(copierTraits(image.traits)); setMessage(`Image ${index + 1} copiée. « Coller après » en crée une copie à l’endroit choisi.`); }}>Copier</button><button type="button" disabled={bloque || !copie || images.length >= MAX_IMAGES} onClick={() => { if (copie) inserer(copie); }}>Coller après</button><button type="button" disabled={bloque || !image.traits.length} onClick={() => setConfirmation('effacer')}>Effacer les traits</button><button type="button" disabled={bloque || images.length < 2} onClick={() => setConfirmation('supprimer')}>Supprimer l’image</button><span>{images.length} / {MAX_IMAGES} images</span></div>
-    {confirmation && <div className="table-confirmation" role="group" aria-label="Confirmation"><p>{confirmation === 'effacer' ? 'Effacer les traits de cette image ? Tu pourras les rétablir.' : confirmation === 'supprimer' ? 'Supprimer cette image du film ?' : confirmation === 'reprendre' ? 'Ouvrir le film enregistré et remplacer le travail affiché ?' : 'Commencer un nouveau film ? Exporte ou enregistre celui-ci pour le conserver.'}</p><button type="button" onClick={confirmer}>Confirmer</button><button type="button" onClick={() => setConfirmation(null)}>Garder mon travail</button></div>}
-    <footer className="table-sortie"><div><button type="button" className="table-principal" disabled={bloque} onClick={sauvegarder}>Enregistrer sur cet appareil</button><button type="button" disabled={bloque || !reprise} onClick={() => setConfirmation('reprendre')}>Reprendre</button><button type="button" disabled={bloque} onClick={() => setConfirmation('nouveau')}>Nouveau film</button></div><div><button type="button" disabled={bloque} onClick={() => void exportImage('png')}>Image PNG</button><button type="button" disabled={bloque} onClick={() => void exportImage('svg')}>Dessin SVG</button><button type="button" disabled={bloque || !webm} onClick={() => void exporterFilm()}>{travail === 'video' ? 'Export en cours…' : 'Film WebM'}</button>{admin && <button type="button" disabled={bloque} onClick={() => setPublier(v => !v)}>Épingler ce dessin</button>}</div></footer>
-    {!webm && <p className="table-information">L’export vidéo n’est pas pris en charge ici. Les images PNG et SVG restent disponibles.</p>}
-    {publier && admin && <div className="table-epingler"><h3>Épingler l’image {index + 1}</h3><p>Le dessin actuel sera ajouté à ta chambre. Le film reste sur cet appareil.</p><label><input type="checkbox" checked={publicMur} onChange={e => setPublicMur(e.target.checked)} disabled={travail !== null} /> Afficher aussi sur le mur public</label><button type="button" disabled={bloque || !titre.trim()} onClick={() => void epingler()}>{travail === 'mur' ? 'Enregistrement…' : publicMur ? 'Épingler au mur public' : 'Conserver en privé'}</button><button type="button" disabled={travail !== null} onClick={() => setPublier(false)}>Annuler</button></div>}
-    <p className="table-message" role="status" aria-live="polite">{message}</p>
-    <details className="table-aide"><summary>Quelques gestes pour commencer</summary><p>Le stylet tient compte de la pression. La gomme efface uniquement l’image sélectionnée. Le rose montre l’image d’avant, le bleu celle d’après. Rien n’est envoyé sans ton accord.</p><p id="table-aide-clavier">Au clavier : place le focus sur la feuille, déplace le curseur avec les flèches, appuie sur Entrée pour commencer ou terminer un trait. Maj + flèche fait un grand pas. Échap abandonne le trait. Ctrl / ⌘ + Z annule.</p><p>48 images au maximum. « Enregistrer » conserve un film sur cet appareil ; l’export permet de garder une copie ailleurs. Le brouillon en cours est perdu si tu quittes l’atelier sans l’enregistrer.</p></details>
+    {essaiOuvert && analyseEssai.possible ? (
+      <EssaiExposition
+        images={images}
+        ips={ips}
+        analyse={analyseEssai}
+        reduit={reduit}
+        onFermer={fermerEssai}
+      />
+    ) : (
+      <>
+        <div className="table-nom"><label htmlFor="table-nom-film">Titre du film</label><input id="table-nom-film" value={titre} maxLength={80} disabled={bloque} onChange={e => { setTitre(e.target.value); setModifie(true); }} /><span>{modifie ? 'Modifications non enregistrées' : reprise ? 'Sauvegarde locale disponible' : 'Création sur cet appareil'}</span></div>
+        <div className="table-outils" aria-label="Outils de dessin">
+          <div className="table-groupe" role="group" aria-label="Instrument"><button type="button" aria-pressed={outil === 'stylo'} disabled={bloque} onClick={() => setOutil('stylo')}>✎ Stylo</button><button type="button" aria-pressed={outil === 'gomme'} disabled={bloque} onClick={() => setOutil('gomme')}>Gomme</button></div>
+          <div className="table-nuancier" role="group" aria-label="Couleur du trait">{NUANCIER.map(([hex, nom]) => <button key={hex} type="button" aria-label={nom} title={nom} aria-pressed={couleur === hex} disabled={bloque} onClick={() => { setCouleur(hex); setOutil('stylo'); }}><span style={{ backgroundColor: hex }} /></button>)}</div>
+          <label className="table-epaisseur">Trait <input aria-label="Épaisseur du trait" type="range" min="1" max="16" value={taille} disabled={bloque} onChange={e => setTaille(Number(e.target.value))} /><output>{taille}</output></label>
+          <div className="table-groupe"><button type="button" disabled={bloque || !histoire?.avant.length} onClick={() => annuler()}>↶ Annuler</button><button type="button" disabled={bloque || !histoire?.apres.length} onClick={() => annuler(true)}>↷ Rétablir</button></div>
+        </div>
+        <div className="table-plan"><span className="table-perforations" aria-hidden="true" /><canvas ref={canvas} width={LARGEUR} height={HAUTEUR} tabIndex={bloque ? -1 : 0} aria-label={`Surface de dessin, image ${index + 1} sur ${images.length}`} aria-describedby="table-aide-clavier" onPointerDown={commencer} onPointerMove={tracer} onPointerUp={e => { if (e.pointerId === pointeur.current) finirTrait(); }} onPointerCancel={finirTrait} onLostPointerCapture={finirTrait} onFocus={() => { focusClavier.current = true; demanderDessin(); }} onBlur={() => { focusClavier.current = false; if (courant.current) finirTrait(); demanderDessin(); }} onKeyDown={clavier} /><div className="table-legende"><span><b>{String(index + 1).padStart(2, '0')}</b> / {String(images.length).padStart(2, '0')}</span><label><input type="checkbox" checked={pelure} onChange={e => setPelure(e.target.checked)} disabled={lecture} /> Pelure d’oignon</label><span className="table-voisines"><i /> Avant <i /> Après</span></div></div>
+        <div className="table-transport"><div className="table-groupe"><button type="button" disabled={bloque || index === 0} aria-label="Image précédente" onClick={() => setIndex(n => Math.max(0, n - 1))}>←</button><button className="table-jouer" type="button" disabled={travail !== null || reduit || images.length < 2} aria-pressed={lecture} onClick={() => { if (courant.current) finirTrait(); setLecture(v => !v); }}>{lecture ? 'Ⅱ Pause' : '▷ Lire le film'}</button><button type="button" disabled={bloque || index >= images.length - 1} aria-label="Image suivante" onClick={() => setIndex(n => Math.min(images.length - 1, n + 1))}>→</button></div><button ref={essaiTriggerRef} type="button" className="table-essai-btn" data-testid="table-btn-essayer" disabled={bloque || confirmation !== null || publier || !analyseEssai.possible} title={!analyseEssai.possible ? analyseEssai.message : 'Comparer Original et +1 image au contact sans modifier le dessin'} onClick={() => { if (courant.current) finirTrait(); if (analyseEssai.possible) setEssaiOuvert(true); }}>Essayer +1 image</button><label>Cadence <select aria-label="Cadence de lecture" value={ips} disabled={bloque} onChange={e => { setIps(Number(e.target.value)); setModifie(true); }}><option value={6}>6 images / s</option><option value={12}>12 images / s</option><option value={24}>24 images / s</option></select></label><label><input type="checkbox" checked={boucle} onChange={e => setBoucle(e.target.checked)} disabled={travail !== null} /> En boucle</label><span>{(images.length / ips).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} s</span></div>
+        {!analyseEssai.possible && <p className="table-essai-indice">{analyseEssai.message}</p>}
+        {reduit && <p className="table-information">Mouvement réduit activé : parcours les images avec les flèches. L’export du film reste disponible.</p>}
+        <div className="table-frise" role="group" aria-label="Images du film">{images.map((i, n) => <button key={i.id} type="button" className={n === index ? 'est-selectionnee' : ''} aria-pressed={n === index} aria-label={`Sélectionner l’image ${n + 1}`} disabled={bloque} onClick={() => setIndex(n)}><Vignette image={i} /><span>{String(n + 1).padStart(2, '0')}</span></button>)}</div>
+        <div className="table-actions-images"><button type="button" disabled={bloque || images.length >= MAX_IMAGES} onClick={() => inserer()}>＋ Image vide</button><button type="button" disabled={bloque || images.length >= MAX_IMAGES} onClick={() => inserer(image.traits)}>Dupliquer</button><button type="button" disabled={bloque} onClick={() => { setCopie(copierTraits(image.traits)); setMessage(`Image ${index + 1} copiée. « Coller après » en crée une copie à l’endroit choisi.`); }}>Copier</button><button type="button" disabled={bloque || !copie || images.length >= MAX_IMAGES} onClick={() => { if (copie) inserer(copie); }}>Coller après</button><button type="button" disabled={bloque || !image.traits.length} onClick={() => setConfirmation('effacer')}>Effacer les traits</button><button type="button" disabled={bloque || images.length < 2} onClick={() => setConfirmation('supprimer')}>Supprimer l’image</button><span>{images.length} / {MAX_IMAGES} images</span></div>
+        {confirmation && <div className="table-confirmation" role="group" aria-label="Confirmation"><p>{confirmation === 'effacer' ? 'Effacer les traits de cette image ? Tu pourras les rétablir.' : confirmation === 'supprimer' ? 'Supprimer cette image du film ?' : confirmation === 'reprendre' ? 'Ouvrir le film enregistré et remplacer le travail affiché ?' : confirmation === 'exemple' ? 'Ouvrir le plan d’atterrissage fictif (12 images) et remplacer le brouillon non enregistré ?' : 'Commencer un nouveau film ? Exporte ou enregistre celui-ci pour le conserver.'}</p><button type="button" onClick={confirmer}>Confirmer</button><button type="button" onClick={() => setConfirmation(null)}>Garder mon travail</button></div>}
+        <footer className="table-sortie"><div><button type="button" className="table-principal" disabled={bloque} onClick={sauvegarder}>Enregistrer sur cet appareil</button><button type="button" disabled={bloque || !reprise} onClick={() => setConfirmation('reprendre')}>Reprendre</button><button type="button" disabled={bloque} onClick={() => setConfirmation('nouveau')}>Nouveau film</button><button type="button" data-testid="table-btn-exemple" disabled={bloque} onClick={() => modifie ? setConfirmation('exemple') : ouvrirExempleAtterrissage()}>Exemple atterrissage (12 img)</button></div><div><button type="button" disabled={bloque} onClick={() => void exportImage('png')}>Image PNG</button><button type="button" disabled={bloque} onClick={() => void exportImage('svg')}>Dessin SVG</button><button type="button" disabled={bloque || !webm} onClick={() => void exporterFilm()}>{travail === 'video' ? 'Export en cours…' : 'Film WebM'}</button>{admin && <button type="button" disabled={bloque} onClick={() => setPublier(v => !v)}>Épingler ce dessin</button>}</div></footer>
+        {!webm && <p className="table-information">L’export vidéo n’est pas pris en charge ici. Les images PNG et SVG restent disponibles.</p>}
+        {publier && admin && <div className="table-epingler"><h3>Épingler l’image {index + 1}</h3><p>Le dessin actuel sera ajouté à ta chambre. Le film reste sur cet appareil.</p><label><input type="checkbox" checked={publicMur} onChange={e => setPublicMur(e.target.checked)} disabled={travail !== null} /> Afficher aussi sur le mur public</label><button type="button" disabled={bloque || !titre.trim()} onClick={() => void epingler()}>{travail === 'mur' ? 'Enregistrement…' : publicMur ? 'Épingler au mur public' : 'Conserver en privé'}</button><button type="button" disabled={travail !== null} onClick={() => setPublier(false)}>Annuler</button></div>}
+        <p className="table-message" role="status" aria-live="polite">{message}</p>
+        <details className="table-aide"><summary>Quelques gestes pour commencer</summary><p>Le stylet tient compte de la pression. La gomme efface uniquement l’image sélectionnée. Le rose montre l’image d’avant, le bleu celle d’après. Rien n’est envoyé sans ton accord.</p><p id="table-aide-clavier">Au clavier : place le focus sur la feuille, déplace le curseur avec les flèches, appuie sur Entrée pour commencer ou terminer un trait. Maj + flèche fait un grand pas. Échap abandonne le trait. Ctrl / ⌘ + Z annule.</p><p>48 images au maximum. « Enregistrer » conserve un film sur cet appareil ; l’export permet de garder une copie ailleurs. Le brouillon en cours est perdu si tu quittes l’atelier sans l’enregistrer.</p></details>
+      </>
+    )}
   </section>;
 }
