@@ -9,7 +9,7 @@ import {
   type TonLettre,
 } from '../../../shared/lettres';
 import { profil } from '../../../shared/profil-joanna';
-import { normaliserCle } from './api';
+import { normaliserCle, type CandidatureServeur } from './api';
 import { ajouterSegment, IconeMicro, MESSAGES_DICTEE, useDictee } from './BoiteIdees';
 import { useStudio } from './Studio';
 import { lireEtat } from '../state';
@@ -34,7 +34,7 @@ type Dossier = {
   piece?: { nom: string; taille: number } | null;
 };
 type DossierServeur = Omit<Dossier, 'offre' | 'emails' | 'preuves'> & { offre: string; titre: string; entreprise: string };
-type FileServeur = { id: string; revision: number; etat: 'brouillon' | 'active' | 'pause' | 'annulee' | 'terminee'; dossiers: DossierServeur[]; cv: { nom: string; taille: number } | null; prochainEnvoi: number; restants: number; estimationSecondes: number; cronActif?: boolean };
+type FileServeur = { id: string; revision: number; etat: 'brouillon' | 'active' | 'pause' | 'annulee' | 'terminee'; dossiers: DossierServeur[]; historique?: CandidatureServeur[]; cv: { nom: string; taille: number } | null; prochainEnvoi: number; restants: number; estimationSecondes: number; cronActif?: boolean };
 type Reponse = { ok?: boolean; err?: string; file?: FileServeur };
 
 export function emailsCandidature(offre: OffreAnalysee): string[] {
@@ -54,6 +54,17 @@ export function estimerDureeFile(nombre: number): string {
   const secondes = (nombre - 1) * INTERVALLE_SERVEUR_SEC;
   const minutes = Math.ceil(secondes / 60);
   return `au moins ${minutes} minutes`;
+}
+function libelleEtatServeur(etat: string): string {
+  const libelles: Record<string, string> = {
+    accepte: 'Acceptée par le transport',
+    en_cours: 'Transmission en cours',
+    attente: 'En attente de départ',
+    incertain: 'Résultat incertain — vérifie ta boîte',
+    doublon: 'Déjà envoyée pour cette offre',
+    refuse: 'Refusée par le transport',
+  };
+  return libelles[etat] || etat;
 }
 function erreurCandidature(code: string | undefined): string {
   const messages: Record<string, string> = {
@@ -82,10 +93,12 @@ function erreurCandidature(code: string | undefined): string {
  */
 export function CandidaturesGroupe({
   offres,
+  archives = [],
   preparerAuMontage = false,
   postulerPartout = false,
 }: {
   offres: readonly OffreAnalysee[];
+  archives?: readonly OffreAnalysee[];
   preparerAuMontage?: boolean;
   /** Ouvre directement la feuille « Postuler partout » (bouton des offres ou carte de la chambre). */
   postulerPartout?: boolean;
@@ -93,6 +106,7 @@ export function CandidaturesGroupe({
   const { admin, avecCle } = useStudio();
   const uid = useId();
   const catalogue = useMemo(() => [...new Map(offres.filter(o => o.origine === 'reelle').map(o => [o.id, o])).values()], [offres]);
+  const indexToutes = useMemo(() => new Map([...archives, ...offres].filter(o => o.origine === 'reelle').map(o => [o.id, o])), [offres, archives]);
   const eligibles = useMemo(() => catalogue.filter(o => emailsCandidature(o).length > 0), [catalogue]);
   const externes = useMemo(() => catalogue.filter(o => emailsCandidature(o).length === 0), [catalogue]);
   const [dossiers, setDossiers] = useState<Dossier[]>([]);
@@ -135,6 +149,7 @@ export function CandidaturesGroupe({
   const autoPrepareFait = useRef(false);
   const avecCleRef = useRef(avecCle); avecCleRef.current = avecCle;
   const catalogueRef = useRef(catalogue); catalogueRef.current = catalogue;
+  const indexToutesRef = useRef(indexToutes); indexToutesRef.current = indexToutes;
   const derniereVersion = useRef(0);
   const sauvegarde = useRef<Promise<FileServeur | null> | null>(null);
   const donneesCourantes = useRef({ dossiers, cv, cvModifie }); donneesCourantes.current = { dossiers, cv, cvModifie };
@@ -143,9 +158,17 @@ export function CandidaturesGroupe({
     derniereVersion.current = file.revision;
     setFileServeur(file);
     setDossiers(file.dossiers.map(d => {
-      const offre = catalogueRef.current.find(o => o.id === d.offre) ?? { id: d.offre, titre: d.titre, entreprise: d.entreprise, origine: 'reelle', contacts: [{ type: 'email', valeur: d.email }], urlOrigine: '' } as OffreAnalysee;
+      const connue = indexToutesRef.current.get(d.offre) ?? catalogueRef.current.find(o => o.id === d.offre);
+      const offre = connue ?? { id: d.offre, titre: d.titre, entreprise: d.entreprise, origine: 'reelle', contacts: [{ type: 'email', valeur: d.email }], urlOrigine: '' } as OffreAnalysee;
       return { ...d, offre, emails: emailsCandidature(offre), preuves: ['Profil de Joanna'] };
     }));
+    const accepteesIds = [...new Set([
+      ...file.dossiers.filter(d => d.etat === 'accepte').map(d => d.offre),
+      ...(file.historique ?? []).filter(h => h.etat === 'accepte').map(h => h.offre),
+    ])];
+    if (accepteesIds.length > 0) {
+      window.dispatchEvent(new CustomEvent('kami:statut', { detail: { ids: accepteesIds, statut: 'postule' } }));
+    }
   };
   const appeler = async (operation: string, donnees?: unknown, piece?: File | null): Promise<FileServeur> => {
     const resultat = await avecCleRef.current(async cle => {
@@ -282,7 +305,25 @@ export function CandidaturesGroupe({
   const selection = dossiers.filter(d => d.choisi && d.etat === 'brouillon');
   const nombre = selection.length;
   const prets = nombre > 0 && selection.every(d => d.relu && d.texte.trim().length > 0);
-  const acceptes = dossiers.filter(d => d.etat === 'accepte').length;
+  const acceptes = useMemo(() => {
+    const cles = new Set<string>();
+    for (const d of dossiers) if (d.etat === 'accepte') cles.add(`${d.offre.id}|${d.email}`);
+    for (const h of fileServeur?.historique ?? []) if (h.etat === 'accepte') cles.add(`${h.offre}|${h.to}`);
+    return cles.size;
+  }, [dossiers, fileServeur?.historique]);
+  const historiqueRetrouve = useMemo(() => {
+    const dejaDansFile = new Set(dossiers.map(d => `${d.offre.id}|${d.email}`));
+    return (fileServeur?.historique ?? [])
+      .filter(h => !dejaDansFile.has(`${h.offre}|${h.to}`))
+      .map(h => {
+        const connue = indexToutes.get(h.offre);
+        return {
+          ...h,
+          titre: h.titre || connue?.titre || h.offre,
+          entreprise: h.entreprise || connue?.entreprise || 'Studio',
+        };
+      });
+  }, [dossiers, fileServeur?.historique, indexToutes]);
 
   const modifier = (id: string, patch: Partial<Pick<Dossier, 'choisi' | 'email' | 'texte' | 'relu'>>) => {
     if (verrou.current || fileServeur?.etat === 'active' || fileServeur?.etat === 'pause') return;
@@ -332,7 +373,12 @@ export function CandidaturesGroupe({
   const bloque = occupe || fileFigee || !charge;
 
   // ── Postuler partout : un appui, une confirmation, et la file part (relecture une par une facultative). ──
-  const partout = useMemo(() => eligibles.filter(o => !dossiers.some(d => d.offre.id === o.id && d.etat !== 'brouillon')), [eligibles, dossiers]);
+  const partout = useMemo(() => {
+    const dejaTraitees = new Set<string>();
+    for (const d of dossiers) if (d.etat !== 'brouillon' && d.etat !== 'annule') dejaTraitees.add(d.offre.id);
+    for (const h of fileServeur?.historique ?? []) if (['accepte', 'en_cours', 'attente', 'incertain'].includes(h.etat)) dejaTraitees.add(h.offre);
+    return eligibles.filter(o => !dejaTraitees.has(o.id));
+  }, [eligibles, dossiers, fileServeur?.historique]);
   const nomCv = cv?.name ?? (cvModifie ? null : fileServeur?.cv?.nom ?? null);
   const envoyerPartout = async () => {
     if (!admin || verrou.current || fileFigee || !charge || !partout.length || cvEnCours) return;
@@ -695,6 +741,24 @@ export function CandidaturesGroupe({
       </div>}
 
     </>}
+    {historiqueRetrouve.length > 0 && <section className="cg-historique" aria-label="Candidatures enregistrées sur le serveur">
+      <h3>Candidatures retrouvées ({historiqueRetrouve.length})</h3>
+      <p>Déjà enregistrées dans ton journal privé sur le serveur (hors file en cours).</p>
+      <ul>
+        {historiqueRetrouve.map((h, i) => (
+          <li key={`${h.id || h.offre}-${h.to}-${i}`} className={`cg-historique-item cg-etat-${h.etat}`}>
+            <div>
+              <strong>{h.entreprise}</strong> · <a href={`#offre/${encodeURIComponent(h.offre)}`}>{h.titre}</a>
+              {h.to && <small>{h.to}</small>}
+            </div>
+            <span className="cg-historique-etat">
+              {libelleEtatServeur(h.etat)}
+              {h.t > 0 && <> · {new Date(h.t * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>}
     {externes.length > 0 && <details className="cg-externes"><summary>{externes.length} offres à candidater sur leur site</summary><p>Aucun email de candidature n’est publié pour ces offres. Super Kami n’invente aucune adresse et ne remplit pas les formulaires externes.</p><ul>{externes.map(o => <li key={o.id}>{lienCandidature(o) ? <a href={lienCandidature(o)!} target="_blank" rel="noopener noreferrer">{o.entreprise} · {o.titre} ↗</a> : <span>{o.entreprise} · {o.titre}</span>}</li>)}</ul></details>}
     {catalogue.length === 0 && <p>Aucune offre active disponible pour le moment. Actualise la veille depuis la page Offres.</p>}
   </section>;

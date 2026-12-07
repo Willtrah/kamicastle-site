@@ -546,7 +546,7 @@ function SignePlanete() {
   );
 }
 
-function Piece({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[] }) {
+function Piece({ headingRef, offres = [], archives = [] }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[]; archives?: readonly OffreAnalysee[] }) {
   const { contenu, setEdition, idees } = useStudio();
   const [tiroir, setTiroir] = useState<TiroirId>(() => { const t = tiroirDemande ?? 'assistante'; tiroirDemande = null; return t; });
   const [preparerTout, setPreparerTout] = useState(false);
@@ -637,7 +637,7 @@ function Piece({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingE
           {tiroir === 'courrier' && <Suspense fallback={<p>Ouverture du courrier…</p>}><Courrier /></Suspense>}
           {tiroir === 'candidatures' && (
             <Suspense fallback={<p>Préparation des candidatures…</p>}>
-              <CandidaturesGroupe key={partout ? 'partout' : 'liste'} offres={offres} preparerAuMontage={preparerTout} postulerPartout={partout} />
+              <CandidaturesGroupe key={partout ? 'partout' : 'liste'} offres={offres} archives={archives} preparerAuMontage={preparerTout} postulerPartout={partout} />
             </Suspense>
           )}
           {tiroir === 'comptes' && <TiroirComptes />}
@@ -647,13 +647,13 @@ function Piece({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingE
   );
 }
 
-export function Chambre({ headingRef, offres = [] }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[] }) {
+export function Chambre({ headingRef, offres = [], archives = [] }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[]; archives?: readonly OffreAnalysee[] }) {
   const { admin } = useStudio();
   const avant = useRef(admin);
   const [evolution, setEvolution] = useState(false);
   // L'effet accompagne une authentification réussie ; il ne confère aucun droit au navigateur.
   useEffect(() => { if (admin && !avant.current) setEvolution(true); if (!admin) setEvolution(false); avant.current = admin; }, [admin]);
-  return <>{admin ? <Piece headingRef={headingRef} offres={offres} /> : <Porte headingRef={headingRef} />}
+  return <>{admin ? <Piece headingRef={headingRef} offres={offres} archives={archives} /> : <Porte headingRef={headingRef} />}
     {admin && evolution && <SuperKamiEvolution onTerminee={() => setEvolution(false)} />}</>;
 }
 

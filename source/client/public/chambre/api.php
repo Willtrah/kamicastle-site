@@ -648,7 +648,16 @@ switch ($action) {
         candidature_envoyer();
 
     case 'ouvrir':
-        sortir(['ok' => true, 'contenu' => lire_contenu(), 'carnet' => lire_json($PRIVE_FICHIER, ['notes' => []]), 'idees' => lire_json($IDEES_FICHIER, [])]);
+        $candidatures = [];
+        if ($BAC === '') {
+            try {
+                require_once __DIR__ . '/candidature.php';
+                $candidatures = candidature_historique_serveur($PRIVE);
+            } catch (Throwable $e) {
+                $candidatures = [];
+            }
+        }
+        sortir(['ok' => true, 'contenu' => lire_contenu(), 'carnet' => lire_json($PRIVE_FICHIER, ['notes' => []]), 'idees' => lire_json($IDEES_FICHIER, []), 'candidatures' => $candidatures]);
 
     case 'sauver':
         $p = corps_json();

@@ -48,6 +48,7 @@ export interface Contenu {
 export interface Note { id: string; texte: string; fait: boolean; maj: string }
 export interface Carnet { notes: Note[] }
 export interface Idee { id: string; texte: string; source: 'voix' | 'clavier'; date: string; fait: boolean }
+export interface CandidatureServeur { id: string; offre: string; to: string; titre: string; entreprise: string; t: number; etat: string; source: string }
 
 export const CONTENU_DEFAUT: Contenu = {
   v: 1, maj: null,
@@ -137,7 +138,7 @@ async function appeler<T extends object>(action: string, o: { cle?: string; corp
 }
 
 export const lireContenuPublic = () => appeler<{ contenu: unknown }>('contenu', { get: true });
-export const ouvrirChambre = (cle: string) => appeler<{ contenu: unknown; carnet: unknown; idees: unknown }>('ouvrir', { cle });
+export const ouvrirChambre = (cle: string) => appeler<{ contenu: unknown; carnet: unknown; idees: unknown; candidatures?: unknown }>('ouvrir', { cle });
 export const sauverSite = (cle: string, patch: unknown) => appeler<{ contenu: unknown }>('sauver', { cle, corps: patch });
 export const majMur = (cle: string, patch: unknown) => appeler<{ contenu: unknown }>('mur_maj', { cle, corps: patch });
 export const supprimerOeuvre = (cle: string, id: string) => appeler<{ contenu: unknown }>('supprimer', { cle, corps: { id } });
@@ -266,6 +267,21 @@ export function normaliserIdees(brut: unknown): Idee[] {
 export function normaliserCarnet(brut: unknown): Carnet {
   const notes = (brut && typeof brut === 'object' && Array.isArray((brut as any).notes) ? (brut as any).notes : []) as any[];
   return { notes: notes.filter(n => n && typeof n.texte === 'string').map(n => ({ id: chaine(n.id, Math.random().toString(36).slice(2, 10)), texte: n.texte, fait: Boolean(n.fait), maj: chaine(n.maj) })) };
+}
+
+export function normaliserCandidaturesServeur(brut: unknown): CandidatureServeur[] {
+  return (Array.isArray(brut) ? brut : [])
+    .filter((c: any) => c && typeof c.offre === 'string' && c.offre !== '' && typeof c.etat === 'string' && c.etat !== '')
+    .map((c: any): CandidatureServeur => ({
+      id: chaine(c.id),
+      offre: c.offre,
+      to: chaine(c.to),
+      titre: chaine(c.titre),
+      entreprise: chaine(c.entreprise),
+      t: Number(c.t) || 0,
+      etat: c.etat,
+      source: chaine(c.source, 'journal'),
+    }));
 }
 
 export interface MetaOeuvre { titre: string; cat: CatId; public: boolean }

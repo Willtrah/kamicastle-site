@@ -17,12 +17,19 @@ function candidature_file_ecrire(string $prive, array &$file): void
     $file['modifieLe'] = time();
     candidature_ecrire($prive . '/candidatures-file.json', $file);
 }
-function candidature_file_vue(array $file, int $maintenant): array
+function candidature_file_vue(array $file, int $maintenant, ?string $prive = null): array
 {
     unset($file['pieces']);
     $file['restants'] = count(array_filter($file['dossiers'], fn($d) => in_array($d['etat'], ['attente', 'envoi'], true)));
     $file['estimationSecondes'] = $file['restants'] ? max(0, ($file['prochainEnvoi'] ?? 0) - $maintenant) + max(0, $file['restants'] - 1) * CANDIDATURE_INTERVALLE : 0;
     $file['cadenceSecondes'] = CANDIDATURE_INTERVALLE;
+    if ($prive !== null) {
+        try {
+            $file['historique'] = candidature_historique_serveur($prive);
+        } catch (Throwable $e) {
+            $file['historique'] = [];
+        }
+    }
     // Le marqueur est écrit par le vrai cron interne ; aucune promesse de travail hors onglet sinon.
     return $file;
 }
@@ -32,7 +39,7 @@ function candidature_file_modifier(string $prive, string $operation, array $p, a
     $maintenant ??= time();
     return candidature_verrou($prive . '/candidatures-file.lock', function () use ($prive, $operation, $p, $offres, $cv, $maintenant) {
         $file = candidature_file_lire($prive);
-        if ($operation === 'etat') return candidature_file_vue($file, $maintenant);
+        if ($operation === 'etat') return candidature_file_vue($file, $maintenant, $prive);
         if ($operation === 'sauver') {
             if (!in_array($file['etat'], ['brouillon', 'terminee', 'annulee'], true)) throw new RuntimeException('file_active');
             if ((int)($p['revision'] ?? -1) !== $file['revision']) throw new RuntimeException('conflit');
@@ -113,7 +120,7 @@ function candidature_file_modifier(string $prive, string $operation, array $p, a
             unset($d);
         } else throw new RuntimeException('operation');
         candidature_file_ecrire($prive, $file);
-        return candidature_file_vue($file, $maintenant);
+        return candidature_file_vue($file, $maintenant, $prive);
     });
 }
 
@@ -188,7 +195,7 @@ function candidature_file_worker(string $prive, array $offres, ?callable $transp
             candidature_file_ecrire($prive, $file);
         });
     }
-    return candidature_file_vue(candidature_file_lire($prive), $maintenant);
+    return candidature_file_vue(candidature_file_lire($prive), $maintenant, $prive);
 }
 
 function candidature_file_action(): never

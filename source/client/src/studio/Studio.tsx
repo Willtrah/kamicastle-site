@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ElementType, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import {
-  CONTENU_DEFAUT, ajouterIdee, changerCle, demanderAssistante, majIdee, normaliserIdees, cleMemorisee, majMur, memoriserCle, normaliserCarnet, normaliserContenu, oublierCle, ouvrirChambre, reglagesPlanete,
+  CONTENU_DEFAUT, ajouterIdee, changerCle, demanderAssistante, majIdee, normaliserCandidaturesServeur, normaliserIdees, cleMemorisee, majMur, memoriserCle, normaliserCarnet, normaliserContenu, oublierCle, ouvrirChambre, reglagesPlanete,
   lireContenuPublic, sauverCarnet, sauverSite, supprimerOeuvre, televerser,
-  type Carnet, type Contenu, type Echec, type Idee, type MetaOeuvre, type MurItem, type Note,
+  type CandidatureServeur, type Carnet, type Contenu, type Echec, type Idee, type MetaOeuvre, type MurItem, type Note,
 } from './api';
 
 /** Modifications envoyées au serveur : mêmes noms que côté PHP (api.php → appliquer_site). */
@@ -24,6 +24,7 @@ interface StudioCtx {
   setEdition: (b: boolean) => void;
   carnet: Carnet;
   idees: Idee[];
+  candidatures: CandidatureServeur[];
   etat: EtatSauvegarde;
   derniereSauvegarde: number | null;
   ouvrir: (cle: string, durable: boolean) => Promise<{ ok: true } | Echec>;
@@ -93,6 +94,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const [edition, setEditionEtat] = useState(false);
   const [carnet, setCarnet] = useState<Carnet>({ notes: [] });
   const [idees, setIdees] = useState<Idee[]>([]);
+  const [candidatures, setCandidatures] = useState<CandidatureServeur[]>([]);
   const [etat, setEtat] = useState<EtatSauvegarde>('repos');
   const [derniereSauvegarde, setDerniere] = useState<number | null>(null);
   const cle = useRef<string>('');
@@ -120,7 +122,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       if (m && r.ok) {
         const o = await ouvrirChambre(m.cle);
         if (!vivant) return;
-        if (o.ok) { cle.current = m.cle; recevoir(o.contenu); setCarnet(normaliserCarnet(o.carnet)); setIdees(normaliserIdees(o.idees)); setAdmin(true); }
+        if (o.ok) { cle.current = m.cle; recevoir(o.contenu); setCarnet(normaliserCarnet(o.carnet)); setIdees(normaliserIdees(o.idees)); setCandidatures(normaliserCandidaturesServeur(o.candidatures)); setAdmin(true); }
         else if (o.err === 'cle') oublierCle();
       }
     })();
@@ -152,6 +154,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     recevoir(r.contenu);
     setCarnet(normaliserCarnet(r.carnet));
     setIdees(normaliserIdees(r.idees));
+    setCandidatures(normaliserCandidaturesServeur(r.candidatures));
     setAdmin(true);
     return { ok: true };
   }, [recevoir]);
@@ -164,6 +167,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     setEditionEtat(false);
     setCarnet({ notes: [] });
     setIdees([]);
+    setCandidatures([]);
     // On revient à la vue publique.
     void lireContenuPublic().then(r => { if (r.ok) recevoir(r.contenu); });
   }, [envoyer, recevoir]);
@@ -270,9 +274,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   }, [envoyer]);
 
   const valeur = useMemo<StudioCtx>(() => ({
-    contenu, charge, indisponible, admin, edition, setEdition, carnet, idees, etat, derniereSauvegarde,
+    contenu, charge, indisponible, admin, edition, setEdition, carnet, idees, candidatures, etat, derniereSauvegarde,
     ouvrir, fermer, patcher, texte, ecrireTexte, ajouterOeuvre, modifierOeuvres, retirerOeuvre, enregistrerCarnet, envoyerIdee, changerEtatIdee, nouvelleCle, planete, assistante, avecCle,
-  }), [contenu, charge, indisponible, admin, edition, setEdition, carnet, idees, etat, derniereSauvegarde, ouvrir, fermer, patcher, texte, ecrireTexte, ajouterOeuvre, modifierOeuvres, retirerOeuvre, enregistrerCarnet, envoyerIdee, changerEtatIdee, nouvelleCle, planete, assistante, avecCle]);
+  }), [contenu, charge, indisponible, admin, edition, setEdition, carnet, idees, candidatures, etat, derniereSauvegarde, ouvrir, fermer, patcher, texte, ecrireTexte, ajouterOeuvre, modifierOeuvres, retirerOeuvre, enregistrerCarnet, envoyerIdee, changerEtatIdee, nouvelleCle, planete, assistante, avecCle]);
 
   return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;
 }

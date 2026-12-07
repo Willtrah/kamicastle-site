@@ -107,11 +107,67 @@ function candidature_transmettre(string $prive, array $m, ?string $pdf, ?callabl
     });
 }
 
+/** Lit toutes les candidatures enregistrées côté serveur (journal unitaire + file durable). */
+function candidature_historique_serveur(string $prive): array
+{
+    $parCle = [];
+    $priorite = ['accepte' => 6, 'en_cours' => 5, 'attente' => 4, 'incertain' => 3, 'doublon' => 2, 'refuse' => 1];
+    $ajouter = function (array $entree, string $source, int $defautTemps = 0) use (&$parCle, $priorite): void {
+        $offre = is_string($entree['offre'] ?? null) ? $entree['offre'] : '';
+        $etat = is_string($entree['etat'] ?? null) ? $entree['etat'] : '';
+        if ($offre === '' || $etat === '' || $etat === 'brouillon' || $etat === 'annule') return;
+        $to = is_string($entree['to'] ?? null) ? $entree['to'] : (is_string($entree['email'] ?? null) ? $entree['email'] : '');
+        $id = is_string($entree['id'] ?? null) ? $entree['id'] : '';
+        $t = (int)($entree['t'] ?? $entree['debut'] ?? $defautTemps);
+        $titre = is_string($entree['titre'] ?? null) ? $entree['titre'] : '';
+        $entreprise = is_string($entree['entreprise'] ?? null) ? $entree['entreprise'] : '';
+        $cle = $offre . '|' . $to;
+        $item = ['id' => $id, 'offre' => $offre, 'to' => $to, 'titre' => $titre, 'entreprise' => $entreprise, 't' => $t, 'etat' => $etat, 'source' => $source];
+        if (!isset($parCle[$cle])) { $parCle[$cle] = $item; return; }
+        $actuel = $parCle[$cle];
+        $pNew = $priorite[$etat] ?? 0;
+        $pOld = $priorite[$actuel['etat']] ?? 0;
+        if ($pNew > $pOld || ($pNew === $pOld && $t >= $actuel['t'])) {
+            if ($item['titre'] === '' && $actuel['titre'] !== '') $item['titre'] = $actuel['titre'];
+            if ($item['entreprise'] === '' && $actuel['entreprise'] !== '') $item['entreprise'] = $actuel['entreprise'];
+            $parCle[$cle] = $item;
+        } else {
+            if ($actuel['titre'] === '' && $item['titre'] !== '') $parCle[$cle]['titre'] = $item['titre'];
+            if ($actuel['entreprise'] === '' && $item['entreprise'] !== '') $parCle[$cle]['entreprise'] = $item['entreprise'];
+        }
+    };
+    foreach (candidature_lire($prive . '/candidatures.json') as $j) {
+        if (is_array($j)) $ajouter($j, 'individuelle');
+    }
+    $file = candidature_lire($prive . '/candidatures-file.json');
+    $modifieLe = (int)($file['modifieLe'] ?? 0);
+    foreach (($file['dossiers'] ?? []) as $d) {
+        if (is_array($d)) $ajouter($d, 'file', $modifieLe);
+    }
+    $liste = array_values($parCle);
+    usort($liste, fn(array $a, array $b) => $b['t'] <=> $a['t']);
+    return $liste;
+}
+
 function candidature_catalogue(string $prive): array
 {
     require_once dirname(__DIR__) . '/veille/authenticite.php';
-    $snapshot = candidature_lire($prive . '/veille/snapshot.json');
-    return kami_offres_authentiques($snapshot['offres'] ?? []);
+    foreach ([
+        $prive . '/veille/snapshot.json',
+        $prive . '/veille/snapshot.bak.json',
+        $prive . '/veille/catalogue-reference.json',
+        dirname(__DIR__) . '/data/offres.json',
+    ] as $chemin) {
+        if (!is_file($chemin)) continue;
+        try {
+            $doc = candidature_lire($chemin);
+            $offres = kami_offres_authentiques($doc['offres'] ?? []);
+            if ($offres) return $offres;
+        } catch (Throwable $e) {
+            // Repli sur la source suivante si un fichier intermédiaire est illisible.
+        }
+    }
+    return [];
 }
 
 function candidature_envoyer(): never
