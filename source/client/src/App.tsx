@@ -168,7 +168,7 @@ export default function App() {
   useEffect(()=>{if(seulementFrance){setF(filtresInitiaux);setSelection(false);setTri('recent');}},[route,seulementFrance]);
   useEffect(()=>{if(routePrecedente.current!==route)heading.current?.focus();routePrecedente.current=route;},[route]);
   useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';},[dark]);
-  const {contenu,edition,admin}=useStudio();
+  const {contenu,edition,admin,candidatures}=useStudio();
   // Le thème n'est mémorisé que si la personne l'a vraiment choisi ; sinon « Salle noire » (tous les modes sur OFF).
   const choisirTheme=(sombre:boolean)=>{setDark(sombre);try{localStorage.setItem('kami-cosmos-v5',sombre?'dark':'light');}catch{/* thème en mémoire */}};
   useEffect(()=>{let choisi=false;try{choisi=localStorage.getItem('kami-cosmos-v5')!==null;}catch{/* ignoré */}if(!choisi&&contenu.theme.mode)setDark(contenu.theme.mode==='dark');},[contenu.theme.mode]);
@@ -260,9 +260,49 @@ export default function App() {
   const {vue:veille,actualiser:actualiserVeille}=useVeille(e=>{if(e.offres.offres.length>0){setOffresVeille(e.offres.offres);setDataError('');}if(e.historique)setHistorique(prev=>dedoublonner([...e.historique!.offres,...prev]));setDonnees(prev=>prev??(e.offres.offres.length>0?e.offres:null));setDemo(false);if(e.sources)setSources(e.sources);});
   const enregistrer=(e:typeof local):boolean=>{if(storageError){setNotice('Enregistrement bloqué pour préserver les données locales.');return false;}try{ecrireEtat(localStorage,e);setLocal(e);return true;}catch{setNotice('Enregistrement impossible : stockage bloqué ou plein. Rien n’a été confirmé.');return false;}};
   const statut=(id:string,s:Statut)=>{if(ice)playIceCrackClickSound();if(enregistrer(avecStatut(local,id,s)))setNotice('Statut enregistré dans ce navigateur. Aucune candidature envoyée.');};
-  // La rafale des formulaires (chambre) marque « Postulé à la main » les offres faites.
-  const statutRef=useRef(statut);statutRef.current=statut;
-  useEffect(()=>{const recevoir=(e:Event)=>{const d=(e as CustomEvent<{id?:unknown;statut?:unknown}>).detail;if(typeof d?.id==='string'&&d.statut==='postule')statutRef.current(d.id,'postule');};window.addEventListener('kami:statut',recevoir);return()=>window.removeEventListener('kami:statut',recevoir);},[]);
+  // Synchronisation des candidatures envoyées (chambre + fiche) vers le suivi des offres.
+  useEffect(()=>{
+    const appliquerLots=(ids:readonly string[])=>{
+      if(!ids.length||storageError)return;
+      setLocal(prev=>{
+        let modifie=false;
+        const suivants={...prev.statuts};
+        for(const id of ids){
+          const actuel=suivants[id];
+          if(!actuel||actuel==='nouvelle'||actuel==='a_regarder'){suivants[id]='postule';modifie=true;}
+        }
+        if(!modifie)return prev;
+        const next={...prev,statuts:suivants};
+        try{ecrireEtat(localStorage,next);}catch{/* stockage bloqué */}
+        return next;
+      });
+    };
+    const recevoir=(e:Event)=>{
+      const d=(e as CustomEvent<{id?:unknown;ids?:unknown;statut?:unknown}>).detail;
+      if(d?.statut!=='postule')return;
+      if(Array.isArray(d.ids))appliquerLots(d.ids.filter((x):x is string=>typeof x==='string'));
+      else if(typeof d.id==='string')appliquerLots([d.id]);
+    };
+    window.addEventListener('kami:statut',recevoir);
+    return()=>window.removeEventListener('kami:statut',recevoir);
+  },[storageError]);
+  useEffect(()=>{
+    if(!candidatures?.length||storageError)return;
+    const envoyees=candidatures.filter(c=>c.etat==='accepte').map(c=>c.offre);
+    if(!envoyees.length)return;
+    setLocal(prev=>{
+      let modifie=false;
+      const suivants={...prev.statuts};
+      for(const id of envoyees){
+        const actuel=suivants[id];
+        if(!actuel||actuel==='nouvelle'||actuel==='a_regarder'){suivants[id]='postule';modifie=true;}
+      }
+      if(!modifie)return prev;
+      const next={...prev,statuts:suivants};
+      try{ecrireEtat(localStorage,next);}catch{/* stockage bloqué */}
+      return next;
+    });
+  },[candidatures,storageError]);
   const copier=async(s:string)=>{try{await navigator.clipboard.writeText(s);setNotice('Coordonnée copiée.');}catch{setNotice('Copie indisponible : sélectionnez le texte pour le copier.');}};
   const toutes=useMemo(()=>{const reelles=donnees?.origine==='reelle'?donnees.offres:[];const actives=(offresVeille&&offresVeille.length>0)?offresVeille:reelles;const sel=[...actives.filter(o=>o.origine==='reelle'),...local.imports];return dedoublonner(sel).map(o=>({...o,analyse:analyseMemo(o)}));},[donnees,offresVeille,local.imports,demo]);
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
@@ -456,7 +496,7 @@ export default function App() {
       </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{seulementFrance&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres</a>}{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
       {seulementFrance&&<VillesFrance villes={repartitionFrance.villes} sansVille={repartitionFrance.sansVille} selection={villeSelection}/>}
       {page==='atelier'&&<Atelier sous={sousRoute} headingRef={heading}/>}
-      {page==='chambre'&&<Chambre headingRef={heading} offres={toutes}/>}
+      {page==='chambre'&&<Chambre headingRef={heading} offres={toutes} archives={archives}/>}
       {(page==='today'||page==='offres')&&<div className="board">
         <section className={`filters${filtersOpen?' is-expanded':''}`} aria-label="Filtrer les offres">
           <div className="filtres-rapides"><input type="search" className="recherche-rapide" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Poste, studio, logiciel…" aria-label="Rechercher une offre"/>

@@ -38,6 +38,7 @@ export function EnvoiCandidature({ offre, texte }: { offre: OffreAnalysee; texte
       const r = await fetch('/chambre/api.php?a=candidature', { method: 'POST', headers: { 'X-Kami-Cle': normaliserCle(cle) }, body: data });
       const j = await r.json() as { ok?: boolean; err?: string };
       if (!r.ok || !j.ok) throw new Error(j.err === 'cle' ? 'Clé de la chambre incorrecte.' : j.err === 'patience' || r.status === 429 ? 'Le créneau d’envoi suivant n’est pas encore disponible. Ton brouillon reste ici.' : j.err === 'destinataire' ? 'Ce contact n’est plus disponible dans l’offre active. Vérifie l’annonce d’origine.' : j.err === 'doublon' ? 'Une candidature est déjà enregistrée pour cette offre. Vérifie ton courrier avant une autre démarche.' : j.err === 'verification_requise' ? 'Un envoi est déjà enregistré. Vérifie ta boîte avant toute nouvelle tentative.' : j.err === 'cv' ? 'Choisis un PDF de 5 Mo maximum.' : 'Envoi non confirmé. Ton brouillon est conservé. Réessaie avec le même bouton.');
+      window.dispatchEvent(new CustomEvent('kami:statut', { detail: { id: offre.id, statut: 'postule' } }));
       setEtat('envoye'); setMessage('Le serveur de messagerie a accepté ta candidature. Cela ne garantit pas sa réception : surveille les réponses et éventuels retours dans ta boîte.');
     } catch (e) { setEtat('repos'); setMessage(e instanceof Error ? e.message : 'Connexion interrompue. Envoi non confirmé.'); }
     finally { verrou.current = false; }

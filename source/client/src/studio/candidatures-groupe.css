@@ -93,3 +93,8 @@
 .cg-rafale-titre { margin: 0 0 14px; opacity: 0.85; }
 .cg-rafale-etat { min-height: 1.4em; margin: 10px 0; font-size: 0.88rem; font-weight: 600; }
 .cg-rafale-fait { border-color: color-mix(in srgb, #4fd1ff 60%, transparent); }
+.cg-historique { border-top: 1px solid var(--cg-ligne); padding-top: 16px; margin-top: 24px; }
+.cg-historique ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.cg-historique-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--cg-ligne); background: #201d32; }
+.cg-historique-item small { display: block; color: var(--cg-secondaire); font-size: 0.8rem; }
+.cg-historique-etat { font-size: 0.82rem; font-weight: 650; color: #aeedce; }

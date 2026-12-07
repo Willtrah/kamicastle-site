@@ -34,7 +34,15 @@ try {
     ok($rTropTot['ok'] === false && $rTropTot['err'] === 'patience' && $rTropTot['prochainEnvoi'] === 1000 + CANDIDATURE_INTERVALLE);
     $rApresCadence = candidature_transmettre($tmp, $m2, null, $transportSimule, 1000 + CANDIDATURE_INTERVALLE);
     ok($rApresCadence['ok'] === true);
+    $historique = candidature_historique_serveur($tmp);
+    ok(count($historique) === 2 && $historique[0]['offre'] === 'test-offre-2' && $historique[1]['offre'] === 'test-offre');
+    mkdir($tmp . '/veille', 0700, true);
+    candidature_ecrire($tmp . '/veille/snapshot.bak.json', ['offres' => [$o + ['urlOrigine' => 'https://example.org/jobs/test-offre']]]);
+    $repli = candidature_catalogue($tmp);
+    ok(count($repli) === 1 && $repli[0]['id'] === 'test-offre');
 } finally {
+    foreach (glob($tmp . '/veille/*') ?: [] as $f) @unlink($f);
+    @rmdir($tmp . '/veille');
     foreach (glob($tmp . '/*') ?: [] as $f) @unlink($f);
     @rmdir($tmp);
 }

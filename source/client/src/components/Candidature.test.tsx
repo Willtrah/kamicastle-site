@@ -18,11 +18,16 @@ it('exige une confirmation renouvelée après modification du texte et bloque le
   rerender(<EnvoiCandidature offre={offre} texte="Texte corrigé" />);
   expect(bouton.disabled).toBe(true);
   expect(transport).not.toHaveBeenCalled();
+  const statuts: unknown[] = [];
+  const ecoute = (e: Event) => statuts.push((e as CustomEvent).detail);
+  window.addEventListener('kami:statut', ecoute);
   fireEvent.click(screen.getByRole('checkbox'));
   fireEvent.click(bouton); fireEvent.click(bouton);
   await waitFor(() => expect(screen.getByRole('status').textContent).toContain('accepté'));
   expect(transport).toHaveBeenCalledTimes(1);
   expect(bouton.disabled).toBe(true);
+  expect(statuts).toEqual([{ id: 'test', statut: 'postule' }]);
+  window.removeEventListener('kami:statut', ecoute);
 });
 it('sans contact publié, propose la source officielle et aucun envoi', () => {
   render(<EnvoiCandidature offre={{ ...offre, contacts: [] }} texte="Bonjour" />);

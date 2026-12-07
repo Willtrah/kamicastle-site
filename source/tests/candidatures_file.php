@@ -111,6 +111,13 @@ try {
     candidature_file_worker($racineExpress, $offres, $transport, 20000);
     candidature_file_worker($racineExpress, $offres, $transport, 20030);
     verifier(count($appels) === $appelsAvant + 1, 'Postuler partout garde la cadence : un départ, puis attente.');
+    $racineJournal = sys_get_temp_dir() . '/kami-file-hist-' . bin2hex(random_bytes(8));
+    mkdir($racineJournal, 0700, true);
+    candidature_ecrire($racineJournal . '/candidatures.json', [['id' => 'hist-1', 'offre' => 'test-1', 'to' => 'studio1@example.org', 't' => 12345, 'etat' => 'accepte']]);
+    $vueJournal = candidature_file_modifier($racineJournal, 'etat', [], [], null, 12400);
+    verifier(count($vueJournal['dossiers']) === 0 && count($vueJournal['historique']) === 1 && $vueJournal['historique'][0]['offre'] === 'test-1' && $vueJournal['historique'][0]['etat'] === 'accepte', 'Les candidatures déjà envoyées sont retrouvées dans historique même si la file est vide.');
+    foreach (glob($racineJournal . '/*') ?: [] as $f) if (is_file($f)) unlink($f);
+    rmdir($racineJournal);
     foreach (glob($racineExpress . '/*') ?: [] as $f) if (is_file($f)) unlink($f);
     rmdir($racineExpress);
     echo "$n contrôles de file réussis ; transport simulé uniquement.\n";

@@ -183,3 +183,22 @@ it('enchaîne les formulaires des offres sans adresse et marque chacune « postu
   expect(statuts).toEqual([{ id: 'f1', statut: 'postule' }]);
   window.removeEventListener('kami:statut', ecoute);
 });
+
+it('retrouve et compte les candidatures du journal serveur même si la file est vide', async () => {
+  const statuts: unknown[] = [];
+  const ecoute = (e: Event) => statuts.push((e as CustomEvent).detail);
+  window.addEventListener('kami:statut', ecoute);
+  const api = serveur({
+    dossiers: [],
+    historique: [{ id: 'hist-1', offre: 'a', to: 'a@example.org', titre: '', entreprise: '', t: 1700000000, etat: 'accepte', source: 'individuelle' }],
+  } as Partial<TestFile> & { historique?: unknown[] });
+  render(<CandidaturesGroupe offres={[offre('a'), offre('b')]} />);
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Candidatures retrouvées (1)' })).toBeTruthy());
+  expect(api.operations).toContain('etat');
+  const bloc = screen.getByText('acceptées par le transport').closest('span');
+  expect(bloc?.textContent).toContain('1');
+  expect(screen.getByText('Studio a')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Postuler partout (1)' })).toBeTruthy();
+  expect(statuts).toEqual([{ ids: ['a'], statut: 'postule' }]);
+  window.removeEventListener('kami:statut', ecoute);
+});
