@@ -187,11 +187,27 @@ export function PortailChateauNeon({
 
   const surPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const g = dragRef.current;
-    if (!g) return;
-    const dx = e.clientX - g.x;
-    if (Math.abs(dx) > 5) g.aBouge = true;
-    const delta = Math.round(dx / 7);
-    setVue(((g.depart - delta) % NB_VUES + NB_VUES) % NB_VUES);
+    if (g) {
+      const dx = e.clientX - g.x;
+      if (Math.abs(dx) > 5) g.aBouge = true;
+      const delta = Math.round(dx / 7);
+      setVue(((g.depart - delta) % NB_VUES + NB_VUES) % NB_VUES);
+      return;
+    }
+    if (e.pointerType === 'touch' || reduit || pause) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return;
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    e.currentTarget.style.setProperty('--tilt-x', `${(-ny * 4.5).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty('--tilt-y', `${(nx * 5.5).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty('--gx', `${((nx + 0.5) * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty('--gy', `${((ny + 0.5) * 100).toFixed(1)}%`);
+  };
+
+  const surPointerLeave = (e: PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.style.setProperty('--tilt-x', '0deg');
+    e.currentTarget.style.setProperty('--tilt-y', '0deg');
   };
 
   const surPointerUp = () => {
@@ -264,6 +280,7 @@ export function PortailChateauNeon({
         aria-label="Château pop-up de Kami en 72 vues. Glissez ou utilisez les flèches gauche et droite pour tourner autour."
         onPointerDown={surPointerDown}
         onPointerMove={surPointerMove}
+        onPointerLeave={surPointerLeave}
         onPointerUp={surPointerUp}
         onPointerCancel={surPointerUp}
         onKeyDown={surClavier}

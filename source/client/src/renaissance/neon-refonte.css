@@ -1,46 +1,166 @@
 /* ============================================================================
- * NEON · OPÉRATION RENAISSANCE SOUVERAINE — ACTE II · L’ATELIER DE LUMIÈRE
- * (DOCTRINE EGO — TOP 1 : OBSIDIENNE, AMBRE DE TABLE LUMINEUSE & VERRE OPTIQUE)
+ * NEON · OPÉRATION RENAISSANCE SOUVERAINE — ACTE III (« 180p → 8K »)
+ * SOUVERAINETÉ 8K · 5 DIMENSIONS + PAPIER WASHI CLAIR · DOCTRINE EGO TOP 1
  * ----------------------------------------------------------------------------
- * Inspirations assumées (Bibliothèque Nova 5 + KAMI BÊTA Claude Fable 5.2) :
- * - Ciel nocturne & astrolabe Chladni (res_045, res_051, res_068, res_091)
- * - Barre latérale verre sombre à indicateur liquide étiré (res_002, res_104)
- * - Portail Château de papier 360° sur disque ambre lumineux (KAMI BÊTA)
- * - Cartes Feuilles d'exposition 24 ips à reflet spéculaire Pose Clé (res_037)
- * - Continuité vivante Offres ↔ Atelier + Sablier 3D ASCII + Vue épurée
+ * Chargé en tout dernier dans main.tsx pour une cascade nette et sans conflit
+ * sur l'ensemble des 5 dimensions :
+ *   0. Étoiles filantes (Nuit Ambre)  · Obsidienne & ambre table lumineuse
+ *   1. Glace Cristal                  · Aurores boréales & givre optique
+ *   2. Sakura Crépuscule              · Heure dorée Makoto Shinkai & rose-or
+ *   3. Nexus Quantique                · Plasma braise & ondes de Chladni
+ *   4. Bureau Architecte              · Laiton brossé & silence éditorial
+ *   5. Papier Washi Clair             · Papier japonais artisanal & encre nuit
  * ============================================================================ */
 
+/* ── 0. Moteur Chromatique 5 Dimensions + Papier Washi ───────────────────── */
 :root {
-  --neon-nuit: #08070f;
-  --neon-nuit-2: #110e1f;
-  --neon-surface: rgba(15, 12, 27, 0.78);
-  --neon-surface-dense: rgba(13, 11, 24, 0.92);
-  --neon-ambre: #ffe9a8;
-  --neon-or: #e2b063;
-  --neon-cuivre: #c47a42;
-  --neon-ivoire: #f7f2e8;
-  --neon-encre-douce: rgba(242, 235, 222, 0.72);
-  --neon-carmin: #d84a5a;
-  --neon-crayon-bleu: #73aee8;
-  --neon-filet: rgba(242, 213, 155, 0.18);
-  --neon-filet-fort: rgba(255, 233, 168, 0.42);
+  --k8-bg: #05040c;
+  --k8-accent: #ffe9a8;
+  --k8-accent-2: #d8964c;
+  --k8-accent-rgb: 255, 233, 168;
+  --k8-glow: rgba(255, 224, 152, 0.24);
+  --k8-rim: rgba(255, 233, 168, 0.22);
+  --k8-rim-strong: rgba(255, 233, 168, 0.56);
+  --k8-surface: rgba(11, 9, 22, 0.70);
+  --k8-surface-solid: rgba(10, 8, 20, 0.90);
+  --k8-card-a: rgba(18, 14, 33, 0.78);
+  --k8-card-b: rgba(9, 8, 19, 0.90);
+  --k8-ink: #f8f3ea;
+  --k8-ink-soft: rgba(242, 235, 222, 0.76);
+  --k8-btn-bg: linear-gradient(135deg, #fff0c2 0%, #e0a658 55%, #c1773c 100%);
+  --k8-btn-ink: #120e1e;
+  --k8-studio: #f6da9c;
+  --k8-h1-grad: linear-gradient(108deg, #ffffff 0%, #fff4d6 45%, #e5b064 100%);
+
+  /* Rétro-compatibilité jetons internes */
+  --neon-nuit: var(--k8-bg);
+  --neon-surface: var(--k8-surface);
+  --neon-surface-dense: var(--k8-surface-solid);
+  --neon-ambre: var(--k8-accent);
+  --neon-or: var(--k8-accent-2);
+  --neon-ivoire: var(--k8-ink);
+  --neon-encre-douce: var(--k8-ink-soft);
+  --neon-filet: var(--k8-rim);
+  --neon-filet-fort: var(--k8-rim-strong);
 }
 
-html[data-theme="light"] {
-  --neon-nuit: #faf5eb;
-  --neon-nuit-2: #f3ebd9;
-  --neon-surface: rgba(252, 248, 240, 0.88);
-  --neon-surface-dense: rgba(251, 246, 237, 0.97);
-  --neon-ambre: #a87532;
-  --neon-or: #8f5d22;
-  --neon-ivoire: #191526;
-  --neon-encre-douce: #585069;
-  --neon-filet: rgba(28, 22, 46, 0.14);
-  --neon-filet-fort: rgba(143, 93, 34, 0.4);
+/* Dimension 1 : Glace Cristal */
+html[data-decor="glace"],
+html[data-ice="true"] {
+  --k8-bg: #020916;
+  --k8-accent: #9bf2ff;
+  --k8-accent-2: #48b4f0;
+  --k8-accent-rgb: 155, 242, 255;
+  --k8-glow: rgba(112, 232, 255, 0.28);
+  --k8-rim: rgba(145, 238, 255, 0.28);
+  --k8-rim-strong: rgba(168, 245, 255, 0.66);
+  --k8-surface: rgba(5, 18, 34, 0.70);
+  --k8-surface-solid: rgba(5, 17, 32, 0.91);
+  --k8-card-a: rgba(8, 26, 48, 0.78);
+  --k8-card-b: rgba(4, 14, 28, 0.92);
+  --k8-ink: #eefaff;
+  --k8-ink-soft: rgba(212, 238, 250, 0.78);
+  --k8-btn-bg: linear-gradient(135deg, #d8fbff 0%, #7ce2f8 52%, #3aa3e0 100%);
+  --k8-btn-ink: #041322;
+  --k8-studio: #9cf2ff;
+  --k8-h1-grad: linear-gradient(108deg, #ffffff 0%, #d4f9ff 48%, #76d8ff 100%);
 }
 
-/* ── 1. Ciel Nocturne & Table Lumineuse Procédurale (plein écran) ─────────── */
-.atelier-lumiere-canvas {
+/* Dimension 2 : Sakura Crépuscule */
+html[data-decor="sakura"],
+html[data-eden="true"] {
+  --k8-bg: #13071c;
+  --k8-accent: #ffd0e2;
+  --k8-accent-2: #f0927e;
+  --k8-accent-rgb: 255, 208, 226;
+  --k8-glow: rgba(255, 180, 206, 0.28);
+  --k8-rim: rgba(255, 198, 218, 0.28);
+  --k8-rim-strong: rgba(255, 212, 228, 0.64);
+  --k8-surface: rgba(31, 13, 38, 0.70);
+  --k8-surface-solid: rgba(27, 11, 34, 0.90);
+  --k8-card-a: rgba(44, 18, 52, 0.78);
+  --k8-card-b: rgba(22, 9, 29, 0.91);
+  --k8-ink: #fff4f8;
+  --k8-ink-soft: rgba(248, 224, 234, 0.78);
+  --k8-btn-bg: linear-gradient(135deg, #ffe2ed 0%, #f7a6c2 52%, #e6827c 100%);
+  --k8-btn-ink: #22091b;
+  --k8-studio: #ffd3b6;
+  --k8-h1-grad: linear-gradient(108deg, #ffffff 0%, #ffe0ec 46%, #ffbe98 100%);
+}
+
+/* Dimension 3 : Nexus Quantique */
+html[data-decor="nexus"],
+html[data-nexus="true"] {
+  --k8-bg: #08030a;
+  --k8-accent: #ff9e68;
+  --k8-accent-2: #ff543d;
+  --k8-accent-rgb: 255, 158, 104;
+  --k8-glow: rgba(255, 108, 66, 0.30);
+  --k8-rim: rgba(255, 142, 88, 0.30);
+  --k8-rim-strong: rgba(255, 168, 108, 0.68);
+  --k8-surface: rgba(22, 8, 16, 0.72);
+  --k8-surface-solid: rgba(19, 7, 14, 0.92);
+  --k8-card-a: rgba(34, 12, 22, 0.80);
+  --k8-card-b: rgba(14, 5, 11, 0.93);
+  --k8-ink: #fff2ea;
+  --k8-ink-soft: rgba(248, 222, 210, 0.78);
+  --k8-btn-bg: linear-gradient(135deg, #ffd19e 0%, #ff8652 54%, #e34234 100%);
+  --k8-btn-ink: #1a060a;
+  --k8-studio: #ffba82;
+  --k8-h1-grad: linear-gradient(108deg, #ffffff 0%, #ffd8ba 44%, #ff784f 100%);
+}
+
+/* Dimension 4 : Bureau Architecte */
+html[data-decor="bureau"] {
+  --k8-bg: #0a0a0f;
+  --k8-accent: #e6c48a;
+  --k8-accent-2: #a88753;
+  --k8-accent-rgb: 230, 196, 138;
+  --k8-glow: rgba(230, 196, 138, 0.16);
+  --k8-rim: rgba(230, 196, 138, 0.22);
+  --k8-rim-strong: rgba(230, 196, 138, 0.52);
+  --k8-surface: rgba(16, 15, 22, 0.80);
+  --k8-surface-solid: rgba(15, 14, 20, 0.94);
+  --k8-card-a: rgba(22, 21, 29, 0.86);
+  --k8-card-b: rgba(14, 13, 19, 0.94);
+  --k8-ink: #f4f1ea;
+  --k8-ink-soft: rgba(230, 225, 214, 0.74);
+  --k8-btn-bg: linear-gradient(135deg, #f3deb4 0%, #cfa463 100%);
+  --k8-btn-ink: #141218;
+  --k8-studio: #e6c48a;
+  --k8-h1-grad: linear-gradient(108deg, #ffffff 0%, #f4ead6 60%, #d8b577 100%);
+}
+
+/* Mode Papier Washi Clair (hors Glace & Nexus qui gardent leur nuit lumineuse) */
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) {
+  --k8-bg: #faf5eb;
+  --k8-accent: #a66c28;
+  --k8-accent-2: #7b4815;
+  --k8-accent-rgb: 166, 108, 40;
+  --k8-glow: rgba(166, 108, 40, 0.15);
+  --k8-rim: rgba(28, 22, 46, 0.14);
+  --k8-rim-strong: rgba(143, 93, 34, 0.48);
+  --k8-surface: rgba(253, 249, 241, 0.86);
+  --k8-surface-solid: rgba(252, 247, 238, 0.96);
+  --k8-card-a: #fffdf8;
+  --k8-card-b: #f6efe0;
+  --k8-ink: #191526;
+  --k8-ink-soft: #564e68;
+  --k8-btn-bg: linear-gradient(135deg, #211b36 0%, #130f22 100%);
+  --k8-btn-ink: #f9e3b2;
+  --k8-studio: #8a5318;
+  --k8-h1-grad: linear-gradient(108deg, #191526 0%, #2c2448 56%, #8f581c 100%);
+}
+
+/* ── 1. Moteur WebGL + Surcouche Astrolabe + Grain Cinéma + Onde Prisme ──── */
+html,
+body {
+  background-color: var(--k8-bg) !important;
+  color: var(--k8-ink);
+  transition: background-color 0.45s ease;
+}
+
+.univers-shader-gl {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -49,12 +169,68 @@ html[data-theme="light"] {
   pointer-events: none;
 }
 
-.decor-peint {
-  opacity: 0.42;
+.atelier-lumiere-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
 }
 
-html[data-theme="light"] .decor-peint {
-  opacity: 0.18;
+.decor-peint {
+  opacity: 0.24 !important;
+  z-index: 0 !important;
+  transition: opacity 0.45s ease;
+}
+
+html[data-decor="bureau"] .decor-peint {
+  opacity: 0.42 !important;
+}
+
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .decor-peint {
+  opacity: 0.12 !important;
+}
+
+/* Onde prismatique cinématique lors du changement de dimension */
+.dimension-prisme-onde {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(var(--k8-accent-rgb), 0.0) 32%,
+    rgba(var(--k8-accent-rgb), 0.34) 48%,
+    rgba(255, 255, 255, 0.26) 52%,
+    rgba(var(--k8-accent-rgb), 0.0) 68%,
+    transparent 100%
+  );
+  transform: translateX(-110%);
+  animation: k8-prisme-balayage 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes k8-prisme-balayage {
+  0% {
+    transform: translateX(-110%) skewX(-12deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(115%) skewX(-12deg);
+    opacity: 0;
+  }
+}
+
+/* Micro-grain pellicule / papier Washi ultra-discret (relief organique 8K) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
 .kami-filtres-optiques {
@@ -64,21 +240,64 @@ html[data-theme="light"] .decor-peint {
   pointer-events: none;
 }
 
-/* ── 2. Navigation Liquide : Rail Verre Sombre (PC) & Capsule Flottante (390px) */
-nav.tabs {
-  background: rgba(10, 9, 20, 0.94);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(255, 233, 168, 0.22);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 245, 220, 0.26),
-    0 14px 36px rgba(3, 2, 12, 0.68),
-    0 0 24px rgba(255, 224, 152, 0.06);
-  position: fixed;
-  overflow: visible;
+/* Libérer les surfaces de l'ancien raccord-lecture opaque (place au verre optique 8K) */
+html[data-presentation="immersif"][data-decor] :is(.panel, .offer-panel, .filter-toggle, .modes-barre) {
+  background: var(--k8-surface) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  color: var(--k8-ink) !important;
+  border-color: var(--k8-rim) !important;
 }
 
-/* Capsule flottante sur mobile (< 1024px) : 0 collage brutal en bas d'écran */
+html[data-presentation="immersif"][data-decor] .filters .filter-fields {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+html[data-presentation="immersif"][data-decor] .shell .page-heading {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--k8-rim) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 2px 16px !important;
+}
+
+html[data-presentation="immersif"][data-decor] .astral-deck-unified,
+html .shell[data-page="today"] .hero {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-presentation="immersif"][data-decor] .astral-deck-unified {
+  padding: 0 !important;
+}
+
+/* ── 2. Navigation Liquide : Rail Verre Sombre (PC) & Capsule Flottante (Mobile) */
+nav.tabs {
+  background: var(--k8-surface-solid) !important;
+  backdrop-filter: blur(22px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+  border: 1px solid var(--k8-rim) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 16px 42px rgba(2, 2, 12, 0.68),
+    0 0 32px var(--k8-glow) !important;
+  position: fixed;
+  overflow: visible;
+  z-index: 40;
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
 @media (max-width: 1023px) {
   nav.tabs {
     left: 10px;
@@ -94,85 +313,61 @@ nav.tabs {
 nav.tabs::before {
   content: '';
   position: absolute;
-  inset: 0 14px auto 14px;
+  inset: 0 16px auto 16px;
   height: 1px;
   pointer-events: none;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.34) 22%,
-    rgba(255, 233, 168, 0.72) 50%,
-    rgba(255, 255, 255, 0.34) 78%,
+    rgba(255, 255, 255, 0.32) 22%,
+    var(--k8-accent) 50%,
+    rgba(255, 255, 255, 0.32) 78%,
     transparent 100%
   );
+  opacity: 0.82;
 }
 
-html[data-theme="light"] nav.tabs {
-  background: rgba(252, 247, 238, 0.96);
-  border-color: rgba(28, 22, 46, 0.16);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 12px 30px rgba(24, 18, 42, 0.14);
-}
-
-html[data-theme="light"] nav.tabs::before {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(143, 93, 34, 0.2) 20%,
-    rgba(196, 146, 86, 0.62) 50%,
-    rgba(143, 93, 34, 0.2) 80%,
-    transparent 100%
-  );
-}
-
-/* Indicateur liquide coulissant (res_002) */
 .nav-liquide-pill {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 0;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(255, 233, 168, 0.18), rgba(214, 158, 86, 0.11));
-  border: 1px solid rgba(255, 233, 168, 0.34);
+  background: linear-gradient(
+    135deg,
+    rgba(var(--k8-accent-rgb), 0.22),
+    rgba(var(--k8-accent-rgb), 0.08)
+  );
+  border: 1px solid var(--k8-rim-strong);
   box-shadow:
-    inset 0 1px 0 rgba(255, 248, 224, 0.25),
-    0 0 18px rgba(255, 224, 152, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 22px var(--k8-glow);
   pointer-events: none;
   opacity: 0;
   transition:
     transform 0.42s cubic-bezier(0.22, 1.18, 0.36, 1),
     width 0.36s cubic-bezier(0.22, 1.18, 0.36, 1),
     height 0.36s cubic-bezier(0.22, 1.18, 0.36, 1),
-    opacity 0.2s ease;
+    opacity 0.2s ease,
+    border-color 0.3s ease;
 }
 
 .nav-liquide-pill.est-visible {
   opacity: 1;
 }
 
-html[data-theme="light"] .nav-liquide-pill {
-  background: linear-gradient(135deg, rgba(168, 117, 50, 0.15), rgba(35, 31, 84, 0.08));
-  border-color: rgba(143, 93, 34, 0.34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
-
 nav.tabs a {
   position: relative;
   z-index: 1;
-  color: rgba(240, 233, 220, 0.78);
+  color: var(--k8-ink-soft) !important;
   min-height: 52px;
   padding: 4px 2px;
   border-radius: 14px;
   gap: 3px;
   font-size: 0.7rem;
   letter-spacing: 0.015em;
-  background: transparent;
+  background: transparent !important;
   transition: color 0.18s ease, transform 0.18s ease;
-}
-
-html[data-theme="light"] nav.tabs a {
-  color: #544c69;
 }
 
 nav.tabs svg {
@@ -182,13 +377,12 @@ nav.tabs svg {
 }
 
 nav.tabs a[aria-current="page"] {
-  color: #ffe9a8;
-  background: transparent;
+  color: var(--k8-accent) !important;
+  font-weight: 700;
 }
 
-html[data-theme="light"] nav.tabs a[aria-current="page"] {
-  color: #191526;
-  background: transparent;
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) nav.tabs a[aria-current="page"] {
+  color: #191526 !important;
 }
 
 nav.tabs a[aria-current="page"]:not(.add) > span:last-child {
@@ -203,32 +397,22 @@ nav.tabs a[aria-current="page"]::after {
   bottom: 3px;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #c47a42, #ffe9a8);
-  box-shadow: 0 0 8px rgba(255, 233, 168, 0.65);
+  background: linear-gradient(90deg, var(--k8-accent-2), var(--k8-accent));
+  box-shadow: 0 0 10px var(--k8-accent);
 }
 
-html[data-theme="light"] nav.tabs a[aria-current="page"]::after {
-  background: linear-gradient(90deg, #191526, #a87532);
-  box-shadow: none;
-}
-
-/* Action « + Annonce » sobre & joaillière */
 nav.tabs a.add {
-  color: #f7f0e4;
-}
-
-html[data-theme="light"] nav.tabs a.add {
-  color: #191526;
+  color: var(--k8-ink) !important;
 }
 
 nav.tabs a.add .plus {
   width: 34px;
   height: 24px;
   border-radius: 999px;
-  background: rgba(255, 233, 168, 0.14);
-  border: 1px solid rgba(255, 233, 168, 0.48);
-  color: #ffe9a8;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  background: rgba(var(--k8-accent-rgb), 0.15);
+  border: 1px solid var(--k8-rim-strong);
+  color: var(--k8-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 nav.tabs a.add .plus svg {
@@ -237,40 +421,28 @@ nav.tabs a.add .plus svg {
   stroke-width: 2.15;
 }
 
-html[data-theme="light"] nav.tabs a.add .plus {
-  background: rgba(25, 21, 38, 0.08);
-  border-color: rgba(25, 21, 38, 0.28);
-  color: #191526;
-}
-
 nav.tabs a.add > span:last-child {
   display: block;
 }
 
 nav.tabs a.add[aria-current="page"] .plus {
-  background: linear-gradient(135deg, #e2b063, #ffe9a8);
-  color: #120e1e;
+  background: var(--k8-btn-bg);
+  color: var(--k8-btn-ink);
   border-color: transparent;
 }
 
-/* Pilule de dessin actif dans le rail latéral PC */
 .nav-table-vivante {
   display: none !important;
 }
 
 @media (min-width: 1024px) {
   nav.tabs {
-    border: 0;
-    border-right: 1px solid rgba(242, 213, 155, 0.18);
-    border-radius: 0;
-    background: rgba(9, 8, 18, 0.84);
+    border: 0 !important;
+    border-right: 1px solid var(--k8-rim) !important;
+    border-radius: 0 !important;
     box-shadow:
-      inset -1px 0 0 rgba(255, 240, 200, 0.1),
-      10px 0 36px rgba(3, 2, 10, 0.48);
-  }
-  html[data-theme="light"] nav.tabs {
-    background: rgba(250, 245, 235, 0.92);
-    border-right-color: rgba(28, 22, 46, 0.14);
+      inset -1px 0 0 rgba(255, 255, 255, 0.10),
+      12px 0 42px rgba(2, 2, 12, 0.50) !important;
   }
   nav.tabs::before {
     inset: 0 0 0 auto;
@@ -279,10 +451,11 @@ nav.tabs a.add[aria-current="page"] .plus {
     background: linear-gradient(
       180deg,
       transparent 0%,
-      rgba(255, 233, 168, 0.42) 32%,
-      rgba(255, 255, 255, 0.22) 68%,
+      var(--k8-accent) 34%,
+      rgba(255, 255, 255, 0.25) 68%,
       transparent 100%
     );
+    opacity: 0.45;
   }
   nav.tabs a {
     flex-direction: row;
@@ -293,10 +466,7 @@ nav.tabs a.add[aria-current="page"] .plus {
     gap: 11px;
   }
   nav.tabs a:hover {
-    color: #ffe9a8;
-  }
-  html[data-theme="light"] nav.tabs a:hover {
-    color: #191526;
+    color: var(--k8-accent) !important;
   }
   nav.tabs a[aria-current="page"]::after {
     left: 0;
@@ -319,9 +489,9 @@ nav.tabs a.add[aria-current="page"] .plus {
     padding: 8px 12px !important;
     min-height: 38px !important;
     border-radius: 12px;
-    border: 1px solid rgba(255, 233, 168, 0.36);
-    background: rgba(255, 233, 168, 0.1) !important;
-    color: #ffe9a8 !important;
+    border: 1px solid var(--k8-rim-strong);
+    background: rgba(var(--k8-accent-rgb), 0.14) !important;
+    color: var(--k8-accent) !important;
     font-size: 0.78rem !important;
     font-weight: 700;
   }
@@ -329,84 +499,102 @@ nav.tabs a.add[aria-current="page"] .plus {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #ffe9a8;
-    box-shadow: 0 0 8px #ffe9a8;
+    background: var(--k8-accent);
+    box-shadow: 0 0 10px var(--k8-accent);
     flex: none;
   }
 }
 
-/* Dégagement garanti au-dessus du dock flottant sur tous les écrans */
 .shell {
-  padding-bottom: calc(118px + env(safe-area-inset-bottom));
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
   position: relative;
   z-index: 2;
 }
 
-/* ── 3. Architecture Ouverte (Fin des boîtes empilées SaaS) ──────────────── */
+/* ── 3. Topbar 8K + Raccourcis des 5 Dimensions + En-têtes ───────────────── */
 .shell .topbar {
-  background: rgba(10, 9, 20, 0.62) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 0 !important;
-  border-bottom: 1px solid var(--neon-filet) !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 242, 210, 0.14) !important;
+  background: var(--k8-surface) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 32px rgba(2, 2, 12, 0.34) !important;
+  padding: 8px 14px !important;
 }
 
-html[data-theme="light"] .shell .topbar {
-  background: rgba(252, 247, 238, 0.84) !important;
-  border-bottom-color: rgba(28, 22, 46, 0.14) !important;
-  box-shadow: none !important;
+.shell .rd {
+  background: rgba(6, 5, 14, 0.56) !important;
+  box-shadow: inset 0 0 0 1px var(--k8-rim), 0 4px 18px rgba(0, 0, 0, 0.28) !important;
+}
+
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .rd {
+  background: rgba(255, 252, 245, 0.85) !important;
+}
+
+.shell .rd-b[aria-current="true"] {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--c) 38%, transparent) !important;
 }
 
 .shell .chambre-entree {
-  background: linear-gradient(135deg, #f7e1ac, #d8a258) !important;
-  color: #141020 !important;
-  border: 1px solid rgba(255, 246, 220, 0.55) !important;
-  box-shadow: 0 4px 16px rgba(216, 162, 88, 0.25) !important;
-}
-
-.shell .astral-deck-unified {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  padding: 0 !important;
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow: 0 6px 20px var(--k8-glow), inset 0 1px 0 rgba(255, 255, 255, 0.46) !important;
+  font-weight: 700 !important;
 }
 
 .shell .deck-blue-signature-right {
   display: none !important;
 }
 
+/* Supprimer l'ancien gros logo cartoon .mot-kami redondant sur #today */
+html .shell[data-page="today"] .mot-kami {
+  display: none !important;
+}
+
 .shell .page-heading {
   background: transparent !important;
   border: 0 !important;
-  border-bottom: 1px solid var(--neon-filet) !important;
+  border-bottom: 1px solid var(--k8-rim) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  padding: 8px 2px 16px !important;
-  margin-bottom: 18px !important;
+  padding: 8px 2px 18px !important;
+  margin-bottom: 20px !important;
   backdrop-filter: none !important;
 }
 
 .shell .page-heading h1,
 .shell .hero-text h1 {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif !important;
-  letter-spacing: -0.025em !important;
-  color: var(--neon-ivoire) !important;
-  background: transparent !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+  background: var(--k8-h1-grad) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: var(--k8-ink) !important;
   border: 0 !important;
   box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.shell[data-page="today"] .hero-text h1::before {
+  content: none !important;
+  display: none !important;
 }
 
 .shell .page-context {
-  color: var(--neon-ambre) !important;
-  letter-spacing: 0.1em !important;
+  color: var(--k8-accent) !important;
+  letter-spacing: 0.14em !important;
   text-transform: uppercase;
   font-size: 0.72rem !important;
   font-weight: 700 !important;
+  margin-bottom: 6px !important;
 }
 
-/* Hero Desktop : Scène Éditoriale + Château 360° côte à côte */
+/* ── 4. Hero 8K (Éditorial Monumental + Château 360° côte à côte) ────────── */
 .hero-titre-ligne {
   display: flex;
   align-items: center;
@@ -426,9 +614,24 @@ html[data-theme="light"] .shell .topbar {
   .shell[data-page="today"] .hero:not(.hero-large) {
     display: grid;
     grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
-    gap: 28px;
+    gap: 32px;
     align-items: start;
-    padding: 8px 0 22px;
+    padding: 12px 0 24px;
+  }
+  .shell[data-page="today"] .hero-text h1 {
+    font-size: clamp(2.45rem, 3.6vw, 3.45rem) !important;
+    line-height: 1.02 !important;
+    margin: 0 0 12px !important;
+  }
+  .shell[data-page="today"] .hero-text .intro {
+    font-size: 1.02rem !important;
+    line-height: 1.55 !important;
+    color: var(--k8-ink-soft) !important;
+    max-width: 54ch;
+  }
+  .shell[data-page="today"] .hero-text .intro strong {
+    color: var(--k8-accent) !important;
+    font-weight: 700;
   }
   .shell[data-page="today"] .stage {
     background: transparent !important;
@@ -438,7 +641,7 @@ html[data-theme="light"] .shell .topbar {
   }
 }
 
-/* Sélecteur de scène 3D au-dessus du Château (jamais superposé au HUD du château) */
+/* Sélecteur de scène 3D au-dessus du Château */
 .shell .stage .stage-mode-switch {
   position: relative !important;
   inset: auto !important;
@@ -450,192 +653,453 @@ html[data-theme="light"] .shell .topbar {
   flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
-  background: rgba(12, 10, 24, 0.78) !important;
-  border: 1px solid var(--neon-filet) !important;
+  background: var(--k8-surface-solid) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--k8-rim) !important;
   border-radius: 999px !important;
   padding: 4px !important;
   margin: 0 0 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.28) !important;
   z-index: 3;
 }
 
-html[data-theme="light"] .shell .stage .stage-mode-switch {
-  background: rgba(252, 247, 238, 0.92) !important;
-  border-color: rgba(28, 22, 46, 0.16) !important;
-}
-
 .shell .stage .stage-mode-switch button {
-  color: rgba(242, 235, 222, 0.82) !important;
+  color: var(--k8-ink-soft) !important;
   border-radius: 999px !important;
   font-size: 0.78rem !important;
-  padding: 6px 12px !important;
+  padding: 6px 13px !important;
   min-height: 34px !important;
+  transition: color 0.18s ease, background 0.2s ease, transform 0.18s ease;
 }
 
-html[data-theme="light"] .shell .stage .stage-mode-switch button {
-  color: #463f5c !important;
+.shell .stage .stage-mode-switch button:hover {
+  color: var(--k8-ink) !important;
 }
 
 .shell .stage .stage-mode-switch button.is-active {
-  background: linear-gradient(135deg, #f6dda4, #d59c52) !important;
-  color: #141020 !important;
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 14px rgba(226, 176, 99, 0.3) !important;
+  box-shadow: 0 4px 16px var(--k8-glow) !important;
 }
 
-html[data-theme="light"] .shell .stage .stage-mode-switch button.is-active {
-  background: #191526 !important;
-  color: #f8e2af !important;
-}
-
-/* Boutons d'accès du hero — capsules fines & cohérentes */
+/* Boutons d'accès du hero */
 .shell .hero-paths {
   gap: 8px !important;
+  margin: 14px 0 18px !important;
 }
 
 .shell .hero-paths .btn.primary {
-  background: linear-gradient(135deg, #f7e1ac 0%, #dca65a 60%, #c47a42 100%) !important;
-  color: #141020 !important;
-  border: 1px solid rgba(255, 246, 220, 0.5) !important;
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
   border-radius: 999px !important;
-  box-shadow: 0 8px 24px rgba(216, 162, 88, 0.24) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 26px var(--k8-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
 }
 
 .shell .hero-paths .hero-atelier {
-  background: rgba(16, 13, 29, 0.72) !important;
-  border: 1px solid var(--neon-filet) !important;
+  background: var(--k8-surface) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--k8-rim) !important;
   border-radius: 999px !important;
   padding: 8px 14px !important;
-  color: var(--neon-ivoire) !important;
+  color: var(--k8-ink) !important;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
 }
 
-html[data-theme="light"] .shell .hero-paths .hero-atelier {
-  background: rgba(252, 247, 238, 0.92) !important;
-  border-color: rgba(28, 22, 46, 0.18) !important;
-  color: #191526 !important;
+.shell .hero-paths .hero-atelier:hover {
+  border-color: var(--k8-rim-strong) !important;
+  background: rgba(var(--k8-accent-rgb), 0.14) !important;
+  transform: translateY(-1px);
 }
 
-html[data-theme="light"] body {
-  background: #faf5eb !important;
-}
-
-/* Compteurs du jour — ligne architecturale en verre sombre */
+/* Compteurs du jour — Ligne architecturale 8K à filets capillaires */
 .shell .day-sheet {
-  background: var(--neon-surface) !important;
-  border: 1px solid var(--neon-filet) !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 242, 212, 0.14) !important;
+  background: var(--k8-surface) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 36px rgba(2, 2, 12, 0.34) !important;
+}
+
+.shell .day-sheet > div {
+  background: transparent !important;
+  border-color: var(--k8-rim) !important;
+}
+
+.shell .day-sheet dt {
+  color: var(--k8-ink-soft) !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.68rem !important;
+}
+
+.shell .day-sheet dd {
+  color: var(--k8-ink) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 .shell .day-sheet dd.key {
+  color: var(--k8-accent) !important;
+  text-shadow: 0 0 22px var(--k8-glow) !important;
+}
+
+.shell .day-sheet-france-card {
+  background: rgba(var(--k8-accent-rgb), 0.08) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-radius: 12px !important;
+}
+
+.shell .day-sheet-france-link {
+  color: var(--k8-accent) !important;
+}
+
+/* Barre de recherche Spotlight Verre Optique */
+.shell .hero-search-hub {
+  background: var(--k8-surface) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 32px rgba(2, 2, 12, 0.30) !important;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.shell .hero-search-hub:focus-within {
+  border-color: var(--k8-rim-strong) !important;
+  box-shadow:
+    0 0 0 3px var(--k8-glow),
+    0 16px 36px rgba(2, 2, 12, 0.38) !important;
+}
+
+.shell .hero-search-hub input {
+  color: var(--k8-ink) !important;
+}
+
+.shell .hero-search-hub .hub-icon {
+  color: var(--k8-accent) !important;
+}
+
+.shell .villes-rapides button {
+  background: var(--k8-surface) !important;
+  border: 1px solid var(--k8-rim) !important;
+  color: var(--k8-ink-soft) !important;
+  border-radius: 999px !important;
+  transition: all 0.18s ease;
+}
+
+.shell .villes-rapides button:hover {
+  border-color: var(--k8-rim-strong) !important;
+  color: var(--k8-ink) !important;
+}
+
+.shell .villes-rapides button.is-active {
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
+  border-color: transparent !important;
+  font-weight: 700 !important;
+}
+
+/* ── 5. Galerie des Univers (.kami-stories-bar) & Pellicule 35mm (.pellicule) */
+.shell .kami-stories-bar {
+  background: var(--k8-surface) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-radius: 20px !important;
+  padding: 18px 22px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 42px rgba(2, 2, 12, 0.36) !important;
+}
+
+.shell .btn.primary {
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
+  border: 1px solid rgba(255, 255, 255, 0.44) !important;
+  box-shadow: 0 6px 20px var(--k8-glow), inset 0 1px 0 rgba(255, 255, 255, 0.46) !important;
+  font-weight: 700 !important;
+}
+
+.shell .notice:not(:empty) {
+  background: var(--k8-surface-solid) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-left: 3px solid var(--k8-accent) !important;
+  color: var(--k8-ink) !important;
+}
+
+.shell .atelier-onglets a[aria-current="page"],
+.shell .atelier-onglets a.est-actif {
+  color: var(--k8-accent) !important;
+  border-bottom-color: var(--k8-accent) !important;
+}
+
+.shell .table-lumiere input[type="range"],
+.shell .table-lumiere input[type="checkbox"] {
+  accent-color: var(--k8-accent) !important;
+}
+
+.shell .filters {
+  padding: 16px 18px !important;
+}
+
+.shell .filters-head {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shell .stories-kicker {
+  color: var(--k8-accent) !important;
+  letter-spacing: 0.14em !important;
+}
+
+.shell .story-medallion {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease !important;
+}
+
+.shell .story-medallion:hover {
+  transform: translateY(-2px);
+  background: rgba(var(--k8-accent-rgb), 0.08) !important;
+  border-color: var(--k8-rim) !important;
+}
+
+.shell .story-medallion.is-active {
+  background: rgba(var(--k8-accent-rgb), 0.16) !important;
+  border-color: var(--k8-rim-strong) !important;
+  box-shadow: 0 8px 24px var(--k8-glow) !important;
+}
+
+/* Pellicule 35mm — Cinéma Table Lumineuse 8K (fin du néon violet générique) */
+.shell .pellicule-kicker {
+  color: var(--k8-accent) !important;
+}
+
+.shell .pellicule-rec {
+  background: var(--k8-accent) !important;
+  box-shadow: 0 0 12px var(--k8-accent) !important;
+}
+
+.shell .pellicule-entete h2 {
+  color: var(--k8-ink) !important;
+}
+
+.shell .pellicule-sous {
+  color: var(--k8-ink-soft) !important;
+}
+
+.shell .pellicule-commandes button {
+  background: var(--k8-surface) !important;
+  border: 1px solid var(--k8-rim) !important;
+  color: var(--k8-ink) !important;
+}
+
+.shell .pellicule-commandes button:hover:not(:disabled) {
+  border-color: var(--k8-rim-strong) !important;
+  background: rgba(var(--k8-accent-rgb), 0.16) !important;
+}
+
+.shell .pellicule-film {
+  background: linear-gradient(180deg, rgba(8, 7, 16, 0.94), rgba(14, 12, 26, 0.92) 50%, rgba(8, 7, 16, 0.96)) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 60px rgba(2, 2, 12, 0.56),
+    0 0 60px var(--k8-glow) !important;
+}
+
+.shell .pellicule-amorce {
+  background: rgba(var(--k8-accent-rgb), 0.14) !important;
+  border: 1px dashed var(--k8-rim-strong) !important;
+}
+
+.shell .pellicule-amorce span {
+  color: var(--k8-accent) !important;
+}
+
+.shell .pellicule-image {
+  background: linear-gradient(165deg, var(--k8-card-a), var(--k8-card-b)) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-radius: 14px !important;
+}
+
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .pellicule-image {
+  background: linear-gradient(165deg, rgba(24, 19, 40, 0.94), rgba(13, 10, 24, 0.98)) !important;
+  border-color: rgba(242, 213, 155, 0.24) !important;
+}
+
+.shell .pellicule-image:hover {
+  border-color: var(--k8-rim-strong) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52), 0 0 28px var(--k8-glow) !important;
+}
+
+.shell .pellicule-image.est-neuve {
+  border-color: var(--k8-rim-strong) !important;
+  box-shadow: 0 0 0 1px rgba(var(--k8-accent-rgb), 0.2), 0 12px 32px var(--k8-glow) !important;
+}
+
+.shell .pellicule-perfo {
+  opacity: 0.45;
+  background: repeating-linear-gradient(90deg, var(--k8-accent) 0 13px, transparent 13px 25px) !important;
+}
+
+.shell .pellicule-point {
+  background: var(--k8-accent) !important;
+  box-shadow: 0 0 10px var(--k8-accent) !important;
+}
+
+.shell .pellicule-studio {
+  font-style: italic;
+  color: var(--k8-studio) !important;
+}
+
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .pellicule-studio {
+  color: #f6da9c !important;
+}
+
+.shell .pellicule-pastilles span {
+  background: rgba(var(--k8-accent-rgb), 0.12) !important;
+  border-color: var(--k8-rim) !important;
+  color: #f7f2e8 !important;
+}
+
+.shell .pellicule-voir {
+  color: var(--k8-accent) !important;
+}
+
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .pellicule-voir {
   color: #ffe9a8 !important;
-  text-shadow: 0 0 18px rgba(255, 233, 168, 0.38) !important;
 }
 
-html[data-theme="light"] .shell .day-sheet dd.key {
-  color: #b03042 !important;
-  text-shadow: none !important;
+.shell .pellicule-fondu.gauche {
+  background: linear-gradient(90deg, #080710, transparent) !important;
 }
 
-/* Panneaux secondaires (Filtres, Historique, Résultats) */
+.shell .pellicule-fondu.droite {
+  background: linear-gradient(270deg, #080710, transparent) !important;
+}
+
+/* ── 6. Panneaux Secondaires, Filtres Calques Harmony & Tri ─────────────── */
 .shell .results-heading,
 .shell .historique-offres,
 .shell .filters,
-.shell .panel,
-.shell .kami-stories-bar {
-  background: var(--neon-surface) !important;
-  border: 1px solid var(--neon-filet) !important;
-  border-radius: 16px !important;
+.shell .panel {
+  background: var(--k8-surface) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-radius: 18px !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 216, 0.12),
-    0 12px 32px rgba(4, 3, 12, 0.36) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 36px rgba(2, 2, 12, 0.34) !important;
 }
 
-html[data-theme="light"] .shell .results-heading,
-html[data-theme="light"] .shell .historique-offres,
-html[data-theme="light"] .shell .filters,
-html[data-theme="light"] .shell .panel,
-html[data-theme="light"] .shell .kami-stories-bar {
-  background: var(--neon-surface-dense) !important;
-  border-color: rgba(28, 22, 46, 0.14) !important;
-  box-shadow: 0 8px 24px rgba(24, 18, 42, 0.08) !important;
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell :is(.results-heading, .historique-offres, .filters, .panel, .kami-stories-bar, .day-sheet) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 10px 28px rgba(24, 18, 42, 0.08) !important;
+}
+
+.shell .filters .layer {
+  border-radius: 11px !important;
+  border: 1px solid transparent !important;
+  transition: background 0.18s ease, border-color 0.18s ease !important;
+}
+
+.shell .filters .layer:hover {
+  background: rgba(var(--k8-accent-rgb), 0.08) !important;
+  border-color: var(--k8-rim) !important;
+}
+
+.shell .filters .layer[aria-pressed="true"] {
+  background: rgba(var(--k8-accent-rgb), 0.16) !important;
+  border-color: var(--k8-rim-strong) !important;
+  color: var(--k8-accent) !important;
 }
 
 .shell .tri-bascule {
-  background: rgba(9, 8, 18, 0.72) !important;
-  border: 1px solid var(--neon-filet) !important;
+  background: rgba(6, 5, 14, 0.56) !important;
+  border: 1px solid var(--k8-rim) !important;
 }
 
-html[data-theme="light"] .shell .tri-bascule {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .tri-bascule {
   background: rgba(28, 22, 46, 0.06) !important;
 }
 
+.shell .tri-bascule button {
+  color: var(--k8-ink-soft) !important;
+}
+
 .shell .tri-bascule button[aria-pressed="true"] {
-  background: linear-gradient(135deg, #f7e1ac, #d8a258) !important;
-  color: #141020 !important;
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
   font-weight: 700 !important;
-  box-shadow: 0 3px 12px rgba(216, 162, 88, 0.26) !important;
+  box-shadow: 0 4px 14px var(--k8-glow) !important;
 }
 
-html[data-theme="light"] .shell .tri-bascule button[aria-pressed="true"] {
-  background: #191526 !important;
-  color: #faf5eb !important;
+.shell .selection-filter-pill.is-active {
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
+  border-color: transparent !important;
 }
 
-/* ── 4. Feuilles d'Exposition 24 ips (article.fiche) + Foil Pose Clé ─────── */
+/* ── 7. Feuilles d'Exposition 24 ips (article.fiche) + Foil 5 Dimensions ── */
 .shell article.fiche {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(165deg, rgba(18, 14, 32, 0.88), rgba(11, 9, 21, 0.94)) !important;
-  border: 1px solid rgba(242, 213, 155, 0.2) !important;
-  border-radius: 16px !important;
+  background: linear-gradient(165deg, var(--k8-card-a), var(--k8-card-b)) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border: 1px solid var(--k8-rim) !important;
+  border-radius: 18px !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 245, 222, 0.18),
-    0 16px 38px rgba(3, 2, 12, 0.44) !important;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 18px 42px rgba(2, 2, 12, 0.44) !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
 }
 
 .shell article.fiche:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 233, 168, 0.44) !important;
+  transform: translateY(-3px);
+  border-color: var(--k8-rim-strong) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 248, 228, 0.28),
-    0 22px 48px rgba(3, 2, 12, 0.56),
-    0 0 34px rgba(255, 224, 152, 0.08) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 24px 54px rgba(2, 2, 12, 0.56),
+    0 0 42px var(--k8-glow) !important;
 }
 
-/* Reflet spéculaire holographique réactif au pointeur sur les Poses Clés (res_037) */
+/* Reflet spéculaire holographique réactif au pointeur (res_037 × 5 Dimensions) */
 .shell article.fiche.est-pose-cle::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.72;
+  opacity: 0.82;
   background: radial-gradient(
-    340px circle at var(--mx, 80%) var(--my, 12%),
-    rgba(255, 233, 168, 0.15),
-    rgba(214, 154, 78, 0.05) 38%,
+    360px circle at var(--mx, 82%) var(--my, 12%),
+    rgba(var(--k8-accent-rgb), 0.18),
+    rgba(var(--k8-accent-rgb), 0.05) 38%,
     transparent 68%
   );
   transition: opacity 0.25s ease;
 }
 
-html[data-theme="light"] .shell article.fiche {
-  background: linear-gradient(180deg, #fdfaf3, #f6efe0) !important;
-  border-color: rgba(28, 22, 46, 0.15) !important;
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell article.fiche {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
     0 12px 28px rgba(24, 18, 42, 0.09) !important;
 }
 
-html[data-theme="light"] .shell article.fiche.est-pose-cle::before {
-  background: radial-gradient(
-    340px circle at var(--mx, 80%) var(--my, 12%),
-    rgba(216, 162, 88, 0.16),
-    transparent 65%
-  );
-}
-
-/* Perforations de réglette d'animation (○ ▬ ○) discrètes en haut à droite de chaque feuille */
 .fiche-pegbar {
   position: absolute;
   top: 12px;
@@ -644,101 +1108,91 @@ html[data-theme="light"] .shell article.fiche.est-pose-cle::before {
   align-items: center;
   gap: 5px;
   pointer-events: none;
-  opacity: 0.34;
+  opacity: 0.38;
 }
 
 .fiche-pegbar i {
   width: 12px;
   height: 4px;
   border-radius: 999px;
-  border: 1px solid var(--neon-ambre);
+  border: 1px solid var(--k8-accent);
 }
 
 .fiche-pegbar b {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  border: 1px solid var(--neon-ambre);
+  border: 1px solid var(--k8-accent);
 }
 
 .shell .fiche-titre a {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif !important;
   font-weight: 700 !important;
-  letter-spacing: -0.02em !important;
-  color: var(--neon-ivoire) !important;
+  letter-spacing: -0.022em !important;
+  color: var(--k8-ink) !important;
 }
 
-/* Signature éditoriale : nom du studio en Instrument Serif italique couleur ambre */
 .shell .fiche-studio {
   font-family: 'Instrument Serif', Georgia, serif !important;
   font-style: italic !important;
-  font-size: 1.28rem !important;
-  line-height: 1.2 !important;
+  font-size: 1.32rem !important;
+  line-height: 1.18 !important;
   font-weight: 400 !important;
-  color: #f4d699 !important;
+  color: var(--k8-studio) !important;
   letter-spacing: 0.01em !important;
 }
 
-html[data-theme="light"] .shell .fiche-studio {
-  color: #87551c !important;
-}
-
 .shell .fiche-meta {
-  color: var(--neon-encre-douce) !important;
+  color: var(--k8-ink-soft) !important;
   font-variant-numeric: tabular-nums;
 }
 
-/* Nouveau bouton Postuler — Or bruni & laque chaude (fin du néon violet générique) */
+.shell .fiche-images i.on,
+.shell .exposure .cells i.on {
+  background: var(--k8-accent) !important;
+  box-shadow: 0 0 8px var(--k8-glow) !important;
+}
+
+/* Bouton Postuler 8K — Chromatique sur mesure par dimension */
 .shell .postuler-bouton {
-  background: linear-gradient(135deg, #f8e2af 0%, #dca65a 58%, #c47a42 100%) !important;
-  color: #141020 !important;
-  border: 1px solid rgba(255, 248, 224, 0.62) !important;
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
+  border: 1px solid rgba(255, 255, 255, 0.52) !important;
   box-shadow:
-    0 6px 20px rgba(212, 152, 74, 0.32),
+    0 6px 22px var(--k8-glow),
     inset 0 1px 0 rgba(255, 255, 255, 0.56) !important;
 }
 
 .shell .postuler-bouton .postuler-texte {
   text-shadow: none !important;
-  color: #141020 !important;
+  color: var(--k8-btn-ink) !important;
 }
 
 .shell .postuler-bouton .postuler-aura {
-  background: linear-gradient(115deg, rgba(255, 233, 168, 0.62), rgba(212, 138, 66, 0.48)) !important;
-  opacity: 0.36 !important;
+  background: linear-gradient(115deg, var(--k8-accent), var(--k8-accent-2)) !important;
+  opacity: 0.42 !important;
 }
 
-html[data-theme="light"] .shell .postuler-bouton {
-  background: linear-gradient(135deg, #1f1a33 0%, #141022 100%) !important;
-  color: #f8e2af !important;
-  border-color: rgba(196, 146, 86, 0.56) !important;
-  box-shadow: 0 6px 18px rgba(20, 16, 34, 0.22) !important;
-}
-
-html[data-theme="light"] .shell .postuler-bouton .postuler-texte {
-  color: #f8e2af !important;
-}
-
-/* Voir la fiche — Verre d'encre élégant (fin de la grosse pilule blanche éblouissante) */
+/* Voir la fiche — Verre d'encre élégant */
 .shell .fiche-ouvrir {
-  background: rgba(255, 245, 224, 0.08) !important;
-  color: #f8f2e6 !important;
-  border: 1px solid rgba(242, 213, 155, 0.34) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  background: rgba(var(--k8-accent-rgb), 0.08) !important;
+  color: var(--k8-ink) !important;
+  border: 1px solid var(--k8-rim) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
 }
 
 .shell .fiche-ouvrir:hover {
-  background: rgba(255, 233, 168, 0.16) !important;
-  border-color: rgba(255, 233, 168, 0.62) !important;
+  background: rgba(var(--k8-accent-rgb), 0.18) !important;
+  border-color: var(--k8-rim-strong) !important;
 }
 
-html[data-theme="light"] .shell .fiche-ouvrir {
+html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .shell .fiche-ouvrir {
   background: #ffffff !important;
   color: #191526 !important;
-  border-color: rgba(28, 22, 46, 0.24) !important;
+  border-color: rgba(28, 22, 46, 0.22) !important;
 }
 
-/* ── 5. Continuité Vivante Offres ↔ Atelier ──────────────────────────────── */
+/* ── 8. Continuité Vivante Offres ↔ Atelier & Table Lumineuse Darkroom ──── */
 .surface-atelier-vivante[hidden] {
   display: none !important;
 }
@@ -751,20 +1205,16 @@ html[data-theme="light"] .shell .fiche-ouvrir {
   gap: 8px 12px;
   margin: 0 0 12px;
   padding: 9px 14px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(24, 19, 42, 0.94), rgba(14, 11, 26, 0.96));
-  border: 1px solid rgba(255, 233, 168, 0.42);
+  border-radius: 15px;
+  background: var(--k8-surface-solid);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--k8-rim-strong);
   box-shadow:
-    inset 0 1px 0 rgba(255, 246, 222, 0.16),
-    0 10px 26px rgba(4, 3, 12, 0.42);
-  color: #f7f2e8;
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 28px rgba(2, 2, 12, 0.42);
+  color: var(--k8-ink);
   font-size: 0.84rem;
-}
-
-html[data-theme="light"] .bandeau-continuite {
-  background: #fdf8ee;
-  border-color: rgba(143, 93, 34, 0.36);
-  color: #191526;
 }
 
 .bandeau-continuite-texte {
@@ -778,14 +1228,9 @@ html[data-theme="light"] .bandeau-continuite {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #ffe9a8;
-  box-shadow: 0 0 10px rgba(255, 233, 168, 0.85);
+  background: var(--k8-accent);
+  box-shadow: 0 0 12px var(--k8-accent);
   flex: none;
-}
-
-html[data-theme="light"] .bandeau-continuite-point {
-  background: #a87532;
-  box-shadow: none;
 }
 
 .bandeau-continuite-lien {
@@ -798,17 +1243,45 @@ html[data-theme="light"] .bandeau-continuite-point {
   text-decoration: none;
   font-weight: 700;
   font-size: 0.82rem;
-  background: linear-gradient(135deg, #f8e2af, #d8a258);
-  color: #141020;
+  background: var(--k8-btn-bg);
+  color: var(--k8-btn-ink);
   white-space: nowrap;
 }
 
-html[data-theme="light"] .bandeau-continuite-lien {
-  background: #191526;
-  color: #f8e2af;
+/* Table Lumineuse 24 ips : châssis obsidienne 8K autour de la feuille porcelaine pure */
+.shell .table-lumiere {
+  --tl-encre: var(--k8-ink);
+  --tl-secondaire: var(--k8-ink-soft);
+  --tl-ligne: var(--k8-rim);
+  --tl-fond: var(--k8-surface-solid);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 28px 72px rgba(2, 2, 12, 0.56),
+    0 0 70px var(--k8-glow) !important;
 }
 
-/* ── 6. Boutons Kami, En suspens & Revoir si… ────────────────────────────── */
+.shell .table-cadence {
+  color: var(--k8-accent) !important;
+}
+
+.shell .table-lumiere button[aria-pressed="true"],
+.shell .table-lumiere .table-principal,
+.shell .table-lumiere .table-jouer {
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
+  border-color: transparent !important;
+}
+
+.shell .table-lumiere .table-frise button.est-selectionnee {
+  background: var(--k8-btn-bg) !important;
+  color: var(--k8-btn-ink) !important;
+  border-color: var(--k8-accent) !important;
+  box-shadow: 0 0 0 1px var(--k8-accent), 0 4px 16px var(--k8-glow) !important;
+}
+
+/* ── 9. Boutons Kami, En suspens, Revoir si… & Actions Atelier ──────────── */
 .barre-actions-neon {
   display: flex;
   flex-wrap: wrap;
@@ -829,32 +1302,18 @@ html[data-theme="light"] .bandeau-continuite-lien {
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid rgba(255, 233, 168, 0.36);
-  background: rgba(18, 14, 32, 0.86);
-  color: #ffe9a8;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 228, 0.12);
+  border: 1px solid var(--k8-rim);
+  background: var(--k8-surface-solid);
+  color: var(--k8-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .btn-kami-direct[aria-pressed="true"],
 .btn-revoir-filtre[aria-pressed="true"] {
-  background: linear-gradient(135deg, #f8e2af, #d8a258);
-  color: #141020;
+  background: var(--k8-btn-bg);
+  color: var(--k8-btn-ink);
   border-color: transparent;
-}
-
-html[data-theme="light"] .btn-kami-direct,
-html[data-theme="light"] .btn-revoir-filtre {
-  background: #fdf8ee;
-  border-color: rgba(28, 22, 46, 0.24);
-  color: #191526;
-}
-
-html[data-theme="light"] .btn-kami-direct[aria-pressed="true"],
-html[data-theme="light"] .btn-revoir-filtre[aria-pressed="true"] {
-  background: #191526;
-  color: #f8e2af;
-  border-color: #191526;
 }
 
 .btn-revoir-fiche {
@@ -865,20 +1324,14 @@ html[data-theme="light"] .btn-revoir-filtre[aria-pressed="true"] {
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid rgba(242, 213, 155, 0.3);
-  background: rgba(18, 14, 32, 0.72);
-  color: #f4d699;
+  border: 1px solid var(--k8-rim);
+  background: rgba(var(--k8-accent-rgb), 0.06);
+  color: var(--k8-accent);
 }
 
 .btn-revoir-fiche.est-actif {
-  background: rgba(255, 233, 168, 0.2);
-  border-color: #ffe9a8;
-}
-
-html[data-theme="light"] .btn-revoir-fiche {
-  background: #faf5eb;
-  border-color: rgba(28, 22, 46, 0.22);
-  color: #191526;
+  background: rgba(var(--k8-accent-rgb), 0.22);
+  border-color: var(--k8-accent);
 }
 
 .kami-piste-manque {
@@ -886,18 +1339,11 @@ html[data-theme="light"] .btn-revoir-fiche {
   padding: 8px 12px;
   border-radius: 10px;
   font-size: 0.82rem;
-  background: rgba(255, 233, 168, 0.12);
-  border: 1px solid rgba(255, 233, 168, 0.34);
-  color: #ffe9a8;
+  background: rgba(var(--k8-accent-rgb), 0.12);
+  border: 1px solid var(--k8-rim-strong);
+  color: var(--k8-accent);
 }
 
-html[data-theme="light"] .kami-piste-manque {
-  background: #f5ecdc;
-  border-color: rgba(143, 93, 34, 0.3);
-  color: #5c3a12;
-}
-
-/* ── 7. Atelier : Vue Épurée Réversible + Tiroir Sablier 3D ASCII ────────── */
 .atelier-barre-nav {
   display: flex;
   flex-wrap: wrap;
@@ -932,22 +1378,15 @@ html[data-theme="light"] .kami-piste-manque {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid rgba(242, 213, 155, 0.34);
-  background: rgba(16, 13, 29, 0.88);
-  color: #f7f2e8;
+  border: 1px solid var(--k8-rim);
+  background: var(--k8-surface-solid);
+  color: var(--k8-ink);
 }
 
 .atelier-btn-alleger.est-actif {
-  background: linear-gradient(135deg, #f8e2af, #d8a258);
-  color: #141020;
+  background: var(--k8-btn-bg);
+  color: var(--k8-btn-ink);
   border-color: transparent;
-}
-
-html[data-theme="light"] .atelier-btn-retour-offres,
-html[data-theme="light"] .atelier-btn-alleger {
-  background: #fdf8ee;
-  border-color: rgba(28, 22, 46, 0.24);
-  color: #191526;
 }
 
 .atelier.est-epure .atelier-hero {
@@ -957,9 +1396,9 @@ html[data-theme="light"] .atelier-btn-alleger {
 .atelier-sablier-tiroir {
   margin: 0 0 12px;
   padding: 12px;
-  border-radius: 16px;
-  background: rgba(10, 8, 18, 0.92);
-  border: 1px solid rgba(255, 233, 168, 0.28);
+  border-radius: 18px;
+  background: var(--k8-surface-solid);
+  border: 1px solid var(--k8-rim);
   display: flex;
   justify-content: center;
 }
@@ -973,16 +1412,10 @@ html[data-theme="light"] .atelier-btn-alleger {
   margin: 0 0 10px;
   padding: 10px 14px;
   border-radius: 14px;
-  background: rgba(16, 13, 29, 0.94);
-  border: 1px solid rgba(255, 233, 168, 0.45);
-  color: #f7f2e8;
+  background: var(--k8-surface-solid);
+  border: 1px solid var(--k8-rim-strong);
+  color: var(--k8-ink);
   font-size: 0.84rem;
-}
-
-html[data-theme="light"] .atelier-apercu-bandeau {
-  background: #fdf8ee;
-  border-color: rgba(143, 93, 34, 0.34);
-  color: #191526;
 }
 
 .atelier-apercu-actions {
@@ -990,31 +1423,42 @@ html[data-theme="light"] .atelier-apercu-bandeau {
   gap: 8px;
 }
 
-/* ── 8. Premier Écran Mobile 390 × 844 : ZÉRO FRÔLEMENT DU DOCK ────────────── */
+/* ── 10. Premier Écran Mobile 390 × 844 : Miniature Château + Zéro Frôlement */
 @media (max-width: 700px) {
   .btn-chateau-mobile {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    min-height: 34px;
-    padding: 4px 11px;
+    gap: 7px;
+    min-height: 36px;
+    padding: 3px 11px 3px 4px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 233, 168, 0.45);
-    background: linear-gradient(135deg, rgba(255, 233, 168, 0.16), rgba(214, 154, 78, 0.1));
-    color: #ffe9a8;
+    border: 1px solid var(--k8-rim-strong);
+    background: linear-gradient(135deg, rgba(var(--k8-accent-rgb), 0.18), rgba(10, 8, 20, 0.82));
+    color: var(--k8-accent);
     font: 700 0.74rem/1 'Space Grotesk', system-ui, sans-serif;
     white-space: nowrap;
     cursor: pointer;
     flex: none;
+    box-shadow: 0 4px 16px var(--k8-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .btn-chateau-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--k8-accent);
+    box-shadow: 0 0 10px var(--k8-glow);
+    flex: none;
   }
 
   .btn-chateau-mobile.est-ouvert {
-    background: linear-gradient(135deg, #f8e2af, #d8a258);
-    color: #141020;
+    background: var(--k8-btn-bg);
+    color: var(--k8-btn-ink);
     border-color: transparent;
   }
 
-  html[data-theme="light"] .btn-chateau-mobile {
+  html[data-theme="light"]:not([data-decor="glace"]):not([data-decor="nexus"]):not([data-ice="true"]):not([data-nexus="true"]) .btn-chateau-mobile {
     background: #191526;
     color: #f8e2af;
     border-color: rgba(143, 93, 34, 0.45);
@@ -1026,8 +1470,13 @@ html[data-theme="light"] .atelier-apercu-bandeau {
 
   .shell .topbar {
     margin-bottom: 6px !important;
-    padding: 4px 6px !important;
-    min-height: 42px !important;
+    padding: 4px 8px !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+  }
+
+  .shell .topbar-identite {
+    display: none !important;
   }
 
   .shell[data-page="today"] .hero-titre-ligne {
@@ -1035,13 +1484,12 @@ html[data-theme="light"] .atelier-apercu-bandeau {
   }
 
   .shell[data-page="today"] .hero-text h1 {
-    font-size: 1.26rem !important;
-    line-height: 1.1 !important;
+    font-size: 1.24rem !important;
+    line-height: 1.12 !important;
     padding: 2px 0 !important;
     margin: 0 !important;
   }
 
-  /* Bandeau chiffres compact sur une rangée ultra-nette */
   .shell[data-page="today"] .hero .day-sheet {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -1056,8 +1504,10 @@ html[data-theme="light"] .atelier-apercu-bandeau {
   }
 
   .shell[data-page="today"] .hero .day-sheet dt {
-    font-size: 0.64rem !important;
+    font-size: 0.56rem !important;
+    letter-spacing: 0.02em !important;
     line-height: 1.15 !important;
+    overflow-wrap: anywhere;
   }
 
   .shell[data-page="today"] .hero .day-sheet dd {
@@ -1104,8 +1554,6 @@ html[data-theme="light"] .atelier-apercu-bandeau {
     padding: 4px 6px !important;
     gap: 6px !important;
     border-radius: 14px !important;
-    background: var(--neon-surface) !important;
-    border: 1px solid var(--neon-filet) !important;
   }
 
   .shell[data-page="today"] .hero-search-hub input[type="search"] {
@@ -1117,7 +1565,6 @@ html[data-theme="light"] .atelier-apercu-bandeau {
     display: none;
   }
 
-  /* Compacter la barre Kami + Tri sur #today mobile pour que TOUTE la 1re carte + Postuler respire au-dessus du dock */
   .shell[data-page="today"] .barre-actions-neon {
     margin: 0 0 6px !important;
     gap: 6px !important;
@@ -1158,7 +1605,6 @@ html[data-theme="light"] .atelier-apercu-bandeau {
     font-size: 0.74rem !important;
   }
 
-  /* Carte d'offre affinée sur mobile pour que Postuler & Voir la fiche ne touchent JAMAIS le dock */
   .shell[data-page="today"] article.fiche {
     padding: 13px 14px !important;
   }
@@ -1211,6 +1657,7 @@ html[data-theme="light"] .atelier-apercu-bandeau {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dimension-prisme-onde,
   .nav-liquide-pill,
   nav.tabs a,
   .shell article.fiche,

@@ -65,7 +65,6 @@ import {
   type RegistreRevoirSi,
 } from '../../shared/renaissance/revoir-si';
 import { chercher, comprendre, lexiqueOffres, type Demande } from '../../shared/dialogue-planete';
-import './renaissance/neon-refonte.css';
 import { Chambre, Dock, ouvrirPostulerPartout } from './studio/Chambre';
 import { useVeille } from './useVeille';
 import { VeilleLigne } from './components/VeilleLigne';
@@ -568,7 +567,15 @@ export default function App() {
                   aria-expanded={chateauMobileOuvert}
                   onClick={()=>setChateauMobileOuvert(v=>!v)}
                 >
-                  <span aria-hidden="true">◈</span> {chateauMobileOuvert?'Replier':'Château 360°'}
+                  <img
+                    src={`${import.meta.env.BASE_URL}media/beta/chateau-nuit/orbite/00.webp`}
+                    alt=""
+                    className="btn-chateau-thumb"
+                    width={24}
+                    height={24}
+                    decoding="async"
+                  />
+                  <span>{chateauMobileOuvert?'Replier':'Château 360°'}</span>
                 </button>
               )}
             </div>
