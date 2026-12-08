@@ -1,0 +1,790 @@
+/* ============================================================================
+ * CARBON · ACTE V — « LA CHAMBRE RÉAMÉNAGÉE · COCKPIT LIQUID GLASS »
+ * Intégration directe de la Grande Bibliothèque GitHub (Gate of Babylon) :
+ *   - Ouvrage #01 : Liquid Glass (biseau Fresnel 1px, dispersion prismatique RGB, centre net)
+ *   - Ouvrage #02 : Orbitwell Spring Deck (k=42, c=9) + Cosmic Bloom Phyllotaxie 137.5°
+ *   - Secteur 12  : Dopesheet 24 i/s & Studio Specular Bevel
+ *   - Réorientation spatiale complète de la chambre : Dock flottant en verre liquide,
+ *     Bureau d'angle panoramique double-écran et Étagère rangée de l'Atelier.
+ * ============================================================================ */
+
+:root {
+  --cg-blur: 22px;
+  --cg-prism: 0.65;
+  --cg-fresnel: 0.78;
+  --cg-ior: 1.45;
+}
+
+/* ── 1. Réorientation spatiale du Bureau : suppression du mur latéral lourd ──
+ * En mode « Chambre réaménagée » (actif par défaut), la barre de navigation devient
+ * un Dock Liquid Glass flottant panoramique en haut sur PC et une capsule flottante en bas sur mobile !
+ */
+@media (min-width: 1050px) {
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs {
+    position: fixed !important;
+    top: 12px !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateX(-50%) !important;
+    width: max-content !important;
+    max-width: calc(100vw - 36px) !important;
+    height: 54px !important;
+    padding: 6px 12px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+    border-radius: 999px !important;
+    z-index: 45 !important;
+    background: linear-gradient(
+      135deg,
+      rgba(16, 15, 34, 0.74) 0%,
+      rgba(9, 8, 20, 0.86) 100%
+    ) !important;
+    -webkit-backdrop-filter: blur(var(--cg-blur)) saturate(175%) !important;
+    backdrop-filter: blur(var(--cg-blur)) saturate(175%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, calc(0.32 * var(--cg-fresnel))),
+      inset 0 -1px 0 rgba(56, 189, 248, calc(0.24 * var(--cg-prism))),
+      0 18px 42px -12px rgba(0, 0, 0, 0.78),
+      0 0 28px rgba(var(--k8-accent-rgb), 0.14) !important;
+    overflow: visible !important;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"][data-theme="light"]:not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) nav.tabs {
+    background: linear-gradient(135deg, rgba(255, 253, 248, 0.88), rgba(246, 239, 226, 0.94)) !important;
+    border-color: rgba(28, 22, 46, 0.16) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 16px 36px -14px rgba(25, 21, 38, 0.18) !important;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs .nav-note,
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs .nav-liquide-pill,
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs .kami-filtres-optiques {
+    display: none !important;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs > a::before,
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs > a::after {
+    display: none !important;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs .nav-brand {
+    margin: 0 6px 0 0 !important;
+    padding: 4px 10px 4px 6px !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-bottom: 0 !important;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs .nav-brand > span:last-child {
+    display: none !important;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs > a:not(.nav-brand) {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-height: 40px !important;
+    padding: 0 13px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    font: 600 0.82rem/1 'Space Grotesk', system-ui, sans-serif !important;
+    white-space: nowrap !important;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs > a:not(.nav-brand)[aria-current="page"] {
+    background: linear-gradient(
+      135deg,
+      rgba(var(--k8-accent-rgb), 0.26),
+      rgba(255, 255, 255, 0.12)
+    ) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 0 0 1px rgba(var(--k8-accent-rgb), 0.48) !important;
+  }
+
+  /* Ouverture panoramique complète de la chambre : plus de marge gauche de 230px ! */
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] main.shell {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    max-width: 1400px !important;
+    width: calc(100% - 40px) !important;
+    padding-top: 78px !important;
+  }
+}
+
+/* Sur téléphone (Redmi Note 11 · 390×844) : capsule Liquid Glass flottante détachée des bords */
+@media (max-width: 1049px) {
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] nav.tabs {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 22px !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 16px 34px rgba(0, 0, 0, 0.72) !important;
+  }
+}
+
+/* ── 2. Topbar & Bouton de réaménagement (« Chambre Cockpit Glass ») ── */
+.cg-layout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--k8-accent-rgb), 0.42);
+  background: linear-gradient(
+    135deg,
+    rgba(var(--k8-accent-rgb), 0.18),
+    rgba(255, 255, 255, 0.06)
+  );
+  color: var(--k8-ink);
+  font: 700 0.77rem/1 'Space Grotesk', system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cg-layout-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--k8-accent);
+  box-shadow: 0 0 18px rgba(var(--k8-accent-rgb), 0.24);
+}
+
+/* ── 3. Le Bureau d'Angle Panoramique Liquid Glass (Accueil #today) ── */
+html[data-chambre-amenagee="true"][data-presentation="immersif"] .astral-deck-unified {
+  position: relative;
+  border-radius: 28px !important;
+  padding: clamp(14px, 2vw, 22px) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(18, 16, 38, 0.56) 0%,
+    rgba(8, 8, 20, 0.74) 55%,
+    rgba(14, 12, 30, 0.64) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(var(--cg-blur)) saturate(165%) !important;
+  backdrop-filter: blur(var(--cg-blur)) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    /* Biseau Fresnel supérieur blanc + dispersion prismatique cyan/rose aux arêtes */
+    inset 0 1.5px 0 rgba(255, 255, 255, calc(0.36 * var(--cg-fresnel))),
+    inset 1px 0 0 rgba(125, 211, 252, calc(0.24 * var(--cg-prism))),
+    inset -1px -1px 0 rgba(255, 130, 196, calc(0.22 * var(--cg-prism))),
+    0 30px 70px -20px rgba(0, 0, 0, 0.82),
+    0 0 46px -12px rgba(var(--k8-accent-rgb), 0.18) !important;
+}
+
+html[data-chambre-amenagee="true"][data-presentation="immersif"][data-theme="light"]:not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .astral-deck-unified {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 254, 250, 0.86) 0%,
+    rgba(247, 241, 229, 0.92) 100%
+  ) !important;
+  border-color: rgba(28, 22, 46, 0.14) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 24px 54px -22px rgba(25, 21, 38, 0.16) !important;
+}
+
+/* Grille Bureau d'Angle : Pupitre de Commande à gauche (44 %) + Grand Moniteur Incurvé à droite (56 %) */
+@media (min-width: 960px) {
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] .astral-deck-unified > .hero {
+    display: grid !important;
+    grid-template-columns: minmax(340px, 0.84fr) minmax(440px, 1.16fr) !important;
+    gap: 22px !important;
+    align-items: stretch !important;
+  }
+
+  /* L'effet physique « PC tourné en bureau d'angle » (sans preserve-3d pour garder backdrop-filter actif !) */
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] .astral-deck-unified .stage {
+    position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    border-radius: 24px !important;
+    padding: 14px !important;
+    background: linear-gradient(
+      160deg,
+      rgba(12, 11, 28, 0.72),
+      rgba(5, 5, 14, 0.88)
+    ) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      -12px 18px 42px -14px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(var(--k8-accent-rgb), 0.16) !important;
+    transform: perspective(1500px) rotateY(-2.4deg);
+    transform-origin: right center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] .astral-deck-unified .stage:hover,
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] .astral-deck-unified .stage:focus-within {
+    transform: perspective(1500px) rotateY(-0.6deg);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      -8px 22px 52px -12px rgba(0, 0, 0, 0.8),
+      0 0 32px rgba(var(--k8-accent-rgb), 0.2) !important;
+  }
+}
+
+/* Pupitre gauche resserré, net et ordonné comme un bureau d'architecte */
+html[data-chambre-amenagee="true"][data-presentation="immersif"] .hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html[data-chambre-amenagee="true"][data-presentation="immersif"] .hero-text h1 {
+  font-size: clamp(1.65rem, 2.5vw, 2.35rem) !important;
+  line-height: 1.08 !important;
+  margin: 0 !important;
+}
+
+html[data-chambre-amenagee="true"][data-presentation="immersif"] .hero-text .intro {
+  margin: 0 !important;
+  font-size: 0.9rem !important;
+  line-height: 1.42 !important;
+}
+
+/* Bento Télémétrie Verre Dépoli (day-sheet transformé en vraies tuiles glass) */
+html[data-chambre-amenagee="true"][data-presentation="immersif"] .day-sheet {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)) !important;
+  gap: 8px !important;
+  margin: 2px 0 !important;
+}
+
+html[data-chambre-amenagee="true"][data-presentation="immersif"] .day-sheet > div {
+  padding: 9px 11px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.02)
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Barre Spotlight en verre poli */
+html[data-chambre-amenagee="true"][data-presentation="immersif"] .hero-search-hub {
+  padding: 6px !important;
+  border-radius: 18px !important;
+  background: rgba(6, 6, 16, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+/* ── 4. Deck Orbital Liquid Glass (OrbitwellGlassDeck.tsx) ── */
+.cg-orbitwell-stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 360px;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      circle at var(--cg-spot-x, 50%) var(--cg-spot-y, 28%),
+      rgba(255, 255, 255, 0.12) 0%,
+      transparent 52%
+    ),
+    linear-gradient(160deg, #0b091c 0%, #060510 60%, #120d26 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.cg-cosmic-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cg-orbit-hud-top {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 10px 12px 4px;
+}
+
+.cg-orbit-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 0.68rem/1 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  color: rgba(248, 243, 234, 0.86);
+}
+
+.cg-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+}
+
+.cg-orbit-top-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cg-glass-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #f8fafc;
+  font: 600 0.73rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.cg-glass-chip:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(251, 226, 175, 0.72);
+}
+
+.cg-glass-chip--dark {
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #bae6fd;
+}
+
+.cg-orbit-cards-viewport {
+  position: relative;
+  z-index: 4;
+  height: 244px;
+  width: 100%;
+}
+
+/* Dalle de verre réfractive individuelle */
+.cg-orbit-slab {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(286px, 78%);
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(
+    145deg,
+    rgba(30, 27, 58, 0.72) 0%,
+    rgba(14, 12, 30, 0.86) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+    inset 1px 0 0 rgba(125, 211, 252, 0.28),
+    inset -1px -1px 0 rgba(255, 130, 196, 0.25),
+    0 22px 44px -14px rgba(0, 0, 0, 0.82);
+  color: #f8fafc;
+  cursor: grab;
+  will-change: transform, opacity;
+}
+
+.cg-orbit-slab.is-front {
+  border-color: rgba(251, 226, 175, 0.62);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.58),
+    inset 1px 0 0 rgba(125, 211, 252, 0.36),
+    inset -1px -1px 0 rgba(255, 130, 196, 0.32),
+    0 26px 56px -12px rgba(0, 0, 0, 0.88),
+    0 0 28px rgba(251, 226, 175, 0.18);
+}
+
+.cg-slab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.cg-slab-spec {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font: 600 0.69rem/1 'Space Grotesk', system-ui, sans-serif;
+  color: #e2e8f0;
+}
+
+.cg-slab-score {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  color: #120d22;
+  font: 800 0.74rem/1 'Space Grotesk', system-ui, sans-serif;
+}
+
+.cg-slab-studio {
+  display: block;
+  font: 700 0.78rem/1.2 'Space Grotesk', system-ui, sans-serif;
+  color: #fbe2af;
+  letter-spacing: 0.02em;
+}
+
+.cg-slab-title {
+  margin: 3px 0 6px;
+  font: 700 0.98rem/1.24 'Space Grotesk', system-ui, sans-serif;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cg-slab-meta {
+  margin: 0 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: rgba(226, 232, 240, 0.84);
+}
+
+.cg-slab-meta em {
+  font-style: normal;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+}
+
+/* Feuille d'exposition Dopesheet 24 i/s */
+.cg-dopesheet {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.cg-dope-cell {
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.cg-dope-cell.is-on {
+  background: rgba(125, 211, 252, 0.72);
+}
+
+.cg-dope-cell.is-key {
+  height: 8px;
+  margin-top: -1px;
+  background: #fde68a;
+  box-shadow: 0 0 6px rgba(253, 230, 138, 0.75);
+}
+
+.cg-slab-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cg-slab-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff3cc, #e5ad62);
+  color: #120e1e;
+  font: 700 0.76rem/1 'Space Grotesk', system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.cg-orbit-controls {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 2px 12px 10px;
+}
+
+.cg-orbit-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.cg-orbit-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cg-orbit-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.26);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.cg-orbit-dots button.is-active {
+  width: 22px;
+  background: #fbe2af;
+}
+
+/* ── 5. L'Étagère Rangée de l'Atelier (Tiroirs Liquid Glass ordonnés sous le bureau) ── */
+.cg-etagere-atelier {
+  margin: 14px 0 18px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    rgba(16, 14, 34, 0.62),
+    rgba(8, 8, 20, 0.76)
+  );
+  -webkit-backdrop-filter: blur(var(--cg-blur)) saturate(160%);
+  backdrop-filter: blur(var(--cg-blur)) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.32 * var(--cg-fresnel))),
+    0 18px 40px -18px rgba(0, 0, 0, 0.68);
+}
+
+html[data-theme="light"]:not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .cg-etagere-atelier {
+  background: rgba(255, 253, 248, 0.9);
+  border-color: rgba(28, 22, 46, 0.14);
+}
+
+.cg-etagere-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.cg-etagere-label {
+  font: 700 0.76rem/1 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--k8-studio);
+}
+
+.cg-etagere-onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cg-etagere-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--k8-ink);
+  font: 600 0.78rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+html[data-theme="light"]:not([data-ice="true"]):not([data-nexus="true"]):not([data-dark-kami="true"]) .cg-etagere-tab {
+  border-color: rgba(28, 22, 46, 0.16);
+  background: rgba(28, 22, 46, 0.04);
+}
+
+.cg-etagere-tab.is-active {
+  background: var(--k8-btn-bg);
+  color: var(--k8-btn-ink);
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.cg-etagere-contenu {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ── 6. Laboratoire Optique Liquid Glass (Ouvrage #01) ── */
+.cg-optique-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.9fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.cg-optique-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #bae6fd;
+  font: 700 0.68rem/1 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+.cg-optique-gauche h4 {
+  margin: 0 0 6px;
+  font: 700 1.02rem/1.25 'Space Grotesk', system-ui, sans-serif;
+}
+
+.cg-optique-gauche p {
+  margin: 0 0 10px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  opacity: 0.86;
+}
+
+.cg-optique-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cg-optique-sliders label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.76rem;
+}
+
+.cg-optique-sliders input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+
+.cg-optique-droite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.cg-optique-canvas {
+  width: 100%;
+  max-width: 280px;
+  height: 128px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  cursor: crosshair;
+}
+
+.cg-optique-droite small {
+  font-size: 0.72rem;
+  opacity: 0.78;
+}
+
+/* ── 7. Bandeau Aperçu Lot Prospecteur du Nexus (#offres/prospecteur) ── */
+.cg-prospecteur-bandeau {
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.16),
+    rgba(242, 213, 155, 0.12)
+  );
+  border: 1px solid rgba(56, 189, 248, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.cg-prospecteur-bandeau strong {
+  display: block;
+  font: 700 0.95rem/1.25 'Space Grotesk', system-ui, sans-serif;
+  color: var(--k8-ink);
+}
+
+.cg-prospecteur-bandeau span {
+  font-size: 0.82rem;
+  opacity: 0.88;
+}
+
+/* ── 8. Sobriété Mobile (Redmi Note 11 · 390×844) & Ordre Cockpit Net ── */
+@media (max-width: 700px) {
+  .cg-optique-lab {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar-actions {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  .cg-layout-toggle {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+  }
+
+  /* Sur mobile en mode Chambre réaménagée : le moniteur orbital s'affiche dès le haut, net et fluide ! */
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] .shell[data-page="today"] .stage {
+    order: 1 !important;
+    margin-bottom: 10px !important;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] .shell[data-page="today"] .day-sheet {
+    order: 2 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html[data-chambre-amenagee="true"][data-presentation="immersif"] .shell[data-page="today"] .cg-etagere-atelier {
+    order: 4 !important;
+  }
+
+  /* Sur appareils tactiles : on plafonne le flou backdrop à 12px pour 60 ips garantis sur Redmi Note 11 */
+  @media (pointer: coarse) {
+    :root {
+      --cg-blur: 12px;
+    }
+  }
+}

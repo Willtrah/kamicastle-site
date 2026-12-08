@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   analyserPhraseCvDarkKami,
   repondreCerveauKami,
@@ -6,25 +6,62 @@ import {
   type HumeurCerveau,
 } from '../../../shared/renaissance/cerveau-kami';
 import { lexiqueOffres, type Demande } from '../../../shared/dialogue-planete';
+import type { RythmeKami } from '../../../shared/parole-kami';
 import type { OffreAnalysee } from '../../../shared/types';
-import { arreterVoixKami } from '../utils/voix-kami';
+import {
+  arreterVoixKami,
+  ecrirePreferenceVoixLocale,
+  libelleRepliParole,
+  lirePreferenceVoixLocale,
+  parlerReponseDarkKami,
+  voixFrancaisesLocales,
+} from '../utils/voix-kami';
+import { CassePlanetesJeu } from './CassePlanetesJeu';
 import './dark-kami.css';
 
-type OngletDark = 'dialogue' | 'crayon' | 'contrechamp' | 'defense';
+type OngletDark = 'dialogue' | 'crayon' | 'contrechamp' | 'casse-planetes';
+
+type PoseDark =
+  | 'repos'
+  | 'arrive'
+  | 'jauge'
+  | 'baille'
+  | 'ecoute'
+  | 'demi-sourire'
+  | 'clin'
+  | 'fige'
+  | 'lateral'
+  | 'vexe'
+  | 'pudique'
+  | 'rose'
+  | 'retour'
+  | 'toc'
+  | 'garde'
+  | 'porte'
+  | 'dort'
+  | 'douce'
+  | 'teleporte'
+  | 'valise';
+
+interface EtapePose {
+  pose: PoseDark;
+  ms?: number;
+  replique?: string;
+}
+
+interface ChoregraphieDark {
+  immobile: PoseDark;
+  texteFinal: string;
+  etapes: readonly EtapePose[];
+}
+
+type GestePorte = 'frapper' | 'poignee' | 'marche' | 'partir';
 
 interface BulleDark {
   id: string;
   de: 'toi' | 'dark' | 'kami';
   texte: string;
   offresIds?: string[];
-}
-
-interface CibleDefense {
-  id: number;
-  voie: 0 | 1 | 2;
-  y: number;
-  type: 'kami' | 'retake';
-  vitesse: number;
 }
 
 const EXEMPLES_CV = [
@@ -35,259 +72,435 @@ const EXEMPLES_CV = [
 
 const REPLIQUES_FUITE_TRIGGER = 3;
 
-function parlerVoixDark(texte: string) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    arreterVoixKami();
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texte.slice(0, 240));
-    u.lang = 'fr-FR';
-    u.rate = 0.96;
-    u.pitch = 0.88;
-    const voix = window.speechSynthesis.getVoices();
-    const masculine = voix.find(
-      v => /^fr/i.test(v.lang) && /thomas|nicolas|henri|paul|claude|antoine|male|homme/i.test(v.name),
-    );
-    const fr = masculine ?? voix.find(v => /^fr/i.test(v.lang));
-    if (fr) u.voice = fr;
-    window.speechSynthesis.speak(u);
-  } catch {
-    /* Synthèse vocale optionnelle */
+const CHOREGRAPHIE_ARRIVEE: ChoregraphieDark = {
+  immobile: 'demi-sourire',
+  texteFinal: 'Dark Kami. Tu peux rester. Mais si on te demande, j’étais en pleine sieste.',
+  etapes: [
+    { pose: 'arrive', ms: 540, replique: '… Tu as choisi ma planète ?' },
+    { pose: 'jauge', ms: 560 },
+    { pose: 'baille', ms: 900 },
+    { pose: 'ecoute', ms: 520, replique: 'Dark Kami. Tu peux rester. Mais si on te demande, j’étais en pleine sieste.' },
+    { pose: 'demi-sourire', ms: 640 },
+    { pose: 'repos' },
+  ],
+};
+
+function choregraphieCompliment(insiste: boolean): ChoregraphieDark {
+  const texteFinal = insiste
+    ? 'Tu recommences ? C’est un phénomène astronomique parfaitement normal. Voilà.'
+    : 'C’est la température de mon atmosphère ! … Voilà. On parlait de quoi ?';
+  return {
+    immobile: 'rose',
+    texteFinal,
+    etapes: [
+      { pose: 'fige', ms: 480, replique: insiste ? '… Encore ?' : 'Adorable. Moi ?' },
+      { pose: 'lateral', ms: 480 },
+      { pose: 'vexe', ms: 560 },
+      { pose: 'pudique', ms: 620, replique: 'Regarde ailleurs deux secondes.' },
+      { pose: 'rose', ms: 1650, replique: texteFinal },
+      { pose: 'retour', ms: 820 },
+      { pose: 'repos' },
+    ],
+  };
+}
+
+function choregraphiePorte(geste: GestePorte, deuxieme: boolean): ChoregraphieDark {
+  if (geste === 'partir') {
+    return {
+      immobile: 'demi-sourire',
+      texteFinal: 'Merci. Enfin… le paillasson te remercie. On retourne à notre discussion ?',
+      etapes: [
+        { pose: 'demi-sourire', ms: 780, replique: 'Merci. Enfin… le paillasson te remercie. On retourne à notre discussion ?' },
+        { pose: 'repos' },
+      ],
+    };
+  }
+  const textes: Record<Exclude<GestePorte, 'partir'>, string> = {
+    frapper: deuxieme
+      ? 'J’ai compté les coups. Toujours la même porte. Toujours fermée.'
+      : 'Tu peux frapper. Ça lui fait sa sortie de la journée. Pour entrer… non.',
+    poignee: 'La poignée fonctionne très bien. C’est le portier qui dit non.',
+    marche: 'Deux semaines de tranquillité ? Tentant. Trois ? … Non. Je garde ma porte.',
+  };
+  return {
+    immobile: 'garde',
+    texteFinal: textes[geste],
+    etapes: [
+      {
+        pose: geste === 'marche' ? 'jauge' : 'toc',
+        ms: 430,
+        replique: geste === 'marche' ? 'Je t’écoute. Un marché, tu dis ?' : '… J’ai entendu ça.',
+      },
+      { pose: 'lateral', ms: 400 },
+      { pose: 'garde', ms: 1450, replique: textes[geste] },
+      { pose: 'porte' },
+    ],
+  };
+}
+
+function convertirHumeurEnPose(h: HumeurCerveau): PoseDark {
+  switch (h) {
+    case 'rose':
+      return 'rose';
+    case 'porte':
+      return 'garde';
+    case 'vexe':
+      return 'vexe';
+    case 'clin':
+      return 'clin';
+    case 'dort':
+      return 'dort';
+    case 'teleporte':
+      return 'teleporte';
+    case 'valise':
+      return 'valise';
+    case 'douce':
+      return 'douce';
+    case 'contente':
+      return 'demi-sourire';
+    case 'jauge':
+      return 'jauge';
+    default:
+      return 'repos';
   }
 }
 
 /**
- * Planète Dark Kami en obsidienne noire (`DARK_KAMI_BIBLE.md` + choix Nova 5 #730 : « tellement mieux en noir »).
- * Expressions vectorielles ultra-légères (0 canvas, 0 lag sur Redmi Note 11).
+ * Rig vectoriel papier-découpé de Dark Kami (intégration de l'art de scène Claude Code PR #100 · f711243887
+ * dans la palette canonique Obsidienne Nocturne & Or d'Éclipse de DARK_KAMI_BIBLE.md).
  */
-function PlaneteDarkSvg({
-  humeur,
-  regard,
+function VisageDarkKami({
+  pose,
+  parle,
+  enFuite,
+  viseeCss,
   onCliquer,
 }: {
-  humeur: HumeurCerveau;
-  regard: { x: number; y: number };
+  pose: PoseDark;
+  parle: boolean;
+  enFuite: boolean;
+  viseeCss: string;
   onCliquer: () => void;
 }) {
-  const estRose = humeur === 'rose';
-  const estDort = humeur === 'dort';
-  const estClin = humeur === 'clin';
-  const estVexe = humeur === 'vexe' || humeur === 'porte';
-  const estDouce = humeur === 'douce';
-  const estTeleporte = humeur === 'teleporte';
-  const estValise = humeur === 'valise';
-
-  const px = Math.max(-4, Math.min(4, regard.x * 4));
-  const py = Math.max(-3, Math.min(3, regard.y * 3));
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const grad = (nom: string) => `url(#${uid}-${nom})`;
+  const rose = pose === 'rose';
 
   return (
     <button
       type="button"
-      className={`dk-planete-btn is-${humeur}${estRose ? ' est-rose' : ''}${estTeleporte ? ' est-teleporte' : ''}${estValise ? ' est-valise' : ''}`}
+      className="dk-planete-scene-btn"
       onClick={onCliquer}
-      aria-label="Interagir avec Dark Kami"
-      title={estDort ? 'Réveiller Dark Kami' : 'Taquiner Dark Kami'}
+      aria-label={enFuite ? 'Rappeler Dark Kami' : 'Taquiner ou réveiller Dark Kami'}
+      title={enFuite ? 'Rappeler Dark Kami' : pose === 'dort' ? 'Réveiller Dark Kami' : 'Interagir avec Dark Kami'}
     >
-      <svg className="dk-planete-svg" viewBox="0 0 220 190" fill="none" aria-hidden="true">
+      <svg
+        className="dk-visage-svg"
+        viewBox="0 0 300 245"
+        data-pose={pose}
+        data-parle={parle ? 'oui' : 'non'}
+        style={{ '--dk-visee': viseeCss } as React.CSSProperties}
+        aria-hidden="true"
+      >
         <defs>
-          <radialGradient id="dkSphereObsidienne" cx="34%" cy="28%" r="72%">
-            <stop offset="0%" stopColor={estRose ? '#ffb3db' : '#26233d'} />
-            <stop offset="48%" stopColor={estRose ? '#ff6fb4' : '#0f0d1c'} />
-            <stop offset="100%" stopColor={estRose ? '#cc3b82' : '#04040a'} />
+          <radialGradient id={`${uid}-corps`} cx="33%" cy="24%" r="82%">
+            <stop offset="0%" stopColor="#4c4178" />
+            <stop offset="52%" stopColor="#1e1936" />
+            <stop offset="100%" stopColor="#090714" />
           </radialGradient>
-          <linearGradient id="dkAnneauGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={estRose ? '#ffe0f0' : '#38bdf8'} stopOpacity="0.92" />
-            <stop offset="52%" stopColor="#f2d59b" stopOpacity="0.88" />
-            <stop offset="100%" stopColor={estRose ? '#ff4d9a' : '#fb7185'} stopOpacity="0.82" />
+          <radialGradient id={`${uid}-rose`} cx="32%" cy="24%" r="78%">
+            <stop offset="0%" stopColor="#ffe5ef" />
+            <stop offset="58%" stopColor="#ff8ec0" />
+            <stop offset="100%" stopColor="#c44d82" />
+          </radialGradient>
+          <linearGradient id={`${uid}-anneau`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#7dd3fc" />
+            <stop offset="48%" stopColor="#fbe2af" />
+            <stop offset="100%" stopColor="#d49b7e" />
           </linearGradient>
-          <radialGradient id="dkAura" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={estRose ? '#ff6fb4' : '#38bdf8'} stopOpacity="0.40" />
-            <stop offset="68%" stopColor={estRose ? '#ff4d9a' : '#f2d59b'} stopOpacity="0.10" />
-            <stop offset="100%" stopColor="#05050c" stopOpacity="0" />
-          </radialGradient>
+          <linearGradient id={`${uid}-reflet`} x1="0.12" y1="0.12" x2="0.88" y2="0.86">
+            <stop offset="0%" stopColor="#fff4d6" stopOpacity="0.42" />
+            <stop offset="38%" stopColor="#fff2cf" stopOpacity="0" />
+            <stop offset="76%" stopColor="#38bdf8" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#04030a" stopOpacity="0.54" />
+          </linearGradient>
+          <pattern id={`${uid}-grain`} width="15" height="11" patternUnits="userSpaceOnUse">
+            <path d="m2 3 2-.4m4 5 1.3-.2" stroke="#fff9e9" strokeOpacity="0.18" strokeWidth="0.7" strokeLinecap="round" />
+            <circle cx="12" cy="5" r="0.6" fill="#7dd3fc" opacity="0.16" />
+          </pattern>
+          <clipPath id={`${uid}-masque`}>
+            <circle cx="150" cy="118" r="73" />
+          </clipPath>
         </defs>
 
-        {/* Aura d'éclipse */}
-        <circle cx="110" cy="96" r="82" fill="url(#dkAura)" />
+        {/* Ombre portée au sol */}
+        <g className="dk-ombre">
+          <ellipse cx="151" cy="216" rx="58" ry="6.5" fill="#030208" opacity="0.52" />
+          <ellipse cx="151" cy="215" rx="36" ry="3.4" fill="#38bdf8" opacity="0.14" />
+        </g>
 
-        {/* Anneau arrière d'éclipse */}
-        <ellipse
-          cx="110"
-          cy="102"
-          rx="92"
-          ry="24"
-          transform="rotate(-14 110 102)"
-          stroke="url(#dkAnneauGrad)"
-          strokeWidth="3.5"
-          strokeDasharray={estTeleporte ? '12 7' : undefined}
-          opacity="0.72"
-        />
+        <g className="dk-flotte">
+          <g className="dk-bascule">
+            {/* Passe arrière de l'anneau d'éclipse */}
+            {!rose && (
+              <ellipse
+                cx="150"
+                cy="119"
+                rx="108"
+                ry="28"
+                transform="rotate(-15 150 119)"
+                fill="none"
+                stroke={grad('anneau')}
+                strokeWidth="7.5"
+                strokeDasharray={pose === 'teleporte' ? '14 8' : undefined}
+                opacity="0.82"
+              />
+            )}
 
-        {/* Sphère principale en obsidienne noire (ou rose intégral lors de la crise d'humiliation cosmique) */}
-        <circle
-          cx="110"
-          cy="95"
-          r="56"
-          fill="url(#dkSphereObsidienne)"
-          stroke={estRose ? '#ffd8ec' : 'rgba(242, 213, 155, 0.52)'}
-          strokeWidth="1.8"
-        />
+            {/* Halo de découpe papier + Sphère principale */}
+            <circle cx="150" cy="119" r="75.2" fill="#38bdf8" opacity={rose ? '0.08' : '0.16'} />
+            <circle
+              cx="150"
+              cy="118"
+              r="73"
+              fill={grad(rose ? 'rose' : 'corps')}
+              stroke={rose ? '#ffd6e8' : '#e5cba0'}
+              strokeWidth="2.4"
+            />
+            <circle className="dk-fard" cx="150" cy="118" r="72" fill={grad('rose')} />
 
-        {/* Reflet croissant lunaire supérieur */}
-        <path
-          d="M72 64 C84 46, 128 43, 146 61"
-          stroke={estRose ? 'rgba(255,255,255,0.62)' : 'rgba(56, 189, 248, 0.45)'}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-
-        {/* Joues roses (subtiles en temps normal, intenses en crise rose) */}
-        <ellipse
-          cx="77"
-          cy="107"
-          rx={estRose ? '11' : '6'}
-          ry={estRose ? '6.5' : '3.2'}
-          fill={estRose ? '#ff2a85' : '#fb7185'}
-          opacity={estRose ? '0.68' : estDouce ? '0.3' : '0.12'}
-        />
-        <ellipse
-          cx="143"
-          cy="107"
-          rx={estRose ? '11' : '6'}
-          ry={estRose ? '6.5' : '3.2'}
-          fill={estRose ? '#ff2a85' : '#fb7185'}
-          opacity={estRose ? '0.68' : estDouce ? '0.3' : '0.12'}
-        />
-
-        {/* Yeux — mi-clos blasés, endormis, clin d'œil ou doux */}
-        {estDort ? (
-          <>
-            <path d="M77 95 Q88 101 99 95" stroke="#e2e8f0" strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M121 95 Q132 101 143 95" stroke="#e2e8f0" strokeWidth="2.8" strokeLinecap="round" />
-            <text x="158" y="54" fill="#f2d59b" fontSize="14" fontWeight="700" className="dk-zzz">z</text>
-            <text x="171" y="40" fill="#38bdf8" fontSize="18" fontWeight="700" className="dk-zzz dk-zzz-2">Z</text>
-          </>
-        ) : (
-          <>
-            {/* Œil gauche */}
-            <g>
-              <ellipse cx="89" cy="95" rx="10.5" ry={estDouce ? '9.5' : '7.8'} fill="#f8fafc" />
-              <circle cx={90 + px} cy={96 + py} r="5.2" fill={estRose ? '#7a1149' : '#0b1024'} />
-              <circle cx={88 + px * 0.6} cy={93.5 + py * 0.6} r="2" fill={estRose ? '#ffffff' : '#38bdf8'} />
-              {/* Paupière mi-close blasée */}
-              {!estDouce && (
-                <path
-                  d={estVexe ? 'M77 88 L101 93 L101 84 L77 84 Z' : 'M77 89 L101 89 L101 84 L77 84 Z'}
-                  fill={estRose ? '#ff6fb4' : '#0e0c1a'}
-                />
-              )}
-            </g>
-
-            {/* Œil droit (clin d'œil en mode clin) */}
-            {estClin ? (
-              <path d="M121 96 Q131 89 142 96" stroke="#f8fafc" strokeWidth="2.8" strokeLinecap="round" />
-            ) : (
-              <g>
-                <ellipse cx="131" cy="95" rx="10.5" ry={estDouce ? '9.5' : '7.8'} fill="#f8fafc" />
-                <circle cx={130 + px} cy={96 + py} r="5.2" fill={estRose ? '#7a1149' : '#0b1024'} />
-                <circle cx={128 + px * 0.6} cy={93.5 + py * 0.6} r="2" fill={estRose ? '#ffffff' : '#38bdf8'} />
-                {!estDouce && (
-                  <path
-                    d={estVexe ? 'M119 93 L143 88 L143 84 L119 84 Z' : 'M119 89 L143 89 L143 84 L119 84 Z'}
-                    fill={estRose ? '#ff6fb4' : '#0e0c1a'}
-                  />
-                )}
+            {/* Grain papier découpé, croissant de lumière et cratères lunaires */}
+            {!rose && (
+              <g clipPath={grad('masque')}>
+                <circle cx="150" cy="118" r="72" fill={grad('reflet')} />
+                <circle cx="150" cy="118" r="72" fill={grad('grain')} />
+                <g fill="none" strokeLinecap="round">
+                  <path d="M84 87Q99 48 147 48" stroke="#ffedcc" strokeWidth="2.4" opacity="0.82" />
+                  <path d="M93 151Q125 190 178 173M104 160Q141 188 177 177" stroke="#7dd3fc" strokeWidth="1" opacity="0.42" />
+                  <path d="M79 100Q89 81 109 72M183 60q24 11 29 34" stroke="#b69fd6" strokeWidth="1.1" opacity="0.36" />
+                </g>
               </g>
             )}
-          </>
-        )}
+            <g clipPath={grad('masque')} fill="none" strokeLinecap="round">
+              <path d="M95 82q14-24 39-27" stroke="#ffffff" strokeOpacity={rose ? '0.52' : '0.26'} strokeWidth="4.5" />
+              <g fill={rose ? '#9e3b68' : '#090714'} stroke="none" opacity="0.28">
+                <ellipse cx="93" cy="116" rx="5" ry="8" />
+                <circle cx="102" cy="102" r="2.8" />
+                <ellipse cx="201" cy="85" rx="7" ry="4" transform="rotate(38 201 85)" />
+                <circle cx="207" cy="97" r="2.3" />
+              </g>
+            </g>
 
-        {/* Sourcils asymétriques caractéristiques de Dark Kami */}
-        <path
-          d={estVexe ? 'M76 80 L100 86' : estRose ? 'M77 83 Q88 76 100 82' : 'M77 82 Q88 78 99 81'}
-          stroke={estRose ? '#5e0a36' : '#f2d59b'}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <path
-          d={estVexe ? 'M120 86 L144 80' : estRose ? 'M120 82 Q132 76 143 83' : 'M121 79 Q132 72 144 77'}
-          stroke={estRose ? '#5e0a36' : '#f2d59b'}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
+            {/* Petite fleur d'humiliation cosmique en pose Rose Intégral */}
+            {rose && (
+              <g className="dk-fleur-humiliation" transform="translate(98 70)">
+                {[0, 72, 144, 216, 288].map(a => (
+                  <ellipse
+                    key={a}
+                    cx="0"
+                    cy="-6.5"
+                    rx="3.2"
+                    ry="5.2"
+                    transform={`rotate(${a})`}
+                    fill="#fff0f6"
+                    stroke="#a74777"
+                    strokeWidth="0.9"
+                  />
+                ))}
+                <circle r="3.1" fill="#fde047" />
+              </g>
+            )}
 
-        {/* Bouche : rictus narquois, moue vexée, sourire discret ou bouche en zig-zag gênée */}
-        {estRose ? (
-          <path d="M98 117 Q104 112 110 117 Q116 122 122 116" stroke="#5e0a36" strokeWidth="2.6" strokeLinecap="round" />
-        ) : estVexe ? (
-          <path d="M99 120 Q110 113 121 120" stroke="#f2d59b" strokeWidth="2.5" strokeLinecap="round" />
-        ) : estDouce ? (
-          <path d="M100 115 Q110 122 120 115" stroke="#f2d59b" strokeWidth="2.4" strokeLinecap="round" />
-        ) : (
-          <path d="M99 116 Q111 119 123 112" stroke="#f2d59b" strokeWidth="2.5" strokeLinecap="round" />
-        )}
+            {/* Joues réactives */}
+            <g className="dk-joues" fill={rose ? '#ff3b8d' : '#fb7185'}>
+              <ellipse cx="109" cy="137" rx="10.5" ry="5.2" />
+              <ellipse cx="191" cy="137" rx="10.5" ry="5.2" />
+            </g>
 
-        {/* Vapeur de gêne en crise rose intégral */}
-        {estRose && (
-          <g stroke="#ffe0f0" strokeWidth="2" strokeLinecap="round" opacity="0.85">
-            <path d="M52 68 Q46 58 54 50" />
-            <path d="M168 68 Q174 58 166 50" />
+            {/* Yeux découpés avec paupières courbes, clin d'œil ou sommeil */}
+            {pose === 'dort' || pose === 'baille' ? (
+              <g fill="none" stroke={rose ? '#591638' : '#f8f1df'} strokeWidth="3.2" strokeLinecap="round">
+                <path d="M115 117 Q127 124 139 116" />
+                <path d="M161 116 Q173 124 185 117" />
+              </g>
+            ) : (
+              <g className="dk-regard">
+                {[127, 173].map((x, i) => {
+                  if (i === 1 && pose === 'clin') {
+                    return (
+                      <path
+                        key={x}
+                        d="M161 117 Q173 108 185 117"
+                        fill="none"
+                        stroke="#fbe2af"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                      />
+                    );
+                  }
+                  const ouverture = `M${x - 12} 111q13 3 24-2 1 18-12 18-12-1-12-16z`;
+                  return (
+                    <g key={x} className={`dk-oeil oeil-${i}`} style={{ transformOrigin: `${x}px 117px` }}>
+                      {!rose && (
+                        <>
+                          <clipPath id={`${uid}-oeil-${i}`}>
+                            <path d={ouverture} />
+                          </clipPath>
+                          <path d={ouverture} fill="#fff8ea" stroke="#120e24" strokeWidth="1.6" />
+                        </>
+                      )}
+                      <g clipPath={rose ? undefined : grad(`oeil-${i}`)}>
+                        <g className="dk-iris-pose">
+                          <g className="dk-pupille">
+                            <ellipse cx={x} cy="117" rx={rose ? 8 : 7.2} ry={rose ? 12.5 : 8.6} fill={rose ? '#591638' : '#16112b'} />
+                            <circle cx={x + 1.5} cy="118.5" r={rose ? 3.2 : 3.4} fill={rose ? '#ad2e6c' : '#38bdf8'} opacity="0.55" />
+                            <circle cx={x - 2.6} cy="113.4" r={rose ? 3.3 : 2.5} fill="#ffffff" />
+                          </g>
+                        </g>
+                      </g>
+                      {!rose && (
+                        <path
+                          d={`M${x - 12} 111q13 2 24-2`}
+                          fill="none"
+                          stroke="#fbe2af"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                        />
+                      )}
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+
+            {/* Sourcils épais et expressifs (signature de caractère Dark Kami) */}
+            <g
+              className="dk-sourcils"
+              fill="none"
+              stroke={rose ? '#591638' : '#f6dfb2'}
+              strokeWidth={rose ? 2.8 : 4.3}
+              strokeLinecap="round"
+            >
+              <path
+                className="sourcil-g"
+                d={rose ? 'M117 99Q126 93 134 98' : 'M115 101Q125 99 136 105'}
+                style={{ transformOrigin: '126px 103px' }}
+              />
+              <path
+                className="sourcil-d"
+                d={rose ? 'M165 98Q174 93 183 100' : 'M163 103Q174 96 185 97'}
+                style={{ transformOrigin: '175px 101px' }}
+              />
+            </g>
+
+            {/* Zzz de fausse sieste */}
+            {(pose === 'dort' || pose === 'baille') && (
+              <g className="dk-sommeil" fill="#fbe2af" fontFamily="Georgia, serif" fontStyle="italic">
+                <text x="206" y="84" fontSize="17">z</text>
+                <text x="220" y="70" fontSize="24">Z</text>
+              </g>
+            )}
+
+            {/* Bouches : moue blasée, demi-sourire caché en coin, bâillement ou parole synchronisée */}
+            <path
+              className="dk-moue"
+              d={rose ? 'M140 139q5 7 10 1 6 6 11-1' : 'M142 139q7 2 15-2'}
+              fill="none"
+              stroke={rose ? '#591638' : '#f6dfb2'}
+              strokeWidth="3.1"
+              strokeLinecap="round"
+            />
+            <path
+              className="dk-sourire-cache"
+              d="M141 138q7 5 14 0l4-3.2"
+              fill="none"
+              stroke={rose ? '#591638' : '#fbe2af'}
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <g className="dk-bouche">
+              <ellipse cx="150" cy="140" rx="9.5" ry="10.2" fill="#3a1c33" stroke="#fbe2af" strokeWidth="1.4" />
+              <path d="M144 144.5q6-3.8 12-0.8-5 6.8-12 0.8" fill="#fb7185" />
+            </g>
+
+            {/* Hachures d'embarras */}
+            <g className="dk-embarras" fill="none" stroke={rose ? '#9d174d' : '#fb7185'} strokeWidth="1.7" strokeLinecap="round">
+              <path d="m103 138 3-5m3.5 6 3-6m74 5 3-5m3.5 6 3-6" />
+            </g>
+
+            {/* Ruban kawaii humiliant en pose Rose OU passe avant de l'anneau doré d'éclipse */}
+            {rose ? (
+              <g transform="translate(192 66) rotate(24)" fill="#ff5ca1" stroke="#9d174d" strokeWidth="2">
+                <path d="M0 0Q-22-22-19 3T0 2Q23 21 19-5T0 0" />
+                <circle r="4.2" fill="#fde68a" />
+              </g>
+            ) : (
+              <g fill="none" strokeLinecap="round">
+                <path d="M48 146C50 165 118 159 175 144S258 111 252 97" stroke="#080612" strokeWidth="9.4" opacity="0.65" />
+                <path d="M48 145C50 164 118 158 175 143S258 110 252 97" stroke={grad('anneau')} strokeWidth="6.6" />
+                <path d="M57 152Q83 157 128 146M214 126q15-8 22-15" stroke="#fff9e6" strokeWidth="1.5" />
+              </g>
+            )}
+
+            {/* Mini valise gag lors d'une fuite */}
+            {(enFuite || pose === 'valise') && (
+              <g transform="translate(202 146) rotate(-8)">
+                <rect x="0" y="7" width="34" height="23" rx="4" fill="#1e293b" stroke="#fbe2af" strokeWidth="2" />
+                <path d="M11 7 V2 H23 V7" stroke="#fbe2af" strokeWidth="2" />
+                <line x1="17" y1="7" x2="17" y2="30" stroke="#fbe2af" strokeWidth="1.4" opacity="0.7" />
+              </g>
+            )}
           </g>
-        )}
-
-        {/* Mini valise gag lors d'une fuite */}
-        {estValise && (
-          <g transform="translate(154 114)">
-            <rect x="0" y="6" width="26" height="18" rx="3" fill="#475569" stroke="#f2d59b" strokeWidth="1.6" />
-            <path d="M8 6 V2 H18 V6" stroke="#f2d59b" strokeWidth="1.6" />
-            <line x1="13" y1="6" x2="13" y2="24" stroke="#f2d59b" strokeWidth="1.2" opacity="0.65" />
-          </g>
-        )}
-
-        {/* Devant de l'anneau d'éclipse (coupé par arc inférieur pour l'effet 3D) */}
-        <path
-          d="M24 114 A92 24 -14 0 0 198 86"
-          stroke="url(#dkAnneauGrad)"
-          strokeWidth="3.8"
-          strokeLinecap="round"
-        />
+        </g>
       </svg>
     </button>
   );
 }
 
 /**
- * Scène Souveraine DARK KAMI (6e Dimension · Éclipse & Alter Ego Autonome).
- * - Dialogue intelligent zéro-pavé (`cerveau-kami.ts`), voix masculine optionnelle,
- * - Porte Interdite, Rose Intégral, Téléportation Chakra, Valise gag avec rappel immédiat,
- * - Crayon Impitoyable (Coach CV), Contrechamp d'Ombre (Genesis VIII), Auto Defense (Carnet #20).
+ * Scène Souveraine DARK KAMI (Acte V · Carbon High).
+ * - Théâtre nocturne illustré avec rig papier-découpé expressif, Porte Interdite physique sur scène
+ *   (Frapper / Essayer la poignée / Marché / S'éloigner) et chorégraphie Premier Contact,
+ * - Vraie discussion multi-tours (`cerveau-kami.ts`) + voix française locale naturelle (`parlerReponseDarkKami`),
+ * - Crayon CV avec surlignage `<mark>` des clichés en direct,
+ * - Contrechamp d'Ombre (Genesis VIII),
+ * - Jeu refondu à la racine : « Casse-Planètes · Pleine Patate ! » (`CassePlanetesJeu.tsx`).
  */
 export function DarkKamiScene({
   offres,
   onBasculerPlaneteKami,
-  onOuvrirPrisme,
 }: {
   offres: readonly OffreAnalysee[];
   onBasculerPlaneteKami?: () => void;
   onOuvrirPrisme?: () => void;
 }) {
   const [onglet, setOnglet] = useState<OngletDark>('dialogue');
-  const [humeur, setHumeur] = useState<HumeurCerveau>('jauge');
+  const [pose, setPose] = useState<PoseDark>('jauge');
   const [chakra, setChakra] = useState(100);
   const [enFuite, setEnFuite] = useState(false);
   const [nbCompliments, setNbCompliments] = useState(0);
+  const [nbCoupsPorte, setNbCoupsPorte] = useState(0);
+  const [tiroirPorte, setTiroirPorte] = useState(false);
   const [saisie, setSaisie] = useState('');
-  const [regard, setRegard] = useState({ x: 0, y: 0 });
+  const [viseeCss, setViseeCss] = useState('translate(0px, 0px)');
+
+  // Voix française locale fidèle (zéro pitch robotisé)
+  const [enParole, setEnParole] = useState(false);
+  const [statutVoix, setStatutVoix] = useState('');
+  const [reglagesVoixOuverts, setReglagesVoixOuverts] = useState(false);
+  const [voixLocales, setVoixLocales] = useState<SpeechSynthesisVoice[]>(() => voixFrancaisesLocales());
+  const [prefVoix, setPrefVoix] = useState(() => lirePreferenceVoixLocale('dark'));
+
   const [bulles, setBulles] = useState<BulleDark[]>(() => [
     {
       id: 'intro-dk',
       de: 'dark',
       texte:
-        'Bonsoir. Veuillez excuser l’interruption — j’ai mis Planète Kami en veille le temps qu’on travaille sérieusement. Donne un studio, un salaire ou une phrase de CV.',
+        'Dark Kami. Tu peux rester discuter un moment ou me confier ton CV. Mais si on te demande, j’étais en pleine sieste — et ne touche pas à ma porte à gauche.',
     },
   ]);
 
-  // Crayon Impitoyable (Coach CV)
+  // Crayon Impitoyable (Coach CV avec surlignage inline)
   const [texteCv, setTexteCv] = useState<string>(EXEMPLES_CV[0]);
   const [diagCv, setDiagCv] = useState<DiagnosticCvDarkKami>(() => analyserPhraseCvDarkKami(EXEMPLES_CV[0]));
   const [copieCv, setCopieCv] = useState(false);
@@ -296,27 +509,36 @@ export function DarkKamiScene({
   const [angleLampe, setAngleLampe] = useState(18);
   const feuilleRattrapee = angleLampe >= 44;
 
-  // Mini-jeu Auto Defense (Carnet #20)
-  const [jeuActif, setJeuActif] = useState(false);
-  const [scoreJeu, setScoreJeu] = useState(0);
-  const [comboJeu, setComboJeu] = useState(0);
-  const [viesJeu, setViesJeu] = useState(3);
-  const [cibles, setCibles] = useState<CibleDefense[]>([]);
-  const [flashVoie, setFlashVoie] = useState<number | null>(null);
-  const nextCibleId = useRef(1);
-
+  const timersPoseRef = useRef<number[]>([]);
   const demandeRef = useRef<Demande | null>(null);
   const tourRef = useRef(0);
   const filListRef = useRef<HTMLOListElement | null>(null);
   const lexique = useMemo(() => lexiqueOffres(offres), [offres]);
   const offresParId = useMemo(() => new Map(offres.map(o => [o.id, o])), [offres]);
 
+  const viderTimersPose = useCallback(() => {
+    for (const id of timersPoseRef.current) window.clearTimeout(id);
+    timersPoseRef.current = [];
+  }, []);
+
+  useEffect(() => () => {
+    viderTimersPose();
+    arreterVoixKami();
+  }, [viderTimersPose]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const maj = () => setVoixLocales(voixFrancaisesLocales());
+    maj();
+    window.speechSynthesis.addEventListener('voiceschanged', maj);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', maj);
+  }, []);
+
   useEffect(() => {
     const el = filListRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [bulles, onglet]);
 
-  // Recharge progressive du chakra
   useEffect(() => {
     if (chakra >= 100) return;
     const id = window.setInterval(() => {
@@ -325,77 +547,83 @@ export function DarkKamiScene({
     return () => window.clearInterval(id);
   }, [chakra]);
 
-  // Boucle légère du mini-jeu Auto Defense (active uniquement quand l'onglet et la partie tournent)
-  useEffect(() => {
-    if (!jeuActif || onglet !== 'defense') return;
-    let tick = 0;
-    const id = window.setInterval(() => {
-      tick++;
-      setCibles(prev => {
-        let manquees = 0;
-        const suivantes = prev
-          .map(c => ({ ...c, y: c.y + c.vitesse }))
-          .filter(c => {
-            if (c.y >= 96) {
-              manquees++;
-              return false;
-            }
-            return true;
-          });
-        if (manquees > 0) {
-          setComboJeu(0);
-          setViesJeu(v => {
-            const nv = Math.max(0, v - manquees);
-            if (nv === 0) setJeuActif(false);
-            return nv;
-          });
-        }
-        if (tick % 8 === 1 && suivantes.length < 5) {
-          const voie = (Math.floor(Math.random() * 3) as 0 | 1 | 2);
-          suivantes.push({
-            id: nextCibleId.current++,
-            voie,
-            y: 4,
-            type: Math.random() < 0.65 ? 'kami' : 'retake',
-            vitesse: 5.5 + Math.random() * 3.5,
-          });
-        }
-        return suivantes;
-      });
-    }, 150);
-    return () => window.clearInterval(id);
-  }, [jeuActif, onglet]);
+  const jouerChoregraphie = useCallback(
+    (chore: ChoregraphieDark, idBullePrefix: string) => {
+      viderTimersPose();
+      const reduit =
+        typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+      const idBulle = `${idBullePrefix}-${Date.now()}-${Math.random()}`;
 
-  const tirerVoie = (voie: 0 | 1 | 2) => {
-    if (!jeuActif) return;
-    setFlashVoie(voie);
-    window.setTimeout(() => setFlashVoie(cur => (cur === voie ? null : cur)), 140);
-    setCibles(prev => {
-      const dansVoie = prev.filter(c => c.voie === voie).sort((a, b) => b.y - a.y);
-      const cible = dansVoie[0];
-      if (!cible) {
-        setComboJeu(0);
-        return prev;
+      if (reduit) {
+        setPose(chore.immobile);
+        setBulles(prev => [...prev.slice(-12), { id: idBulle, de: 'dark', texte: chore.texteFinal }]);
+        return;
       }
-      setComboJeu(k => k + 1);
-      setScoreJeu(s => s + (cible.type === 'kami' ? 25 : 15));
-      return prev.filter(c => c.id !== cible.id);
+
+      const premiereReplique = chore.etapes[0]?.replique ?? chore.texteFinal;
+      setBulles(prev => [...prev.slice(-12), { id: idBulle, de: 'dark', texte: premiereReplique }]);
+
+      let cumul = 0;
+      chore.etapes.forEach(etape => {
+        const t = window.setTimeout(() => {
+          setPose(etape.pose);
+          if (etape.replique) {
+            setBulles(prev => prev.map(b => (b.id === idBulle ? { ...b, texte: etape.replique! } : b)));
+          }
+        }, cumul);
+        timersPoseRef.current.push(t);
+        cumul += etape.ms ?? 0;
+      });
+    },
+    [viderTimersPose],
+  );
+
+  const lireDerniereRepliqueDark = (texte: string) => {
+    setStatutVoix('');
+    if (enParole) {
+      arreterVoixKami();
+      setEnParole(false);
+      return;
+    }
+    parlerReponseDarkKami(texte, {
+      emotion: pose === 'rose' ? 'timide' : pose === 'douce' ? 'rassurante' : 'douce',
+      voixURI: prefVoix.voixURI,
+      rythme: prefVoix.rythme,
+      onEtat: ev => {
+        if (ev.etat === 'parle') {
+          setEnParole(true);
+        } else if (ev.etat === 'pause' || ev.etat === 'attente' || ev.etat === 'termine') {
+          setEnParole(false);
+        } else if (ev.etat === 'texte') {
+          setEnParole(false);
+          setStatutVoix(libelleRepliParole(ev.raison));
+        }
+      },
     });
   };
 
-  const demarrerDefense = () => {
-    setScoreJeu(0);
-    setComboJeu(0);
-    setViesJeu(3);
-    setCibles([]);
-    setJeuActif(true);
-    setHumeur('clin');
+  const agirSurPorte = (geste: GestePorte) => {
+    setOnglet('dialogue');
+    if (enFuite) setEnFuite(false);
+    const libelles: Record<GestePorte, string> = {
+      frapper: 'Toc toc… je frappe à ta Porte Interdite.',
+      poignee: 'J’essaie d’abaisser la poignée en laiton.',
+      marche: 'Marché honnête : tu m’ouvres, je te laisse deux semaines de paix !',
+      partir: 'Bon, je m’éloigne du paillasson.',
+    };
+    setBulles(prev => [...prev.slice(-12), { id: `u-p-${Date.now()}`, de: 'toi', texte: libelles[geste] }]);
+    const deuxieme = geste === 'frapper' && nbCoupsPorte >= 1;
+    if (geste === 'frapper') setNbCoupsPorte(n => n + 1);
+    if (geste === 'partir') setTiroirPorte(false);
+    jouerChoregraphie(choregraphiePorte(geste, deuxieme), 'dk-porte');
   };
 
   const envoyer = (texteBrut: string) => {
     const t = texteBrut.trim();
     if (!t) return;
     setSaisie('');
+    setStatutVoix('');
+    viderTimersPose();
     if (enFuite) setEnFuite(false);
 
     const historiqueReponses = bulles.filter(b => b.de === 'dark').map(b => b.texte);
@@ -413,18 +641,43 @@ export function DarkKamiScene({
       setChakra(c => Math.max(0, c - 28));
     }
 
-    let humeurFinale = rep.humeur;
-    let declencheFuite = false;
-    if (rep.humeur === 'rose') {
-      const nextCompliments = nbCompliments + 1;
-      setNbCompliments(nextCompliments);
-      if (nextCompliments >= REPLIQUES_FUITE_TRIGGER) {
-        declencheFuite = true;
-        humeurFinale = 'valise';
-      }
+    if (rep.humeur === 'porte') {
+      setTiroirPorte(true);
     }
 
-    setHumeur(humeurFinale);
+    // Chorégraphie évolutive sur les compliments (1er → déni thermique, 2e → phénomène astronomique, 3e → valise !)
+    if (rep.humeur === 'rose') {
+      const prochain = nbCompliments + 1;
+      setNbCompliments(prochain);
+      if (prochain >= REPLIQUES_FUITE_TRIGGER) {
+        setEnFuite(true);
+        setNbCompliments(0);
+        setPose('valise');
+        setBulles(prev => [
+          ...prev.slice(-11),
+          { id: `u-${Date.now()}`, de: 'toi', texte: t },
+          {
+            id: `d-fuite-${Date.now()}`,
+            de: 'dark',
+            texte: 'C’EST TROP ! J’actualise mon CV, je cherche une orbite moins embarrassante ! (Je prends ma valise.)',
+          },
+        ]);
+        return;
+      }
+      setBulles(prev => [...prev.slice(-12), { id: `u-${Date.now()}`, de: 'toi', texte: t }]);
+      jouerChoregraphie(choregraphieCompliment(prochain >= 2), 'dk-rose');
+      if (rep.cameo) {
+        window.setTimeout(() => {
+          setBulles(prev => [
+            ...prev.slice(-13),
+            { id: `c-${Date.now()}`, de: 'kami', texte: rep.cameo!.texte },
+          ]);
+        }, 900);
+      }
+      return;
+    }
+
+    setPose(convertirHumeurEnPose(rep.humeur));
     setBulles(prev => {
       const next: BulleDark[] = [
         ...prev,
@@ -432,9 +685,7 @@ export function DarkKamiScene({
         {
           id: `d-${Date.now()}-${Math.random()}`,
           de: 'dark',
-          texte: declencheFuite
-            ? 'C’EST TROP ! J’actualise mon CV, je cherche un employeur moins embarrassant ! (Je prends ma valise.)'
-            : rep.texte,
+          texte: rep.texte,
           offresIds: rep.offresIds.slice(0, 3),
         },
       ];
@@ -448,15 +699,8 @@ export function DarkKamiScene({
       return next.slice(-14);
     });
 
-    if (declencheFuite) {
-      setEnFuite(true);
-      setNbCompliments(0);
-    }
     if (rep.coachCv) {
       setDiagCv(rep.coachCv);
-    }
-    if (rep.action === 'ouvrir-prisme' && onOuvrirPrisme) {
-      /* On laisse Joanna décider de cliquer le lien sans saut brusque */
     }
   };
 
@@ -468,28 +712,23 @@ export function DarkKamiScene({
   const taquinerPlanete = () => {
     if (enFuite) {
       setEnFuite(false);
-      setChakra(c => Math.max(10, c - 20));
-      setHumeur('vexe');
+      setChakra(c => Math.max(12, c - 20));
+      setPose('vexe');
       setBulles(prev => [
         ...prev.slice(-12),
         {
           id: `r-${Date.now()}`,
           de: 'dark',
-          texte: 'Bon… je suis revenu. Pas pour toi, juste parce que personne d’autre ne trie ces offres correctement.',
+          texte: 'Bon… je suis revenu. Pas pour toi, juste parce que je refuse de laisser Planète Kami repeindre mon atelier en rose.',
         },
       ]);
       return;
     }
-    if (humeur === 'dort') {
+    if (pose === 'dort') {
       envoyer('Tu dors ?');
     } else {
-      const gestes = [
-        'T’es vraiment adorable quand tu fronces les sourcils',
-        'Ouvre ta Porte Interdite !',
-        'Téléporte-toi ici',
-        'Quelles sont mes meilleures offres ?',
-      ];
-      envoyer(gestes[tourRef.current % gestes.length]!);
+      setOnglet('dialogue');
+      jouerChoregraphie(CHOREGRAPHIE_ARRIVEE, 'dk-contact');
     }
   };
 
@@ -498,7 +737,7 @@ export function DarkKamiScene({
     if (!texteCv.trim()) return;
     setDiagCv(analyserPhraseCvDarkKami(texteCv));
     setCopieCv(false);
-    setHumeur('jauge');
+    setPose('jauge');
   };
 
   const copierProposition = async () => {
@@ -519,14 +758,15 @@ export function DarkKamiScene({
       onPointerMove={e => {
         if (e.pointerType === 'touch') return;
         const r = e.currentTarget.getBoundingClientRect();
-        setRegard({
-          x: ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * 2,
-          y: ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * 2,
-        });
+        const nx = ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * 2;
+        const ny = ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * 2;
+        const px = Math.max(-4.5, Math.min(4.5, nx * 4.5)).toFixed(2);
+        const py = Math.max(-3.2, Math.min(3.2, ny * 3.2)).toFixed(2);
+        setViseeCss(`translate(${px}px, ${py}px)`);
       }}
-      onPointerLeave={() => setRegard({ x: 0, y: 0 })}
+      onPointerLeave={() => setViseeCss('translate(0px, 0px)')}
     >
-      {/* En-tête de cohérence PK / DK & Jauge de Chakra (canon Nova 5 #1034 & #1472) */}
+      {/* En-tête PK / DK, Jauge de Chakra & Voix française locale fidèle */}
       <header className="dk-header">
         <div className="dk-identite">
           <span className="dk-badge-live">
@@ -544,13 +784,23 @@ export function DarkKamiScene({
           {derniereBulleDark && (
             <button
               type="button"
-              className="dk-mini-btn"
-              onClick={() => parlerVoixDark(derniereBulleDark.texte)}
-              aria-label="Écouter la voix grave de Dark Kami"
+              className={`dk-mini-btn${enParole ? ' is-speaking' : ''}`}
+              onClick={() => lireDerniereRepliqueDark(derniereBulleDark.texte)}
+              aria-label={enParole ? 'Arrêter la voix de Dark Kami' : 'Écouter la réponse exacte de Dark Kami'}
             >
-              🔊 Voix
+              🔊 {enParole ? 'Stop' : 'Voix'}
             </button>
           )}
+          <button
+            type="button"
+            className="dk-mini-btn"
+            aria-expanded={reglagesVoixOuverts}
+            onClick={() => setReglagesVoixOuverts(o => !o)}
+            title="Choisir la voix française locale et le débit de Dark Kami"
+            aria-label="Réglages voix Dark Kami"
+          >
+            ⚙
+          </button>
           {onBasculerPlaneteKami && (
             <button type="button" className="dk-mini-btn dk-mini-btn--pk" onClick={onBasculerPlaneteKami}>
               ✿ Planète Kami
@@ -558,6 +808,57 @@ export function DarkKamiScene({
           )}
         </div>
       </header>
+
+      {statutVoix && (
+        <p className="dk-statut-voix" role="status">
+          {statutVoix}
+        </p>
+      )}
+
+      {reglagesVoixOuverts && (
+        <div className="dk-voix-tiroir" role="region" aria-label="Réglages vocaux de Dark Kami">
+          <div className="dk-voix-ligne">
+            <label htmlFor="dk-voix-select">Voix locale (FR) :</label>
+            {voixLocales.length > 0 ? (
+              <select
+                id="dk-voix-select"
+                value={prefVoix.voixURI}
+                onChange={e => {
+                  const next = { ...prefVoix, voixURI: e.target.value };
+                  setPrefVoix(next);
+                  ecrirePreferenceVoixLocale('dark', next);
+                }}
+              >
+                <option value="">Automatique (voix locale naturelle)</option>
+                {voixLocales.map(v => (
+                  <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>
+                ))}
+              </select>
+            ) : (
+              <span className="dk-voix-aucune">
+                Aucune voix française locale installée sur cet appareil : Dark Kami répond à l’écrit sans voix robotisée forcée.
+              </span>
+            )}
+          </div>
+          <div className="dk-voix-ligne">
+            <span>Débit :</span>
+            {(['pose', 'naturel', 'vivant'] as const satisfies readonly RythmeKami[]).map(r => (
+              <button
+                key={r}
+                type="button"
+                className={`dk-mini-btn${prefVoix.rythme === r ? ' is-speaking' : ''}`}
+                onClick={() => {
+                  const next = { ...prefVoix, rythme: r };
+                  setPrefVoix(next);
+                  ecrirePreferenceVoixLocale('dark', next);
+                }}
+              >
+                {r === 'pose' ? 'Posé' : r === 'vivant' ? 'Vif' : 'Naturel'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Bandeau gag canonique si Dark Kami a fui avec sa valise — ne bloque jamais les offres */}
       {enFuite && (
@@ -572,7 +873,7 @@ export function DarkKamiScene({
             onClick={() => {
               setEnFuite(false);
               setChakra(c => Math.max(15, c - 20));
-              setHumeur('teleporte');
+              setPose('teleporte');
               setBulles(prev => [
                 ...prev.slice(-12),
                 {
@@ -588,28 +889,85 @@ export function DarkKamiScene({
         </div>
       )}
 
-      {/* Corps : Planète obsidienne + Onglets de pouvoirs */}
+      {/* Corps : Scène théâtrale illustrée (Porte Interdite physique + Visage papier-découpé) + Panneau d'interaction */}
       <div className="dk-stage-grid">
         <div className="dk-avatar-col">
-          <PlaneteDarkSvg humeur={humeur} regard={regard} onCliquer={taquinerPlanete} />
-          <div className="dk-porte-box">
+          <div className="dk-theatre" data-pose={pose}>
+            <div className="dk-ciel" aria-hidden="true">
+              <i /><i /><i /><i /><i />
+            </div>
+            <svg className="dk-trace" viewBox="0 0 300 245" aria-hidden="true">
+              <path pathLength={1} d="M 18 156 Q 92 72 150 118" />
+              <circle cx="24" cy="152" r="3" />
+            </svg>
+            <div className="dk-sol" aria-hidden="true" />
+
             <button
               type="button"
-              className="dk-porte-btn"
+              className="dk-claquette"
               onClick={() => {
                 setOnglet('dialogue');
-                envoyer('Ouvre ta Porte Interdite !');
+                jouerChoregraphie(CHOREGRAPHIE_ARRIVEE, 'dk-arrivee');
               }}
+              title="Jouer la scène d'entrée de Dark Kami"
             >
-              🚪 Porte Interdite · Verrouillée
+              <span aria-hidden="true">🎬</span> Premier contact
             </button>
+
+            {/* La Porte Interdite physique debout sur la scène ! */}
             <button
               type="button"
-              className="dk-sleep-btn"
-              onClick={() => setHumeur(h => (h === 'dort' ? 'clin' : 'dort'))}
+              className="dk-porte-scene"
+              onClick={() => {
+                setTiroirPorte(t => !t);
+                agirSurPorte('frapper');
+              }}
+              aria-label="Porte Interdite de Dark Kami"
+              title="La Porte Interdite — toucher pour frapper"
             >
-              {humeur === 'dort' ? '👁️ Réveiller' : '💤 Faux sommeil'}
+              <i aria-hidden="true">
+                <b />
+              </i>
             </button>
+
+            <div className="dk-astre-cadre">
+              <VisageDarkKami
+                pose={pose}
+                parle={enParole}
+                enFuite={enFuite}
+                viseeCss={viseeCss}
+                onCliquer={taquinerPlanete}
+              />
+            </div>
+          </div>
+
+          <div className="dk-porte-box">
+            <div className="dk-porte-actions-row">
+              <button
+                type="button"
+                className="dk-porte-btn"
+                aria-expanded={tiroirPorte}
+                onClick={() => setTiroirPorte(o => !o)}
+              >
+                🚪 Porte Interdite {tiroirPorte ? '▾' : '▸'}
+              </button>
+              <button
+                type="button"
+                className="dk-sleep-btn"
+                onClick={() => setPose(p => (p === 'dort' ? 'clin' : 'dort'))}
+              >
+                {pose === 'dort' ? '👁️ Réveiller' : '💤 Sieste'}
+              </button>
+            </div>
+
+            {tiroirPorte && (
+              <div className="dk-choix-porte" role="group" aria-label="Actions devant la Porte Interdite">
+                <button type="button" onClick={() => agirSurPorte('frapper')}>Frapper</button>
+                <button type="button" onClick={() => agirSurPorte('poignee')}>La poignée</button>
+                <button type="button" onClick={() => agirSurPorte('marche')}>Marché (2 sem.)</button>
+                <button type="button" onClick={() => agirSurPorte('partir')}>S’éloigner</button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -624,8 +982,8 @@ export function DarkKamiScene({
             <button type="button" role="tab" aria-selected={onglet === 'contrechamp'} className={onglet === 'contrechamp' ? 'is-active' : ''} onClick={() => setOnglet('contrechamp')}>
               💡 Contrechamp
             </button>
-            <button type="button" role="tab" aria-selected={onglet === 'defense'} className={onglet === 'defense' ? 'is-active' : ''} onClick={() => setOnglet('defense')}>
-              🎯 Auto Defense
+            <button type="button" role="tab" aria-selected={onglet === 'casse-planetes'} className={onglet === 'casse-planetes' ? 'is-active' : ''} onClick={() => setOnglet('casse-planetes')}>
+              💥 Casse-Planètes
             </button>
           </div>
 
@@ -656,12 +1014,12 @@ export function DarkKamiScene({
                 ))}
               </ol>
 
-              <div className="dk-chips" role="group" aria-label="Questions rapides à Dark Kami">
-                <button type="button" onClick={() => envoyer('Quelles sont mes 3 meilleures offres ?')}>Top 3 offres</button>
-                <button type="button" onClick={() => envoyer('Quels sont les salaires publiés ?')}>Salaires</button>
-                <button type="button" onClick={() => envoyer('Comment aller plus vite sur Harmony ?')}>Rythme Harmony</button>
+              <div className="dk-chips" role="group" aria-label="Interactions rapides avec Dark Kami">
+                <button type="button" onClick={() => envoyer('Yo ! T’as passé une bonne journée ?')}>Papoter</button>
                 <button type="button" onClick={() => envoyer('T’es adorable Dark Kami')}>Compliment (⚠️)</button>
-                <button type="button" onClick={() => envoyer('Téléporte-toi ici !')}>⚡ Chakra</button>
+                <button type="button" onClick={() => agirSurPorte('frapper')}>Toc toc Porte</button>
+                <button type="button" onClick={() => envoyer('Comment aller plus vite sur Harmony ?')}>Rythme 24 ips</button>
+                <button type="button" onClick={() => envoyer('Quelles sont mes 3 meilleures offres ?')}>Top 3 offres</button>
               </div>
 
               <form className="dk-form" onSubmit={surSubmit}>
@@ -671,7 +1029,7 @@ export function DarkKamiScene({
                   type="text"
                   value={saisie}
                   onChange={e => setSaisie(e.target.value)}
-                  placeholder="Demande un studio, un salaire, un conseil ou taquine-le…"
+                  placeholder="Discute librement, taquine-le ou demande un studio…"
                 />
                 <button type="submit" disabled={!saisie.trim()}>Envoyer</button>
               </form>
@@ -681,7 +1039,7 @@ export function DarkKamiScene({
           {onglet === 'crayon' && (
             <div className="dk-crayon-zone">
               <p className="dk-sous-texte">
-                Colle une phrase de CV ou de lettre : Dark Kami repère les clichés et la réécrit au niveau studio.
+                Colle une phrase de CV ou de lettre : Dark Kami surligne les clichés en rouge et la réécrit au niveau studio.
               </p>
               <div className="dk-chips">
                 {EXEMPLES_CV.map((ex, i) => (
@@ -711,12 +1069,22 @@ export function DarkKamiScene({
               </form>
               <div className="dk-diag">
                 <p className="dk-diag-critique"><strong>Verdict :</strong> {diagCv.critique}</p>
-                <div className="dk-diag-prop">
-                  <strong>Version studio :</strong>
-                  <p>{diagCv.proposition}</p>
-                  <button type="button" className="dk-mini-btn" onClick={() => void copierProposition()}>
-                    {copieCv ? '✓ Copié' : 'Copier'}
-                  </button>
+                <div className="dk-comparer-cv">
+                  <div className="dk-cv-avant">
+                    <span>Surlignage du Crayon :</span>
+                    <p className="dk-marques">
+                      {diagCv.segmentsMarques.map((s, idx) =>
+                        s.souligne ? <mark key={idx}>{s.texte}</mark> : <span key={idx}>{s.texte}</span>,
+                      )}
+                    </p>
+                  </div>
+                  <div className="dk-diag-prop">
+                    <strong>Version studio :</strong>
+                    <p>{diagCv.proposition}</p>
+                    <button type="button" className="dk-mini-btn" onClick={() => void copierProposition()}>
+                      {copieCv ? '✓ Copié' : 'Copier'}
+                    </button>
+                  </div>
                 </div>
                 {diagCv.conseils.length > 0 && (
                   <ul className="dk-diag-liste">
@@ -734,14 +1102,11 @@ export function DarkKamiScene({
               </p>
               <div className={`dk-contrechamp-scene${feuilleRattrapee ? ' est-revele' : ''}`}>
                 <svg viewBox="0 0 320 130" className="dk-contrechamp-svg" aria-hidden="true">
-                  {/* Cône de lampe */}
                   <polygon
                     points={`40,14 ${120 + angleLampe * 1.9},130 ${30 + angleLampe * 1.1},130`}
                     fill="rgba(242, 213, 155, 0.14)"
                   />
-                  {/* Pupitre */}
                   <line x1="20" y1="112" x2="300" y2="112" stroke="rgba(242,213,155,0.45)" strokeWidth="2" />
-                  {/* Feuille qui glisse */}
                   <rect
                     x={feuilleRattrapee ? '194' : '212'}
                     y={feuilleRattrapee ? '74' : '88'}
@@ -753,7 +1118,6 @@ export function DarkKamiScene({
                     stroke="#38bdf8"
                     strokeWidth="1.2"
                   />
-                  {/* Ombre projetée de Dark Kami — sa main d'ombre rattrape secrètement la feuille quand angle >= 44° */}
                   <ellipse cx="122" cy="112" rx="34" ry="8" fill="rgba(4,4,12,0.85)" />
                   <path
                     d={
@@ -782,58 +1146,15 @@ export function DarkKamiScene({
                   onChange={e => {
                     const v = Number(e.target.value);
                     setAngleLampe(v);
-                    setHumeur(v >= 44 ? 'clin' : 'dort');
+                    setPose(v >= 44 ? 'clin' : 'dort');
                   }}
                 />
               </label>
             </div>
           )}
 
-          {onglet === 'defense' && (
-            <div className="dk-defense-zone">
-              <div className="dk-defense-hud">
-                <span>Score <strong>{scoreJeu}</strong></span>
-                <span>Combo <strong>×{comboJeu}</strong></span>
-                <span>Boucliers <strong>{'◆'.repeat(viesJeu)}{'◇'.repeat(Math.max(0, 3 - viesJeu))}</strong></span>
-                <button type="button" className="dk-mini-btn dk-mini-btn--pk" onClick={demarrerDefense}>
-                  {jeuActif ? 'Recommencer' : 'Lancer Auto Defense'}
-                </button>
-              </div>
-              <div className="dk-defense-arena" role="application" aria-label="Mini-jeu Auto Defense de Dark Kami">
-                {([0, 1, 2] as const).map(voie => (
-                  <button
-                    key={voie}
-                    type="button"
-                    className={`dk-lane${flashVoie === voie ? ' is-firing' : ''}`}
-                    onClick={() => tirerVoie(voie)}
-                    aria-label={`Tirer sur la voie ${voie + 1}`}
-                  >
-                    {cibles
-                      .filter(c => c.voie === voie)
-                      .map(c => (
-                        <span
-                          key={c.id}
-                          className={`dk-cible dk-cible--${c.type}`}
-                          style={{ top: `${c.y}%` }}
-                          aria-hidden="true"
-                        >
-                          {c.type === 'kami' ? '✿' : '⏱'}
-                        </span>
-                      ))}
-                    <span className="dk-canon" aria-hidden="true">▲ {voie + 1}</span>
-                  </button>
-                ))}
-                {!jeuActif && (
-                  <div className="dk-defense-overlay">
-                    <p>
-                      {viesJeu === 0
-                        ? `Terminé — ${scoreJeu} pts. « Pas mal pour une humaine. On remet ça ? »`
-                        : 'Cadeau piégé : repousse les leurres Mini-Kami (✿) et retakes (⏱) en tapant les 3 voies.'}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
+          {onglet === 'casse-planetes' && (
+            <CassePlanetesJeu onReaction={h => setPose(h)} />
           )}
         </div>
       </div>

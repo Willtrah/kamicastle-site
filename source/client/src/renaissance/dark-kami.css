@@ -1,18 +1,18 @@
 /* ============================================================================
- * DARK KAMI · 6e DIMENSION ÉCLIPSE & ALTER EGO AUTONOME (Acte IV · Neon)
- * Palette canonique : Obsidienne #05050C · Cobalt #38BDF8 · Braise Or #F2D59B
+ * DARK KAMI · SCÈNE THÉÂTRALE PAPIER-DÉCOUPÉ, PORTE INTERDITE & CASSE-PLANÈTES
+ * Palette canonique : Obsidienne Nocturne #090714 · Or d'Éclipse #FBE2AF · Cobalt #38BDF8
  * ============================================================================ */
 
 .dk-scene-card {
   position: relative;
   border-radius: 22px;
   padding: 16px 18px;
-  background: linear-gradient(155deg, rgba(12, 11, 24, 0.94), rgba(5, 5, 12, 0.98));
-  border: 1px solid rgba(56, 189, 248, 0.34);
+  background: linear-gradient(155deg, rgba(16, 14, 30, 0.96), rgba(6, 5, 14, 0.99));
+  border: 1px solid rgba(242, 213, 155, 0.34);
   box-shadow:
-    inset 0 1px 0 rgba(242, 213, 155, 0.24),
-    0 24px 56px rgba(2, 2, 10, 0.68),
-    0 0 42px rgba(56, 189, 248, 0.14);
+    inset 0 1px 0 rgba(251, 226, 175, 0.28),
+    0 24px 56px rgba(2, 2, 10, 0.72),
+    0 0 42px rgba(56, 189, 248, 0.12);
   color: #f6f5ff;
   overflow: hidden;
 }
@@ -21,10 +21,10 @@
   content: '';
   position: absolute;
   inset: -40% -20% auto auto;
-  width: 260px;
-  height: 260px;
+  width: 280px;
+  height: 280px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.16), rgba(242, 213, 155, 0.06) 52%, transparent 72%);
+  background: radial-gradient(circle, rgba(251, 226, 175, 0.14), rgba(56, 189, 248, 0.08) 52%, transparent 72%);
   pointer-events: none;
 }
 
@@ -81,6 +81,7 @@
 
 .dk-header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
@@ -100,15 +101,62 @@
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
-.dk-mini-btn:hover {
-  background: rgba(242, 213, 155, 0.22);
-  border-color: #f2d59b;
+.dk-mini-btn:hover,
+.dk-mini-btn.is-speaking {
+  background: rgba(242, 213, 155, 0.25);
+  border-color: #fbe2af;
+  color: #fff9eb;
 }
 
 .dk-mini-btn--pk {
   border-color: rgba(255, 166, 210, 0.42);
   background: rgba(255, 166, 210, 0.12);
   color: #ffd0e8;
+}
+
+.dk-statut-voix {
+  margin: -4px 0 10px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(242, 213, 155, 0.08);
+  border: 1px solid rgba(242, 213, 155, 0.22);
+  font-size: 0.75rem;
+  color: #fde68a;
+}
+
+.dk-voix-tiroir {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(8, 7, 18, 0.92);
+  border: 1px solid rgba(242, 213, 155, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.77rem;
+}
+
+.dk-voix-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dk-voix-ligne select {
+  flex: 1;
+  min-width: 170px;
+  min-height: 32px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(242, 213, 155, 0.34);
+  background: #080713;
+  color: #f8fafc;
+  font: inherit;
+}
+
+.dk-voix-aucune {
+  color: rgba(248, 250, 252, 0.8);
 }
 
 .dk-fuite-bandeau {
@@ -148,41 +196,188 @@
   cursor: pointer;
 }
 
+/* ── Grille Théâtre + Outils ── */
 .dk-stage-grid {
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 278px minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
 }
 
 .dk-avatar-col {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 
-.dk-planete-btn {
-  width: 196px;
-  height: 170px;
+.dk-theatre {
+  position: relative;
+  width: 100%;
+  height: 236px;
+  border-radius: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(251, 226, 175, 0.34);
+  background:
+    radial-gradient(ellipse at 22% 20%, rgba(251, 226, 175, 0.18) 0%, transparent 48%),
+    radial-gradient(ellipse at 82% 28%, rgba(56, 189, 248, 0.16) 0%, transparent 52%),
+    linear-gradient(160deg, #1b1634 0%, #100d22 58%, #221735 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 246, 220, 0.08), 0 12px 28px rgba(3, 2, 10, 0.55);
+}
+
+.dk-ciel,
+.dk-sol {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dk-ciel i {
+  position: absolute;
+  left: 16%;
+  top: 26%;
+  width: 11px;
+  height: 15px;
+  background: #fff6d6;
+  opacity: 0.78;
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 60%, 50% 100%, 40% 60%, 0 50%, 40% 38%);
+}
+.dk-ciel i:nth-child(2) { left: 78%; top: 18%; width: 9px; height: 12px; background: #bae6fd; }
+.dk-ciel i:nth-child(3) { left: 62%; top: 13%; width: 5px; height: 7px; }
+.dk-ciel i:nth-child(4) { left: 87%; top: 48%; width: 7px; height: 10px; }
+.dk-ciel i:nth-child(5) { left: 26%; top: 44%; width: 6px; height: 8px; background: #bae6fd; }
+
+.dk-sol {
+  z-index: 0;
+  inset: 73% -12% -26%;
+  transform: rotate(-3.5deg);
+  border-radius: 50% 48% 0 0;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 11px, rgba(251, 226, 175, 0.06) 12px 13px),
+    linear-gradient(180deg, #271e3d, #140f24);
+  border-top: 2px solid rgba(251, 226, 175, 0.36);
+}
+
+.dk-claquette {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 3;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 226, 175, 0.34);
+  background: rgba(12, 10, 24, 0.84);
+  color: #fbe2af;
+  font: 600 0.71rem/1 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.dk-claquette:hover {
+  background: rgba(32, 26, 58, 0.94);
+  border-color: #fbe2af;
+}
+
+/* La Porte Interdite physique debout sur le plateau */
+.dk-porte-scene {
+  position: absolute;
+  left: 14px;
+  bottom: 16%;
+  z-index: 2;
+  width: 50px;
+  height: 68px;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dk-planete-btn:hover {
-  transform: translateY(-3px) scale(1.03);
+.dk-porte-scene i {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 48% 48% 8% 8%;
+  border: 2.5px solid #c79d7c;
+  background: repeating-linear-gradient(90deg, #52384f 0 19%, #38253a 20%, #52384f 24%);
+  box-shadow: inset 0 0 0 2px rgba(251, 226, 175, 0.42), 3px 4px 10px rgba(0, 0, 0, 0.55);
 }
 
-.dk-planete-btn.est-teleporte {
-  animation: dk-tp-flash 0.55s ease;
+.dk-porte-scene i::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 3px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #ffe8a8;
+  opacity: 0.32;
+  transition: opacity 0.25s ease, box-shadow 0.25s ease;
 }
 
-.dk-planete-btn.est-valise {
-  opacity: 0.72;
-  transform: translateX(12px) rotate(6deg);
+.dk-porte-scene b {
+  position: absolute;
+  right: 15%;
+  top: 55%;
+  width: 11px;
+  height: 4.5px;
+  border-radius: 9px;
+  background: #fde68a;
+  box-shadow: 0 1.5px 0 #3a2434;
+  transform-origin: 20% 50%;
+}
+
+.dk-theatre:is([data-pose="toc"], [data-pose="garde"], [data-pose="porte"]) .dk-porte-scene i::after {
+  opacity: 1;
+  box-shadow: 0 0 9px #ffd27d;
+}
+
+.dk-trace {
+  position: absolute;
+  inset: 4% 0;
+  width: 100%;
+  height: 92%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.dk-trace path {
+  fill: none;
+  stroke: #fbe2af;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+}
+.dk-trace circle {
+  fill: #fde68a;
+}
+.dk-theatre[data-pose="arrive"] .dk-trace {
+  opacity: 0.9;
+}
+
+.dk-astre-cadre {
+  position: absolute;
+  inset: 4% 0 2%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.62s cubic-bezier(0.22, 0.72, 0.17, 1);
+}
+
+/* Déplacements scéniques de Dark Kami (garde sa Porte, arrive en orbite, fuit avec valise) */
+.dk-theatre:is([data-pose="garde"], [data-pose="porte"]) .dk-astre-cadre {
+  transform: translate(-13%, 4%) scale(0.93);
+}
+.dk-theatre[data-pose="arrive"] .dk-astre-cadre {
+  transform: translate(11%, -3%) rotate(-7deg) scale(0.9);
+}
+.dk-theatre[data-pose="valise"] .dk-astre-cadre {
+  transform: translate(18%, 2%) rotate(7deg) scale(0.88);
+  opacity: 0.78;
+}
+.dk-theatre[data-pose="teleporte"] .dk-astre-cadre {
+  animation: dk-tp-flash 0.52s ease;
 }
 
 @keyframes dk-tp-flash {
@@ -191,38 +386,202 @@
   100% { filter: brightness(1); transform: scale(1); }
 }
 
-.dk-planete-svg {
+.dk-planete-scene-btn {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dk-visage-svg {
   width: 100%;
   height: 100%;
   display: block;
+  overflow: visible;
 }
 
+/* ── Rig facial & Poses expressives (Claude Code PR #100 adapté Obsidienne & Or) ── */
+.dk-flotte {
+  animation: dk-flotte 6.6s ease-in-out infinite;
+  transform-origin: 150px 120px;
+}
+
+@keyframes dk-flotte {
+  0%, 100% { transform: translateY(1.5px) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(0.9deg); }
+}
+
+.dk-bascule,
+.dk-oeil,
+.dk-sourcils path,
+.dk-joues,
+.dk-bouche,
+.dk-moue,
+.dk-sourire-cache,
+.dk-fard,
+.dk-embarras,
+.dk-iris-pose {
+  transition: transform 0.34s ease, opacity 0.34s ease;
+}
+
+.dk-bascule { transform-origin: 150px 120px; }
+.dk-fard { opacity: 0; transition-duration: 0.95s; }
+.dk-bouche { opacity: 0; transform-origin: 150px 140px; }
+.dk-sourire-cache { opacity: 0; }
+.dk-embarras { opacity: 0; }
+.dk-joues { opacity: 0.22; }
+.dk-pupille { transform: var(--dk-visee, none); }
+
+/* Paupières mi-closes blasées par défaut */
+.dk-visage-svg .dk-oeil { transform: scaleY(0.72); }
+.dk-visage-svg[data-pose="repos"] .oeil-0 { transform: scaleY(0.52); }
+.dk-visage-svg[data-pose="repos"] .sourcil-d { transform: translateY(-2px) rotate(-5deg); }
+.dk-visage-svg[data-pose="douce"] .dk-oeil,
+.dk-visage-svg[data-pose="ecoute"] .dk-oeil { transform: scaleY(0.94); }
+.dk-visage-svg[data-pose="douce"] .dk-joues { opacity: 0.45; }
+
+.dk-visage-svg:is([data-pose="jauge"], [data-pose="fige"]) .sourcil-d {
+  transform: translateY(-7px) rotate(-14deg);
+}
+.dk-visage-svg[data-pose="vexe"] .sourcil-g { transform: rotate(15deg); }
+.dk-visage-svg[data-pose="vexe"] .sourcil-d { transform: rotate(-14deg); }
+.dk-visage-svg:is([data-pose="lateral"], [data-pose="toc"]) .sourcil-g {
+  transform: rotate(12deg) translateY(-3px);
+}
+
+.dk-visage-svg:is([data-pose="lateral"], [data-pose="garde"], [data-pose="porte"]) .dk-iris-pose {
+  transform: translate(-5px, 1px);
+}
+.dk-visage-svg:is([data-pose="vexe"], [data-pose="rose"], [data-pose="pudique"], [data-pose="retour"]) .dk-iris-pose {
+  transform: translate(4px, 2px);
+}
+
+.dk-visage-svg:is([data-pose="pudique"], [data-pose="retour"]) .dk-bascule {
+  transform: rotate(7deg) translateY(2px);
+}
+.dk-visage-svg[data-pose="pudique"] .dk-fard { opacity: 0.48; }
+.dk-visage-svg[data-pose="retour"] .dk-fard { opacity: 0.24; }
+.dk-visage-svg[data-pose="rose"] .dk-joues,
+.dk-visage-svg[data-pose="pudique"] .dk-joues { opacity: 0.88; }
+.dk-visage-svg:is([data-pose="rose"], [data-pose="pudique"], [data-pose="retour"]) .dk-embarras { opacity: 0.92; }
+
+.dk-visage-svg:is([data-pose="demi-sourire"], [data-pose="pudique"], [data-pose="clin"], [data-pose="douce"]) .dk-sourire-cache {
+  opacity: 1;
+}
+.dk-visage-svg:is([data-pose="demi-sourire"], [data-pose="pudique"], [data-pose="clin"], [data-pose="douce"]) .dk-moue {
+  opacity: 0;
+}
+.dk-visage-svg[data-pose="baille"] .dk-bascule {
+  transform: translateY(-3px) scale(0.95, 1.06) rotate(-5deg);
+}
+.dk-visage-svg[data-pose="baille"] .dk-bouche {
+  opacity: 1;
+  transform: scale(0.85);
+}
+
+/* Synchronisation labiale pendant la lecture vocale */
+.dk-visage-svg[data-parle="oui"] .dk-bouche {
+  opacity: 1;
+  animation: dk-parle-bouche 0.32s ease-in-out infinite alternate;
+}
+.dk-visage-svg[data-parle="oui"] .dk-moue,
+.dk-visage-svg[data-parle="oui"] .dk-sourire-cache {
+  opacity: 0;
+}
+
+@keyframes dk-parle-bouche {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(0.98); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dk-theatre[data-pose="toc"] .dk-porte-scene b {
+    animation: dk-poignee 0.45s ease-out 1;
+  }
+  .dk-theatre[data-pose="arrive"] .dk-trace path {
+    animation: dk-tracer 0.55s ease-out both;
+  }
+  @keyframes dk-poignee {
+    0%, 100% { transform: rotate(0); }
+    35% { transform: rotate(22deg); }
+    72% { transform: rotate(-6deg); }
+  }
+  @keyframes dk-tracer {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-flotte,
+  .dk-visage-svg[data-parle="oui"] .dk-bouche {
+    animation: none;
+  }
+  .dk-astre-cadre {
+    transition: none;
+  }
+}
+
+/* ── Commandes Porte Interdite sous le plateau ── */
 .dk-porte-box {
   display: flex;
   flex-direction: column;
-  width: 100%;
+  gap: 7px;
+}
+
+.dk-porte-actions-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
   gap: 6px;
 }
 
 .dk-porte-btn,
 .dk-sleep-btn {
-  width: 100%;
-  min-height: 34px;
-  padding: 5px 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  background: rgba(56, 189, 248, 0.08);
-  color: #bae6fd;
-  font: 600 0.75rem/1.2 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(251, 226, 175, 0.3);
+  background: rgba(251, 226, 175, 0.08);
+  color: #fbe2af;
+  font: 600 0.76rem/1.2 'Space Grotesk', system-ui, sans-serif;
   cursor: pointer;
 }
 
 .dk-porte-btn:hover,
 .dk-sleep-btn:hover {
-  border-color: #38bdf8;
-  background: rgba(56, 189, 248, 0.16);
+  border-color: #fbe2af;
+  background: rgba(251, 226, 175, 0.18);
 }
 
+.dk-choix-porte {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(251, 226, 175, 0.07);
+  border-left: 2px solid #fbe2af;
+}
+
+.dk-choix-porte button {
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 226, 175, 0.28);
+  background: rgba(9, 7, 20, 0.85);
+  color: #fef3c7;
+  font: 600 0.74rem/1.15 'Space Grotesk', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.dk-choix-porte button:hover {
+  background: rgba(251, 226, 175, 0.2);
+  border-color: #fbe2af;
+}
+
+/* ── Onglets & Dialogue ── */
 .dk-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -236,13 +595,13 @@
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04);
-  color: rgba(246, 245, 255, 0.8);
+  color: rgba(246, 245, 255, 0.84);
   font: 600 0.78rem/1 'Space Grotesk', system-ui, sans-serif;
   cursor: pointer;
 }
 
 .dk-tabs button.is-active {
-  background: linear-gradient(135deg, #38bdf8, #f2d59b);
+  background: linear-gradient(135deg, #fbe2af, #38bdf8);
   color: #05050c;
   border-color: transparent;
   font-weight: 700;
@@ -255,20 +614,18 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  max-height: 215px;
+  max-height: 225px;
   overflow-y: auto;
 }
 
 .dk-bulle {
-  padding: 8px 11px;
-  border-radius: 12px;
-  font-size: 0.84rem;
-  line-height: 1.4;
+  padding: 9px 12px;
+  border-radius: 13px;
+  font-size: 0.85rem;
+  line-height: 1.42;
 }
 
-.dk-bulle p {
-  margin: 2px 0 0;
-}
+.dk-bulle p { margin: 2px 0 0; }
 
 .dk-auteur {
   display: block;
@@ -280,14 +637,14 @@
 }
 
 .dk-bulle--dark {
-  background: rgba(56, 189, 248, 0.10);
-  border: 1px solid rgba(56, 189, 248, 0.26);
+  background: rgba(56, 189, 248, 0.09);
+  border: 1px solid rgba(251, 226, 175, 0.26);
   color: #f6f5ff;
 }
 
 .dk-bulle--toi {
-  background: rgba(242, 213, 155, 0.11);
-  border: 1px solid rgba(242, 213, 155, 0.26);
+  background: rgba(242, 213, 155, 0.12);
+  border: 1px solid rgba(242, 213, 155, 0.28);
   color: #fef3c7;
   align-self: flex-end;
   max-width: 90%;
@@ -319,10 +676,6 @@
   text-decoration: none;
 }
 
-.dk-offre-pill:hover {
-  background: rgba(242, 213, 155, 0.18);
-}
-
 .dk-chips {
   display: flex;
   flex-wrap: wrap;
@@ -341,7 +694,7 @@
 }
 
 .dk-chips button:hover {
-  border-color: #38bdf8;
+  border-color: #fbe2af;
   color: #ffffff;
 }
 
@@ -356,8 +709,8 @@
   min-height: 40px;
   padding: 0 12px;
   border-radius: 12px;
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  background: rgba(5, 5, 12, 0.78);
+  border: 1px solid rgba(251, 226, 175, 0.34);
+  background: rgba(5, 5, 12, 0.82);
   color: #f8fafc;
   font: inherit;
   font-size: 0.86rem;
@@ -369,7 +722,7 @@
   padding: 0 15px;
   border-radius: 12px;
   border: none;
-  background: linear-gradient(135deg, #38bdf8, #f2d59b);
+  background: linear-gradient(135deg, #fbe2af, #38bdf8);
   color: #05050c;
   font-weight: 700;
   font-size: 0.84rem;
@@ -381,10 +734,11 @@
   cursor: not-allowed;
 }
 
+/* ── Crayon CV & Surlignage <mark> ── */
 .dk-sous-texte {
   margin: 0 0 8px;
   font-size: 0.82rem;
-  color: rgba(226, 232, 240, 0.82);
+  color: rgba(226, 232, 240, 0.84);
 }
 
 .dk-crayon-form {
@@ -396,9 +750,10 @@
 
 .dk-crayon-form textarea {
   width: 100%;
+  box-sizing: border-box;
   padding: 9px 11px;
   border-radius: 12px;
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  border: 1px solid rgba(251, 226, 175, 0.32);
   background: rgba(5, 5, 12, 0.76);
   color: #f8fafc;
   font: inherit;
@@ -419,12 +774,47 @@
   color: #fecdd3;
 }
 
+.dk-comparer-cv {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dk-cv-avant {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(251, 113, 133, 0.28);
+}
+
+.dk-cv-avant > span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fda4af;
+  margin-bottom: 4px;
+}
+
+.dk-marques {
+  margin: 0;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.dk-marques mark {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(251, 113, 133, 0.28);
+  border-bottom: 2px solid #fb7185;
+  color: #fff1f2;
+}
+
 .dk-diag-prop {
   padding: 8px 10px;
   border-radius: 10px;
   background: rgba(56, 189, 248, 0.10);
   border: 1px solid rgba(56, 189, 248, 0.3);
-  margin-bottom: 8px;
 }
 
 .dk-diag-prop p {
@@ -439,6 +829,7 @@
   color: rgba(226, 232, 240, 0.84);
 }
 
+/* ── Contrechamp d'ombre ── */
 .dk-contrechamp-scene {
   border-radius: 14px;
   background: linear-gradient(180deg, #070816, #0d1024);
@@ -473,125 +864,91 @@
   accent-color: #38bdf8;
 }
 
-.dk-defense-hud {
+/* ── Jeu Casse-Planètes · Pleine Patate ! ── */
+.dk-casse-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dk-casse-hud {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
 }
 
-.dk-defense-arena {
+.dk-casse-hud strong {
+  color: #fde68a;
+}
+
+.dk-casse-toile-cadre {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  height: 182px;
-  padding: 6px;
   border-radius: 14px;
-  background: #04040a;
-  border: 1px solid rgba(56, 189, 248, 0.32);
   overflow: hidden;
+  border: 1px solid rgba(251, 226, 175, 0.36);
+  background: #070612;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
 }
 
-.dk-lane {
-  position: relative;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(180deg, rgba(16, 18, 36, 0.72), rgba(7, 8, 18, 0.92));
+.dk-casse-toile {
+  display: block;
+  width: 100%;
+  height: 224px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.dk-casse-commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dk-patate-btn {
+  flex: 1;
+  min-width: 195px;
+  min-height: 40px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #fde047, #fb7185 58%, #38bdf8);
+  color: #090614;
+  font: 800 0.82rem/1 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  overflow: hidden;
-  padding: 0;
+  box-shadow: 0 6px 18px rgba(251, 113, 133, 0.32);
 }
 
-.dk-lane.is-firing {
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(242, 213, 155, 0.24));
-  border-color: #38bdf8;
+.dk-patate-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-.dk-cible {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 0.9rem;
-  pointer-events: none;
+.dk-casse-replique {
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(251, 226, 175, 0.22);
 }
 
-.dk-cible--kami {
-  background: rgba(255, 114, 182, 0.28);
-  border: 1px solid #ff74b8;
-  color: #ffd0e8;
-}
-
-.dk-cible--retake {
-  background: rgba(242, 213, 155, 0.24);
-  border: 1px solid #f2d59b;
-  color: #fef3c7;
-}
-
-.dk-canon {
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: #38bdf8;
-  pointer-events: none;
-}
-
-.dk-defense-overlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 14px;
-  text-align: center;
-  background: rgba(5, 5, 12, 0.78);
-  font-size: 0.82rem;
-  color: #f6f5ff;
-  pointer-events: none;
+.dk-casse-replique.is-kami {
+  background: rgba(255, 114, 182, 0.14);
+  border-color: rgba(255, 166, 210, 0.42);
+  color: #ffe4f2;
 }
 
 @media (max-width: 760px) {
-  .dk-scene-card {
-    padding: 12px;
-    border-radius: 18px;
-  }
-
   .dk-stage-grid {
     grid-template-columns: 1fr;
-    gap: 12px;
   }
-
-  .dk-avatar-col {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .dk-planete-btn {
-    width: 126px;
-    height: 112px;
-    flex: none;
-  }
-
-  .dk-porte-box {
-    flex: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dk-planete-btn,
-  .dk-planete-btn.est-teleporte {
-    animation: none !important;
-    transition: none !important;
+  .dk-theatre {
+    height: 215px;
   }
 }
