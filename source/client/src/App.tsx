@@ -57,6 +57,7 @@ import { PortailChateauNeon, type PorteChateauId } from './renaissance/PortailCh
 import { RailLiquideIndicateur } from './renaissance/RailLiquideIndicateur';
 import { DarkKamiScene } from './renaissance/DarkKamiScene';
 import { PrismeNeonSignature } from './renaissance/PrismeNeonSignature';
+import { OrbitwellGlassDeck, LaboratoireOptiqueVerre } from './renaissance/OrbitwellGlassDeck';
 import {
   aNouvelleObservation,
   creerQuestionRevoirSi,
@@ -139,6 +140,21 @@ export default function App() {
   const villeDemandee=(()=>{try{return villeParam?decodeURIComponent(villeParam):null;}catch{return null;}})();
   const villeSelection=villeDemandee==='sans-ville'?'__sans_ville__':villeDemandee?normaliser(villeDemandee):null;
   const seulementFrance=route==='offres/france'||villeParam!==null;
+  const seulementProspecteur=route==='offres/prospecteur';
+  const [lotProspecteur,setLotProspecteur]=useState<Offre[]|null>(null);
+  const [chambreAmenagee,setChambreAmenagee]=useState(()=>{try{return localStorage.getItem('kami-chambre-amenagee-v1')!=='false';}catch{return true;}});
+  useEffect(()=>{document.documentElement.dataset.chambreAmenagee=chambreAmenagee?'true':'false';try{localStorage.setItem('kami-chambre-amenagee-v1',chambreAmenagee?'true':'false');}catch{/* mémoire seule */}},[chambreAmenagee]);
+  const [tiroirEtagere,setTiroirEtagere]=useState<'optique'|'univers'|'pellicule'|'prisme'|null>('optique');
+  useEffect(()=>{
+    if(!seulementProspecteur&&!route.startsWith('offre/prospecteur-'))return;
+    if(lotProspecteur!==null)return;
+    const c=new AbortController();
+    void fetch(`${import.meta.env.BASE_URL}data/prospecteur_lot_revue.json`,{signal:c.signal,cache:'no-store'})
+      .then(r=>{if(!r.ok)throw Error('prospecteur');return r.json();})
+      .then(j=>{const p=offresFichierSchema.safeParse(j);if(p.success&&!c.signal.aborted)setLotProspecteur(p.data.offres);})
+      .catch(()=>{if(!c.signal.aborted)setLotProspecteur([]);});
+    return()=>c.abort();
+  },[seulementProspecteur,route,lotProspecteur]);
   const [lecture]=useState(()=>{try{return lireEtat(localStorage);}catch{return {etat:etatVide(),erreur:'Stockage inaccessible.'};}});
   const [local,setLocal]=useState(lecture.etat), [storageError,setStorageError]=useState(lecture.erreur);
   const visitePrecedente=useRef(lecture.etat.derniereVisite);
@@ -149,7 +165,7 @@ export default function App() {
   // Tri « Salaire » : du plus élevé au moins élevé par défaut, inversable.
   const [salaireCroissant,setSalaireCroissant]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [sceneMode,setSceneMode]=useState<'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'|'dark-kami'>('chateau');
+  const [sceneMode,setSceneMode]=useState<'orbitwell'|'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'|'dark-kami'>('orbitwell');
   const [chateauMobileOuvert,setChateauMobileOuvert]=useState(false);
   const [darkMobileOuvert,setDarkMobileOuvert]=useState(false);
   const [dark,setDark]=useState(()=>{try{const t=localStorage.getItem('kami-cosmos-v5');return t?t==='dark':true;}catch{return true;}});
@@ -187,8 +203,8 @@ export default function App() {
   const routePrecedente=useRef(route);
   const [saisie,setSaisie]=useState<ImportSaisie>({titre:'',entreprise:'',url:'',texte:''}), [importError,setImportError]=useState(''), [apercu,setApercu]=useState<Offre|null>(null);
   useEffect(()=>{const onHash=()=>{setRoute(location.hash.slice(1)||'today');window.scrollTo(0,0);};addEventListener('hashchange',onHash);return()=>removeEventListener('hashchange',onHash);},[]);
-  // Ouvrir « France » part de toute la collecte, sans cumuler un ancien filtre de ville/sélection.
-  useEffect(()=>{if(seulementFrance){setF(filtresInitiaux);setSelection(false);setTri('recent');}},[route,seulementFrance]);
+  // Ouvrir « France » ou « Lot Prospecteur » part sans cumuler un ancien filtre de ville/sélection.
+  useEffect(()=>{if(seulementFrance||seulementProspecteur){setF(filtresInitiaux);setSelection(false);setTri('recent');}},[route,seulementFrance,seulementProspecteur]);
   useEffect(()=>{if(routePrecedente.current!==route)heading.current?.focus();routePrecedente.current=route;},[route]);
   useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';},[dark]);
   const {contenu,edition,admin,candidatures}=useStudio();
@@ -213,13 +229,13 @@ export default function App() {
   useEffect(()=>{try{localStorage.setItem('kami-bureau-v1',bureau?'true':'false');}catch{/* bureau en mémoire */}},[bureau]);
   // Le Nexus est partagé par tout le site : un changement fait ailleurs (studio, autre onglet) s'applique ici.
   const [fusionGlobal,setFusionGlobal]=useState(lireFusion);
-  useEffect(()=>{const f0=lireFusion();appliquerFusion(f0);setFusionGlobal(f0);return ecouterNexus(()=>{const n=lireNexus(),fCur=lireFusion();appliquerFusion(fCur);setFusionGlobal(fCur);setNexus(n);if(n){setIce(false);setEden(false);setDarkKami(false);setBureau(false);setSceneMode(m=>m==='igloo'||m==='sanctuaire'||m==='dark-kami'?'kami':m);}else setSceneMode(m=>m==='kami'?'planete':m);});},[]);
+  useEffect(()=>{const f0=lireFusion();appliquerFusion(f0);setFusionGlobal(f0);return ecouterNexus(()=>{const n=lireNexus(),fCur=lireFusion();appliquerFusion(fCur);setFusionGlobal(fCur);setNexus(n);if(n){setIce(false);setEden(false);setDarkKami(false);setBureau(false);setSceneMode(m=>m==='igloo'||m==='sanctuaire'||m==='dark-kami'?'kami':m);}else setSceneMode(m=>m==='kami'?'orbitwell':m);});},[]);
   /** `garderScene` : depuis l'hologramme, on ouvre le vrai Nexus sans quitter la console.
       `silencieux` : sortie sans son (entrée dans Bureau) ; le réglage du son n'est pas modifié. */
   const basculerNexus=(garderScene=false,silencieux=false)=>{
     const next=!nexus;window.clearTimeout(nexusTimer.current);
     if(next){window.clearTimeout(freezeTimer.current);setIce(false);setEden(false);setDarkKami(false);setBureau(false);setFreezing(false);stopIceSound();if(!garderScene)setSceneMode('kami');}
-    else setSceneMode(m=>m==='kami'?'planete':m);
+    else setSceneMode(m=>m==='kami'?'orbitwell':m);
     setNexus(next);if(!silencieux)playNexusActivationSound(next);
     if(next){setNexusActivating(true);nexusTimer.current=window.setTimeout(()=>setNexusActivating(false),1600);}
     else setNexusActivating(false);
@@ -228,7 +244,7 @@ export default function App() {
     const next=!ice;window.clearTimeout(freezeTimer.current);
     if(next){window.clearTimeout(nexusTimer.current);setNexus(false);setEden(false);setDarkKami(false);setBureau(false);setNexusActivating(false);}
     setIce(next);playFreezeShockwaveSound(next);setFreezing(next);
-    setSceneMode(m=>next?(niveauGraphique()==='riche'?'igloo':'astrolabe'):(m==='igloo'?'planete':m));
+    setSceneMode(m=>next?(niveauGraphique()==='riche'?'igloo':'astrolabe'):(m==='igloo'?'orbitwell':m));
     if(next)freezeTimer.current=window.setTimeout(()=>setFreezing(false),1900);
   };
   const basculerEden=()=>{
@@ -247,7 +263,7 @@ export default function App() {
       jouerCarillonKawaii(6);
       parlerVoixKami('eden-bienvenue');
     } else {
-      setSceneMode(m=>m==='sanctuaire'?'planete':m);
+      setSceneMode(m=>m==='sanctuaire'?'orbitwell':m);
     }
     setEden(next);
   };
@@ -267,7 +283,7 @@ export default function App() {
       setChateauMobileOuvert(false);
       setDarkMobileOuvert(typeof window !== 'undefined' && window.innerWidth <= 700);
     } else {
-      setSceneMode(m=>m==='dark-kami'?'chateau':m);
+      setSceneMode(m=>m==='dark-kami'?'orbitwell':m);
       setDarkMobileOuvert(false);
     }
     setDarkKami(next);
@@ -445,7 +461,13 @@ export default function App() {
     return map;
   },[resultatKami]);
 
+  const offresProspecteurAnalysees=useMemo(()=>(lotProspecteur??[]).map(o=>({...o,analyse:analyseMemo(o)})),[lotProspecteur]);
+
   const visibles=useMemo(()=>{
+    if(seulementProspecteur){
+      const l=filtrer(offresProspecteurAnalysees,f,local.statuts);
+      return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;
+    }
     if(resultatKami&&demandeKami&&!demandeKami.tout&&demandeKami.criteres.length>0){
       const source=resultatKami.complets.length?resultatKami.complets:resultatKami.proches;
       return source.map(r=>r.offre).filter(o=>
@@ -462,7 +484,7 @@ export default function App() {
       (!villeSelection||(villeSelection==='__sans_ville__'?!villeOffreEnFrance(o):normaliser(villeOffreEnFrance(o)??'')===villeSelection))
     ),local.statuts);
     return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;
-  },[offresOriginales,f,local.statuts,selection,seulementRevoirSi,revoirSi,tri,salaireCroissant,seulementFrance,villeSelection,resultatKami,demandeKami]);
+  },[seulementProspecteur,offresProspecteurAnalysees,offresOriginales,f,local.statuts,selection,seulementRevoirSi,revoirSi,tri,salaireCroissant,seulementFrance,villeSelection,resultatKami,demandeKami]);
   const nbFranceVisible=useMemo(()=>visibles.filter(estOffreEnFrance).length,[visibles]);
   const visiblesChiffrees=tri==='salaire'?visibles.filter(o=>salaireDeOffre(o)).length:0;
   // Rang de chaque salaire (du plus élevé au moins élevé, ex aequo compris), le même dans les deux sens d'affichage.
@@ -472,9 +494,10 @@ export default function App() {
   const nbSalairesPublies=useMemo(()=>toutes.filter(o=>o.origine!=='exemple'&&salaireDeOffre(o)).length,[toutes]);
   const nouvelles=toutes.filter(o=>o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)).length, pertinentes=toutes.filter(o=>o.analyse.poseCle).length, sauvees=toutes.filter(o=>local.statuts[o.id]==='a_regarder').length;
   const filtre=<K extends keyof Filtres>(k:K,v:Filtres[K])=>setF(current=>({...current,[k]:v}));
-  const detailIdBrut=route.startsWith('offre/')?route.slice(6):null, detailId=detailIdBrut?(()=>{try{return decodeURIComponent(detailIdBrut);}catch{return detailIdBrut;}})():null, detail=detailId?[...offresOriginales,...archives].find(o=>o.id===detailId):null;
+  const detailIdBrut=route.startsWith('offre/')?route.slice(6):null, detailId=detailIdBrut?(()=>{try{return decodeURIComponent(detailIdBrut);}catch{return detailIdBrut;}})():null, detail=detailId?[...offresOriginales,...archives,...offresProspecteurAnalysees].find(o=>o.id===detailId):null;
+  const estDetailProspecteur=Boolean(detail&&detail.id.startsWith('prospecteur-'));
   // Une offre ouverte rejoint « Vues récemment » (igloo de la Glace) : on la retrouve sans chercher parmi les cubes.
-  useEffect(()=>{if(detail&&detail.origine!=='exemple')noterConsultee(detail.id);},[detail?.id]);
+  useEffect(()=>{if(detail&&detail.origine!=='exemple'&&!estDetailProspecteur)noterConsultee(detail.id);},[detail?.id,estDetailProspecteur]);
   // Si Joanna rouvre une fiche suivie par « Revoir si… », comparer localement la version observée.
   useEffect(()=>{
     if(!detail)return;
@@ -484,7 +507,7 @@ export default function App() {
     if(modifiee)sauvegarderRevoirSi({...revoirSi,[detail.id]:entree});
   },[detail?.id,detail?.description]);
   const sepRoute=route.indexOf('/'), routeBase=sepRoute>=0?route.slice(0,sepRoute):route, sousRoute=sepRoute>=0?route.slice(sepRoute+1):'';
-  const page=detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:seulementFrance?'offres':navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
+  const page=detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:(seulementFrance||seulementProspecteur)?'offres':navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
   useEffect(()=>{
     if(page==='atelier'){
       setAtelierMonte(true);
@@ -497,7 +520,7 @@ export default function App() {
       setDerniereRouteOffres({href:'#today',libelle:'Accueil'});
     }
   },[page,sousRoute,route,detail?.id]);
-  const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementFrance?(villeSelection==='__sans_ville__'?'Offres sans ville précisée':villeDemandee?`Offres à ${villeDemandee}`:'Offres en France'):'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
+  const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementProspecteur?'Lot Prospecteur du Nexus · 3 offres à valider':seulementFrance?(villeSelection==='__sans_ville__'?'Offres sans ville précisée':villeDemandee?`Offres à ${villeDemandee}`:'Offres en France'):'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
   const analyser=(e:FormEvent)=>{e.preventDefault();setImportError('');try{setApercu(preparerImport(saisie,new Date().toISOString()));}catch(e){setApercu(null);setImportError(e instanceof Error&&!e.message.startsWith('[')?e.message:'Vérifiez le lien HTTP(S), le titre et le texte.');}};
   const importer=()=>{if(!apercu)return;if(offresOriginales.some(o=>memeOffre(o,apercu))){setImportError('Cette annonce est déjà présente. Aucun doublon ajouté.');return;}if(enregistrer(avecImport(local,apercu))){location.hash=`offre/${apercu.id}`;setApercu(null);setSaisie({titre:'',entreprise:'',url:'',texte:''});setNotice('Annonce enregistrée localement, non vérifiée. Aucun envoi.');}};
   const saisir=(k:keyof ImportSaisie,v:string)=>{setSaisie(s=>({...s,[k]:v}));setApercu(null);};
@@ -506,8 +529,8 @@ export default function App() {
   const seuil=profil.score.seuil_pose_cle;
   const collecteReelle=(()=>{const ok=(sources?.sources??[]).filter(s=>s.statut==='ok'&&s.derniereVerification).map(s=>s.derniereVerification as string).sort();return ok.length?dateLisible(ok[ok.length-1]??null):null;})();
   const accueil=page==='today';
-  // Chaque scène 3D appartient à sa dimension : en la quittant, on revient à la planète orbitale.
-  useEffect(()=>{setSceneMode(m=>(m==='kami'&&!nexus)||(m==='sanctuaire'&&!eden)||(m==='igloo'&&!ice)?'planete':m);},[nexus,eden,ice]);
+  // Chaque scène 3D appartient à sa dimension : en la quittant, on revient au Deck Orbital.
+  useEffect(()=>{setSceneMode(m=>(m==='kami'&&!nexus)||(m==='sanctuaire'&&!eden)||(m==='igloo'&&!ice)?'orbitwell':m);},[nexus,eden,ice]);
   const ambianceV2:AmbianceDecor=ice?'glace':eden?'sakura':darkKami?'dark':nexus?'nexus':bureau?'bureau':'nuit';
   const enBureau=immersif&&ambianceV2==='bureau';
   const nbAccueil=enBureau?4:5;
@@ -557,6 +580,7 @@ export default function App() {
       <header className="topbar">
         <span className="topbar-identite"><SignatureKami poseCle={pertinentes>0} animation={immersif&&!enBureau}/><span><strong className={`nom-site-texte${contenu.site.nom.trim().toLowerCase()==='kami'?' est-nom-defaut':''}`}><Ed k="site.nom" def="Kami"/></strong><Ed k="topbar.titre" def="Observatoire Studio"/> · <strong>Joanna Albert</strong></span></span>
         <div className="topbar-actions">
+          {immersif&&<button type="button" className="cg-layout-toggle" aria-pressed={chambreAmenagee} onClick={()=>setChambreAmenagee(v=>!v)} title={chambreAmenagee?'Revenir à la colonne latérale classique':'Activer la Chambre réaménagée · Cockpit Liquid Glass'}>{chambreAmenagee?'⊞ Cockpit Glass':'▤ Vue classique'}</button>}
           {immersif&&<RaccourcisDimensions ambiance={ambianceV2} onAmbiance={choisirAmbiance}/>}
           <TiroirAmbiance immersif={immersif} ambiance={ambianceV2} onAmbiance={choisirAmbiance}
             onOuvert={setPortailOuvert}
@@ -621,7 +645,7 @@ export default function App() {
                 <DarkKamiScene
                   offres={toutes}
                   onBasculerPlaneteKami={()=>{setDarkMobileOuvert(false);choisirAmbiance('nexus');}}
-                  onOuvrirPrisme={()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'})}
+                  onOuvrirPrisme={()=>{setTiroirEtagere('prisme');setTimeout(()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'}),40);}}
                 />
               </div>
             )}
@@ -637,13 +661,13 @@ export default function App() {
                     else if(id==='atelier') location.hash='#atelier/table';
                     else if(id==='mur') location.hash='#atelier';
                     else if(id==='chambre') location.hash='#chambre';
-                    else if(id==='observatoire') document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'});
+                    else if(id==='observatoire'){setTiroirEtagere('univers');setTimeout(()=>document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'}),40);}
                   }}
                 />
               </div>
             )}
             <p className="intro">{`${pluriel(toutes.length,'opportunité à explorer','opportunités à explorer')}, dont `}<strong>{pluriel(pertinentes,'belle correspondance','belles correspondances')}</strong>{nouvelles>0?` (${pluriel(nouvelles,'nouvelle','nouvelles')})`:''}. Un prochain chapitre à dessiner.</p>
-            <div className="hero-paths"><a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#prisme-neon" onClick={e=>{e.preventDefault();document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'});}}>◈ Prisme Neon</a></div>
+            <div className="hero-paths"><a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#offres/prospecteur">🔭 Lot Prospecteur (3)</a></div>
             {enBureau?<IndicateursBureau total={toutes.length} enFrance={nbFranceTotal} nouvelles={nouvelles} selection={sauvees} premiereVisite={!visitePrecedente.current}/>:<dl className="day-sheet">
               <div><dt>Opportunités</dt><dd>{visibles.length}</dd></div>
               <div><dt>Correspondances ≥&nbsp;{seuil}&nbsp;%</dt><dd className={pertinentes?'key':''}>{pertinentes}</dd></div>
@@ -671,6 +695,7 @@ export default function App() {
           </div>
           {immersif&&!enBureau&&<div className={`stage${sceneMode!=='astrolabe'&&sceneMode!=='chateau'?' est-large':''}`}>
             <div className="stage-mode-switch" role="group" aria-label="Mode de visualisation 3D">
+              <button type="button" className={sceneMode==='orbitwell'?'is-active':''} aria-pressed={sceneMode==='orbitwell'} onClick={()=>setSceneMode('orbitwell')}>💎 Deck Orbital</button>
               <button type="button" className={sceneMode==='chateau'?'is-active':''} aria-pressed={sceneMode==='chateau'} onClick={()=>setSceneMode('chateau')}>◈ Château 360°</button>
               <button type="button" className={sceneMode==='dark-kami'?'is-active':''} aria-pressed={sceneMode==='dark-kami'} onClick={()=>{if(!darkKami)choisirAmbiance('dark');else setSceneMode('dark-kami');}}>⚡ Dark Kami</button>
               <button type="button" className={sceneMode==='astrolabe'?'is-active':''} aria-pressed={sceneMode==='astrolabe'} onClick={()=>setSceneMode('astrolabe')}>✦ Astrolabe 3D</button>
@@ -681,11 +706,18 @@ export default function App() {
               {eden&&<button type="button" className={sceneMode==='sanctuaire'?'is-active':''} aria-pressed={sceneMode==='sanctuaire'} onClick={()=>setSceneMode('sanctuaire')}>🌸 Arbre de Kami</button>}
               {ice&&<button type="button" className={sceneMode==='igloo'?'is-active':''} aria-pressed={sceneMode==='igloo'} onClick={()=>setSceneMode('igloo')}>❅ Igloo des offres</button>}
             </div>
-            {sceneMode==='dark-kami'?(
+            {sceneMode==='orbitwell'?(
+              <OrbitwellGlassDeck
+                offres={toutes}
+                pause={decorPause||portailOuvert}
+                onBasculerDarkKami={()=>choisirAmbiance('dark')}
+                onBasculerPlaneteKami={()=>choisirAmbiance('nexus')}
+              />
+            ):sceneMode==='dark-kami'?(
               <DarkKamiScene
                 offres={toutes}
                 onBasculerPlaneteKami={()=>choisirAmbiance('nexus')}
-                onOuvrirPrisme={()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'})}
+                onOuvrirPrisme={()=>{setTiroirEtagere('prisme');setTimeout(()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'}),40);}}
               />
             ):sceneMode==='chateau'?(
               <PortailChateauNeon
@@ -697,7 +729,7 @@ export default function App() {
                   else if(id==='atelier') location.hash='#atelier/table';
                   else if(id==='mur') location.hash='#atelier';
                   else if(id==='chambre') location.hash='#chambre';
-                  else if(id==='observatoire') document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'});
+                  else if(id==='observatoire'){setTiroirEtagere('univers');setTimeout(()=>document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'}),40);}
                 }}
               />
             ):(
@@ -711,7 +743,7 @@ export default function App() {
             )}
           </div>}
         </section>
-        {!enBureau&&<section className="kami-stories-bar" aria-label="Filtrage par univers créatifs et centres d’intérêt">
+        {!chambreAmenagee&&!enBureau&&<section className="kami-stories-bar" aria-label="Filtrage par univers créatifs et centres d’intérêt">
           <div className="stories-header">
             <span className="stories-kicker"><Ed k="stories.kicker" def="Les univers de l’atelier"/></span>
             <span className="stories-handle"><Ed k="stories.signature" def="Wakfu · Tyler Cross · Bestiale · La Quête d’Ewilan"/></span>
@@ -750,17 +782,90 @@ export default function App() {
           </div>
         </section>}
       </div>
-      {presentation!=='lecture'&&!enBureau&&<Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/>}
-      {!enBureau&&(
-        <PrismeNeonSignature
-          offres={toutes}
-          onFiltrerSpecialite={s=>{filtre('specialites',[s]);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
-          onVoirSalaires={()=>{location.hash='#salaires';}}
-          onVoirFrance={()=>{location.hash='#offres/france';}}
-          onVoirPosesCles={()=>{filtre('scoreMin',seuil);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
-        />
+      {chambreAmenagee&&!enBureau?(
+        <section id="etagere-atelier" className="cg-etagere-atelier" aria-label="Étagère rangée de l’atelier">
+          <div className="cg-etagere-barre">
+            <span className="cg-etagere-label">✦ Étagère rangée de l’atelier · Gate of Babylon</span>
+            <div className="cg-etagere-onglets" role="tablist" aria-label="Modules de l’étagère">
+              <button type="button" role="tab" aria-selected={tiroirEtagere==='optique'} className={`cg-etagere-tab${tiroirEtagere==='optique'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='optique'?null:'optique')}>💎 Optique Liquid Glass</button>
+              <button type="button" role="tab" aria-selected={tiroirEtagere==='univers'} className={`cg-etagere-tab${tiroirEtagere==='univers'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='univers'?null:'univers')}>🎨 Univers (6)</button>
+              {presentation!=='lecture'&&<button type="button" role="tab" aria-selected={tiroirEtagere==='pellicule'} className={`cg-etagere-tab${tiroirEtagere==='pellicule'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='pellicule'?null:'pellicule')}>🎞 Pellicule 35 mm</button>}
+              <button type="button" role="tab" aria-selected={tiroirEtagere==='prisme'} className={`cg-etagere-tab${tiroirEtagere==='prisme'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='prisme'?null:'prisme')}>◈ Prisme 24 ips</button>
+              <a className="cg-etagere-tab" href="#offres/prospecteur" style={{textDecoration:'none'}}>🔭 Lot Prospecteur (3)</a>
+            </div>
+          </div>
+          {tiroirEtagere==='optique'&&<div className="cg-etagere-contenu"><LaboratoireOptiqueVerre/></div>}
+          {tiroirEtagere==='univers'&&<div className="cg-etagere-contenu"><section className="kami-stories-bar" aria-label="Filtrage par univers créatifs et centres d’intérêt">
+            <div className="stories-header">
+              <span className="stories-kicker"><Ed k="stories.kicker" def="Les univers de l’atelier"/></span>
+              <span className="stories-handle"><Ed k="stories.signature" def="Wakfu · Tyler Cross · Bestiale · La Quête d’Ewilan"/></span>
+            </div>
+            <div className="stories-grid">
+              <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?'is-active':''}`} onClick={()=>filtre('specialites',f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?[]:['cut_out_2d'])}>
+                <span className="story-ring sakura"><span className="story-core"><GlypheAtelier type="cutout"/></span></span>
+                <strong className="story-title">Animation cut-out 2D</strong>
+                <span className="story-sub">Wakfu · Acting &amp; Rythme 24f</span>
+              </button>
+              <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='layout_posing'?'is-active':''}`} onClick={()=>filtre('specialites',f.specialites.length===1&&f.specialites[0]==='layout_posing'?[]:['layout_posing'])}>
+                <span className="story-ring medieval"><span className="story-core"><GlypheAtelier type="layout"/></span></span>
+                <strong className="story-title">Layout &amp; action narrative</strong>
+                <span className="story-sub">Bestiale · Tyler Cross</span>
+              </button>
+              <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='video_mapping'?'is-active':''}`} onClick={()=>filtre('specialites',f.specialites.length===1&&f.specialites[0]==='video_mapping'?[]:['video_mapping'])}>
+                <span className="story-ring astral"><span className="story-core"><GlypheAtelier type="mapping"/></span></span>
+                <strong className="story-title">Vidéo mapping &amp; scène</strong>
+                <span className="story-sub">Tiny Cabaret · Krokis · Live</span>
+              </button>
+              <button type="button" className={`story-medallion ${isFloreActive?'is-active':''}`} onClick={()=>filtre('specialites',isFloreActive?[]:['video_mapping','layout_posing'])}>
+                <span className="story-ring vegetal"><span className="story-core"><GlypheAtelier type="flore"/></span></span>
+                <strong className="story-title">Atmosphères &amp; décors</strong>
+                <span className="story-sub">Flore Nocturne · Scénographie</span>
+              </button>
+              <button type="button" className={`story-medallion ${f.recherche==='Harmony'?'is-active':''}`} onClick={()=>filtre('recherche',f.recherche==='Harmony'?'':'Harmony')}>
+                <span className="story-ring cobalt"><span className="story-core"><GlypheAtelier type="pantin"/></span></span>
+                <strong className="story-title">Silhouettes &amp; pantins 2D</strong>
+                <span className="story-sub">Chara-Design · Rigs Harmony</span>
+              </button>
+              <button type="button" className={`story-medallion ${f.scoreMin===70?'is-active':''}`} onClick={()=>filtre('scoreMin',f.scoreMin===70?0:70)}>
+                <span className="story-ring arcane"><span className="story-core"><GlypheAtelier type="pose"/></span></span>
+                <strong className="story-title">Sélection poses clés</strong>
+                <span className="story-sub">Concordance ≥ 70 %</span>
+              </button>
+            </div>
+          </section></div>}
+          {tiroirEtagere==='pellicule'&&presentation!=='lecture'&&<div className="cg-etagere-contenu"><Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/></div>}
+          {tiroirEtagere==='prisme'&&<div className="cg-etagere-contenu"><PrismeNeonSignature
+            offres={toutes}
+            onFiltrerSpecialite={s=>{filtre('specialites',[s]);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+            onVoirSalaires={()=>{location.hash='#salaires';}}
+            onVoirFrance={()=>{location.hash='#offres/france';}}
+            onVoirPosesCles={()=>{filtre('scoreMin',seuil);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+          /></div>}
+        </section>
+      ):(
+        <>
+          {presentation!=='lecture'&&!enBureau&&<Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/>}
+          {!enBureau&&(
+            <PrismeNeonSignature
+              offres={toutes}
+              onFiltrerSpecialite={s=>{filtre('specialites',[s]);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+              onVoirSalaires={()=>{location.hash='#salaires';}}
+              onVoirFrance={()=>{location.hash='#offres/france';}}
+              onVoirPosesCles={()=>{filtre('scoreMin',seuil);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+            />
+          )}
+        </>
       )}
-      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{seulementFrance&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres</a>}{page==='offres'&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
+      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementProspecteur?' dans le lot Prospecteur à valider':seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{(seulementFrance||seulementProspecteur)&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres actives ({toutes.length})</a>}{page==='offres'&&!seulementProspecteur&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
+      {seulementProspecteur&&(
+        <section className="cg-prospecteur-bandeau" role="status" aria-label="Statut du lot Prospecteur du Nexus">
+          <div>
+            <strong>🔭 Lot Prospecteur du Nexus · 3 offres réelles inédites à valider (hors catalogue actif)</strong>
+            <span>Vérifiées en navigateur jusqu’à la fiche d’origine (08/12/2026) · 0 doublon sur les 797 offres actives et 99 archives · <code>offres.json</code> intact · <strong>0 candidature envoyée</strong>.</span>
+          </div>
+          <a className="btn" href="#offres">Catalogue actif ({toutes.length})</a>
+        </section>
+      )}
       {page!=='atelier'&&page!=='chambre'&&etatTable?.modifie&&(
         <div className="bandeau-continuite" role="status">
           <span className="bandeau-continuite-texte">
@@ -837,18 +942,18 @@ export default function App() {
             onReinitialiser={reinitialiserKami}
             onOuvrirDarkKami={()=>{choisirAmbiance('dark');if(page!=='today')location.hash='#today';window.scrollTo({top:0,behavior:'smooth'});}}
           />
-          <details className="historique-offres panel">
+          {!seulementProspecteur&&<details className="historique-offres panel">
             <summary>Historique · {archives.length} fiches à revérifier</summary>
             <p>Ces fiches ne figurent pas dans la collecte actuelle. Elles restent accessibles, mais leur disponibilité et leurs informations ne sont pas confirmées. Certaines anciennes entrées renvoient à une page de studio.</p>
             {archives.length===0?<p>Aucune fiche absente enregistrée pour le moment.</p>:<ul>{archives.map(o=><li key={o.id}><a href={'#offre/'+o.id}>{o.titre} — {o.entreprise}</a><small>{dateLisible(o.datePublication??o.dateCollecte)} · Non reconfirmée</small></li>)}</ul>}
-          </details>
+          </details>}
           {accueil&&salairesDuMoment.length>0&&<section className="panel salaires-moment" aria-labelledby="salaires-moment-titre">
             <div className="salaires-moment-tete"><h2 id="salaires-moment-titre">Les salaires du moment</h2><a className="text-link" href="#salaires">Tous les salaires ({nbSalairesPublies})</a></div>
             <ol className="salaires-moment-liste">{salairesDuMoment.map(({o,s},i)=><li key={o.id}><span className="salaires-moment-rang" aria-hidden="true">{i+1}</span><span className="salaires-moment-annonce"><a href={`#offre/${encodeURIComponent(o.id)}`}>{o.titre.replace(/^\[EXEMPLE\]\s*/i,'')}</a><span>{o.entreprise.replace(/\s*\(fictif\)/gi,'')}</span></span><strong className="salaires-moment-montant">{formaterSalaire(s)}</strong></li>)}</ol>
             {tri!=='salaire'&&<button type="button" className="btn salaires-moment-trier" onClick={()=>{setTri('salaire');setSalaireCroissant(false);}}>Classer les offres par salaire</button>}
           </section>}
           <div className="results-heading">
-            <h2>{seulementRevoirSi?'Questions en suspens':selection?'Ma sélection':accueil?'À l’affiche':'Les résultats'} <span>{visibles.length}</span></h2>
+            <h2>{seulementProspecteur?'Lot à valider (Prospecteur)':seulementRevoirSi?'Questions en suspens':selection?'Ma sélection':accueil?'À l’affiche':'Les résultats'} <span>{visibles.length}</span></h2>
             <p className="results-ordre">{tri==='recent'?(accueil&&immersif&&visibles.length>nbAccueil?`Les ${nbAccueil} plus récentes sur ${visibles.length}`:'De la plus récente à la plus ancienne'):tri==='salaire'?(!visiblesChiffrees?'De la plus récente à la plus ancienne':salaireCroissant?'Du salaire le moins élevé au plus élevé':'Du salaire le plus élevé au moins élevé'):(accueil&&immersif&&visibles.length>nbAccueil?`Les ${nbAccueil} meilleurs scores sur ${visibles.length}`:'Score décroissant')}</p>
             <div className="results-heading-actions">
               <div className="tri-bascule" role="group" aria-label="Ordre des annonces">
@@ -863,16 +968,25 @@ export default function App() {
               <a className="text-link" href="#salaires">Salaires publiés</a>
             </div>
           </div>
-          {admin&&nbPartout>0&&<div className="postuler-partout"><button type="button" className="postuler-bouton" onClick={ouvrirPostulerPartout}><span className="postuler-aura" aria-hidden="true"/><span className="postuler-texte">Postuler partout ({nbPartout})</span></button><p>Une lettre personnalisée par studio, un appui pour tout envoyer depuis ta chambre. Démo possible avant.</p></div>}
+          {admin&&!seulementProspecteur&&nbPartout>0&&<div className="postuler-partout"><button type="button" className="postuler-bouton" onClick={ouvrirPostulerPartout}><span className="postuler-aura" aria-hidden="true"/><span className="postuler-texte">Postuler partout ({nbPartout})</span></button><p>Une lettre personnalisée par studio, un appui pour tout envoyer depuis ta chambre. Démo possible avant.</p></div>}
           {tri==='salaire'&&<p className="tri-salaire-legende">{visiblesChiffrees?<>{pluriel(visiblesChiffrees,'salaire publié','salaires publiés')} sur {visibles.length}{visiblesChiffrees<visibles.length?', puis les annonces sans salaire':''}. </>:<>Aucune de ces annonces ne publie de salaire. </>}{visiblesChiffrees>1&&<button type="button" className="text-btn" onClick={()=>setSalaireCroissant(v=>!v)}>{salaireCroissant?'Plus élevé d’abord':'Moins élevé d’abord'}</button>}</p>}
-          {!visibles.length?<section className="empty panel"><KamiStatique poseCle={false} className="empty-kami"/><h2>{toutes.length===0?'Aucune annonce vérifiée pour le moment':'Aucune offre dans cette sélection'}</h2><p>{toutes.length===0?'La veille relit les sources toutes les six heures et n’affiche que des annonces dont le lien répond encore. Revenez bientôt, ou ajoutez une annonce à la main.':'Ajustez vos filtres ou élargissez la recherche pour explorer toutes les opportunités.'}</p><button className="btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);setSeulementRevoirSi(false);reinitialiserKami();}}>Effacer les filtres</button><a className="btn primary" href="#ajouter">Ajouter une annonce</a></section>:(()=>{const affichees=accueil&&immersif?visibles.slice(0,nbAccueil):visibles;if(tri!=='salaire')return <div className="offers" onPointerOver={sonGivre}>{affichees.map((o,i)=>carteOffre(o,i))}</div>;const avec=affichees.filter(o=>rangsSalaire.has(o.id)),sans=affichees.filter(o=>!rangsSalaire.has(o.id));return <>{avec.length>0&&<div className="offers" onPointerOver={sonGivre}>{avec.map((o,i)=>carteOffre(o,i))}</div>}{sans.length>0&&<><h3 className="tri-salaire-separateur">Salaires non indiqués <span>{visibles.length-visiblesChiffrees}</span></h3><div className="offers" onPointerOver={sonGivre}>{sans.map((o,i)=>carteOffre(o,avec.length+i))}</div></>}</>;})()}
+          {!visibles.length?<section className="empty panel"><KamiStatique poseCle={false} className="empty-kami"/><h2>{seulementProspecteur&&lotProspecteur===null?'Chargement du lot Prospecteur…':toutes.length===0?'Aucune annonce vérifiée pour le moment':'Aucune offre dans cette sélection'}</h2><p>{toutes.length===0?'La veille relit les sources toutes les six heures et n’affiche que des annonces dont le lien répond encore. Revenez bientôt, ou ajoutez une annonce à la main.':'Ajustez vos filtres ou élargissez la recherche pour explorer toutes les opportunités.'}</p><button className="btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);setSeulementRevoirSi(false);reinitialiserKami();}}>Effacer les filtres</button><a className="btn primary" href="#ajouter">Ajouter une annonce</a></section>:(()=>{const affichees=accueil&&immersif?visibles.slice(0,nbAccueil):visibles;if(tri!=='salaire')return <div className="offers" onPointerOver={sonGivre}>{affichees.map((o,i)=>carteOffre(o,i))}</div>;const avec=affichees.filter(o=>rangsSalaire.has(o.id)),sans=affichees.filter(o=>!rangsSalaire.has(o.id));return <>{avec.length>0&&<div className="offers" onPointerOver={sonGivre}>{avec.map((o,i)=>carteOffre(o,i))}</div>}{sans.length>0&&<><h3 className="tri-salaire-separateur">Salaires non indiqués <span>{visibles.length-visiblesChiffrees}</span></h3><div className="offers" onPointerOver={sonGivre}>{sans.map((o,i)=>carteOffre(o,avec.length+i))}</div></>}</>;})()}
           {accueil&&enBureau&&visibles.length>0&&<a className="bureau-toutes" href="#offres">Toutes les offres <span>({visibles.length})</span></a>}
         </div>
       </div>}
       {page==='detail'&&(detail?<>
+        {estDetailProspecteur&&(
+          <section className="cg-prospecteur-bandeau" role="status">
+            <div>
+              <strong>🔭 Aperçu d’une offre du Lot Prospecteur à valider (hors catalogue actif)</strong>
+              <span>Fiche vérifiée jusqu’à la publication d’origine · Envoi de candidature désactivé sur cet aperçu tant que le lot n’est pas validé.</span>
+            </div>
+            <a className="btn" href="#offres/prospecteur">← Retour au lot Prospecteur</a>
+          </section>
+        )}
         {archives.some(o=>o.id===detail.id)&&<p className="archive-avertissement panel" role="status"><strong>Archive — disponibilité non confirmée.</strong> Cette fiche est conservée pour votre suivi. Vérifiez l’existence du poste et ses conditions sur la source avant de préparer une candidature.</p>}
-        <a className="text-link back" href="#offres">Retour aux offres</a>
-        <ActionsCandidature key={detail.id} offre={detail} />
+        <a className="text-link back" href={estDetailProspecteur?'#offres/prospecteur':'#offres'}>{estDetailProspecteur?'Retour au lot Prospecteur':'Retour aux offres'}</a>
+        {!estDetailProspecteur&&<ActionsCandidature key={detail.id} offre={detail} />}
         <div className="detail-grid">
           <div className="detail-main">
             <section className="panel detail-summary"><Perforations/><div><p className="badge">{detail.analyse.poseCle?'✦ Pose Clé':LIBELLE_CONTRAT[detail.contrat]}</p><h2>{detail.entreprise.replace(/\s*\(fictif\)/gi,'')}</h2><p>{[detail.lieu.ville,detail.lieu.pays].filter(Boolean).join(', ')} / {LIBELLE_CONTRAT[detail.contrat]} / {LIBELLE_TELETRAVAIL[detail.teletravail]}</p>{(()=>{const s=salaireDeOffre(detail),n=s?null:noteSalaireDeOffre(detail);return <p className="detail-salaire">{s?<><strong>Salaire publié</strong>{'\u202f'}: {formaterSalaire(s)}{(s.devise!=='EUR'||s.periode!=='an')&&<>, soit {formaterEquivalent(s)}</>}.</>:<>Salaire non indiqué dans l’annonce{n&&<> ({minuscule(n)})</>}.</>} <a className="text-link" href="#salaires">Comparer les salaires</a></p>;})()}<RepereOffre offre={detail}/><p className="muted">Publication : {dateLisible(detail.datePublication)}<br/>Analyse : {dateLisible(detail.dateCollecte)}</p></div><Score offre={detail}/></section>

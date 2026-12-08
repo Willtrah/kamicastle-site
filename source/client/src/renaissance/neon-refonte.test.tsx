@@ -10,9 +10,20 @@ import { RevoirSiPanneau } from './RevoirSiPanneau';
 import { PortailChateauNeon } from './PortailChateauNeon';
 import { DarkKamiScene } from './DarkKamiScene';
 import { PrismeNeonSignature } from './PrismeNeonSignature';
+import { EchoStudioPanneau } from './EchoStudioPanneau';
+import {
+  OrbitwellGlassDeck,
+  LaboratoireOptiqueVerre,
+  sdRoundBox,
+  roundBoxSurfaceNormal,
+  refract3D,
+  fresnelSchlick,
+} from './OrbitwellGlassDeck';
 import { DecorPeint, PLAQUES } from '../v2/decor/DecorPeint';
 import { analyserPhraseCvDarkKami, repondreCerveauKami } from '../../../shared/renaissance/cerveau-kami';
 import { creerQuestionRevoirSi, PRESETS_REVOIR_SI } from '../../../shared/renaissance/revoir-si';
+import { preparerParoleKami, ouvertureBoucheKami } from '../../../shared/parole-kami';
+import { lireRepereEchoOffre } from '../../../shared/renaissance/reperes-echo';
 
 function offreAnalysee(partiel: Partial<Offre> & { id: string; titre: string; entreprise: string }): OffreAnalysee {
   const base: Offre = {
@@ -224,11 +235,12 @@ describe('DarkKamiScene & 6e Dimension Dark Kami', () => {
     }),
   ];
 
-  it('affiche Dark Kami, sa Porte Interdite et ses 4 onglets (Dialogue, Crayon CV, Contrechamp, Auto Defense)', () => {
+  it('affiche Dark Kami, sa Porte Interdite sur scène et ses 4 onglets (Dialogue, Crayon CV, Contrechamp, Casse-Planètes)', () => {
     render(<DarkKamiScene offres={offresTest} />);
     expect(screen.getByText(/DK 🟢 Actif/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Porte Interdite/i }));
-    expect(screen.getAllByText(/atelier privé|verrouill|fermée|tranquillité/i).length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getByRole('button', { name: /🚪 Porte Interdite/i }));
+    fireEvent.click(screen.getByRole('button', { name: /La poignée/i }));
+    expect(screen.getAllByText(/poignée|atelier|verrouill|fermée|tranquillité|interdit/i).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('tab', { name: /Crayon CV/i }));
     expect(screen.getByText(/Version studio/i)).toBeTruthy();
@@ -236,8 +248,8 @@ describe('DarkKamiScene & 6e Dimension Dark Kami', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Contrechamp/i }));
     expect(screen.getByText(/Angle de la lampe/i)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Auto Defense/i }));
-    expect(screen.getByRole('button', { name: /Lancer Auto Defense/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: /Casse-Planètes/i }));
+    expect(screen.getByRole('button', { name: /TIR PLEINE PATATE/i })).toBeTruthy();
   });
 
   it('DecorPeint dark n’émet aucune requête image 404 et expose ses jetons obsidienne', () => {
@@ -271,5 +283,124 @@ describe('PrismeNeonSignature · Signature Neon (Calque Lumineux I19, Chrono 24 
 
     fireEvent.click(screen.getByRole('tab', { name: /Radar Carrière Live/i }));
     expect(screen.getByText(/Projection temps réel sur tes 1 offres/i)).toBeTruthy();
+  });
+});
+
+describe('Carbon Acte V · Conversation vivante multi-tours ("yo" -> discussion -> recherche)', () => {
+  const offresSuisse = [
+    offreAnalysee({
+      id: 'ankama-roubaix',
+      titre: 'Animatrice 2D Cut-out Harmony',
+      entreprise: 'Ankama',
+      lieu: { ville: 'Roubaix', pays: 'France', codePays: 'FR' },
+      description: 'Animation 2D sur Toon Boom Harmony.',
+    }),
+    offreAnalysee({
+      id: 'sillage-geneve',
+      titre: 'Storyboarder 2D Animation',
+      entreprise: 'Studio Sillage',
+      lieu: { ville: 'Genève', pays: 'Suisse', codePays: 'CH' },
+      description: 'Storyboard 2D et mise en scène sur Toon Boom Storyboard Pro.',
+    }),
+  ];
+
+  it('n’envoie aucune offre sur "yo" ni sur "t’as passé une bonne journée ?", puis trouve l’offre au 3e tour', () => {
+    const t1 = repondreCerveauKami('yo', { offres: offresSuisse, persona: 'kami', tour: 0 });
+    expect(t1.conversationPure).toBe(true);
+    expect(t1.offresIds).toEqual([]);
+    expect(t1.recherche).toBeNull();
+    expect(t1.demande).toBeNull();
+    expect(t1.texte).not.toMatch(/piste n°\s*1/i);
+
+    const t2 = repondreCerveauKami('t’as passé une bonne journée ?', {
+      offres: offresSuisse,
+      persona: 'kami',
+      tour: 1,
+      historiqueReponses: [t1.texte],
+    });
+    expect(t2.conversationPure).toBe(true);
+    expect(t2.offresIds).toEqual([]);
+    expect(t2.recherche).toBeNull();
+    expect(t2.demande).toBeNull();
+    expect(t2.texte).not.toMatch(/piste n°\s*1/i);
+
+    const t3 = repondreCerveauKami('du storyboard en Suisse', {
+      offres: offresSuisse,
+      persona: 'kami',
+      tour: 2,
+      historiqueReponses: [t1.texte, t2.texte],
+    });
+    expect(t3.conversationPure).toBeFalsy();
+    expect(t3.offresIds).toContain('sillage-geneve');
+  });
+});
+
+describe('Carbon Acte V · Parole fidèle (Claude Code PR #99) & Marquages Écho Studio', () => {
+  it('prépare la lecture orale fidèle sans perdre les chiffres ni les noms de studios et anime la bouche', () => {
+    const segments = preparerParoleKami(
+      '◈ Salut ! M. Martin chez Fortiche propose 42 000 € brut par an. Tu veux regarder la fiche ?',
+      'douce',
+    );
+    expect(segments.length).toBe(3);
+    expect(segments[1]!.texte).toContain('M. Martin');
+    expect(segments[1]!.texte).toContain('42 000 €');
+    expect(segments[2]!.emotion).toBe('curieuse');
+    expect(ouvertureBoucheKami({ active: true, emotion: 'douce', impulsion: 100 }, 140, false)).toBeGreaterThan(0.5);
+    expect(ouvertureBoucheKami({ active: false, emotion: 'douce', impulsion: 100 }, 140, false)).toBe(0);
+  });
+
+  it('persiste les repères personnels de Joanna sur un exercice Écho Studio séparément des indications du studio', () => {
+    localStorage.clear();
+    const offre = offreAnalysee({
+      id: 'echo-test-1',
+      titre: 'Animatrice 2D Cut-out',
+      entreprise: 'Ankama',
+      description: 'Animation 2D sur Toon Boom Harmony.',
+    });
+    render(<EchoStudioPanneau offre={offre} />);
+    expect(screen.getByText(/Mes repères personnels/i)).toBeTruthy();
+
+    const baliseBtn = screen.getByRole('button', { name: /À montrer dans ma démo/i });
+    fireEvent.click(baliseBtn);
+    const note = screen.getByLabelText(/Note ou marquage personnel/i);
+    fireEvent.change(note, { target: { value: 'Tester un overshoot de 2 frames sur la cape' } });
+
+    const repere = lireRepereEchoOffre(localStorage, 'echo-test-1');
+    expect(repere.balises).toContain('demo');
+    expect(repere.notePersonnelle).toContain('overshoot de 2 frames');
+  });
+});
+
+describe('Carbon Acte V · Gate of Babylon (Liquid Glass Ouvrage #01 & Deck Orbital Ouvrage #02)', () => {
+  it('vérifie la physique optique de Snell-Descartes (centre net, biseau réfractif, Fresnel Schlick) et monte le Deck Orbital', () => {
+    expect(sdRoundBox(0, 0, 60, 30, 14)).toBeLessThan(-10);
+    const centre = roundBoxSurfaceNormal(0, 0, 60, 30, 14, 16, 1);
+    expect(centre.inside).toBe(true);
+    expect(centre.edgeFactor).toBe(0);
+    expect(centre.nz).toBe(1);
+
+    const bord = roundBoxSurfaceNormal(54, 0, 60, 30, 14, 16, 1);
+    expect(bord.inside).toBe(true);
+    expect(bord.edgeFactor).toBeGreaterThan(0);
+    const snell = refract3D(0, 0, -1, bord.nx, bord.ny, bord.nz, 1 / 1.45);
+    expect(snell.tir).toBe(false);
+    expect(Math.abs(snell.rx)).toBeGreaterThan(0);
+    expect(fresnelSchlick(0.15)).toBeGreaterThan(fresnelSchlick(0.95));
+
+    const offres = [
+      offreAnalysee({
+        id: 'orb-1',
+        titre: 'Animatrice 2D Cut-out Harmony',
+        entreprise: 'Fortiche Production',
+      }),
+    ];
+    render(
+      <>
+        <OrbitwellGlassDeck offres={offres} pause />
+        <LaboratoireOptiqueVerre />
+      </>,
+    );
+    expect(screen.getByText(/GATE OF BABYLON · DECK ORBITAL 24 IPS/i)).toBeTruthy();
+    expect(screen.getByText(/OUVRAGE #01 LIQUID GLASS/i)).toBeTruthy();
   });
 });

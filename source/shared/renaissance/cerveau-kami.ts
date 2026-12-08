@@ -57,10 +57,16 @@ export interface ContexteCerveau {
   lexique?: ReadonlySet<string>;
 }
 
+export interface SegmentMarqueCv {
+  texte: string;
+  souligne: boolean;
+}
+
 export interface DiagnosticCvDarkKami {
   critique: string;
   proposition: string;
   conseils: string[];
+  segmentsMarques: SegmentMarqueCv[];
 }
 
 export interface ReponseCerveau {
@@ -72,6 +78,8 @@ export interface ReponseCerveau {
   exact: boolean;
   demande: Demande | null;
   recherche: Recherche | null;
+  /** Vrai quand l'échange est une pure discussion sociale/personnelle (aucun tri d'offres ne doit écraser la scène). */
+  conversationPure?: boolean;
   /** Caméo spontané rare de l’autre planète (uniquement sur moment atypique/drôle). */
   cameo?: { de: PersonaKami; texte: string };
   /** Action éventuelle suggérée à l’interface (ex. ouvrir Dark Kami, ouvrir Prisme). */
@@ -90,6 +98,34 @@ function norm(s: string): string {
     .replace(/[’']/g, "'")
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** Détecte si la phrase porte une vraie intention de recherche d'emploi, de métier, d'outil, de contrat ou de lieu. */
+const INDICES_EMPLOI_RX =
+  /\b(offres?|annonces?|postes?|jobs?|boulots?|travail|stages?|alternances?|apprentissages?|cdi|cdd|intermitten\w*|freelances?|missions?|teletravail|remote|hybrides?|distances?|salaires?|paies?|remunerations?|tjm|studios?|entreprises?|boites?|recrut\w*|embauch\w*|candidatures?|postuler|animat\w*|2d|3d|cut-?out|layouts?|posings?|storyboards?|boards?|mappings?|projections?|sceniques?|harmony|toon\s*boom|tvpaint|after\s*effects|photoshop|illustrator|blender|madmapper|resolume|maya|spine|rigs?|rigging|compositing|vfx|fx|decors?|backgrounds?|charas?|characters?|concepts?|illustrat\w*|motions?|clean-?up|intervalles?|inbetween\w*|sakuga|chevaliers?|fantasy|jeunesse|series?|films?|jeux?|france|paris|lyon|lille|roubaix|tourcoing|nantes|angouleme|bordeaux|montpellier|toulouse|annecy|rennes|strasbourg|marseille|valence|suisse|geneve|lausanne|zurich|belgique|bruxelles|liege|charleroi|irlande|dublin|kilkenny|allemagne|berlin|hambourg|espagne|madrid|barcelone|italie|pays-bas|amsterdam|danemark|copenhague|suede|finlande|pologne|royaume-uni|londres|canada|montreal|quebec|europe|juniors?|seniors?|leads?|superviseurs?|directeurs?)\b/;
+
+function contientIndiceEmploi(n: string): boolean {
+  return INDICES_EMPLOI_RX.test(n);
+}
+
+/** Découpe la phrase soumise au Crayon CV pour surligner les tournures molles ou clichés directement sous les yeux. */
+function marquerClichesCv(phrase: string): SegmentMarqueCv[] {
+  const rx =
+    /(je me permets(?: de vous [eé]crire)?|je suis [aà] la recherche(?: d[’']un poste)?|je vous [eé]cris|je souhaiterais|dans l[’']attente|veuillez agr[eé]er|\b(?:tr[eè]s\s+)?(?:motiv[eé]e?|dynamique|passionn[eé]e?|s[eé]rieuse?|polyvalente?|rigoureuse?|autonome)\b)/gi;
+  const segments: SegmentMarqueCv[] = [];
+  let curseur = 0;
+  for (const m of phrase.matchAll(rx)) {
+    const idx = m.index ?? 0;
+    if (idx > curseur) {
+      segments.push({ texte: phrase.slice(curseur, idx), souligne: false });
+    }
+    segments.push({ texte: m[0], souligne: true });
+    curseur = idx + m[0].length;
+  }
+  if (curseur < phrase.length) {
+    segments.push({ texte: phrase.slice(curseur), souligne: false });
+  }
+  return segments.length ? segments : [{ texte: phrase, souligne: false }];
 }
 
 /** Choisit une variante non présente dans les dernières réponses pour éliminer tout effet « même pavé ». */
@@ -144,7 +180,7 @@ function construireRechercheSynth(
 /**
  * Crayon Impitoyable de Dark Kami (issu du canon Black Flag PR #100) :
  * détecte clichés, tournures passives et phrases trop longues dans un extrait de CV ou lettre,
- * puis livre une réécriture studio concrète ancrée sur le profil réel de Joanna.
+ * surligne les passages faibles, puis livre une réécriture studio concrète ancrée sur le profil réel de Joanna.
  */
 export function analyserPhraseCvDarkKami(phraseBrute: string): DiagnosticCvDarkKami {
   const p = phraseBrute.trim();
@@ -201,21 +237,35 @@ export function analyserPhraseCvDarkKami(phraseBrute: string): DiagnosticCvDarkK
     critique: typo(critique),
     proposition: typo(proposition),
     conseils: conseils.slice(0, 3).map(typo),
+    segmentsMarques: marquerClichesCv(p),
   };
 }
 
-/** Recherche floue sur le texte réel des offres quand aucun critère structuré n'a été capté. */
+/**
+ * Recherche floue sur le texte réel des offres uniquement quand la phrase exprime
+ * un terme de métier/studio/lieu plausible (jamais sur un « yo » ou une discussion quotidienne).
+ */
 function rechercheTexteLibre(offres: readonly OffreAnalysee[], question: string): OffreAnalysee[] {
+  const qNorm = norm(question);
   const stop = new Set([
     'les', 'des', 'une', 'pour', 'avec', 'dans', 'sur', 'par', 'que', 'qui', 'quoi', 'est', 'sont',
     'moi', 'toi', 'mon', 'ton', 'mes', 'tes', 'pas', 'plus', 'tres', 'tout', 'tous', 'toutes',
     'kami', 'dark', 'offre', 'offres', 'annonce', 'annonces', 'poste', 'postes', 'studio', 'studios',
     'peux', 'veux', 'fais', 'dis', 'montre', 'donne', 'aide', 'comment', 'pourquoi', 'quand', 'quel', 'quelle', 'quels', 'quelles',
+    'salut', 'bonjour', 'bonsoir', 'coucou', 'hello', 'wesh', 'bonne', 'journee', 'passe', 'passee', 'auj', 'aujourdhui',
+    'hier', 'demain', 'matin', 'soir', 'midi', 'merci', 'bien', 'super', 'cool', 'grave', 'tranquille', 'pause', 'cafe',
   ]);
-  const mots = norm(question)
+  const mots = qNorm
     .split(/[^a-z0-9]+/)
-    .filter(m => m.length >= 3 && !stop.has(m));
+    .filter(m => m.length >= 4 && !stop.has(m));
   if (!mots.length) return [];
+
+  // Autorisé seulement s'il y a un indice métier/lieu ou si un mot correspond au nom d'un studio connu du catalogue.
+  const correspondStudio = offres.some(o => {
+    const ent = norm(o.entreprise);
+    return mots.some(m => ent.includes(m));
+  });
+  if (!contientIndiceEmploi(qNorm) && !correspondStudio) return [];
 
   const matches: Array<{ o: OffreAnalysee; hits: number }> = [];
   for (const o of offres) {
@@ -263,48 +313,56 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
       exact: opts.exact ?? true,
       demande: opts.demande ?? null,
       recherche: opts.recherche ?? null,
+      ...(opts.conversationPure ? { conversationPure: true } : {}),
       ...(opts.cameo ? { cameo: { de: opts.cameo.de, texte: typo(opts.cameo.texte) } } : {}),
       ...(opts.action ? { action: opts.action } : {}),
       ...(opts.coachCv ? { coachCv: opts.coachCv } : {}),
     };
   };
 
+  const aIndiceEmploi = contientIndiceEmploi(n);
+  const citeStudioSource = STUDIOS_SOURCES.some(s =>
+    s.aliasEntreprise.some(alias => {
+      const a = normaliserNomStudio(alias);
+      return a.length >= 4 && n.includes(a);
+    }),
+  );
+
   // ── 1. Empathie prioritaire (refus, fatigue, doute sur la vitesse) ────────────────────────
   if (/\b(refus|refusee?|rejet|marre|fatiguee?|epuisee?|decouragee?|triste|nulle|trop lente|j'y arrive pas|stress|angoiss)\b/.test(n)) {
-    const topStr = top1 ? ` On peut regarder ${resumeCourtOffre(top1)} à tête reposée quand tu voudras.` : '';
     const rep = estDark
       ? choisirVariante([
-          `Recevoir un refus ou sentir la pression, ça use — même moi je ne fais pas de blague là-dessus. Tu as tenu Wakfu, Bestiale et Tyler Cross : la technique est là.${topStr}`,
-          `Pose le crayon deux minutes. Un refus dit souvent « timing de prod », pas « manque de talent ». Quand tu es prête, on affine une phrase de ton CV ou on vise une seule piste propre.`,
-          `Si c’est le rythme qui t’inquiète, rappelle-toi qu’on va plus vite en posant des clés propres qu’en dessinant dans la panique. On avance à ton rythme, une fiche à la fois.`,
+          'Recevoir un refus ou sentir la pression, ça use — même moi je ne fais pas de blague là-dessus. Tu as tenu Wakfu, Bestiale et Tyler Cross : la technique est là. On respire d’abord.',
+          'Pose le crayon deux minutes. Un refus dit souvent « timing de prod », pas « manque de talent ». Quand tu voudras, on regardera une piste tranquillement, sans courir.',
+          'Si c’est le rythme qui t’inquiète, rappelle-toi qu’on va plus vite en posant des clés propres qu’en dessinant dans la panique. On avance à ton rythme.',
         ], tour, historiqueReponses, 11)
       : choisirVariante([
-          `Un coup dur ou un refus, ça pèse vraiment. Prends le temps de souffler : ton parcours (Wakfu, Bestiale, vidéo mapping) reste solide.${topStr}`,
-          `Tu n’as rien à prouver dans l’urgence aujourd’hui. On peut simplement mettre une offre en « Revoir si… » ou faire un tout petit réglage sur ton CV ensemble.`,
-          `C’est normal d’avoir des journées plus lourdes. Je garde tes ${nbPoses} poses clés au chaud ; on reprend quand tu veux, sans pression.`,
+          'Un coup dur ou un refus, ça pèse vraiment. Prends le temps de souffler : ton parcours sur Wakfu, Bestiale et en vidéo mapping reste super solide.',
+          'Tu n’as rien à prouver dans l’urgence aujourd’hui. Pose ton stylet cinq minutes, bois un truc chaud, je reste là avec toi.',
+          'C’est normal d’avoir des journées plus lourdes. On peut juste discuter tranquillement — les annonces attendront que tu aies envie de les ouvrir.',
         ], tour, historiqueReponses, 12);
-    return emballer(rep, 'douce', { offresIds: top1 ? [top1.id] : [] });
+    return emballer(rep, 'douce', { conversationPure: !aIndiceEmploi });
   }
 
   // ── 2. Déclencheurs canoniques Dark Kami (Porte Interdite, Rose Intégral, Jalousie, Chakra, Sommeil) ──
   if (estDark && /\b(porte|ouvre|derriere|secret|cache|royaume|interdite|cle|verrou)\b/.test(n)) {
     const rep = choisirVariante([
       'Non. Ma porte reste fermée. Même contre deux semaines de tranquillité. Non.',
-      'Tu insistes vraiment ? Derrière cette porte, c’est mon atelier privé. Regarde plutôt tes offres avant que je ne verrouille à double tour.',
-      '… T’as presque failli m’avoir. Non. La Porte Interdite ne s’ouvre pas sur commande. En revanche, j’ai isolé tes meilleures pistes en bas.',
-      'Encore la porte ? Un jour peut-être. Aujourd’hui, je t’aide sur les offres et c’est déjà très généreux de ma part.',
+      'Tu insistes vraiment ? Derrière cette porte, c’est mon atelier privé. N’approche pas ta main de la poignée.',
+      '… T’as presque failli m’avoir. Non. La Porte Interdite ne s’ouvre pas sur commande, le portier est intraitable.',
+      'Encore la porte ? Un jour peut-être. Pour l’instant, le paillasson est la limite officielle.',
     ], tour, historiqueReponses, 21);
-    return emballer(rep, 'porte', { offresIds: meilleures.slice(0, 3).map(o => o.id) });
+    return emballer(rep, 'porte', { conversationPure: true });
   }
 
-  if (estDark && /\b(mignon|adorable|beau|bg|classe|je t'aime|t'aime|gentil|sympa|trop fort|meilleur|bravo|j'adore|styl[eé]|bg|bg)\b/.test(n)) {
+  if (estDark && /\b(mignon|adorable|beau|bg|classe|je t'aime|t'aime|gentil|sympa|trop fort|bravo|j'adore|styl[eé])\b/.test(n) && !/\boffres?\b/.test(n)) {
     const rep = choisirVariante([
-      'C’EST LA TEMPÉRATURE DE MON ATMOSPHÈRE ! Arrête de dire n’importe quoi et regarde tes offres !',
-      '… Continue. Non, enfin, arrête tout de suite ! Je ne rougis PAS, c’est un pic thermique solaire !',
-      'Tch. N’imagine surtout pas que ça me fait plaisir. (… Bon, tiens, je t’ai remonté les meilleures annonces du jour.)',
+      'C’EST LA TEMPÉRATURE DE MON ATMOSPHÈRE ! … Voilà. On parlait de quoi ?',
+      '… Continue. Non, enfin, arrête tout de suite ! Je ne rougis PAS, c’est un phénomène astronomique parfaitement normal !',
+      'Tch. Regarde ailleurs deux secondes. Et n’imagine surtout pas que ça me fait plaisir.',
     ], tour, historiqueReponses, 23);
     return emballer(rep, 'rose', {
-      offresIds: meilleures.slice(0, 3).map(o => o.id),
+      conversationPure: true,
       cameo: tour % 2 === 0
         ? { de: 'kami', texte: 'OOOOH ! Tu es tout rose ! On est jumeaux maintenant ! ✨' }
         : undefined,
@@ -313,40 +371,187 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
 
   if (estDark && /\b(prefere l'autre|autre kami|planete kami|elle est mieux|mieux que toi|jaloux)\b/.test(n)) {
     const rep = choisirVariante([
-      `Gnugnugnu, « je préfère l’autre Kamiiii » ! Moi, jaloux d’une fraise avec des yeux ?! Tiens, elle ne t’aurait même pas trié ${top1 ? resumeCourtOffre(top1) : 'tes vraies priorités'} aussi vite.`,
-      'Très bien, va écouter ses « hihi ça chatouille ». Moi je reste ici à faire le vrai travail d’analyse. (Et non, je ne suis pas vexé.)',
-      'Elle distribue des cœurs, moi je lis les contrats et les salaires. Mais vas-y, clique sur « Planète Kami » si tu veux un arc-en-ciel.',
+      'Gnugnugnu, « je préfère l’autre Kamiiii » ! Moi, jaloux d’une fraise avec des yeux ?! Jamais de la vie.',
+      'Très bien, va écouter ses « hihi ça chatouille ». Moi je garde le coin sombre de l’atelier. (Et non, je ne suis pas vexé.)',
+      'Elle distribue des pétales, moi j’affûte les crayons. Mais vas-y, clique sur « Planète Kami » si tu veux un arc-en-ciel.',
     ], tour, historiqueReponses, 29);
-    return emballer(rep, 'vexe', { offresIds: top1 ? [top1.id] : [], action: 'retour-kami' });
+    return emballer(rep, 'vexe', { conversationPure: true, action: 'retour-kami' });
   }
 
   if (estDark && /\b(teleporte|chakra|invoque|viens ici|deplace)\b/.test(n)) {
     const rep = choisirVariante([
-      'Aïe… tu sais combien de chakra ça me coûte une téléportation instantanée ?! J’ai une migraine cosmique. Bon, je suis là. Tu cherches quoi ?',
-      'Stop les invocations à la chaîne, mon crâne va exploser. Bref — j’ai scanné les annonces pendant le saut : tu veux les meilleures correspondances ou les salaires ?',
-      'Téléportation réussie, réserve de chakra en baisse. Ça a intérêt à valoir le coup : balance ton studio ou ton poste.',
+      'Aïe… tu sais combien de chakra ça me coûte une téléportation instantanée ?! J’ai une migraine cosmique. Bon, je suis là.',
+      'Stop les invocations à la chaîne, mon crâne va exploser. Bref — me voilà en orbite, je t’écoute.',
+      'Téléportation réussie, réserve de chakra en baisse. Ça a intérêt à être une discussion intéressante.',
     ], tour, historiqueReponses, 31);
-    return emballer(rep, 'teleporte');
+    return emballer(rep, 'teleporte', { conversationPure: true });
   }
 
   if (estDark && /\b(dors|dort|reveille|ecoutes|baille|sieste|flemme)\b/.test(n)) {
     const rep = choisirVariante([
-      `Purée j’ai presque oublié de t’écouter… C’EST ÇA QUE TU VEUX ?! ${top1 ? `En tête de pile : ${resumeCourtOffre(top1)}.` : 'J’ai tout gardé à l’œil.'} Hmmm… t’as de la chance, je travaille vite.`,
-      'Un œil fermé, c’est de l’économie d’énergie — pas du sommeil. Demande-moi un studio, un salaire ou une phrase de CV et tu vas voir.',
+      'Un œil fermé, c’est de l’économie d’énergie — pas du sommeil. Je t’écoutais parfaitement.',
+      'Purée, j’étais à deux doigts d’une vraie sieste orbitale… Bon, j’ai ouvert un œil. Tu racontes quoi ?',
     ], tour, historiqueReponses, 37);
-    return emballer(rep, 'clin', { offresIds: meilleures.slice(0, 3).map(o => o.id) });
+    return emballer(rep, 'clin', { conversationPure: true });
   }
 
   // Demande d'invoquer Dark Kami depuis Planète Kami
   if (!estDark && /\b(dark kami|doppelganger|alter ego|invoque.*dark|appelle.*dark)\b/.test(n)) {
     const rep = choisirVariante([
-      'Oh ! Tu veux voir Dark Kami ? Il fait toujours semblant de râler, mais il est super fort pour relire les CV et trier les offres. Clique pour l’invoquer !',
-      'Chut, s’il entend son nom il va encore arriver en me poussant hors du cadre ! Tu peux basculer dans sa dimension Éclipse juste en un clic.',
+      'Oh ! Tu veux voir Dark Kami ? Il fait toujours semblant de râler, mais il adore discuter en cachette. Clique sur « Dark Kami » pour l’invoquer !',
+      'Chut, s’il entend son nom il va encore arriver en bâillant comme s’il faisait la sieste ! Tu peux basculer dans sa dimension juste ici.',
     ], tour, historiqueReponses, 41);
     return emballer(rep, 'contente', {
+      conversationPure: true,
       action: 'invoquer-dark',
       cameo: { de: 'dark', texte: 'J’ai entendu mon nom. Pousse-toi, la fraise.' },
     });
+  }
+
+  // ── 2.5. Vraie discussion vivante multi-tours (ZÉRO offre poussée tant qu'on discute !) ────
+  if (!aIndiceEmploi && !citeStudioSource && !question.includes('«') && !question.includes('"')) {
+    // a) Salutations pures (« yo », « wesh », « salut », « coucou », « bonjour », « hey »…)
+    if (/^(y+o+|wesh|salut|slt|bonjour|bonsoir|coucou|cc|kikou|hello|hey+|hi|re|ola|holla)\b/.test(n) && n.split(/\s+/).length <= 5) {
+      const rep = estDark
+        ? choisirVariante(
+            tour === 0
+              ? [
+                  'Yo. J’étais tranquille dans l’ombre de mes anneaux, mais installe-toi. Comment ça se passe de ton côté ?',
+                  'Salut. Pour une fois qu’on ne me réveille pas en frappant à ma Porte Interdite… Tu vas bien aujourd’hui ?',
+                  'Yo Joanna. Pose ton stylet deux secondes si tu veux discuter, j’ai mis le chronomètre en pause.',
+                ]
+              : [
+                  'Re. J’ai pas bougé de mon orbite — je t’écoute, qu’est-ce qui te passe par la tête ?',
+                  'Toujours là. Tu fais une pause entre deux traits ?',
+                ],
+            tour,
+            historiqueReponses,
+            17,
+          )
+        : choisirVariante(
+            tour === 0
+              ? [
+                  'Yo Joanna ! Ça me fait super plaisir de te voir passer par ici. Comment tu te sens aujourd’hui ?',
+                  'Coucou ! Pose-toi tranquillement près des nuages, rien ne presse. Tu sors d’une séance de dessin ou tu viens juste papoter ?',
+                  'Salut ! Trop contente que tu viennes me parler. Ta journée se passe comment ?',
+                ]
+              : [
+                  'Re-coucou ! Je suis toute ouïe, raconte-moi ce que tu as en tête.',
+                  'Héhé, toujours en orbite avec toi ! On papote de quoi ?',
+                ],
+            tour,
+            historiqueReponses,
+            19,
+          );
+      return emballer(rep, estDark ? 'clin' : 'contente', { conversationPure: true });
+    }
+
+    // b) Nouvelles du jour, humeur & small-talk (« t'as passé une bonne journée ? », « ça va ? », « tu fais quoi ? »…)
+    if (
+      /\b(bonne journee|ta journee|passe une bonne|comment ca va|comment vas|comment tu vas|ca va|tu vas bien|ca roule|ca gaze|ca dit quoi|quoi de beau|quoi de neuf|tu fais quoi|que fais[- ]tu|tu racontes quoi|bien dormi|et toi|moi ca va|ca va bien|tranquille|je fais une pause|pause cafe|je dessine|je gribouille|il pleut|il fait beau)\b/.test(
+        n,
+      )
+    ) {
+      const parleDeJournee = /\b(journee|dormi|matin|soir)\b/.test(n);
+      const rep = estDark
+        ? choisirVariante(
+            parleDeJournee
+              ? [
+                  'Plutôt une bonne journée, oui : personne n’a réussi à crocheter ma Porte Interdite et le ciel d’éclipse est calme. Et la tienne, elle t’a laissée respirer un peu ?',
+                  'Journée tranquille en orbite basse. J’ai trié mes crayons noirs par dureté et râlé deux ou trois fois pour la forme. Et toi, ta journée ressemble à quoi ?',
+                  'Honnêtement ? Tant que personne ne m’appelle « mignon », ma journée est excellente. Et de ton côté, le moral est bon ?',
+                ]
+              : [
+                  'Impeccable. Je flotte, je garde un œil sur l’atelier et je savoure le calme. Toi, tu es en pause ou en plein croquis ?',
+                  'Ça roule sans accroc. Pas besoin de parler boulot tout de suite si tu veux juste souffler cinq minutes : tu faisais quoi à l’instant ?',
+                  'Tranquille. J’écoutais le silence entre deux étoiles filantes. Raconte, comment tu te sens aujourd’hui ?',
+                ],
+            tour,
+            historiqueReponses,
+            33,
+          )
+        : choisirVariante(
+            parleDeJournee
+              ? [
+                  'Franchement, une très douce journée ! J’ai regardé les petites îles-nuages tourner doucement et rangé mes rubans. Et toi, ta journée s’est bien passée ?',
+                  'Oui, super agréable ! Le ciel du Nexus était tout calme aujourd’hui, parfait pour rêvasser un peu. Et la tienne, raconte-moi !',
+                  'J’ai passé une belle journée en orbite, encore meilleure maintenant que tu viens discuter ! Tu as fait quoi de beau aujourd’hui ?',
+                ]
+              : [
+                  'Ça va super bien, je flotte tout doucement au rythme des étoiles ! Et toi, tu prends une petite pause dessin ?',
+                  'Je surveillais les nuages en t’attendant tranquillement. Pas besoin de parler d’annonces tant que tu n’en as pas envie — comment tu vas, toi ?',
+                  'Trop contente de papoter avec toi ! Quand tu voudras chercher quelque chose tu me diras, mais là dis-moi d’abord comment tu te sens.',
+                ],
+            tour,
+            historiqueReponses,
+            39,
+          );
+      return emballer(rep, estDark ? 'clin' : 'contente', { conversationPure: true });
+    }
+
+    // c) Identité, goûts, univers personnel des deux planètes
+    if (
+      /\b(t'es qui|tu es qui|qui es[- ]tu|parle[- ]moi de toi|ton histoire|tu aimes quoi|qu'est[- ]ce que tu aimes|ton film|ton anime|ta serie|tu manges quoi|quel age|ton jeu|casse[- ]planetes|pleine patate)\b/.test(
+        n,
+      )
+    ) {
+      const rep = estDark
+        ? choisirVariante([
+            'Je suis Dark Kami : l’alter ego nocturne du château. Officiellement grognon, officieusement allergique aux lettres de motivation molles — et champion de tir au Casse-Planètes.',
+            'Ce que j’aime ? Les poses clés qui tiennent en trois traits, le café noir, et tirer à pleine patate sur des noyaux stellaires quand j’ai besoin de me défouler.',
+            'Mon histoire tient en deux lignes : Planète Kami mettait trop de rose partout, quelqu’un devait bien garder la lucidité (et une Porte Interdite bien fermée).',
+          ], tour, historiqueReponses, 44)
+        : choisirVariante([
+            'Je suis Planète Kami ! J’habite au cœur du manège de nuages : j’adore l’animation 2D faite avec le cœur, les carnets de croquis vivants et papoter avec toi entre deux plans.',
+            'Ce que je préfère ? Les belles lignes d’action, la lumière d’un atelier calme le soir… et taquiner Dark Kami jusqu’à ce qu’il devienne tout rose !',
+            'Je suis ta compagne d’orbite : on peut juste discuter de ta journée, de dessin, d’idées… et le jour où tu me demandes une recherche précise, je fais tourner mes îles pour toi.',
+          ], tour, historiqueReponses, 46);
+      return emballer(rep, estDark ? 'jauge' : 'contente', { conversationPure: true });
+    }
+
+    // d) Réactions courtes, rires, remerciements & au revoir
+    if (
+      /^(ok|okay|d'accord|dac|cool|trop bien|trop cool|super|genial|nickel|parfait|carre|carrement|grave|oui|ouais|yep|non|nope|mdr+|lol|ptdr|haha+|hihi+|sympa|chouette|ah oui|je vois|merci.*|cimer.*|a plus.*|a bientot.*|au revoir.*|bye.*|ciao.*|bonne nuit.*|a demain.*)$/.test(
+        n,
+      )
+    ) {
+      if (/\b(merci|cimer)\b/.test(n)) {
+        const rep = estDark
+          ? choisirVariante([
+              'Pff. Ne t’habitue pas, c’était parfaitement normal.',
+              'Mouais, de rien. (… Et évite les compliments sinon mon atmosphère va encore chauffer.)',
+            ], tour, historiqueReponses, 108)
+          : choisirVariante([
+              'Avec grand plaisir ! Je reste juste là si tu veux continuer à discuter.',
+              'De rien Joanna ! Prends tout ton temps.',
+            ], tour, historiqueReponses, 109);
+        return emballer(rep, estDark ? 'jauge' : 'contente', { conversationPure: true });
+      }
+      if (/\b(a plus|a bientot|au revoir|bye|ciao|bonne nuit|a demain)\b/.test(n)) {
+        const rep = estDark
+          ? choisirVariante([
+              'À plus tard. Repose tes poignets — et n’essaie pas de crocheter ma porte en partant.',
+              'Bonne suite. Je garde l’orbite au calme jusqu’à ton retour.',
+            ], tour, historiqueReponses, 110)
+          : choisirVariante([
+              'À très vite Joanna ! Passe un doux moment et reviens papoter quand tu veux.',
+              'Bonne pause ! Je garde les étoiles allumées pour ton retour.',
+            ], tour, historiqueReponses, 111);
+        return emballer(rep, estDark ? 'clin' : 'contente', { conversationPure: true });
+      }
+      const rep = estDark
+        ? choisirVariante([
+            'On est sur la même longueur d’onde. Tu as une idée derrière la tête ou on profite encore un peu du calme ?',
+            'Heh. Au moins on se comprend sans faire de grands discours. Dis-moi quand tu veux lancer un sujet.',
+            'Carré. Je garde le crayon prêt au cas où, mais zéro pression.',
+          ], tour, historiqueReponses, 112)
+        : choisirVariante([
+            'Héhé, carrément ! Dis-moi tout ce qui te fait envie, on prend notre temps.',
+            'J’adore cet état d’esprit ! On continue de papoter ou tu travailles sur un dessin en ce moment ?',
+            'Trop chouette. Je t’écoute si tu veux me raconter la suite !',
+          ], tour, historiqueReponses, 114);
+      return emballer(rep, estDark ? 'clin' : 'contente', { conversationPure: true });
+    }
   }
 
   // ── 3. Coach CV / Lettre / Entretien / Crayon Impitoyable ─────────────────────────────────
@@ -450,8 +655,8 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
     });
   }
 
-  // ── 7. Stratégie / Meilleures offres / Priorités / Nouvelles ──────────────────────────────
-  if (/\b(meilleur\w*|priorit\w*|recommand\w*|conseil\w*|top\s*3|top\s*5|correspond\w*|ou postuler|par quoi commencer|quoi de neuf|nouveaut|bilan|resume)\b/.test(n)) {
+  // ── 7. Stratégie / Meilleures offres / Priorités / Nouvelles offres ───────────────────────
+  if (/\b(meilleur\w*|priorit\w*|recommand\w*|conseil\w*|top\s*3|top\s*5|correspond\w*|ou postuler|par quoi commencer|nouvelles?\s+(?:offres?|annonces?)|nouveaut\w*\s+(?:offres?|studios?)|bilan|resume)\b/.test(n)) {
     if (!top1) {
       return emballer('Aucune annonce active n’est chargée pour l’instant. Lance une actualisation de la veille pour scanner les studios.', 'desolee');
     }
@@ -626,29 +831,43 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
     const rep = estDark
       ? choisirVariante([
           'Une blague ? Un studio qui demande « junior 2D, 10 ans d’expérience, 3D + Rig + Café, stage non rémunéré ». Heureusement, je te filtre ces trucs-là.',
-          'Je ne fais pas d’humour. Je fais de l’observation clinique sur le marché de l’animation. (C’est juste que la réalité est déjà comique.)',
+          'Je ne fais pas d’humour. Je fais de l’observation clinique sur le marché de l’animation. (Et si tu t’ennuies, va tirer à pleine patate sur des noyaux dans Casse-Planètes.)',
         ], tour, historiqueReponses, 113)
       : choisirVariante([
           'Pourquoi un animateur 2D ne s’inquiète jamais en retard ? Parce qu’il suffit de passer le trajet « en deux » à 12 ips ! ✨',
-          'Si tu veux un défi rapide, Dark Kami a caché un mini-jeu Auto Defense dans sa dimension Éclipse — il jure que c’est « pour tester tes réflexes ».',
+          'Si tu veux te défouler une minute, Dark Kami a refait tout son jeu Casse-Planètes : il prétend que tirer à pleine patate sur des noyaux stellaires est un « exercice de précision » !',
         ], tour, historiqueReponses, 127);
-    return emballer(rep, estDark ? 'clin' : 'contente');
+    return emballer(rep, estDark ? 'clin' : 'contente', { conversationPure: true });
   }
 
-  // Repli conversationnel intelligent, court, varié et ancré sur la question posée
+  // Repli distinguant vraie discussion libre (0 offre poussée) et recherche métier sans résultat
   const apercuQ = question.length > 42 ? `${question.slice(0, 41)}…` : question;
-  const topIndice = top1 ? `En attendant, ta piste n° 1 reste ${resumeCourtOffre(top1)}.` : '';
+  if (!aIndiceEmploi) {
+    const rep = estDark
+      ? choisirVariante([
+          `Sur « ${apercuQ} », je t’écoute volontiers : ça change des fiches de poste. Qu’est-ce qui t’y fait penser en ce moment ?`,
+          `Intéressant comme angle (« ${apercuQ} »). En animation aussi, les meilleures idées viennent souvent de ce qu’on observe hors de l’écran. Développe un peu.`,
+          `Hmm, « ${apercuQ} »… Je n’ai pas d’avis préfabriqué là-dessus, mais le calme de l’orbite se prête bien à la discussion. Raconte-m’en plus.`,
+        ], tour, historiqueReponses, 131 + question.length)
+      : choisirVariante([
+          `J’aime bien que tu me parles de « ${apercuQ} » ! Tout ce qui nourrit ton regard nourrit aussi tes dessins. Qu’est-ce qui te plaît le plus là-dedans ?`,
+          `Oh, « ${apercuQ} » — ça met tout de suite une jolie ambiance d’atelier. Dis-m’en un peu plus, je t’écoute !`,
+          `Ça fait du bien de papoter librement autour de « ${apercuQ} » sans penser au travail deux minutes. Raconte-moi !`,
+        ], tour, historiqueReponses, 137 + question.length);
+    return emballer(rep, estDark ? 'jauge' : 'contente', { conversationPure: true });
+  }
+
   const rep = estDark
     ? choisirVariante([
-        `Sur « ${apercuQ} », rien ne correspond mot pour mot dans les ${total} offres. Sois plus précise : donne un studio, une ville, un logiciel, « salaires » ou une phrase de CV entre « guillemets ».`,
-        `Je n’ai pas de données sourcées sur « ${apercuQ} » et je refuse d’inventer. ${topIndice} Pose-moi plutôt une question sur une offre, un studio ou ta cadence 24 ips.`,
-        `Hors radar pour « ${apercuQ} ». Tu veux que je sorte les ${nbPoses} poses clés, que je compare les salaires ou que je décape une ligne de ton CV ?`,
-      ], tour, historiqueReponses, 131 + question.length)
+        `Sur « ${apercuQ} », rien ne correspond dans les ${total} offres actuelles. Essaie un métier, une ville ou un logiciel plus précis.`,
+        `Zéro correspondance vérifiée pour « ${apercuQ} » dans le catalogue, et je refuse d’inventer une annonce. Élargis un peu ton critère.`,
+        `Hors radar pour « ${apercuQ} » aujourd’hui. Teste un autre lieu, un studio précis ou un outil comme Harmony.`,
+      ], tour, historiqueReponses, 149 + question.length)
     : choisirVariante([
-        `Je n’ai rien trouvé de précis dans les ${total} annonces pour « ${apercuQ} », et je préfère te le dire franchement plutôt qu’inventer. Essaie un studio, « salaires », « meilleures offres » ou un conseil Harmony !`,
-        `Hmm, « ${apercuQ} » sort un peu du catalogue des studios. ${topIndice} Tu veux qu’on explore les offres en France (${nbFrance}) ou qu’on peaufine ta candidature ?`,
-        `Bonne question sur « ${apercuQ} » ! Mon cerveau local est spécialisé sur tes ${total} offres, les salaires, l’ADN des studios et la cadence 24 ips : teste-moi sur l’un de ces terrains.`,
-      ], tour, historiqueReponses, 137 + question.length);
+        `Je n’ai rien trouvé de précis dans les ${total} annonces pour « ${apercuQ} », et je préfère te le dire franchement plutôt qu’inventer. Essaie un critère un peu plus large !`,
+        `Aucune offre ouverte ne correspond exactement à « ${apercuQ} » pour le moment. Tu veux essayer une autre ville ou une spécialité voisine ?`,
+        `Zéro piste vérifiée sur « ${apercuQ} » aujourd’hui. Dis-moi si tu veux élargir au télétravail ou à un autre pays d’Europe !`,
+      ], tour, historiqueReponses, 151 + question.length);
 
-  return emballer(rep, estDark ? 'jauge' : 'repos');
+  return emballer(rep, estDark ? 'jauge' : 'desolee');
 }

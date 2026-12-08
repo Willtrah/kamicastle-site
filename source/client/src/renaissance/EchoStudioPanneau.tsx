@@ -6,6 +6,15 @@ import {
   slugifierIdentifiantFil,
 } from '../../../shared/renaissance/brief-offre';
 import {
+  BALISES_ECHO,
+  basculerBaliseEcho,
+  basculerEtapeEcho,
+  enregistrerRepereEchoOffre,
+  lireRepereEchoOffre,
+  type BaliseEchoId,
+  type RepereEchoOffre,
+} from '../../../shared/renaissance/reperes-echo';
+import {
   lancerOuReprendreSessionPourOffre,
   notifierMiseAJourFil,
   retrouverSessionActivePourOffre,
@@ -43,6 +52,32 @@ export function utiliserSessionOffre(offreId: string): SessionV1 | null {
   return session;
 }
 
+export function utiliserRepereEcho(offreId: string): [RepereEchoOffre, (prochain: RepereEchoOffre) => void] {
+  const stockage = typeof window !== 'undefined' ? window.localStorage : null;
+  const [repere, setRepere] = useState<RepereEchoOffre>(() => lireRepereEchoOffre(stockage, offreId));
+
+  useEffect(() => {
+    const sync = () => setRepere(lireRepereEchoOffre(stockage, offreId));
+    sync();
+    window.addEventListener('kami:reperes-echo', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('kami:reperes-echo', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, [offreId, stockage]);
+
+  const sauver = (prochain: RepereEchoOffre) => {
+    try {
+      setRepere(enregistrerRepereEchoOffre(stockage, prochain));
+    } catch {
+      setRepere(prochain);
+    }
+  };
+
+  return [repere, sauver];
+}
+
 interface EchoStudioPanneauProps {
   offre: OffreAnalysee;
   onLettre?: () => void;
@@ -54,10 +89,14 @@ export function EchoStudioPanneau({ offre, onLettre }: EchoStudioPanneauProps) {
     [offre.entreprise, offre.titre, offre.description, offre.analyse.specialitePrincipale],
   );
   const session = utiliserSessionOffre(offre.id);
+  const [repere, sauverRepere] = utiliserRepereEcho(offre.id);
   const outil = session?.brief.outil ?? studioAdn.exerciceVirtuo.outil;
   const sessionIdPrevisible = session?.id ?? slugifierIdentifiantFil(`sess-${offre.id}-${outil}`, 'sess-atelier');
   const hrefAtelier = construireLienAtelierSession(sessionIdPrevisible, outil);
   const [erreurDemarrage, setErreurDemarrage] = useState<string>('');
+
+  const nbMarquages =
+    repere.balises.length + repere.etapesMarquees.length + (repere.notePersonnelle.trim() ? 1 : 0);
 
   const labelOuvrirAtelier = (() => {
     const nomOutil = outil === 'pose-cle' ? 'Pose clé' : 'la table lumineuse';
@@ -84,6 +123,14 @@ export function EchoStudioPanneau({ offre, onLettre }: EchoStudioPanneauProps) {
     }
   };
 
+  const surToggleBalise = (id: BaliseEchoId) => {
+    sauverRepere(basculerBaliseEcho(repere, id));
+  };
+
+  const surToggleEtape = (index: number) => {
+    sauverRepere(basculerEtapeEcho(repere, index));
+  };
+
   return (
     <div
       className="echo-panneau"
@@ -100,6 +147,11 @@ export function EchoStudioPanneau({ offre, onLettre }: EchoStudioPanneauProps) {
               {session.etat === 'termine'
                 ? 'Exercice terminé'
                 : `En cours${'\u202f'}: ${session.etapesCochees.length}/${session.brief.etapes.length}`}
+            </span>
+          )}
+          {nbMarquages > 0 && (
+            <span className="echo-badge echo-badge--perso">
+              {nbMarquages} repère{nbMarquages > 1 ? 's' : ''} personnel{nbMarquages > 1 ? 's' : ''}
             </span>
           )}
         </div>
@@ -156,10 +208,26 @@ export function EchoStudioPanneau({ offre, onLettre }: EchoStudioPanneauProps) {
           <h5 className="echo-exercice-titre">{studioAdn.exerciceVirtuo.titre}</h5>
         </div>
         <p className="echo-exercice-obj">{studioAdn.exerciceVirtuo.objectif}</p>
-        <ol className="echo-etapes">
-          {studioAdn.exerciceVirtuo.etapes.map((etape, i) => (
-            <li key={i}>{etape}</li>
-          ))}
+        <ol className="echo-etapes echo-etapes--marquables">
+          {studioAdn.exerciceVirtuo.etapes.map((etape, i) => {
+            const cochee = repere.etapesMarquees.includes(i);
+            return (
+              <li key={i} className={cochee ? 'est-marquee' : ''}>
+                <button
+                  type="button"
+                  className="echo-etape-toggle"
+                  aria-pressed={cochee}
+                  onClick={() => surToggleEtape(i)}
+                  title="Marquer cette étape dans mes repères personnels"
+                >
+                  <span className="echo-etape-case" aria-hidden="true">
+                    {cochee ? '✓' : i + 1}
+                  </span>
+                  <span className="echo-etape-texte">{etape}</span>
+                </button>
+              </li>
+            );
+          })}
         </ol>
         {erreurDemarrage && (
           <p className="echo-exercice-avert" role="alert">
@@ -181,6 +249,53 @@ export function EchoStudioPanneau({ offre, onLettre }: EchoStudioPanneauProps) {
             </button>
           )}
         </div>
+      </div>
+
+      {/* Bloc personnel explicitement séparé des indications du studio / hypothèses pédagogiques */}
+      <div
+        className="echo-reperes-perso"
+        role="group"
+        aria-label={`Mes repères personnels pour ${studioAdn.nomStudio}`}
+      >
+        <div className="echo-reperes-tete">
+          <span className="echo-reperes-titre">Mes repères personnels (Joanna)</span>
+          <span className="echo-reperes-statut">
+            Personnel · gardé sur cet appareil (distinct des sources du studio)
+          </span>
+        </div>
+
+        <div className="echo-balises-grille">
+          {BALISES_ECHO.map(b => {
+            const actif = repere.balises.includes(b.id);
+            return (
+              <button
+                key={b.id}
+                type="button"
+                className={`echo-balise-btn${actif ? ' est-active' : ''}`}
+                aria-pressed={actif}
+                onClick={() => surToggleBalise(b.id)}
+              >
+                {b.libelle}
+              </button>
+            );
+          })}
+        </div>
+
+        <label className="echo-note-label" htmlFor={`echo-note-${offre.id}`}>
+          <span>Note ou marquage personnel sur ce studio / cet exercice</span>
+          <textarea
+            id={`echo-note-${offre.id}`}
+            rows={2}
+            value={repere.notePersonnelle}
+            onChange={e =>
+              sauverRepere({
+                ...repere,
+                notePersonnelle: e.target.value,
+              })
+            }
+            placeholder="Ex. : Ressortir mon plan acting Wakfu 04, vérifier leur cadence cut-out Harmony en entretien…"
+          />
+        </label>
       </div>
     </div>
   );

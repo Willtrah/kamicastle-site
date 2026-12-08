@@ -275,3 +275,141 @@ html[data-theme="light"] .echo-badge--progression {
     transition: none !important;
   }
 }
+
+/* ── Repères personnels de Joanna (distincts des sources / hypothèses du studio) ── */
+.echo-badge--perso {
+  border-color: rgba(242, 213, 155, 0.68);
+  background: rgba(242, 213, 155, 0.14);
+  color: #f2d59b;
+}
+
+html[data-theme="light"] .echo-badge--perso {
+  border-color: rgba(154, 103, 18, 0.55);
+  background: rgba(242, 213, 155, 0.28);
+  color: #6b4506;
+}
+
+.echo-etapes--marquables {
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.echo-etape-toggle {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--fiche-encre, #edeff7) 14%, transparent);
+  background: color-mix(in srgb, var(--fiche-encre, #edeff7) 3%, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.echo-etape-toggle:hover {
+  border-color: rgba(242, 213, 155, 0.55);
+}
+
+.echo-etapes--marquables li.est-marquee .echo-etape-toggle {
+  border-color: rgba(242, 213, 155, 0.65);
+  background: rgba(242, 213, 155, 0.10);
+}
+
+.echo-etape-case {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 0.74rem/1 'Space Grotesk', system-ui, sans-serif;
+  border: 1px solid color-mix(in srgb, var(--fiche-encre, #edeff7) 28%, transparent);
+  color: var(--fiche-douce, #c3c8db);
+}
+
+.echo-etapes--marquables li.est-marquee .echo-etape-case {
+  background: #f2d59b;
+  border-color: #f2d59b;
+  color: #15133a;
+}
+
+.echo-reperes-perso {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(242, 213, 155, 0.48);
+  background: color-mix(in srgb, #f2d59b 5%, transparent);
+}
+
+.echo-reperes-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 9px;
+}
+
+.echo-reperes-titre {
+  font: 700 0.88rem/1.25 'Bricolage Grotesque', system-ui, sans-serif;
+  color: var(--fiche-encre, #edeff7);
+}
+
+.echo-reperes-statut {
+  font-size: 0.74rem;
+  color: var(--fiche-douce, #c3c8db);
+}
+
+.echo-balises-grille {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.echo-balise-btn {
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fiche-encre, #edeff7) 22%, transparent);
+  background: color-mix(in srgb, var(--fiche-encre, #edeff7) 4%, transparent);
+  color: var(--fiche-encre, #edeff7);
+  font: 600 0.78rem/1.2 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.echo-balise-btn.est-active {
+  background: #f2d59b;
+  border-color: #f2d59b;
+  color: #141129;
+  font-weight: 700;
+}
+
+.echo-note-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fiche-douce, #c3c8db);
+}
+
+.echo-note-label textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--fiche-encre, #edeff7) 22%, transparent);
+  background: color-mix(in srgb, var(--fiche-fond, #15133a) 84%, transparent);
+  color: var(--fiche-encre, #edeff7);
+  font: 400 0.84rem/1.4 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  resize: vertical;
+}
