@@ -145,8 +145,9 @@ export default function App() {
   const [chambreAmenagee,setChambreAmenagee]=useState(()=>{try{return localStorage.getItem('kami-chambre-amenagee-v1')!=='false';}catch{return true;}});
   useEffect(()=>{document.documentElement.dataset.chambreAmenagee=chambreAmenagee?'true':'false';try{localStorage.setItem('kami-chambre-amenagee-v1',chambreAmenagee?'true':'false');}catch{/* mémoire seule */}},[chambreAmenagee]);
   const [tiroirEtagere,setTiroirEtagere]=useState<'optique'|'univers'|'pellicule'|'prisme'|null>('optique');
+  // Lot Prospecteur du Nexus validé par Nova 5 (08/12/2026) : chargé dès l’ouverture et fusionné au catalogue actif,
+  // car la publication FTPS préserve le data/offres.json du serveur et la veille live remplace le fichier statique.
   useEffect(()=>{
-    if(!seulementProspecteur&&!route.startsWith('offre/prospecteur-'))return;
     if(lotProspecteur!==null)return;
     const c=new AbortController();
     void fetch(`${import.meta.env.BASE_URL}data/prospecteur_lot_revue.json`,{signal:c.signal,cache:'no-store'})
@@ -154,7 +155,7 @@ export default function App() {
       .then(j=>{const p=offresFichierSchema.safeParse(j);if(p.success&&!c.signal.aborted)setLotProspecteur(p.data.offres);})
       .catch(()=>{if(!c.signal.aborted)setLotProspecteur([]);});
     return()=>c.abort();
-  },[seulementProspecteur,route,lotProspecteur]);
+  },[lotProspecteur]);
   const [lecture]=useState(()=>{try{return lireEtat(localStorage);}catch{return {etat:etatVide(),erreur:'Stockage inaccessible.'};}});
   const [local,setLocal]=useState(lecture.etat), [storageError,setStorageError]=useState(lecture.erreur);
   const visitePrecedente=useRef(lecture.etat.derniereVisite);
@@ -387,7 +388,7 @@ export default function App() {
     });
   },[candidatures,storageError]);
   const copier=async(s:string)=>{try{await navigator.clipboard.writeText(s);setNotice('Coordonnée copiée.');}catch{setNotice('Copie indisponible : sélectionnez le texte pour le copier.');}};
-  const offresOriginales=useMemo(()=>fusionnerOffresActives(offresVeille,donnees,local.imports).map(o=>({...o,analyse:analyseMemo(o)})),[donnees,offresVeille,local.imports,demo]);
+  const offresOriginales=useMemo(()=>(demo?fusionnerOffresActives(offresVeille,donnees,local.imports):dedoublonner([...fusionnerOffresActives(offresVeille,donnees,local.imports),...(lotProspecteur??[])])).map(o=>({...o,analyse:analyseMemo(o)})),[donnees,offresVeille,local.imports,demo,lotProspecteur]);
   const toutes=useMemo(()=>regrouperOffresAffichees(offresOriginales,local.statuts),[offresOriginales,local.statuts]);
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
   const nbPartout=useMemo(()=>offresOriginales.filter(o=>o.origine==='reelle'&&o.contacts.some(c=>c.type==='email')).length,[offresOriginales]);
@@ -497,7 +498,7 @@ export default function App() {
   const detailIdBrut=route.startsWith('offre/')?route.slice(6):null, detailId=detailIdBrut?(()=>{try{return decodeURIComponent(detailIdBrut);}catch{return detailIdBrut;}})():null, detail=detailId?[...offresOriginales,...archives,...offresProspecteurAnalysees].find(o=>o.id===detailId):null;
   const estDetailProspecteur=Boolean(detail&&detail.id.startsWith('prospecteur-'));
   // Une offre ouverte rejoint « Vues récemment » (igloo de la Glace) : on la retrouve sans chercher parmi les cubes.
-  useEffect(()=>{if(detail&&detail.origine!=='exemple'&&!estDetailProspecteur)noterConsultee(detail.id);},[detail?.id,estDetailProspecteur]);
+  useEffect(()=>{if(detail&&detail.origine!=='exemple')noterConsultee(detail.id);},[detail?.id]);
   // Si Joanna rouvre une fiche suivie par « Revoir si… », comparer localement la version observée.
   useEffect(()=>{
     if(!detail)return;
@@ -520,7 +521,7 @@ export default function App() {
       setDerniereRouteOffres({href:'#today',libelle:'Accueil'});
     }
   },[page,sousRoute,route,detail?.id]);
-  const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementProspecteur?'Lot Prospecteur du Nexus · 3 offres à valider':seulementFrance?(villeSelection==='__sans_ville__'?'Offres sans ville précisée':villeDemandee?`Offres à ${villeDemandee}`:'Offres en France'):'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
+  const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementProspecteur?'Lot Prospecteur du Nexus · 3 offres publiées':seulementFrance?(villeSelection==='__sans_ville__'?'Offres sans ville précisée':villeDemandee?`Offres à ${villeDemandee}`:'Offres en France'):'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
   const analyser=(e:FormEvent)=>{e.preventDefault();setImportError('');try{setApercu(preparerImport(saisie,new Date().toISOString()));}catch(e){setApercu(null);setImportError(e instanceof Error&&!e.message.startsWith('[')?e.message:'Vérifiez le lien HTTP(S), le titre et le texte.');}};
   const importer=()=>{if(!apercu)return;if(offresOriginales.some(o=>memeOffre(o,apercu))){setImportError('Cette annonce est déjà présente. Aucun doublon ajouté.');return;}if(enregistrer(avecImport(local,apercu))){location.hash=`offre/${apercu.id}`;setApercu(null);setSaisie({titre:'',entreprise:'',url:'',texte:''});setNotice('Annonce enregistrée localement, non vérifiée. Aucun envoi.');}};
   const saisir=(k:keyof ImportSaisie,v:string)=>{setSaisie(s=>({...s,[k]:v}));setApercu(null);};
@@ -856,12 +857,12 @@ export default function App() {
           )}
         </>
       )}
-      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementProspecteur?' dans le lot Prospecteur à valider':seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{(seulementFrance||seulementProspecteur)&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres actives ({toutes.length})</a>}{page==='offres'&&!seulementProspecteur&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
+      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementProspecteur?' dans le lot Prospecteur publié':seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{(seulementFrance||seulementProspecteur)&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres actives ({toutes.length})</a>}{page==='offres'&&!seulementProspecteur&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
       {seulementProspecteur&&(
         <section className="cg-prospecteur-bandeau" role="status" aria-label="Statut du lot Prospecteur du Nexus">
           <div>
-            <strong>🔭 Lot Prospecteur du Nexus · 3 offres réelles inédites à valider (hors catalogue actif)</strong>
-            <span>Vérifiées en navigateur jusqu’à la fiche d’origine (08/12/2026) · 0 doublon sur les 797 offres actives et 99 archives · <code>offres.json</code> intact · <strong>0 candidature envoyée</strong>.</span>
+            <strong>✓ Lot Prospecteur du Nexus publié dans le catalogue actif · 3 offres vérifiées à l’origine</strong>
+            <span>Vérifiées en navigateur jusqu’à la fiche d’origine (08/12/2026) · validées par Nova 5 · 0 doublon dans le catalogue · candidature préparée à la main uniquement : <strong>aucun envoi automatique</strong>.</span>
           </div>
           <a className="btn" href="#offres">Catalogue actif ({toutes.length})</a>
         </section>
@@ -953,7 +954,7 @@ export default function App() {
             {tri!=='salaire'&&<button type="button" className="btn salaires-moment-trier" onClick={()=>{setTri('salaire');setSalaireCroissant(false);}}>Classer les offres par salaire</button>}
           </section>}
           <div className="results-heading">
-            <h2>{seulementProspecteur?'Lot à valider (Prospecteur)':seulementRevoirSi?'Questions en suspens':selection?'Ma sélection':accueil?'À l’affiche':'Les résultats'} <span>{visibles.length}</span></h2>
+            <h2>{seulementProspecteur?'Lot Prospecteur publié':seulementRevoirSi?'Questions en suspens':selection?'Ma sélection':accueil?'À l’affiche':'Les résultats'} <span>{visibles.length}</span></h2>
             <p className="results-ordre">{tri==='recent'?(accueil&&immersif&&visibles.length>nbAccueil?`Les ${nbAccueil} plus récentes sur ${visibles.length}`:'De la plus récente à la plus ancienne'):tri==='salaire'?(!visiblesChiffrees?'De la plus récente à la plus ancienne':salaireCroissant?'Du salaire le moins élevé au plus élevé':'Du salaire le plus élevé au moins élevé'):(accueil&&immersif&&visibles.length>nbAccueil?`Les ${nbAccueil} meilleurs scores sur ${visibles.length}`:'Score décroissant')}</p>
             <div className="results-heading-actions">
               <div className="tri-bascule" role="group" aria-label="Ordre des annonces">
@@ -978,15 +979,15 @@ export default function App() {
         {estDetailProspecteur&&(
           <section className="cg-prospecteur-bandeau" role="status">
             <div>
-              <strong>🔭 Aperçu d’une offre du Lot Prospecteur à valider (hors catalogue actif)</strong>
-              <span>Fiche vérifiée jusqu’à la publication d’origine · Envoi de candidature désactivé sur cet aperçu tant que le lot n’est pas validé.</span>
+              <strong>✓ Offre du Lot Prospecteur du Nexus · publiée dans le catalogue actif</strong>
+              <span>Fiche vérifiée jusqu’à la publication d’origine · Revérifiez la date limite sur la source avant de candidater. Rien n’est envoyé sans vous.</span>
             </div>
             <a className="btn" href="#offres/prospecteur">← Retour au lot Prospecteur</a>
           </section>
         )}
         {archives.some(o=>o.id===detail.id)&&<p className="archive-avertissement panel" role="status"><strong>Archive — disponibilité non confirmée.</strong> Cette fiche est conservée pour votre suivi. Vérifiez l’existence du poste et ses conditions sur la source avant de préparer une candidature.</p>}
         <a className="text-link back" href={estDetailProspecteur?'#offres/prospecteur':'#offres'}>{estDetailProspecteur?'Retour au lot Prospecteur':'Retour aux offres'}</a>
-        {!estDetailProspecteur&&<ActionsCandidature key={detail.id} offre={detail} />}
+        <ActionsCandidature key={detail.id} offre={detail} />
         <div className="detail-grid">
           <div className="detail-main">
             <section className="panel detail-summary"><Perforations/><div><p className="badge">{detail.analyse.poseCle?'✦ Pose Clé':LIBELLE_CONTRAT[detail.contrat]}</p><h2>{detail.entreprise.replace(/\s*\(fictif\)/gi,'')}</h2><p>{[detail.lieu.ville,detail.lieu.pays].filter(Boolean).join(', ')} / {LIBELLE_CONTRAT[detail.contrat]} / {LIBELLE_TELETRAVAIL[detail.teletravail]}</p>{(()=>{const s=salaireDeOffre(detail),n=s?null:noteSalaireDeOffre(detail);return <p className="detail-salaire">{s?<><strong>Salaire publié</strong>{'\u202f'}: {formaterSalaire(s)}{(s.devise!=='EUR'||s.periode!=='an')&&<>, soit {formaterEquivalent(s)}</>}.</>:<>Salaire non indiqué dans l’annonce{n&&<> ({minuscule(n)})</>}.</>} <a className="text-link" href="#salaires">Comparer les salaires</a></p>;})()}<RepereOffre offre={detail}/><p className="muted">Publication : {dateLisible(detail.datePublication)}<br/>Analyse : {dateLisible(detail.dateCollecte)}</p></div><Score offre={detail}/></section>
