@@ -1,5 +1,9 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Chambre · Raccourci personnel — 8 décembre 2026
+- `client/src/studio/Chambre.tsx` : contrôle visible uniquement dans la chambre ouverte, sans modifier la porte.
+- `client/src/studio/RaccourciPersonnel.tsx` et `RaccourciPersonnel.test.tsx` : destination HTTPS saisie et conservée sur l’appareil, ouverture en nouvel onglet et retrait. Aucun lien personnel dans Git.
+
 ## Opération Renaissance Souveraine · Acte IV « Dark Kami, Cerveau Zéro-Pavé, Fluidité Redmi Note 11 & Prisme de Neon » — 7 décembre 2026
 | Fichier | Intervention |
 | --- | --- |
