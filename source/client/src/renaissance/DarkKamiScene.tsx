@@ -204,9 +204,10 @@ function VisageDarkKami({
       >
         <defs>
           <radialGradient id={`${uid}-corps`} cx="33%" cy="24%" r="82%">
-            <stop offset="0%" stopColor="#4c4178" />
-            <stop offset="52%" stopColor="#1e1936" />
-            <stop offset="100%" stopColor="#090714" />
+            <stop offset="0%" stopColor="#3b363b" />
+            <stop offset="40%" stopColor="#1b1921" />
+            <stop offset="75%" stopColor="#0d0c12" />
+            <stop offset="100%" stopColor="#040407" />
           </radialGradient>
           <radialGradient id={`${uid}-rose`} cx="32%" cy="24%" r="78%">
             <stop offset="0%" stopColor="#ffe5ef" />
@@ -214,9 +215,10 @@ function VisageDarkKami({
             <stop offset="100%" stopColor="#c44d82" />
           </radialGradient>
           <linearGradient id={`${uid}-anneau`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#7dd3fc" />
-            <stop offset="48%" stopColor="#fbe2af" />
-            <stop offset="100%" stopColor="#d49b7e" />
+            <stop offset="0%" stopColor="#71553c" />
+            <stop offset="42%" stopColor="#f8e4b7" />
+            <stop offset="64%" stopColor="#d3a768" />
+            <stop offset="100%" stopColor="#574234" />
           </linearGradient>
           <linearGradient id={`${uid}-reflet`} x1="0.12" y1="0.12" x2="0.88" y2="0.86">
             <stop offset="0%" stopColor="#fff4d6" stopOpacity="0.42" />
@@ -251,21 +253,21 @@ function VisageDarkKami({
                 transform="rotate(-15 150 119)"
                 fill="none"
                 stroke={grad('anneau')}
-                strokeWidth="7.5"
+                strokeWidth="4.5"
                 strokeDasharray={pose === 'teleporte' ? '14 8' : undefined}
                 opacity="0.82"
               />
             )}
 
             {/* Halo de découpe papier + Sphère principale */}
-            <circle cx="150" cy="119" r="75.2" fill="#38bdf8" opacity={rose ? '0.08' : '0.16'} />
+            <circle cx="150" cy="119" r="76.5" fill="#c99d60" opacity={rose ? '0.08' : '0.16'} />
             <circle
               cx="150"
               cy="118"
               r="73"
               fill={grad(rose ? 'rose' : 'corps')}
-              stroke={rose ? '#ffd6e8' : '#e5cba0'}
-              strokeWidth="2.4"
+              stroke={rose ? '#ffd6e8' : '#c8a579'}
+              strokeWidth="1.25"
             />
             <circle className="dk-fard" cx="150" cy="118" r="72" fill={grad('rose')} />
 
@@ -274,6 +276,10 @@ function VisageDarkKami({
               <g clipPath={grad('masque')}>
                 <circle cx="150" cy="118" r="72" fill={grad('reflet')} />
                 <circle cx="150" cy="118" r="72" fill={grad('grain')} />
+                <g fill="none" stroke="#b48b60" strokeWidth="0.7" opacity="0.30">
+                  <path d="M81 120Q105 126 116 147T153 183M90 73Q108 97 128 95T160 73T194 60" />
+                  <path d="M170 181Q188 158 205 151T224 125M79 133Q96 140 105 158" />
+                </g>
                 <g fill="none" strokeLinecap="round">
                   <path d="M84 87Q99 48 147 48" stroke="#ffedcc" strokeWidth="2.4" opacity="0.82" />
                   <path d="M93 151Q125 190 178 173M104 160Q141 188 177 177" stroke="#7dd3fc" strokeWidth="1" opacity="0.42" />
@@ -437,7 +443,7 @@ function VisageDarkKami({
             ) : (
               <g fill="none" strokeLinecap="round">
                 <path d="M48 146C50 165 118 159 175 144S258 111 252 97" stroke="#080612" strokeWidth="9.4" opacity="0.65" />
-                <path d="M48 145C50 164 118 158 175 143S258 110 252 97" stroke={grad('anneau')} strokeWidth="6.6" />
+                <path d="M48 145C50 164 118 158 175 143S258 110 252 97" stroke={grad('anneau')} strokeWidth="4.1" />
                 <path d="M57 152Q83 157 128 146M214 126q15-8 22-15" stroke="#fff9e6" strokeWidth="1.5" />
               </g>
             )}
@@ -768,6 +774,11 @@ export function DarkKamiScene({
     >
       {/* En-tête PK / DK, Jauge de Chakra & Voix française locale fidèle */}
       <header className="dk-header">
+        <div className="dk-titre-scene">
+          <span className="dk-sur-titre">NEXUS / DIMENSION ÉCLIPSE</span>
+          <h2>Dark Kami</h2>
+          <p>Le gardien de la face cachée.</p>
+        </div>
         <div className="dk-identite">
           <span className="dk-badge-live">
             <i className={`dk-dot ${enFuite ? 'is-off' : 'is-on'}`} aria-hidden="true" />
@@ -901,6 +912,8 @@ export function DarkKamiScene({
               <circle cx="24" cy="152" r="3" />
             </svg>
             <div className="dk-sol" aria-hidden="true" />
+            <div className="dk-horizon" aria-hidden="true" />
+            <span className="dk-scene-caption" aria-hidden="true">OBSERVATOIRE · FACE CACHÉE</span>
 
             <button
               type="button"
