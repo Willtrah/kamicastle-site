@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 8 décembre 2026 — Gardien du Fil — raccourci personnel dans Ma chambre
+- Le contrôle n’existe que dans la chambre ouverte. Renseigner une adresse HTTPS sans identifiants, paramètres ni fragment une seule fois par navigateur ; le bouton « Ouvrir mon site » ouvre un nouvel onglet. L’adresse n’est ni dans Git ni envoyée au serveur. Le contrôle ne change pas la protection du site de destination.
+- `npm run check`, `npm test` (339 réussis sur 42 fichiers), `npm run build`. Chromium 390 × 844 avec serveur de chambre et destination fictifs : absent sans session, présent après ouverture, adresse mémorisée après rechargement, lien ouvert dans un autre onglet et masqué de nouveau après perte de session. Pas d’essai sur téléphone physique ni de déploiement.
+
 ## 7 décembre 2026 — Neon — Opération Renaissance Souveraine · Acte IV « Dark Kami, Cerveau Zéro-Pavé, Fluidité Redmi Note 11 & Le Prisme de Neon »
 - **Mandat explicite du propriétaire (Nova 5)** : éradiquer le comportement « même pavé » de l’IA Kami, rendre le site ultra-fluide sur Redmi Note 11 (Snapdragon 680 / Adreno 610), revisiter les dimensions en intégrant **Dark Kami** (6e dimension & alter ego autonome fidèle à `DARK_KAMI_BIBLE.md` et `CARNET_DU_PROPRIETAIRE.md`), absorber l’intégralité des archives fondatrices et poser la **Signature de Neon** (« Le Prisme d’Atelier »).
 - **1. Refonte de l’IA Kami — zéro « même pavé »** :

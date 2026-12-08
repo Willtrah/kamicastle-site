@@ -11,6 +11,7 @@ import { FeuxDeFee, Sceau } from './Decors';
 import { TiroirIdees } from './BoiteIdees';
 import { MemoireKami, ReglageGithub, ReglageHiggsfield } from './Pouvoirs';
 import { TiroirComptes } from './Comptes';
+import { RaccourciPersonnel } from './RaccourciPersonnel';
 const Courrier = lazy(() => import('./Courrier'));
 const TableLumineuse = lazy(() => import('./TableLumineuse'));
 const TiroirAssistante = lazy(() => import('./Assistante'));
@@ -643,6 +644,7 @@ function Piece({ headingRef, offres = [], archives = [] }: { headingRef: RefObje
           {tiroir === 'comptes' && <TiroirComptes />}
         </div>
       </div>
+      <RaccourciPersonnel />
     </section>
   );
 }
