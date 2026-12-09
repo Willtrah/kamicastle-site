@@ -32,7 +32,7 @@ function creerOffre(partiel: Partial<Offre> & { id: string; titre: string; entre
     origine: 'reelle',
     dureeLibelle: null,
     experienceLibelle: null,
-    urlOrigine: null,
+    urlOrigine: 'https://studio.example/jobs/1',
     contacts: [],
     contactsNote: '',
     sources: [{ sourceId: 'test', nom: 'Test', url: 'https://studio.example/jobs/1', vuLe: '2026-12-08T08:00:00Z' }],
