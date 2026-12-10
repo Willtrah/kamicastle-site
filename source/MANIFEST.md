@@ -445,3 +445,10 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | docs/JOURNAL.md | Base de départ, passe à Antigravity, contrôles et limites |
 | shared/renaissance/studio-sources.ts, shared/studios-adn.ts (+ test), shared/renaissance/brief-offre.ts (+ test), client/src/renaissance/fil-client.ts | Écho studio sourcé par alias entreprise uniquement, distinction source publique vs hypothèse pédagogique, raccord exclusif sur `session-store.ts` (PR #126 / `264c4c89`) |
 | client/src/renaissance/EchoStudioPanneau.tsx (+ css), BriefDock.tsx (+ css, test), FicheOffre.tsx (+ fiche.css, test), studio/Atelier.tsx, App.tsx | Raccord KAMI ORIGINAL fiche → Atelier (Table lumineuse / Pose clé) avec reprise après rechargement, dessin intact, retour fiche ou `#offres` |
+
+## Correctif Igloo mobile — 10 décembre 2026
+| Fichier | Intervention |
+| --- | --- |
+| client/src/App.tsx | Glace sélectionne l’igloo sur tous les profils. La scène Three.js reste sur demande en vue mobile ou en mode léger. |
+| client/src/components/IglooApercu.tsx, client/src/components/igloo-apercu.css | Vue SVG statique et bouton pour ouvrir la 3D existante. |
+| tests/igloo-mobile.spec.ts | Recette à 390 × 844 : entrée Glace, aperçu sans chargement 3D, ouverture volontaire, retour à la vue légère et sortie de Glace. |

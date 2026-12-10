@@ -1,0 +1,30 @@
+.igloo-apercu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem 1rem;
+  padding: .75rem;
+  width: 100%;
+  color: #f2fbff;
+  background: radial-gradient(ellipse at 30% 45%, #193b51, #0a1a32 75%);
+  border: 1px solid #4c7793;
+  border-radius: 18px;
+  text-align: center;
+}
+.igloo-apercu svg { flex: 0 1 145px; width: 145px; max-width: 100%; }
+.igloo-apercu h2 { margin: 0 0 .3rem; font: 600 1.2rem/1.25 'Instrument Serif', Georgia, serif; }
+.igloo-apercu-action {
+  min-height: 44px;
+  padding: .4rem .85rem;
+  background: #d7f3ff;
+  color: #131f31;
+  border: 1px solid #e8faff;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.igloo-apercu-action:focus-visible { outline: 2px solid #ffd89c; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .stage-mode-switch .stage-choix-igloo { order: -1; }
+}
