@@ -1107,3 +1107,37 @@
   }
 }
 
+
+/* Couronne Solaire d'Éclipse & Ondes Audio-Réactives Carbon */
+.dk-halo-externe {
+  transform-origin: 150px 118px;
+  animation: dk-orbite-couronne 18s linear infinite;
+}
+
+.dk-halo-onde-voix {
+  transform-origin: 150px 118px;
+  opacity: 0.25;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.dk-visage-svg[data-parle="oui"] .dk-halo-onde-voix {
+  opacity: 0.95;
+  animation: dk-pulsation-neurale 480ms ease-in-out infinite alternate;
+}
+
+@keyframes dk-orbite-couronne {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dk-pulsation-neurale {
+  from { transform: scale(0.97); stroke-width: 2px; }
+  to { transform: scale(1.13); stroke-width: 4.2px; }
+}
+
+.dk-mini-btn--joute {
+  background: linear-gradient(135deg, rgba(245, 212, 135, 0.24), rgba(244, 114, 182, 0.22));
+  border-color: rgba(245, 212, 135, 0.65);
+  color: #fff6e4;
+  font-weight: 700;
+}

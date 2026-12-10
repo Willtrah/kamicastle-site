@@ -28,7 +28,7 @@ const Igloo = lazy(() => import('./components/Igloo'));
 const PlaneteKami = lazy(() => import('./components/PlaneteKami'));
 const SanctuaireKami = lazy(() => import('./components/SanctuaireKami'));
 import { playFreezeShockwaveSound, playIceCrackClickSound, playIceCrackHoverSound, playNexusActivationSound, prepareIceSound, stopIceSound, isStudioSoundEnabled, setStudioSoundEnabled } from './utils/sound';
-import { arreterVoixKamiSi, jouerCarillonKawaii, parlerVoixKami } from './utils/voix-kami';
+import { arreterVoixKamiSi, jouerCarillonKawaii, parlerVoixDarkKami, parlerVoixKami } from './utils/voix-kami';
 import { niveauGraphique } from './utils/sobriete';
 import { FondPhoto } from './decors';
 import { DecorPeint, type AmbianceDecor } from './v2/decor/DecorPeint';
@@ -63,6 +63,7 @@ import {
 import type { NavigationChateauSuggeree } from '../../shared/renaissance/cerveau-kami';
 import { RailLiquideIndicateur } from './renaissance/RailLiquideIndicateur';
 import { DarkKamiScene } from './renaissance/DarkKamiScene';
+import { TroneChateauVivant } from './renaissance/TroneChateauVivant';
 import { PrismeNeonSignature } from './renaissance/PrismeNeonSignature';
 import { OrbitwellGlassDeck, LaboratoireOptiqueVerre } from './renaissance/OrbitwellGlassDeck';
 import {
@@ -173,7 +174,7 @@ export default function App() {
   // Tri « Salaire » : du plus élevé au moins élevé par défaut, inversable.
   const [salaireCroissant,setSalaireCroissant]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [sceneMode,setSceneMode]=useState<'orbitwell'|'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'|'dark-kami'>('orbitwell');
+  const [sceneMode,setSceneMode]=useState<'chateau-vivant'|'orbitwell'|'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'|'dark-kami'>('chateau-vivant');
   const [chateauMobileOuvert,setChateauMobileOuvert]=useState(false);
   const [darkMobileOuvert,setDarkMobileOuvert]=useState(false);
   const [passageActif,setPassageActif]=useState<RequetePassageChateau|null>(null);
@@ -292,8 +293,9 @@ export default function App() {
       setSceneMode('dark-kami');
       setChateauMobileOuvert(false);
       setDarkMobileOuvert(typeof window !== 'undefined' && window.innerWidth <= 700);
+      parlerVoixDarkKami('arrivee-2',{accord:true});
     } else {
-      setSceneMode(m=>m==='dark-kami'?'orbitwell':m);
+      setSceneMode(m=>m==='dark-kami'?'chateau-vivant':m);
       setDarkMobileOuvert(false);
     }
     setDarkKami(next);
@@ -745,18 +747,29 @@ export default function App() {
           </div>
           {immersif&&!enBureau&&<div className={`stage${sceneMode!=='astrolabe'&&sceneMode!=='chateau'?' est-large':''}`}>
             <div className="stage-mode-switch" role="group" aria-label="Mode de visualisation 3D">
-              <button type="button" className={sceneMode==='orbitwell'?'is-active':''} aria-pressed={sceneMode==='orbitwell'} onClick={()=>setSceneMode('orbitwell')}>💎 Deck Orbital</button>
-              <button type="button" className={sceneMode==='chateau'?'is-active':''} aria-pressed={sceneMode==='chateau'} onClick={()=>setSceneMode('chateau')}>◈ Château 360°</button>
+              <button type="button" className={sceneMode==='chateau-vivant'?'is-active':''} aria-pressed={sceneMode==='chateau-vivant'} onClick={()=>setSceneMode('chateau-vivant')}>🏰 Château Vivant</button>
               <button type="button" className={sceneMode==='dark-kami'?'is-active':''} aria-pressed={sceneMode==='dark-kami'} onClick={()=>{if(!darkKami)choisirAmbiance('dark');else setSceneMode('dark-kami');}}>⚡ Dark Kami</button>
+              <button type="button" className={sceneMode==='kami'?'is-active':''} aria-pressed={sceneMode==='kami'} onClick={()=>{if(!nexus)choisirAmbiance('nexus');setSceneMode('kami');}}>✿ Planète Kami</button>
+              <button type="button" className={sceneMode==='chateau'?'is-active':''} aria-pressed={sceneMode==='chateau'} onClick={()=>setSceneMode('chateau')}>◈ Château 360°</button>
+              <button type="button" className={sceneMode==='orbitwell'?'is-active':''} aria-pressed={sceneMode==='orbitwell'} onClick={()=>setSceneMode('orbitwell')}>💎 Deck Orbital</button>
               <button type="button" className={sceneMode==='astrolabe'?'is-active':''} aria-pressed={sceneMode==='astrolabe'} onClick={()=>setSceneMode('astrolabe')}>✦ Astrolabe 3D</button>
               <button type="button" className={sceneMode==='planete'?'is-active':''} aria-pressed={sceneMode==='planete'} onClick={()=>setSceneMode('planete')}>◌ Planète orbitale</button>
               <button type="button" className={sceneMode==='hologramme'?'is-active':''} aria-pressed={sceneMode==='hologramme'} onClick={()=>setSceneMode('hologramme')}>⬡ Hologramme du Nexus</button>
-              {/* Règle du propriétaire : chaque scène appartient à sa dimension (Planète Kami avec Nexus, Arbre avec Sakura, Igloo avec Glace). */}
-              {nexus&&<button type="button" className={sceneMode==='kami'?'is-active':''} aria-pressed={sceneMode==='kami'} onClick={()=>setSceneMode('kami')}>✿ Planète Kami</button>}
               {eden&&<button type="button" className={sceneMode==='sanctuaire'?'is-active':''} aria-pressed={sceneMode==='sanctuaire'} onClick={()=>setSceneMode('sanctuaire')}>🌸 Arbre de Kami</button>}
               {ice&&<button type="button" className={sceneMode==='igloo'?'is-active':''} aria-pressed={sceneMode==='igloo'} onClick={()=>setSceneMode('igloo')}>❅ Igloo des offres</button>}
             </div>
-            {sceneMode==='orbitwell'?(
+            {sceneMode==='chateau-vivant'?(
+              <TroneChateauVivant
+                offres={toutes}
+                nbPosesCles={pertinentes}
+                pause={decorPause||portailOuvert}
+                onOuvrirPorte={id=>lancerPassageChateau(id)}
+                onOuvrirPlaneteKami={()=>{if(!nexus)choisirAmbiance('nexus');setSceneMode('kami');}}
+                onOuvrirDarkKami={()=>{if(!darkKami)choisirAmbiance('dark');else setSceneMode('dark-kami');}}
+                onOuvrirOrbite360={()=>setSceneMode('chateau')}
+                onNaviguerChateau={naviguerDepuisPlanete}
+              />
+            ):sceneMode==='orbitwell'?(
               <OrbitwellGlassDeck
                 offres={toutes}
                 pause={decorPause||portailOuvert}

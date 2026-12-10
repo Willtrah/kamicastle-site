@@ -21,10 +21,13 @@ import type { OffreAnalysee } from '../../../shared/types';
 import {
   arreterVoixKami,
   ecrirePreferenceVoixLocale,
+  jouerJouteKamiDark,
   libelleRepliParole,
   lirePreferenceVoixLocale,
   parlerReponseDarkKami,
+  parlerVoixDarkKami,
   voixFrancaisesLocales,
+  type CleVoixDarkKami,
 } from '../utils/voix-kami';
 import { CarnetMemoirePlanete } from './CarnetMemoirePlanete';
 import { CassePlanetesJeu } from './CassePlanetesJeu';
@@ -307,6 +310,34 @@ function VisageDarkKami({
               />
             )}
 
+            {/* Couronne solaire d'Éclipse & ondes audio-réactives Carbon */}
+            <g className="dk-couronne-eclipse" aria-hidden="true">
+              <circle
+                className="dk-halo-externe"
+                cx="150"
+                cy="118"
+                r="92"
+                fill="none"
+                stroke={rose ? '#ff8ec0' : '#f5d596'}
+                strokeOpacity="0.22"
+                strokeWidth="1.6"
+                strokeDasharray="6 10"
+              />
+              <circle
+                className="dk-halo-onde-voix"
+                cx="150"
+                cy="118"
+                r="82"
+                fill="none"
+                stroke={rose ? '#fda4af' : '#fbbf24'}
+                strokeOpacity="0.45"
+                strokeWidth="2.4"
+              />
+              <circle cx="62" cy="96" r="2.1" fill="#fde68a" opacity="0.75" />
+              <circle cx="238" cy="134" r="2.4" fill="#38bdf8" opacity="0.7" />
+              <circle cx="216" cy="68" r="1.8" fill="#fde68a" opacity="0.65" />
+            </g>
+
             {/* Halo de découpe papier + Sphère principale */}
             <circle cx="150" cy="119" r="75.2" fill="#38bdf8" opacity={rose ? '0.08' : '0.16'} />
             <circle
@@ -556,6 +587,8 @@ export function DarkKamiScene({
   const [boucheSilence, setBoucheSilence] = useState(false);
   const [statutVoix, setStatutVoix] = useState('');
   const [reglagesVoixOuverts, setReglagesVoixOuverts] = useState(false);
+  const [jouteEnCours, setJouteEnCours] = useState(false);
+  const stopJouteRef = useRef<(() => void) | null>(null);
   const [voixLocales, setVoixLocales] = useState<SpeechSynthesisVoice[]>(() => voixFrancaisesLocales());
   const [prefVoix, setPrefVoix] = useState(() => lirePreferenceVoixLocale('dark'));
   const emotionCouranteRef = useRef<EmotionKami>('douce');
@@ -593,6 +626,7 @@ export function DarkKamiScene({
     viderTimersPose();
     window.clearTimeout(timerBoucheRef.current);
     dicteeRef.current?.abort();
+    stopJouteRef.current?.();
     arreterVoixKami();
   }, [viderTimersPose]);
 
@@ -641,12 +675,45 @@ export function DarkKamiScene({
     return () => window.clearInterval(id);
   }, [chakra]);
 
+  const lireDerniereRepliqueDark = useCallback(
+    (texte: string, emotionExplicite?: EmotionKami, forcerLecture = false, cleNeuraleDark?: CleVoixDarkKami) => {
+      setStatutVoix('');
+      if (!forcerLecture && enParole) {
+        arreterVoixKami();
+        setEnParole(false);
+        return;
+      }
+      const emo = emotionExplicite ?? (pose === 'rose' ? 'timide' : pose === 'douce' ? 'rassurante' : emotionCouranteRef.current);
+      parlerReponseDarkKami(texte, {
+        emotion: emo,
+        voixURI: prefVoix.voixURI,
+        rythme: prefVoix.rythme,
+        cleNeuraleDark,
+        onEtat: ev => {
+          if (ev.etat === 'parle') {
+            setEnParole(true);
+          } else if (ev.etat === 'pause' || ev.etat === 'attente' || ev.etat === 'termine') {
+            setEnParole(false);
+          } else if (ev.etat === 'texte') {
+            setEnParole(false);
+            setStatutVoix(libelleRepliParole(ev.raison));
+          }
+        },
+      });
+    },
+    [enParole, pose, prefVoix.rythme, prefVoix.voixURI],
+  );
+
   const jouerChoregraphie = useCallback(
-    (chore: ChoregraphieDark, idBullePrefix: string) => {
+    (chore: ChoregraphieDark, idBullePrefix: string, cleVoix?: CleVoixDarkKami) => {
       viderTimersPose();
       const reduit =
         typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
       const idBulle = `${idBullePrefix}-${Date.now()}-${Math.random()}`;
+
+      if (prefVoix.autoParole !== false) {
+        lireDerniereRepliqueDark(chore.texteFinal, undefined, true, cleVoix);
+      }
 
       if (reduit) {
         setPose(chore.immobile);
@@ -669,30 +736,36 @@ export function DarkKamiScene({
         cumul += etape.ms ?? 0;
       });
     },
-    [viderTimersPose],
+    [lireDerniereRepliqueDark, prefVoix.autoParole, viderTimersPose],
   );
 
-  const lireDerniereRepliqueDark = (texte: string, emotionExplicite?: EmotionKami, forcerLecture = false) => {
-    setStatutVoix('');
-    if (!forcerLecture && enParole) {
-      arreterVoixKami();
+  const basculerJouteKamiDark = () => {
+    if (jouteEnCours) {
+      stopJouteRef.current?.();
+      stopJouteRef.current = null;
+      setJouteEnCours(false);
       setEnParole(false);
       return;
     }
-    const emo = emotionExplicite ?? (pose === 'rose' ? 'timide' : pose === 'douce' ? 'rassurante' : emotionCouranteRef.current);
-    parlerReponseDarkKami(texte, {
-      emotion: emo,
-      voixURI: prefVoix.voixURI,
-      rythme: prefVoix.rythme,
-      onEtat: ev => {
-        if (ev.etat === 'parle') {
-          setEnParole(true);
-        } else if (ev.etat === 'pause' || ev.etat === 'attente' || ev.etat === 'termine') {
-          setEnParole(false);
-        } else if (ev.etat === 'texte') {
-          setEnParole(false);
-          setStatutVoix(libelleRepliParole(ev.raison));
-        }
+    setOnglet('dialogue');
+    setJouteEnCours(true);
+    stopJouteRef.current = jouerJouteKamiDark({
+      onTour: info => {
+        setEnParole(info.locuteur === 'dark');
+        setPose(info.locuteur === 'dark' ? 'demi-sourire' : 'jauge');
+        setBulles(prev => [
+          ...prev.slice(-38),
+          {
+            id: `joute-${Date.now()}-${info.etape}`,
+            de: info.locuteur,
+            texte: info.texte,
+          },
+        ]);
+      },
+      onFin: () => {
+        setJouteEnCours(false);
+        setEnParole(false);
+        setPose('repos');
       },
     });
   };
@@ -770,6 +843,9 @@ export function DarkKamiScene({
         setEnFuite(true);
         setNbCompliments(0);
         setPose('valise');
+        if (prefVoix.autoParole !== false) {
+          lireDerniereRepliqueDark('fuite-valise', 'surprise', true, 'fuite-valise');
+        }
         setBulles(prev => [
           ...prev.slice(-38),
           { id: `u-${Date.now()}`, de: 'toi', texte: t },
@@ -796,7 +872,7 @@ export function DarkKamiScene({
 
     setPose(convertirHumeurEnPose(rep.humeur));
     pulserParoleSilencieuse();
-    if (vocal) {
+    if (vocal || prefVoix.autoParole !== false) {
       lireDerniereRepliqueDark(rep.texteOral, rep.emotionVisage, true);
     }
     setBulles(prev => {
@@ -964,6 +1040,14 @@ export function DarkKamiScene({
         <div className="dk-header-actions">
           <button
             type="button"
+            className={`dk-mini-btn dk-mini-btn--joute${jouteEnCours ? ' is-speaking' : ''}`}
+            onClick={basculerJouteKamiDark}
+            title="Faire débattre Dark Kami et Planète Kami avec leurs vraies voix neurales"
+          >
+            {jouteEnCours ? '⏹ Stop Joute' : '⚔️ Joute Kami × Dark'}
+          </button>
+          <button
+            type="button"
             className={`dk-mini-btn${carnetOuvert ? ' is-speaking' : ''}`}
             aria-expanded={carnetOuvert}
             onClick={() => setCarnetOuvert(o => !o)}
@@ -986,11 +1070,28 @@ export function DarkKamiScene({
               type="button"
               className={`dk-mini-btn${enParole ? ' is-speaking' : ''}`}
               onClick={() => lireDerniereRepliqueDark(derniereBulleDark.texte)}
-              aria-label={enParole ? 'Arrêter la voix de Dark Kami' : 'Écouter la réponse exacte de Dark Kami'}
+              aria-label={enParole ? 'Arrêter la voix de Dark Kami' : 'Écouter la réponse avec la voix neurale de Dark Kami'}
             >
-              🔊 {enParole ? 'Stop' : 'Voix'}
+              🔊 {enParole ? 'Stop' : 'Voix Neurale'}
             </button>
           )}
+          <button
+            type="button"
+            className={`dk-mini-btn${prefVoix.autoParole !== false ? ' is-speaking' : ''}`}
+            aria-pressed={prefVoix.autoParole !== false}
+            onClick={() => {
+              const next = { ...prefVoix, autoParole: prefVoix.autoParole === false };
+              setPrefVoix(next);
+              ecrirePreferenceVoixLocale('dark', next);
+              if (!next.autoParole) {
+                arreterVoixKami();
+                setEnParole(false);
+              }
+            }}
+            title="Activer ou couper la réponse vocale neurale automatique"
+          >
+            {prefVoix.autoParole !== false ? '🎙 Auto' : '🔇 Muet'}
+          </button>
           <button
             type="button"
             className="dk-mini-btn"
@@ -1027,27 +1128,21 @@ export function DarkKamiScene({
       {reglagesVoixOuverts && (
         <div className="dk-voix-tiroir" role="region" aria-label="Réglages vocaux de Dark Kami">
           <div className="dk-voix-ligne">
-            <label htmlFor="dk-voix-select">Voix locale (FR) :</label>
-            {voixLocales.length > 0 ? (
-              <select
-                id="dk-voix-select"
-                value={prefVoix.voixURI}
-                onChange={e => {
-                  const next = { ...prefVoix, voixURI: e.target.value };
-                  setPrefVoix(next);
-                  ecrirePreferenceVoixLocale('dark', next);
-                }}
-              >
-                <option value="">Automatique (voix locale naturelle)</option>
-                {voixLocales.map(v => (
-                  <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>
-                ))}
-              </select>
-            ) : (
-              <span className="dk-voix-aucune">
-                Aucune voix française locale installée sur cet appareil : Dark Kami répond à l’écrit sans voix robotisée forcée.
-              </span>
-            )}
+            <label htmlFor="dk-voix-select">Moteur vocal :</label>
+            <select
+              id="dk-voix-select"
+              value={prefVoix.voixURI}
+              onChange={e => {
+                const next = { ...prefVoix, voixURI: e.target.value };
+                setPrefVoix(next);
+                ecrirePreferenceVoixLocale('dark', next);
+              }}
+            >
+              <option value="">Studio Neural (Remy Baritone · 100 % humain, zéro robot)</option>
+              {voixLocales.map(v => (
+                <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>
+              ))}
+            </select>
           </div>
           <div className="dk-voix-ligne">
             <span>Débit :</span>
@@ -1083,6 +1178,13 @@ export function DarkKamiScene({
               setEnFuite(false);
               setChakra(c => Math.max(15, c - 20));
               setPose('teleporte');
+              if (prefVoix.autoParole !== false) {
+                parlerVoixDarkKami('retour-teleporte', {
+                  accord: true,
+                  onDebut: () => setEnParole(true),
+                  onFin: () => setEnParole(false),
+                });
+              }
               setBulles(prev => [
                 ...prev.slice(-12),
                 {
@@ -1165,7 +1267,16 @@ export function DarkKamiScene({
               <button
                 type="button"
                 className="dk-sleep-btn"
-                onClick={() => setPose(p => (p === 'dort' ? 'clin' : 'dort'))}
+                onClick={() => {
+                  const prochain = pose === 'dort' ? 'clin' : 'dort';
+                  setPose(prochain);
+                  if (prefVoix.autoParole !== false) {
+                    parlerVoixDarkKami(prochain === 'dort' ? 'sieste' : 'reveil', {
+                      onDebut: () => setEnParole(true),
+                      onFin: () => setEnParole(false),
+                    });
+                  }
+                }}
               >
                 {pose === 'dort' ? '👁️ Réveiller' : '💤 Sieste'}
               </button>

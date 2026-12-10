@@ -1,7 +1,15 @@
 // @vitest-environment jsdom
 import { readdirSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { arreterVoixKami, arreterVoixKamiSi, fichierVoixKami, FICHIERS_VOIX_KAMI, parlerVoixKami } from './voix-kami';
+import {
+  arreterVoixKami,
+  arreterVoixKamiSi,
+  fichierVoixKami,
+  FICHIERS_VOIX_DARK,
+  FICHIERS_VOIX_KAMI,
+  parlerReponseDarkKami,
+  parlerVoixKami,
+} from './voix-kami';
 import { setStudioSoundEnabled } from './sound';
 
 class Lecteur {
@@ -97,4 +105,23 @@ it('quitter Sakura coupe sa présentation, mais pas la voix de la dimension suiv
   parlerVoixKami('glace', { onFin: finGlace });
   arreterVoixKamiSi('eden-bienvenue');
   expect(finGlace).not.toHaveBeenCalled();
+});
+
+
+it('chaque réplique neurale de Dark Kami existe physiquement et parlerReponseDarkKami joue le vrai MP3 studio sans robot SAPI5', async () => {
+  const fichiersDark = readdirSync('client/public/audio/dark-voix')
+    .filter(f => f.endsWith('.mp3'))
+    .map(f => f.slice(0, -4))
+    .sort();
+  expect([...FICHIERS_VOIX_DARK].sort()).toEqual(fichiersDark);
+
+  const etats: string[] = [];
+  parlerReponseDarkKami('Direction ta Chambre. Tant que ce n’est pas ma Porte Interdite !', {
+    onEtat: ev => etats.push(ev.etat),
+  });
+  expect(Lecteur.instances).toHaveLength(1);
+  expect(Lecteur.instances[0]!.src).toContain('audio/dark-voix/passage-chambre.mp3');
+  Lecteur.instances[0]!.resolve();
+  await Promise.resolve();
+  expect(etats).toContain('parle');
 });
