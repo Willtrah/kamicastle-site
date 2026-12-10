@@ -5,6 +5,9 @@
 
 .dk-scene-card {
   position: relative;
+  width: 100%;
+  align-self: stretch;
+  box-sizing: border-box;
   border-radius: 22px;
   padding: 16px 18px;
   background: linear-gradient(155deg, rgba(16, 14, 30, 0.96), rgba(6, 5, 14, 0.99));
