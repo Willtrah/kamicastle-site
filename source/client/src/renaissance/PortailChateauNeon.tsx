@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  aDejaTraversePiece,
+  ecrireModePassagesChateau,
+  lireModePassagesChateau,
+  prechargerPassageChateau,
+  type ModePassagesChateau,
+  type PorteChateauId,
+} from '../../../shared/renaissance/passages-chateau';
 import './portail-chateau.css';
 
-export type PorteChateauId = 'vigie' | 'atelier' | 'mur' | 'observatoire' | 'chambre';
+export type { PorteChateauId };
 
 interface PorteChateau {
   id: PorteChateauId;
@@ -80,6 +88,7 @@ export function PortailChateauNeon({
   const [pret, setPret] = useState(false);
   const [erreurMedia, setErreurMedia] = useState(false);
   const [porteActive, setPorteActive] = useState<PorteChateauId | null>(null);
+  const [modePassage, setModePassage] = useState<ModePassagesChateau>(() => lireModePassagesChateau());
   const passerRef = useRef(false);
   const dragRef = useRef<{ x: number; depart: number; aBouge: boolean } | null>(null);
 
@@ -241,6 +250,27 @@ export function PortailChateauNeon({
     }
   };
 
+  const activerSurvolPorte = (id: PorteChateauId) => {
+    setPorteActive(id);
+    prechargerPassageChateau(id, import.meta.env.BASE_URL);
+  };
+
+  const cyclerModePassage = () => {
+    const ordre: readonly ModePassagesChateau[] = ['auto', 'complet', 'court', 'direct'];
+    const suivant: ModePassagesChateau = ordre[(ordre.indexOf(modePassage) + 1) % ordre.length] ?? 'auto';
+    ecrireModePassagesChateau(suivant);
+    setModePassage(suivant);
+  };
+
+  const libelleModePassage =
+    modePassage === 'auto'
+      ? '🎬 Passages auto'
+      : modePassage === 'complet'
+        ? '🎬 Entrées longues'
+        : modePassage === 'court'
+          ? '⚡ Passages courts'
+          : '⇥ Accès direct';
+
   const deFace = phaseDepliage === null && (vue <= 2 || vue >= NB_VUES - 2);
   const angleDeg = Math.round((vue / NB_VUES) * 360);
 
@@ -260,6 +290,14 @@ export function PortailChateauNeon({
           </span>
         </div>
         <div className="pcn-actions-tete">
+          <button
+            type="button"
+            className="pcn-mini-btn"
+            onClick={cyclerModePassage}
+            title="Régler les transitions cinématographiques lors de l’ouverture d’une porte"
+          >
+            {libelleModePassage}
+          </button>
           {!deFace && phaseDepliage === null && (
             <button type="button" className="pcn-mini-btn" onClick={() => setVue(0)}>
               Recentrer face
@@ -307,15 +345,22 @@ export function PortailChateauNeon({
                 className={`pcn-porte-hotspot${porteActive === p.id ? ' est-active' : ''}`}
                 style={{ left: `${p.x}%`, top: `${p.y}%` }}
                 aria-label={`${p.nom} — ${p.sousTitre}`}
-                onPointerEnter={() => setPorteActive(p.id)}
+                onPointerEnter={() => activerSurvolPorte(p.id)}
                 onPointerLeave={() => setPorteActive(null)}
-                onFocus={() => setPorteActive(p.id)}
+                onFocus={() => activerSurvolPorte(p.id)}
                 onBlur={() => setPorteActive(null)}
                 onClick={() => ouvrir(p)}
               >
                 <span className="pcn-porte-bulle">
                   <strong>{p.nom}</strong>
-                  <small>{p.sousTitre}</small>
+                  <small>
+                    {p.sousTitre}
+                    {modePassage !== 'direct'
+                      ? aDejaTraversePiece(p.id)
+                        ? ' · ⚡ Seuil rapide'
+                        : ' · 🎬 Traversée'
+                      : ''}
+                  </small>
                 </span>
               </button>
             ))}
@@ -342,8 +387,10 @@ export function PortailChateauNeon({
             key={p.id}
             type="button"
             className={`pcn-reglette-item${porteActive === p.id ? ' est-active' : ''}`}
-            onPointerEnter={() => setPorteActive(p.id)}
+            onPointerEnter={() => activerSurvolPorte(p.id)}
             onPointerLeave={() => setPorteActive(null)}
+            onFocus={() => activerSurvolPorte(p.id)}
+            onBlur={() => setPorteActive(null)}
             onClick={() => ouvrir(p)}
           >
             <span className="pcn-reglette-nom">{p.nom}</span>

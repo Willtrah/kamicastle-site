@@ -1,0 +1,51 @@
+{
+  "fps": 24,
+  "resolution": "960x540",
+  "passages": {
+    "chambre": {
+      "video": "media/passages/passage-chambre.mp4",
+      "poster": "media/passages/passage-chambre.webp",
+      "size_kb": 271.0,
+      "poster_kb": 14.3,
+      "sha256": "ef4f99c6ad92af174f711ce11fceb2e465f055a6bc18ac5b652ddc9e350d8dfb",
+      "source_higgsfield": "v-chateau-entree.mp4",
+      "forge_3d": "Blender 5.1.2 EEVEE (chambre)"
+    },
+    "atelier": {
+      "video": "media/passages/passage-atelier.mp4",
+      "poster": "media/passages/passage-atelier.webp",
+      "size_kb": 269.4,
+      "poster_kb": 14.0,
+      "sha256": "050ffe0baac1338c02332ad7abae3e5c1f89a7316a354220b49f5db2f700794d",
+      "source_higgsfield": "v-chateau-entree.mp4",
+      "forge_3d": "Blender 5.1.2 EEVEE (atelier)"
+    },
+    "vigie": {
+      "video": "media/passages/passage-vigie.mp4",
+      "poster": "media/passages/passage-vigie.webp",
+      "size_kb": 232.1,
+      "poster_kb": 15.3,
+      "sha256": "175a05ff7e5461129935eb61ecaaff89aa99b60bfec3d1ef396c4a9b6e33ca05",
+      "source_higgsfield": "v-chateau-portes.mp4",
+      "forge_3d": "Blender 5.1.2 EEVEE (vigie)"
+    },
+    "mur": {
+      "video": "media/passages/passage-mur.mp4",
+      "poster": "media/passages/passage-mur.webp",
+      "size_kb": 278.0,
+      "poster_kb": 10.3,
+      "sha256": "62f43f654d7b4b041aba7a0e9d772c7f71d9a01fce69c2858b7f40d418035522",
+      "source_higgsfield": "v-chateau-dessus.mp4",
+      "forge_3d": "Blender 5.1.2 EEVEE (mur)"
+    },
+    "observatoire": {
+      "video": "media/passages/passage-observatoire.mp4",
+      "poster": "media/passages/passage-observatoire.webp",
+      "size_kb": 273.1,
+      "poster_kb": 12.5,
+      "sha256": "10c058c37e1ffdc2fdf019ebeb7c0e241d384db0f672817e918192349e311d3c",
+      "source_higgsfield": "v-chateau-dessus.mp4",
+      "forge_3d": "Blender 5.1.2 EEVEE (observatoire)"
+    }
+  }
+}
