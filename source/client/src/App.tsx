@@ -30,6 +30,7 @@ const SanctuaireKami = lazy(() => import('./components/SanctuaireKami'));
 import { playFreezeShockwaveSound, playIceCrackClickSound, playIceCrackHoverSound, playNexusActivationSound, prepareIceSound, stopIceSound, isStudioSoundEnabled, setStudioSoundEnabled } from './utils/sound';
 import { arreterVoixKamiSi, jouerCarillonKawaii, parlerVoixKami } from './utils/voix-kami';
 import { niveauGraphique } from './utils/sobriete';
+import { IglooApercu } from './components/IglooApercu';
 import { FondPhoto } from './decors';
 import { DecorPeint, type AmbianceDecor } from './v2/decor/DecorPeint';
 import { MotKami } from './v2/decor/MotKami';
@@ -167,6 +168,7 @@ export default function App() {
   const [salaireCroissant,setSalaireCroissant]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [sceneMode,setSceneMode]=useState<'orbitwell'|'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'|'dark-kami'>('orbitwell');
+  const [igloo3D,setIgloo3D]=useState(false);
   const [chateauMobileOuvert,setChateauMobileOuvert]=useState(false);
   const [darkMobileOuvert,setDarkMobileOuvert]=useState(false);
   const [dark,setDark]=useState(()=>{try{const t=localStorage.getItem('kami-cosmos-v5');return t?t==='dark':true;}catch{return true;}});
@@ -245,7 +247,11 @@ export default function App() {
     const next=!ice;window.clearTimeout(freezeTimer.current);
     if(next){window.clearTimeout(nexusTimer.current);setNexus(false);setEden(false);setDarkKami(false);setBureau(false);setNexusActivating(false);}
     setIce(next);playFreezeShockwaveSound(next);setFreezing(next);
-    setSceneMode(m=>next?(niveauGraphique()==='riche'?'igloo':'astrolabe'):(m==='igloo'?'orbitwell':m));
+    if(next){
+      setChateauMobileOuvert(false);setDarkMobileOuvert(false);
+      setIgloo3D(niveauGraphique()==='riche'&&!window.matchMedia('(max-width: 700px)').matches);
+    }
+    setSceneMode(m=>next?'igloo':m==='igloo'?'orbitwell':m);
     if(next)freezeTimer.current=window.setTimeout(()=>setFreezing(false),1900);
   };
   const basculerEden=()=>{
@@ -705,7 +711,8 @@ export default function App() {
               {/* Règle du propriétaire : chaque scène appartient à sa dimension (Planète Kami avec Nexus, Arbre avec Sakura, Igloo avec Glace). */}
               {nexus&&<button type="button" className={sceneMode==='kami'?'is-active':''} aria-pressed={sceneMode==='kami'} onClick={()=>setSceneMode('kami')}>✿ Planète Kami</button>}
               {eden&&<button type="button" className={sceneMode==='sanctuaire'?'is-active':''} aria-pressed={sceneMode==='sanctuaire'} onClick={()=>setSceneMode('sanctuaire')}>🌸 Arbre de Kami</button>}
-              {ice&&<button type="button" className={sceneMode==='igloo'?'is-active':''} aria-pressed={sceneMode==='igloo'} onClick={()=>setSceneMode('igloo')}>❅ Igloo des offres</button>}
+              {ice&&<button type="button" className={`stage-choix-igloo${sceneMode==='igloo'?' is-active':''}`} aria-pressed={sceneMode==='igloo'} onClick={()=>setSceneMode('igloo')}>❅ Igloo des offres</button>}
+              {ice&&sceneMode==='igloo'&&igloo3D&&<button type="button" onClick={()=>setIgloo3D(false)}>Vue légère de l’igloo</button>}
             </div>
             {sceneMode==='orbitwell'?(
               <OrbitwellGlassDeck
@@ -737,7 +744,7 @@ export default function App() {
               <>
                 <svg className="field-guide" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:6},(_,i)=><rect key={i} x={24+i*26} y={18+i*15} width={552-i*52} height={268-i*30}/>)}<path d="M300 137v34M283 154h34"/></svg>
                 <div className={`plane${sceneMode==='igloo'?' plane-igloo':sceneMode==='kami'||sceneMode==='sanctuaire'?' plane-kami':''}`}>
-                  {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null} onBasculerDarkKami={()=>choisirAmbiance('dark')}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
+                  {sceneMode==='igloo'&&ice?(igloo3D?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:<IglooApercu ouvrir3D={()=>setIgloo3D(true)}/>):sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null} onBasculerDarkKami={()=>choisirAmbiance('dark')}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
                 </div>
                 <svg className="peg-bar" viewBox="0 0 600 34" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect className="bar" x="0" y="10" width="600" height="16" rx="3"/><rect className="peg" x="186" y="4" width="54" height="12" rx="6"/><circle className="peg" cx="300" cy="10" r="9"/><rect className="peg" x="360" y="4" width="54" height="12" rx="6"/></svg>
               </>
