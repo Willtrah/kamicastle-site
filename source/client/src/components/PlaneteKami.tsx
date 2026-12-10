@@ -1,14 +1,28 @@
 import { Component, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LIBELLE_CONTRAT, type OffreAnalysee, type Specialite } from '../../../shared/types';
 import { comprendre, lexiqueOffres, typo, type Demande, type Recherche } from '../../../shared/dialogue-planete';
-import { repondreCerveauKami } from '../../../shared/renaissance/cerveau-kami';
+import {
+  etatDiscoursInitial,
+  repondreCerveauKami,
+  type EtatDiscoursKami,
+  type NavigationChateauSuggeree,
+} from '../../../shared/renaissance/cerveau-kami';
+import {
+  ecrireFilPlanetePersistant,
+  lireFilPlanetePersistant,
+  lireMemoirePlanetes,
+  viderFilPlanetePersistant,
+  type EtatMemoirePlanetes,
+} from '../../../shared/renaissance/memoire-planetes';
 import { profil } from '../../../shared/profil-joanna';
 import {
   ouvertureBoucheKami,
+  visageParoleKami,
   type EmotionKami,
   type ExpressionParoleKami,
   type RythmeKami,
 } from '../../../shared/parole-kami';
+import { CarnetMemoirePlanete } from '../renaissance/CarnetMemoirePlanete';
 import { isStudioSoundEnabled, playPlaneteBulleSound } from '../utils/sound';
 import {
   arreterVoixKami,
@@ -53,7 +67,12 @@ const VOILES: Array<[number, number, number, number, number, number]> = [[-0.5, 
 type Batisse = 'maisonnette' | 'tour' | 'dome' | 'champignon';
 
 interface Ile { o: OffreAnalysee; neuve: boolean; type: Batisse; toit: string; graine: number; nom: string }
-interface Props { offres: OffreAnalysee[]; depuisVisite: string | null; onBasculerDarkKami?: () => void }
+interface Props {
+  offres: OffreAnalysee[];
+  depuisVisite: string | null;
+  onBasculerDarkKami?: () => void;
+  onNaviguerChateau?: (nav: NavigationChateauSuggeree) => void;
+}
 type Humeur = 'pense' | 'contente' | 'desolee' | 'neutre';
 interface Api { aller: (delta: number) => void; ouvrir: () => void; recentrer: () => void; humeur: (h: Humeur) => void; tournee: (active: boolean) => void }
 
@@ -315,18 +334,44 @@ function dessinerCorps(R: number, dpr: number): HTMLCanvasElement {
   return c;
 }
 
-/** Le visage : yeux brillants qui suivent, clignements, joie (yeux ^ ^), réflexion, inquiétude, sommeil s'il n'y a aucune offre. */
-function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: number, rx: number, ry: number, cligne: number, joie: number, dort: boolean, pense = false, souci = 0, boucheOuverte = 0) {
+/** Le visage : 6 émotions vivantes (yeux, sourcils, rougeur, regard, parole) + sommeil s'il n'y a aucune offre. */
+function dessinerVisage(
+  g: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  R: number,
+  rx: number,
+  ry: number,
+  cligne: number,
+  joie: number,
+  dort: boolean,
+  pense = false,
+  souci = 0,
+  boucheOuverte = 0,
+  rougeurSup = 0,
+  echelleYeux = 1,
+  sourcil = 0,
+) {
   g.save();
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (const sx of [-1, 1]) {
     const ex = cx + sx * 0.31 * R + rx * 0.035 * R, ey = cy - 0.13 * R + ry * 0.03 * R;
-    if (souci > 0.3 && !dort) {
-      // Sourcils inquiets : le bout intérieur remonte.
+    if (!dort && (souci > 0.3 || Math.abs(sourcil) > 0.15)) {
       g.strokeStyle = ENCRE; g.lineWidth = 0.022 * R;
-      g.beginPath(); g.moveTo(ex - sx * 0.05 * R, ey - 0.225 * R); g.lineTo(ex + sx * 0.075 * R, ey - 0.18 * R); g.stroke();
+      g.beginPath();
+      if (souci > 0.3 || sourcil < -0.15) {
+        // Sourcils inquiets ou timides : le bout intérieur remonte doucement.
+        g.moveTo(ex - sx * 0.055 * R, ey - 0.225 * R);
+        g.lineTo(ex + sx * 0.075 * R, ey - 0.18 * R);
+      } else {
+        // Sourcils curieux ou surpris : joli arc relevé expressif.
+        const hArc = 0.215 * R + sourcil * 0.035 * R;
+        g.moveTo(ex - 0.07 * R, ey - hArc + 0.02 * R);
+        g.quadraticCurveTo(ex, ey - hArc - 0.03 * R, ex + 0.07 * R, ey - hArc + 0.02 * R);
+      }
+      g.stroke();
     }
-    if (dort || (joie > 0.5 && souci <= 0.3 && !pense && boucheOuverte <= 0.04)) {
+    if (dort || (joie > 0.5 && souci <= 0.3 && !pense && boucheOuverte <= 0.04 && sourcil <= 0.6)) {
       g.strokeStyle = ENCRE; g.lineWidth = 0.034 * R;
       g.beginPath();
       if (dort) g.arc(ex, ey - 0.03 * R, 0.075 * R, 0.15 * Math.PI, 0.85 * Math.PI);
@@ -334,10 +379,10 @@ function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: 
       g.stroke();
       continue;
     }
-    const hy = 0.135 * R * Math.max(0.08, 1 - cligne);
+    const hy = 0.135 * R * echelleYeux * Math.max(0.08, 1 - cligne);
     const ir = g.createRadialGradient(ex, ey + 0.06 * R, 0.01 * R, ex, ey, 0.15 * R);
     ir.addColorStop(0, '#8a6be0'); ir.addColorStop(0.55, '#3e2a7c'); ir.addColorStop(1, '#22163f');
-    g.fillStyle = ir; g.beginPath(); g.ellipse(ex, ey, 0.1 * R, hy, 0, 0, TAU); g.fill();
+    g.fillStyle = ir; g.beginPath(); g.ellipse(ex, ey, 0.1 * R * Math.min(1.08, echelleYeux), hy, 0, 0, TAU); g.fill();
     if (cligne < 0.5) {
       const k = hy / (0.135 * R);
       rond(g, ex - 0.036 * R, ey - 0.05 * R * k, 0.038 * R, '#ffffff');
@@ -350,9 +395,10 @@ function dessinerVisage(g: CanvasRenderingContext2D, cx: number, cy: number, R: 
   }
   for (const sx of [-1, 1]) {
     const bx = cx + sx * 0.52 * R, by = cy + 0.03 * R;
-    const b = g.createRadialGradient(bx, by, 0, bx, by, 0.16 * R);
-    b.addColorStop(0, `rgba(255,105,168,${0.55 + 0.3 * joie})`); b.addColorStop(1, 'rgba(255,105,168,0)');
-    g.fillStyle = b; g.beginPath(); g.ellipse(bx, by, 0.16 * R, 0.1 * R, 0, 0, TAU); g.fill();
+    const alphaJoue = Math.min(0.95, 0.55 + 0.3 * joie + rougeurSup * 0.85);
+    const b = g.createRadialGradient(bx, by, 0, bx, by, (0.16 + rougeurSup * 0.05) * R);
+    b.addColorStop(0, `rgba(255,105,168,${alphaJoue})`); b.addColorStop(1, 'rgba(255,105,168,0)');
+    g.fillStyle = b; g.beginPath(); g.ellipse(bx, by, (0.16 + rougeurSup * 0.04) * R, (0.1 + rougeurSup * 0.025) * R, 0, 0, TAU); g.fill();
     g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 0.012 * R;
     for (const d of [-0.05, 0, 0.05]) { g.beginPath(); g.moveTo(bx + d * R - 0.012 * R, by + 0.02 * R); g.lineTo(bx + d * R + 0.012 * R, by - 0.02 * R); g.stroke(); }
   }
@@ -398,11 +444,11 @@ function dicteeDisponible(): ConstructeurDictee | null {
   const w = window as unknown as { SpeechRecognition?: ConstructeurDictee; webkitSpeechRecognition?: ConstructeurDictee };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
-const IDEES_DEPART = ['Yo !', 'Cut-out', 'Layout', 'Vidéo mapping', 'Storyboard', 'En France', 'Télétravail', 'Les plus récentes', 'Pour mon profil'];
-const IDEES_SUITE = ['En France', 'En CDI', 'En télétravail', 'Avec Harmony', 'Sans 3D', 'Pour mon profil', 'Tout voir'];
-const ACCUEIL = typo('Coucou Joanna ! On peut papoter tranquillement ou chercher un métier, une ville, un studio.');
+const IDEES_DEPART = ['Yo !', 'Souviens-toi que je préfère Lille', 'Emmène-moi dans ma chambre', 'Cut-out', 'Layout', 'Vidéo mapping', 'Télétravail', 'Pour mon profil'];
+const IDEES_SUITE = ['Parle-moi de la première', 'Et la deuxième ?', 'En télétravail', 'Sans 3D', 'Changeons de sujet', 'Tout voir'];
+const ACCUEIL = typo('Coucou Joanna ! On peut papoter, garder tes préférences dans mon carnet ou explorer les studios.');
 
-/** Une bulle de la discussion en cours, gardée le temps de la session de l'onglet (rien n'est envoyé ailleurs). */
+/** Une bulle de la discussion persistée localement sur l'appareil (effaçable d'un geste). */
 interface Bulle {
   id: string;
   de: 'toi' | 'kami';
@@ -412,17 +458,22 @@ interface Bulle {
   exact?: boolean;
   annonces?: Array<{ id: string; raison?: string }>;
 }
-const FIL = 'kami-planete-fil-v1';
+const FIL_ANCIEN_SESSION = 'kami-planete-fil-v1';
 const MAX_BULLES = 80;
 function lireFil(): Bulle[] {
+  const persistant = lireFilPlanetePersistant('kami').filter(
+    (b): b is Bulle => (b.de === 'toi' || b.de === 'kami') && typeof b.texte === 'string',
+  );
+  if (persistant.length > 0) return persistant.slice(-MAX_BULLES);
   try {
-    const j: unknown = JSON.parse(sessionStorage.getItem(FIL) ?? '[]');
+    const j: unknown = JSON.parse(sessionStorage.getItem(FIL_ANCIEN_SESSION) ?? '[]');
     if (!Array.isArray(j)) return [];
     return j.filter((b): b is Bulle => Boolean(b) && typeof b === 'object' && typeof b.texte === 'string' && (b.de === 'toi' || b.de === 'kami')).slice(-MAX_BULLES);
   } catch { return []; }
 }
 function ecrireFil(f: Bulle[]) {
-  try { if (f.length) sessionStorage.setItem(FIL, JSON.stringify(f.slice(-MAX_BULLES))); else sessionStorage.removeItem(FIL); } catch { /* stockage indisponible : le fil reste en mémoire */ }
+  ecrireFilPlanetePersistant('kami', f.slice(-MAX_BULLES));
+  try { if (!f.length) sessionStorage.removeItem(FIL_ANCIEN_SESSION); } catch { /* ignoré */ }
 }
 /** Les derniers échanges (question, réponse, annonces) : le contexte du raisonnement avancé. */
 function echangesDepuis(fil: Bulle[]): Echange[] {
@@ -456,9 +507,11 @@ interface Goutte { x: number; y: number; v: number; l: number; c: string }
 interface Filante { t0: number; x: number; y: number; dx: number; dy: number; d: number }
 interface Cible { k: number; x: number; y: number; x0: number; x1: number; y0: number; y1: number; prof: number }
 
-function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
+function Planete({ offres, depuisVisite, onBasculerDarkKami, onNaviguerChateau }: Props) {
   const boite = useRef<HTMLDivElement | null>(null);
   const tourCerveauRef = useRef(0);
+  const discoursRef = useRef<EtatDiscoursKami>(etatDiscoursInitial());
+  const impulsionRepliqueRef = useRef<number>(-1e5);
   const toile = useRef<HTMLCanvasElement | null>(null);
   const bas = useRef<HTMLDivElement | null>(null);
   const grain = useRef<HTMLDivElement | null>(null);
@@ -499,10 +552,24 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
   const commentairesDemandes = useRef(false);
   const [fil, setFil] = useState<Bulle[]>(lireFil);
   const [filOuvert, setFilOuvert] = useState(false);
+  const [memoire, setMemoire] = useState<EtatMemoirePlanetes>(() => lireMemoirePlanetes());
+  const [carnetOuvert, setCarnetOuvert] = useState(false);
+  const [navigationProposee, setNavigationProposee] = useState<NavigationChateauSuggeree | null>(null);
+  const memoireRef = useRef<EtatMemoirePlanetes>(memoire);
+  memoireRef.current = memoire;
   const histoire = useRef<Echange[]>(echangesDepuis(fil));
   const boutonFil = useRef<HTMLButtonElement | null>(null);
   const panneauFil = useRef<HTMLDivElement | null>(null);
   useEffect(() => { ecrireFil(fil); }, [fil]);
+  useEffect(() => {
+    const syncMem = () => setMemoire(lireMemoirePlanetes());
+    window.addEventListener('kami:memoire-planetes-maj', syncMem);
+    window.addEventListener('storage', syncMem);
+    return () => {
+      window.removeEventListener('kami:memoire-planetes-maj', syncMem);
+      window.removeEventListener('storage', syncMem);
+    };
+  }, []);
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const maj = () => setVoixLocales(voixFrancaisesLocales());
@@ -749,7 +816,7 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
       }
     };
     const local = (e: PointerEvent) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-    const dansScene = (e: Event) => e.target instanceof Node && el.contains(e.target) && !(e.target instanceof Element && e.target.closest('a, button, input, form, .kami-bas, .kami-fil, .kami-fil-actions'));
+    const dansScene = (e: Event) => e.target instanceof Node && el.contains(e.target) && !(e.target instanceof Element && e.target.closest('a, button, input, form, .kami-bas, .kami-fil, .kami-fil-actions, .cmp-carnet'));
     const surDown = (e: PointerEvent) => {
       if (!dansScene(e) || (e.pointerType === 'mouse' && e.button !== 0)) return;
       glisse = true; bouge = false; x0 = e.clientX; xPrec = e.clientX; tPrec = performance.now(); pos0 = pos; vx = 0;
@@ -952,15 +1019,40 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
         g.beginPath(); g.ellipse(x, y0 * R, l * R, h * R, 0, 0, TAU); g.ellipse(x + l * R * 0.45, (y0 - h * 0.6) * R, l * R * 0.55, h * R * 0.95, 0, 0, TAU); g.fill();
       }
       g.globalAlpha = 1; g.restore();
-      // Regard : l'étoile filante, sinon le pointeur, sinon l'île de devant.
+      // Regard & 6 expressions faciales : émotion courante, étoile filante, pointeur ou île de devant.
+      const visageEmo = visageParoleKami(etatParoleRef.current, maintenantMs);
       let lx = 0, ly = 0.8;
       if (pense) { lx = -0.55; ly = -1; }
+      else if (visageEmo?.regard) { lx = visageEmo.regard[0]; ly = visageEmo.regard[1]; }
       else if (filante) { const k = (t - filante.t0) / filante.d; lx = (filante.x + filante.dx * k - cx) / W * 2; ly = (filante.y + filante.dy * k - cy) / H * 2; }
       else if (pointeur) { lx = (pointeur.x - cx) / (W * 0.5); ly = (pointeur.y - cy) / (H * 0.5); }
       else if (survol >= 0) { const v = visibles.find(w => w.k === survol); if (v) { lx = (v.x - cx) / (W * 0.5); ly = (v.y - cy) / (H * 0.5); } }
       const ln = Math.hypot(lx, ly) || 1, lk = Math.min(1, ln);
-      const bouche = ouvertureBoucheKami(etatParoleRef.current, maintenantMs, reduit);
-      dessinerVisage(g, 0, 0, R, (lx / ln) * lk, (ly / ln) * lk, cligne, joie, N === 0 && !pense, pense, souci, bouche);
+      const ageReplique = maintenantMs - impulsionRepliqueRef.current;
+      const pulsationSilencieuse =
+        !reduit && !etatParoleRef.current.active && ageReplique >= 0 && ageReplique < 1450
+          ? Math.max(0, Math.sin(ageReplique * 0.022)) * 0.42 * (1 - ageReplique / 1450)
+          : 0;
+      const bouche = Math.max(ouvertureBoucheKami(etatParoleRef.current, maintenantMs, reduit), pulsationSilencieuse);
+      const joieTotale = Math.max(joie, visageEmo?.joie ?? 0);
+      const souciTotal = Math.max(souci, visageEmo?.souci ?? 0);
+      dessinerVisage(
+        g,
+        0,
+        0,
+        R,
+        (lx / ln) * lk,
+        (ly / ln) * lk,
+        cligne,
+        joieTotale,
+        N === 0 && !pense,
+        pense,
+        souciTotal,
+        bouche,
+        visageEmo?.rougeur ?? 0,
+        visageEmo?.yeux ?? 1,
+        visageEmo?.sourcil ?? 0,
+      );
       if (N === 0) {
         g.fillStyle = 'rgba(255,255,255,0.8)'; g.font = `700 ${Math.round(R * 0.18)}px "Space Grotesk", sans-serif`;
         for (let i = 0; i < 3; i++) { const k = (t * 0.4 + i / 3) % 1; g.globalAlpha = 1 - k; g.fillText('z', R * (0.55 + k * 0.4), -R * (0.55 + k * 0.6)); }
@@ -1037,15 +1129,19 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
       dite: string,
       humeur: Humeur,
       annonces: Array<{ id: string; raison?: string }>,
-      extra: { avance: boolean; exact: boolean; conversationPure?: boolean },
+      extra: { avance: boolean; exact: boolean; conversationPure?: boolean; emotion?: EmotionKami; nav?: NavigationChateauSuggeree | null },
     ) => {
       setPense(false);
       setParole(phrase);
       paroleOraleRef.current = dite;
       estRepliqueFixeRef.current = false;
       const emo: EmotionKami =
-        humeur === 'desolee' ? 'rassurante' : extra.conversationPure ? 'douce' : annonces.length > 0 ? 'joyeuse' : 'curieuse';
+        extra.emotion ??
+        (humeur === 'desolee' ? 'rassurante' : extra.conversationPure ? 'douce' : annonces.length > 0 ? 'joyeuse' : 'curieuse');
       emotionCouranteRef.current = emo;
+      etatParoleRef.current = { active: false, emotion: emo, impulsion: performance.now() };
+      impulsionRepliqueRef.current = performance.now();
+      setNavigationProposee(extra.nav ?? null);
       setDiscussionLibre(Boolean(extra.conversationPure && annonces.length === 0));
       api.current?.humeur(humeur);
       playPlaneteBulleSound();
@@ -1062,9 +1158,17 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
         persona: 'kami',
         tour: tourCerveauRef.current++,
         historiqueReponses,
+        historiqueEchanges: histoire.current.map(h => ({ question: h.question, reponse: h.reponse, offresIds: h.annonces })),
         demandePrecedente: demandeRef.current,
+        discoursPrecedent: discoursRef.current,
+        memoire: memoireRef.current,
+        persisterMemoire: true,
         lexique,
       });
+      discoursRef.current = rep.discours;
+      if (rep.memoireMaj) {
+        setMemoire(rep.memoireMaj);
+      }
       if (d.tout) {
         demandeRef.current = null;
         setRecherche(null);
@@ -1073,6 +1177,10 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
         if (rep.demande && rep.demande.criteres.length) demandeRef.current = rep.demande;
         const trouve = rep.recherche.complets.length + rep.recherche.proches.length > 0;
         setRecherche(trouve ? rep.recherche : null);
+        setRaisons(null);
+      } else if (rep.conversationPure && rep.discours.enPauseBoulot) {
+        demandeRef.current = null;
+        setRecherche(null);
         setRaisons(null);
       }
       setParAvance(false);
@@ -1083,7 +1191,13 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
         rep.texteOral,
         humeurPlanete,
         rep.offresIds.map(id => ({ id })),
-        { avance: false, exact: rep.exact, conversationPure: rep.conversationPure },
+        {
+          avance: false,
+          exact: rep.exact,
+          conversationPure: rep.conversationPure,
+          emotion: rep.emotionVisage,
+          nav: rep.navigationChateau ?? null,
+        },
       );
     };
     // Chambre ouverte : une demande nette de changement du site part tout de suite vers Kami ; sans raisonnement
@@ -1098,8 +1212,9 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
         return;
       }
     }
-    // Sans mode avancé, ou pour « montre-moi tout », le moteur local suffit.
-    if (!avance || d.tout) { minuteur.current = window.setTimeout(local, reduit ? 120 : 420); return; }
+    // En mode hors-ligne ou sans mode avancé (ou « montre-moi tout » / commande mémoire / navigation château), le cerveau souverain répond instantanément.
+    const horsLigne = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (!avance || horsLigne || d.tout) { minuteur.current = window.setTimeout(local, reduit ? 120 : 380); return; }
     const ctrl = new AbortController();
     enCours.current = ctrl;
     const garde = window.setTimeout(() => ctrl.abort(), 95000);
@@ -1194,9 +1309,12 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
     etatParoleRef.current = { ...etatParoleRef.current, active: false };
     setEnParole(false);
     setStatutVoix('');
+    viderFilPlanetePersistant('kami');
     setFil([]);
     histoire.current = [];
+    discoursRef.current = etatDiscoursInitial();
     demandeRef.current = null;
+    setNavigationProposee(null);
     setRecherche(null);
     setRaisons(null);
     setParAvance(false);
@@ -1303,18 +1421,39 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
         <strong>Planète Kami <i aria-hidden="true">カミの星</i></strong>
         <span>{iles.length} offres{nbNeuves > 0 ? <>, dont <b>{nbNeuves} nouvelle{nbNeuves > 1 ? 's' : ''} en rose</b></> : ' à découvrir'}</span>
       </div>
-      {fil.length > 0 && (
-        <div className="kami-fil-actions">
-          <button type="button" ref={boutonFil} className="kami-fil-bouton" aria-expanded={filOuvert} aria-controls="kami-fil" onClick={() => setFilOuvert(o => !o)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10H10l-4.5 3.5V15.5H5z" /></svg>
-            Historique <b>{nbEchanges}</b>
-          </button>
-          <button type="button" className="kami-nouvelle" onClick={nouvelleDiscussion} aria-label="Nouvelle discussion">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" /></svg>
-            <span className="kami-libelle-long">Nouvelle discussion</span>
-            <span className="kami-libelle-court">Recommencer</span>
-          </button>
-        </div>
+      <div className="kami-fil-actions">
+        <button
+          type="button"
+          className="kami-fil-bouton kami-carnet-bouton"
+          aria-expanded={carnetOuvert}
+          onClick={() => {
+            setFilOuvert(false);
+            setCarnetOuvert(o => !o);
+          }}
+        >
+          ✿ Mémoire <b>{memoire.souvenirs.length}</b>
+        </button>
+        {fil.length > 0 && (
+          <>
+            <button type="button" ref={boutonFil} className="kami-fil-bouton" aria-expanded={filOuvert} aria-controls="kami-fil" onClick={() => { setCarnetOuvert(false); setFilOuvert(o => !o); }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10H10l-4.5 3.5V15.5H5z" /></svg>
+              Historique <b>{nbEchanges}</b>
+            </button>
+            <button type="button" className="kami-nouvelle" onClick={nouvelleDiscussion} aria-label="Nouvelle discussion">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" /></svg>
+              <span className="kami-libelle-long">Nouvelle discussion</span>
+              <span className="kami-libelle-court">Recommencer</span>
+            </button>
+          </>
+        )}
+      </div>
+      {carnetOuvert && (
+        <CarnetMemoirePlanete
+          persona="kami"
+          memoire={memoire}
+          onChange={setMemoire}
+          onFermer={() => setCarnetOuvert(false)}
+        />
       )}
       {filOuvert && (
         <div className="kami-fil" id="kami-fil" ref={panneauFil} role="dialog" aria-modal="false" aria-label="Historique de la discussion">
@@ -1388,6 +1527,27 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami }: Props) {
               title="Invoquer Dark Kami (alter ego lucide)"
             >
               ◈ Dark Kami
+            </button>
+          )}
+          {navigationProposee && !pense && (
+            <button
+              type="button"
+              className="kami-dit-tout kami-nav-chateau-btn"
+              onClick={() => {
+                const nav = navigationProposee;
+                setNavigationProposee(null);
+                if (nav.cible === 'dark-kami' && onBasculerDarkKami) {
+                  onBasculerDarkKami();
+                  return;
+                }
+                if (onNaviguerChateau) {
+                  onNaviguerChateau(nav);
+                  return;
+                }
+                location.hash = nav.href;
+              }}
+            >
+              ✦ {navigationProposee.libelle}
             </button>
           )}
           {aConfier && !pense ? (

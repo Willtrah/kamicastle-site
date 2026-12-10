@@ -54,6 +54,13 @@ import { RevoirSiPanneau } from './renaissance/RevoirSiPanneau';
 import { RechercheKamiBarre } from './renaissance/RechercheKamiBarre';
 import { AtelierLumiereCanvas } from './renaissance/AtelierLumiereCanvas';
 import { PortailChateauNeon, type PorteChateauId } from './renaissance/PortailChateauNeon';
+import { PassageChateauOverlay, type RequetePassageChateau } from './renaissance/PassageChateauOverlay';
+import {
+  estPorteChateauId,
+  prechargerPassageChateau,
+  resoudrePlanPassage,
+} from '../../shared/renaissance/passages-chateau';
+import type { NavigationChateauSuggeree } from '../../shared/renaissance/cerveau-kami';
 import { RailLiquideIndicateur } from './renaissance/RailLiquideIndicateur';
 import { DarkKamiScene } from './renaissance/DarkKamiScene';
 import { PrismeNeonSignature } from './renaissance/PrismeNeonSignature';
@@ -169,6 +176,8 @@ export default function App() {
   const [sceneMode,setSceneMode]=useState<'orbitwell'|'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'|'dark-kami'>('orbitwell');
   const [chateauMobileOuvert,setChateauMobileOuvert]=useState(false);
   const [darkMobileOuvert,setDarkMobileOuvert]=useState(false);
+  const [passageActif,setPassageActif]=useState<RequetePassageChateau|null>(null);
+  const compteurPassageRef=useRef(0);
   const [dark,setDark]=useState(()=>{try{const t=localStorage.getItem('kami-cosmos-v5');return t?t==='dark':true;}catch{return true;}});
   const [ice,setIce]=useState(false);
   const [nexus,setNexus]=useState(false);
@@ -549,6 +558,51 @@ export default function App() {
   const sonGivre=(event:React.PointerEvent<HTMLDivElement>)=>{if(!ice||event.pointerType!=='mouse')return;const card=event.target instanceof Element?event.target.closest('.offer-panel, .fiche'):null;const from=event.relatedTarget instanceof Node?event.relatedTarget:null;if(card&&event.currentTarget.contains(card)&&(!from||!card.contains(from)))playIceCrackHoverSound();};
   const carteOffre=(o:typeof visibles[number],i:number)=>immersif?<FicheOffre key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)} questionRevoirSi={revoirSi[o.id]??null} onEnregistrerRevoirSi={enregistrerRevoirSi} onEtatRevoirSi={changerEtatRevoirSi} onRetirerRevoirSi={retirerRevoirSi} noteKami={notesKamiParOffre.get(o.id)}/>:<OffreCarte key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} vedette={accueil&&i===0} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)}/>;
   const hrefAtelierNav=dernierSousAtelier?`#atelier/${dernierSousAtelier}`:'#atelier';
+  const executerDestinationPorte=(id:PorteChateauId)=>{
+    if(id==='vigie')location.hash='#offres';
+    else if(id==='atelier')location.hash='#atelier/table';
+    else if(id==='mur')location.hash='#atelier';
+    else if(id==='chambre')location.hash='#chambre';
+    else if(id==='observatoire'){
+      if(page!=='today')location.hash='#today';
+      setTiroirEtagere('univers');
+      window.setTimeout(()=>{document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'});},60);
+    }
+  };
+  const lancerPassageChateau=(id:PorteChateauId,options?:{forcerComplet?:boolean})=>{
+    if(chateauMobileOuvert)setChateauMobileOuvert(false);
+    if(darkMobileOuvert)setDarkMobileOuvert(false);
+    const plan=resoudrePlanPassage(id,options);
+    executerDestinationPorte(id);
+    if(!plan.jouerCinematique){
+      setPassageActif(null);
+      return;
+    }
+    compteurPassageRef.current+=1;
+    setPassageActif({requeteId:compteurPassageRef.current,cible:id,plan});
+  };
+  const naviguerDepuisPlanete=(nav:NavigationChateauSuggeree)=>{
+    if(estPorteChateauId(nav.cible)){
+      lancerPassageChateau(nav.cible);
+      return;
+    }
+    if(nav.cible==='chateau'){
+      if(page!=='today')location.hash='#today';
+      setSceneMode('chateau');
+      setDarkMobileOuvert(false);
+      return;
+    }
+    if(nav.cible==='dark-kami'){
+      choisirAmbiance('dark');
+      return;
+    }
+    if(nav.cible==='planete-kami'){
+      choisirAmbiance('nexus');
+      setSceneMode('kami');
+      return;
+    }
+    if(nav.href.startsWith('#'))location.hash=nav.href;
+  };
 
   return <>
     {immersif&&<>
@@ -590,7 +644,7 @@ export default function App() {
             presentation={presentation} onPresentation={setPresentation}
             teinte={<BoutonTeinte teinte={teinte} onTeinte={ecrireTeinteVisiteur} variante="barre"/>}/>
           {immersif&&!enBureau&&<button type="button" className="studio-sound decor-pause" aria-pressed={decorPause} onClick={()=>reglerPauseAmbiance(!decorPause)} aria-label={decorPause?'Reprendre le mouvement du décor':'Mettre le décor en pause'}><span aria-hidden="true" className="decor-pause-icone">{decorPause?'▶':'❚❚'}</span><span className="decor-pause-texte">{decorPause?'Reprendre':'Pause'}</span></button>}
-          <a className="chambre-entree" href="#chambre"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-5-5 3-3m0 6 3-3"/></svg></span> <span className="chambre-texte">Ma chambre</span></a>
+          <a className="chambre-entree" href="#chambre" onPointerEnter={()=>{if(immersif&&!enBureau)prechargerPassageChateau('chambre',import.meta.env.BASE_URL);}} onClick={e=>{if(immersif&&!enBureau&&page!=='chambre'){e.preventDefault();lancerPassageChateau('chambre');}}}><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-5-5 3-3m0 6 3-3"/></svg></span> <span className="chambre-texte">Ma chambre</span></a>
         </div>
       </header>
       {dataError&&<p className="error" role="alert">{dataError}{authExpired&&<> <a className="text-link" href="porte-kami.php">Se reconnecter</a></>}</p>}{storageError&&<p className="error" role="alert">{storageError}</p>}<div className="notice" role="status" aria-live="polite">{notice}</div>
@@ -647,6 +701,7 @@ export default function App() {
                   offres={toutes}
                   onBasculerPlaneteKami={()=>{setDarkMobileOuvert(false);choisirAmbiance('nexus');}}
                   onOuvrirPrisme={()=>{setTiroirEtagere('prisme');setTimeout(()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'}),40);}}
+                  onNaviguerChateau={naviguerDepuisPlanete}
                 />
               </div>
             )}
@@ -657,13 +712,7 @@ export default function App() {
                   nbOffres={visibles.length}
                   nbPosesCles={pertinentes}
                   onReplier={()=>setChateauMobileOuvert(false)}
-                  onOuvrirPorte={(id: PorteChateauId)=>{
-                    if(id==='vigie') location.hash='#offres';
-                    else if(id==='atelier') location.hash='#atelier/table';
-                    else if(id==='mur') location.hash='#atelier';
-                    else if(id==='chambre') location.hash='#chambre';
-                    else if(id==='observatoire'){setTiroirEtagere('univers');setTimeout(()=>document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'}),40);}
-                  }}
+                  onOuvrirPorte={(id: PorteChateauId)=>lancerPassageChateau(id)}
                 />
               </div>
             )}
@@ -719,25 +768,20 @@ export default function App() {
                 offres={toutes}
                 onBasculerPlaneteKami={()=>choisirAmbiance('nexus')}
                 onOuvrirPrisme={()=>{setTiroirEtagere('prisme');setTimeout(()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'}),40);}}
+                onNaviguerChateau={naviguerDepuisPlanete}
               />
             ):sceneMode==='chateau'?(
               <PortailChateauNeon
                 pause={decorPause||portailOuvert}
                 nbOffres={visibles.length}
                 nbPosesCles={pertinentes}
-                onOuvrirPorte={(id: PorteChateauId)=>{
-                  if(id==='vigie') location.hash='#offres';
-                  else if(id==='atelier') location.hash='#atelier/table';
-                  else if(id==='mur') location.hash='#atelier';
-                  else if(id==='chambre') location.hash='#chambre';
-                  else if(id==='observatoire'){setTiroirEtagere('univers');setTimeout(()=>document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'}),40);}
-                }}
+                onOuvrirPorte={(id: PorteChateauId)=>lancerPassageChateau(id)}
               />
             ):(
               <>
                 <svg className="field-guide" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:6},(_,i)=><rect key={i} x={24+i*26} y={18+i*15} width={552-i*52} height={268-i*30}/>)}<path d="M300 137v34M283 154h34"/></svg>
                 <div className={`plane${sceneMode==='igloo'?' plane-igloo':sceneMode==='kami'||sceneMode==='sanctuaire'?' plane-kami':''}`}>
-                  {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null} onBasculerDarkKami={()=>choisirAmbiance('dark')}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
+                  {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null} onBasculerDarkKami={()=>choisirAmbiance('dark')} onNaviguerChateau={naviguerDepuisPlanete}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
                 </div>
                 <svg className="peg-bar" viewBox="0 0 600 34" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect className="bar" x="0" y="10" width="600" height="16" rx="3"/><rect className="peg" x="186" y="4" width="54" height="12" rx="6"/><circle className="peg" cx="300" cy="10" r="9"/><rect className="peg" x="360" y="4" width="54" height="12" rx="6"/></svg>
               </>
@@ -1028,5 +1072,14 @@ export default function App() {
     </main>
     {page!=='chambre'&&<Dock/>}
     {immersif&&nexus&&!enBureau&&page!=='chambre'&&<KamiBaladeuse pause={decorPause||portailOuvert} nexus={nexus} ice={ice} eden={eden} dark={dark} teinte={teinte} offres={toutes} onToggleNexus={a=>{if(a!==nexus)basculerNexus(true);}} onToggleIce={a=>{if(a!==ice)basculerGlace();}} onToggleEden={a=>{if(a!==eden)basculerEden();}} onToggleDark={choisirTheme} onChangeTeinte={ecrireTeinteVisiteur} onSelectSpecialite={s=>filtre('specialites',s?[s]:[])} onFilterMot={q=>filtre('lieu',q)}/>}
+    {passageActif&&(
+      <PassageChateauOverlay
+        key={passageActif.requeteId}
+        passage={passageActif}
+        onTerminer={reqId=>{setPassageActif(courant=>courant?.requeteId===reqId?null:courant);}}
+        onChangerDestination={nouvelle=>lancerPassageChateau(nouvelle)}
+        onRejouerComplet={cible=>lancerPassageChateau(cible,{forcerComplet:true})}
+      />
+    )}
   </>;
 }
