@@ -475,9 +475,9 @@ export function detecterCommandeMemoire(texteBrut: string): CommandeMemoireDetec
     return { type: 'oublier', tout, ...(cat && !tout ? { categorie: cat } : {}) };
   }
 
-  // 2. Consultation de la mémoire (« que sais-tu de moi ? », « tu te souviens de quoi ? », « qu'as-tu retenu ? »)
+  // 2. Consultation de la mémoire (« que sais-tu de moi ? », « tu sais quelle ville je préfère ? », « qu'as-tu retenu ? »)
   if (
-    /\b(?:que sais[- ]tu (?:de|sur) moi|qu est[- ]ce que tu (?:sais|retiens|as retenu)|qu as[- ]tu retenu|tu te souviens de quoi|de quoi tu te souviens|te souviens[- ]tu de moi|montre[- ]moi (?:ta memoire|mes souvenirs|mon carnet|mes preferences)|rappelle[- ]moi (?:mes preferences|mes souvenirs|mon carnet)|quels? sont mes souvenirs)\b/.test(
+    /\b(?:que sais[- ]tu (?:de|sur) moi|qu est[- ]ce que tu (?:sais|retiens|as retenu)|qu as[- ]tu retenu|tu te souviens de quoi|de quoi tu te souviens|te souviens[- ]tu de moi|montre[- ]moi (?:ta memoire|mes souvenirs|mon carnet|mes preferences)|rappelle[- ]moi (?:mes preferences|mes souvenirs|mon carnet)|quels? sont mes souvenirs|quelle (?:est )?(?:ma ville|ma specialite|mon contrat|mon univers) prefere\w*|quelle (?:ville|specialite) je prefere|tu (?:sais|connais|te souviens) (?:de )?(?:quelle ville je prefere|ma ville preferee|mes preferences|ce que j aime|ce que je prefere))\b/.test(
       n,
     )
   ) {
