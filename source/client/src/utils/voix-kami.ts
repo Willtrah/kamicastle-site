@@ -1,3 +1,5 @@
+import { FICHIERS_VOIX_DARK, priseDark, texteDark, type CleVoixDarkKami } from '../../../shared/renaissance/repliques-dark';
+export { FICHIERS_VOIX_DARK, type CleVoixDarkKami };
 import {
   normaliserRythmeKami,
   pauseEntreSegments,
@@ -147,45 +149,6 @@ export type CleVoixKami =
   | 'duel_kami_1'
   | 'duel_kami_2';
 
-/** Banque vocale 100 % neurale masculine de Dark Kami (`fr-FR-RemyMultilingualNeural` -4% -6Hz) */
-export const FICHIERS_VOIX_DARK = [
-  'ambigu',
-  'arrivee-1',
-  'arrivee-2',
-  'compliment-1',
-  'compliment-2',
-  'crayon-cv',
-  'duel-dark-1',
-  'duel-dark-2',
-  'entretien-bravo',
-  'fuite-valise',
-  'humour',
-  'memoire-lecture',
-  'memoire-note',
-  'memoire-oubli',
-  'passage-chambre',
-  'passage-chateau',
-  'pause-boulot',
-  'porte-marche',
-  'porte-partir',
-  'porte-poignee',
-  'porte-toc-1',
-  'porte-toc-2',
-  'regle-sacree',
-  'retour-teleporte',
-  'reveil',
-  'salut',
-  'sieste',
-  'studio-cutout',
-  'studio-france',
-  'studio-layout',
-  'studio-mapping',
-  'studio-teletravail',
-  'trouve-exact',
-  'trouve-proche',
-] as const;
-
-export type CleVoixDarkKami = (typeof FICHIERS_VOIX_DARK)[number];
 const fichiersDarkSet = new Set<string>(FICHIERS_VOIX_DARK);
 
 /** Choisit automatiquement le fichier vocal neural kawaii le plus adapté au texte ou à l'intention */
@@ -238,80 +201,8 @@ export function choisirCleVoixKami(texte: string, defaut: CleVoixKami = 'planete
   return defaut;
 }
 
-/** Associe toute réplique ou intention de Dark Kami à sa vraie voix neurale MP3 studio (zéro robot SAPI5) */
-export function choisirCleVoixDarkKami(texte: string, defaut: CleVoixDarkKami = 'trouve-exact'): CleVoixDarkKami {
-  if (fichiersDarkSet.has(texte)) return texte as CleVoixDarkKami;
-  const q = texte
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-
-  if (q.includes('tu as choisi ma planete')) return 'arrivee-1';
-  if (q.includes('pleine sieste') || q.includes('porte a gauche')) return 'arrivee-2';
-  if (q.includes('compte les coups') || q.includes('toujours fermee')) return 'porte-toc-2';
-  if (q.includes('sortie de la journee') || q.includes('j ai entendu ca') || q.includes("j'ai entendu ca")) return 'porte-toc-1';
-  if (q.includes('poignee') || q.includes('portier qui dit non')) return 'porte-poignee';
-  if (q.includes('deux semaines de tranquillite') || q.includes('je garde ma porte')) return 'porte-marche';
-  if (q.includes('paillasson te remercie')) return 'porte-partir';
-  if (q.includes('phenomene astronomique') || q.includes('tu recommences')) return 'compliment-2';
-  if (q.includes('temperature de mon atmosphere') || q.includes('adorable') || q.includes('regarde ailleurs')) return 'compliment-1';
-  if (q.includes('valise') || q.includes('humiliation cosmique') || q.includes('interim')) return 'fuite-valise';
-  if (q.includes('teleportation forcee') || q.includes('aspirine')) return 'retour-teleporte';
-  if (q.includes('paupieres de l interieur') || q.includes('je ne dormais pas')) return 'reveil';
-  if (q.includes('cinq minutes d eclipse') || q.includes('dort') || q.includes('ronfle')) return 'sieste';
-  if (q.includes('direction ta chambre') || q.includes('entrer dans la chambre')) return 'passage-chambre';
-  if (q.includes('passage') || q.includes('porte du chateau') || q.includes('table lumineuse') || q.includes('vigie') || q.includes('observatoire')) {
-    return 'passage-chateau';
-  }
-  if (q.includes('envoi automatique') || q.includes('automatiquement') || q.includes('toi seule qui signes') || q.includes('jamais a ta place')) {
-    return 'regle-sacree';
-  }
-  if (q.includes('entretien') && (q.includes('bravo') || q.includes('bande-demo') || q.includes('décroché'))) {
-    return 'entretien-bravo';
-  }
-  if (q.includes('ardoise effacee') || q.includes('oublie') && q.includes('carnet') && q.includes('vide')) {
-    return 'memoire-oubli';
-  }
-  if (q.includes('ce que j ai garde') || q.includes("ce que j'ai garde") || q.includes('dans le carnet (')) {
-    return 'memoire-lecture';
-  }
-  if (q.includes('grave dans') || q.includes('retenu dans') || q.includes('note dans le carnet') || q.includes('memorise')) {
-    return 'memoire-note';
-  }
-  if (q.includes('range les classeurs') || q.includes('changeons de sujet') || q.includes('pause sur les offres')) {
-    return 'pause-boulot';
-  }
-  if (q.includes('precise') || q.includes('laquelle') || q.includes('quelle ville ou quel studio')) {
-    return 'ambigu';
-  }
-  if (q.includes('blague') || q.includes('soixante-douze heures') || q.includes('vendredi')) {
-    return 'humour';
-  }
-  if (q.includes('formules tiedes') || q.includes('cv') || q.includes('lettre')) {
-    return 'crayon-cv';
-  }
-  if (q.includes('cut-out') || q.includes('cut out') || q.includes('harmony') || q.includes('wakfu')) {
-    return 'studio-cutout';
-  }
-  if (q.includes('layout') || q.includes('posing') || q.includes('storyboard') || q.includes('cadrage')) {
-    return 'studio-layout';
-  }
-  if (q.includes('mapping') || q.includes('scenographie')) {
-    return 'studio-mapping';
-  }
-  if (q.includes('teletravail') || q.includes('hybride') || q.includes('distance')) {
-    return 'studio-teletravail';
-  }
-  if (q.includes('france') || q.includes('paris') || q.includes('angouleme') || q.includes('lille') || q.includes('lyon') || q.includes('nantes')) {
-    return 'studio-france';
-  }
-  if (q.includes('pas de filtre exact') || q.includes('aucune') || q.includes('plus proches')) {
-    return 'trouve-proche';
-  }
-  if (q.includes('salut') || q.includes('bonjour') || q.includes('face cachee') || q.includes('discute')) {
-    return 'salut';
-  }
-  return defaut;
+export function choisirCleVoixDarkKami(texte: string): CleVoixDarkKami | undefined {
+  return fichiersDarkSet.has(texte) ? texte as CleVoixDarkKami : priseDark(texte)?.cle;
 }
 
 /** Arrête toute voix en cours (neurale MP3 ou synthèse navigateur) */
@@ -341,6 +232,8 @@ function jouerFichierAudioNeural(
   fichier: string,
   options?: {
     carillon?: 'kami' | 'dark' | false;
+    vitesse?: number;
+    onErreur?: (raison: RepliParoleKami) => void;
     onDebut?: () => void;
     onFin?: () => void;
   },
@@ -380,6 +273,11 @@ function jouerFichierAudioNeural(
     if (arretCourant === finir) { arretCourant = null; fichierCourant = null; arretCarillon?.(); }
     options?.onFin?.();
   };
+  const erreur = (raison: RepliParoleKami) => {
+    if (termine) return;
+    finir();
+    options?.onErreur?.(raison);
+  };
   const debut = () => {
     if (termine || arretCourant !== finir) { audio?.pause(); return; }
     if (!isStudioSoundEnabled() || document.hidden) { finir(); return; }
@@ -390,17 +288,23 @@ function jouerFichierAudioNeural(
   window.addEventListener('kami-studio-sound-change', surSon);
   document.addEventListener('visibilitychange', surVisibilite);
   try {
-    const src = `${import.meta.env.BASE_URL}audio/${dossier}/${fichier}.mp3`;
+    // Les mêmes noms existaient avec d’autres paroles dans le cache du château.
+    const version = dossier === 'dark-voix' ? '?v=dk-20261213' : '';
+    const src = `${import.meta.env.BASE_URL}audio/${dossier}/${fichier}.mp3${version}`;
     audio = new Audio(src);
     audio.preload = 'auto';
+    if (options?.vitesse) {
+      audio.preservesPitch = true;
+      audio.playbackRate = options.vitesse;
+    }
     audio.onended = finir;
-    audio.onerror = finir;
+    audio.onerror = () => erreur('erreur');
     audio.onplaying = debut;
-    timer = setTimeout(finir, 30000);
+    timer = setTimeout(() => erreur('delai'), 30000);
     const p = audio.play();
-    if (p !== undefined) void p.then(debut, finir);
+    if (p !== undefined) void p.then(debut, e => erreur(e?.name === 'NotAllowedError' ? 'bloquee' : 'erreur'));
   } catch {
-    finir();
+    erreur('erreur');
   }
   return finir;
 }
@@ -430,25 +334,28 @@ export function parlerVoixKami(
   });
 }
 
-/**
- * Fait parler Dark Kami avec sa vraie voix neurale studio masculine (`fr-FR-RemyMultilingualNeural` -4% -6Hz).
- * Zéro synthèse SAPI5 robotique.
- */
 export function parlerVoixDarkKami(
   cleOuTexte: CleVoixDarkKami | string,
   options?: {
     accord?: boolean;
+    rythme?: RythmeKami;
     onDebut?: () => void;
     onFin?: () => void;
+    onErreur?: (raison: RepliParoleKami) => void;
   },
 ): () => void {
-  const fichier = fichiersDarkSet.has(cleOuTexte)
-    ? (cleOuTexte as CleVoixDarkKami)
-    : choisirCleVoixDarkKami(cleOuTexte);
+  const fichier = choisirCleVoixDarkKami(cleOuTexte);
+  if (!fichier) {
+    options?.onFin?.();
+    return () => {};
+  }
+  const rythme = options?.rythme ?? lirePreferenceVoixLocale('dark').rythme;
   return jouerFichierAudioNeural('dark-voix', fichier, {
-    carillon: options?.accord === true ? 'dark' : false,
+    carillon: options?.accord ? 'dark' : false,
+    vitesse: rythme === 'pose' ? 0.92 : rythme === 'vivant' ? 1.07 : 1,
     onDebut: options?.onDebut,
     onFin: options?.onFin,
+    onErreur: options?.onErreur,
   });
 }
 
@@ -467,8 +374,7 @@ const SCRIPT_JOUTE_KAMI_DARK: ReadonlyArray<{
   {
     locuteur: 'dark',
     cle: 'duel-dark-1',
-    texte:
-      'Écoute-moi bien, boule de barbe à papa : Joanna n’a pas besoin de paillettes, elle a besoin de studios sérieux qui respectent l’animation 2D.',
+    texte: texteDark('duel-dark-1'),
   },
   {
     locuteur: 'kami',
@@ -479,8 +385,7 @@ const SCRIPT_JOUTE_KAMI_DARK: ReadonlyArray<{
   {
     locuteur: 'dark',
     cle: 'duel-dark-2',
-    texte:
-      'Tch… j’avoue que sur Wakfu et le cut-out, ses poses clés tiennent largement la route. Mais ne lui répète pas que j’ai dit ça.',
+    texte: texteDark('duel-dark-2'),
   },
   {
     locuteur: 'kami',
@@ -490,10 +395,7 @@ const SCRIPT_JOUTE_KAMI_DARK: ReadonlyArray<{
   },
 ];
 
-/**
- * Lance une joute vocale croisée 100 % neurale entre Dark Kami (`RemyMultilingualNeural`)
- * et Planète Kami (`EloiseNeural`), tour par tour.
- */
+/* Scène à deux voix déclenchée uniquement par le bouton de joute. */
 export function jouerJouteKamiDark(callbacks?: {
   onTour?: (info: EtapeJouteVocale) => void;
   onFin?: () => void;
@@ -505,18 +407,23 @@ export function jouerJouteKamiDark(callbacks?: {
   let annule = false;
   let stopActuel: (() => void) | null = null;
   let timerPause: ReturnType<typeof setTimeout> | undefined;
-
+  const verifier = () => { if (!isStudioSoundEnabled() || document.hidden) annuler(); };
+  const annuler = () => {
+    if (annule) return;
+    annule = true;
+    clearTimeout(timerPause);
+    window.removeEventListener('kami-studio-sound-change', verifier);
+    document.removeEventListener('visibilitychange', verifier);
+    stopActuel?.();
+    callbacks?.onFin?.();
+  };
   const lancerEtape = (idx: number) => {
-    if (annule || idx >= SCRIPT_JOUTE_KAMI_DARK.length) {
-      if (!annule) callbacks?.onFin?.();
-      return;
-    }
-    const ligne = SCRIPT_JOUTE_KAMI_DARK[idx]!;
+    if (annule) return;
+    const ligne = SCRIPT_JOUTE_KAMI_DARK[idx];
+    if (!ligne) { annuler(); return; }
     callbacks?.onTour?.({
-      etape: idx + 1,
-      total: SCRIPT_JOUTE_KAMI_DARK.length,
-      locuteur: ligne.locuteur,
-      texte: ligne.texte,
+      etape: idx + 1, total: SCRIPT_JOUTE_KAMI_DARK.length,
+      locuteur: ligne.locuteur, texte: ligne.texte,
     });
     const jouer = ligne.locuteur === 'dark' ? parlerVoixDarkKami : parlerVoixKami;
     stopActuel = jouer(ligne.cle, {
@@ -526,15 +433,10 @@ export function jouerJouteKamiDark(callbacks?: {
       },
     });
   };
-
+  window.addEventListener('kami-studio-sound-change', verifier);
+  document.addEventListener('visibilitychange', verifier);
   lancerEtape(0);
-
-  return () => {
-    annule = true;
-    clearTimeout(timerPause);
-    stopActuel?.();
-    arreterVoixKami();
-  };
+  return annuler;
 }
 
 /** Inventaire réel : pas de 404 ni de confirmation vocale inventée pour une clé inconnue. */
@@ -626,7 +528,7 @@ export interface ReglagesParoleLocale {
   emotion?: EmotionKami;
   voixURI?: string;
   rythme?: RythmeKami;
-  cleNeuraleDark?: CleVoixDarkKami;
+  onExtrait?: () => void;
   onEtat?: (evenement: EvenementParoleKami) => void;
 }
 
@@ -692,8 +594,19 @@ const INTERPRETATION_PLANETE: InterpretationLocale = {
   prosodie: prosodieKami,
 };
 
+// Les réponses libres peuvent contenir une note du carnet. Uniquement les voix sur l’appareil.
+export function voixLocalesDark(): SpeechSynthesisVoice[] {
+  return voixFrancaisesLocales().filter(v => v.localService === true);
+}
+
 const INTERPRETATION_DARK: InterpretationLocale = {
-  choisir: (catalogue, uri) => trouverVoixMasculineNeurale(catalogue, uri),
+  choisir: (catalogue, uri) => {
+    const locales = catalogue.filter(v => v.localService === true);
+    if (uri) return locales.find(v => v.voiceURI === uri);
+    return trouverVoixMasculineNeurale(locales) ??
+      locales.find(v => /\b(r[eé]my|henri|thomas|nicolas|antoine|xavier|aur[eé]lien)\b/i.test(v.name) &&
+        !/desktop/i.test(v.name));
+  },
   prosodie: prosodieDarkKami,
 };
 
@@ -723,33 +636,26 @@ export function parlerReponseKami(texte: string, options: ReglagesParoleLocale =
 }
 
 /**
- * Lecture vocale de Dark Kami :
- * - Par défaut, utilise sa **vraie banque vocale studio 100 % neurale (`fr-FR-RemyMultilingualNeural`)**
- *   embarquée dans `audio/dark-voix/*.mp3` — éliminant définitivement les voix SAPI5 robotiques (`Hortense` / `Paul`).
- * - Si Joanna choisit explicitement une voix système dans `⚙` (`pref.voixURI`), utilise cette voix.
+ * Lecture fidèle ou réplique enregistrée avec les détails visibles à l'écran.
+ * Un mot isolé dans une offre ou dans le carnet ne peut pas déclencher un autre dialogue.
  */
 export function parlerReponseDarkKami(texte: string, options: ReglagesParoleLocale = {}): () => void {
   const pref = lirePreferenceVoixLocale('dark');
-  const uriChoisie = options.voixURI ?? pref.voixURI;
+  const voixURI = options.voixURI ?? pref.voixURI;
+  const rythme = options.rythme ?? pref.rythme;
   const emotion = options.emotion ?? 'douce';
-
-  if (uriChoisie) {
-    return parlerTexteLocal(
-      texte,
-      { ...options, voixURI: uriChoisie, rythme: options.rythme ?? pref.rythme },
-      {
-        choisir: (cat, u) => cat.find(v => v.voiceURI === u) ?? trouverVoixMasculineNeurale(cat),
-        prosodie: prosodieDarkKami,
-      },
-    );
+  const prise = priseDark(texte);
+  if (!prise || (voixURI && voixLocalesDark().some(v => v.voiceURI === voixURI))) {
+    return parlerTexteLocal(texte, { ...options, voixURI, rythme }, INTERPRETATION_DARK);
   }
-
-  // Voix studio 100 % neurale garantie sur tous les navigateurs (Chrome, Edge, Firefox, Safari, Android, iOS)
-  const cle = options.cleNeuraleDark ?? choisirCleVoixDarkKami(texte);
-  return parlerVoixDarkKami(cle, {
-    accord: false,
-    onDebut: () => options.onEtat?.({ etat: 'parle', emotion, index: 0 }),
-    onFin: () => options.onEtat?.({ etat: 'termine', emotion, index: texte.length }),
+  return parlerVoixDarkKami(prise.cle, {
+    rythme,
+    onDebut: () => {
+      if (prise.partielle) options.onExtrait?.();
+      options.onEtat?.({ etat: 'parle', emotion, index: 0 });
+    },
+    onFin: () => options.onEtat?.({ etat: 'termine', emotion, index: texteDark(prise.cle).length }),
+    onErreur: raison => options.onEtat?.({ etat: 'texte', emotion, index: 0, raison }),
   });
 }
 
@@ -923,7 +829,7 @@ export function parlerTexteLocal(
 export function libelleRepliParole(raison?: RepliParoleKami): string {
   switch (raison) {
     case 'sans-voix':
-      return 'Voix neurale studio prête : touche « Voix » pour écouter.';
+      return 'Aucune voix compatible sur cet appareil. La réponse reste à l’écran.';
     case 'bloquee':
       return 'Lecture vocale bloquée par le navigateur : touche à nouveau « Voix ».';
     case 'indisponible':

@@ -146,10 +146,29 @@
   gap: 8px;
 }
 
-.dk-voix-ligne select {
-  flex: 1;
-  min-width: 170px;
-  min-height: 32px;
+.dk-voix-tiroir .dk-mini-btn,
+.dk-header-actions .dk-mini-btn {
+  min-width: 44px;
+  justify-content: center;
+  min-height: 44px;
+}
+
+/* Le panneau reste en obsidienne, même quand le reste du château passe au clair. */
+.dk-voix-ligne label {
+  color: #f2d59b;
+}
+
+html[data-theme] .shell .dk-scene-card .dk-voix-tiroir :is(button, select):focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+}
+
+.dk-voix-ligne #dk-voix-select {
+  color-scheme: dark;
+  flex: 1 1 170px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
   padding: 3px 9px;
   border-radius: 8px;
   border: 1px solid rgba(242, 213, 155, 0.34);
@@ -629,6 +648,7 @@
 }
 
 .dk-bulle p { margin: 2px 0 0; }
+.dk-bulle--dark p { white-space: pre-line; }
 
 .dk-auteur {
   display: block;
@@ -706,10 +726,10 @@
   gap: 8px;
 }
 
-.dk-form input {
+.dk-form #dk-input {
   flex: 1;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 12px;
   border: 1px solid rgba(251, 226, 175, 0.34);
@@ -721,7 +741,7 @@
 
 .dk-form button,
 .dk-btn-primary {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 15px;
   border-radius: 12px;
   border: none;

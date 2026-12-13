@@ -342,3 +342,28 @@ describe('Acte I · Épreuve de vérité conversationnelle des Planètes Communi
   });
 });
 
+
+describe('Le clin d’œil de Dark Kami', () => {
+  it('retrouve la bonne fiche quand on lui reproche de dormir et ne l’invente jamais', () => {
+    const ctx = { offres: CATALOGUE_TEST, persona: 'dark' as const };
+    const avant = repondreCerveauKami('Quelles sont mes 3 meilleures offres ?', ctx);
+    const reponse = repondreCerveauKami('Tu dors ?', { ...ctx, discoursPrecedent: avant.discours });
+    expect(reponse.texte).toMatch(/rien écouté/);
+    expect(reponse.offresIds).toEqual([avant.offresIds[0]]);
+    expect(reponse.texte).toContain(CATALOGUE_TEST.find(o => o.id === avant.offresIds[0])!.entreprise);
+    for (const suite of [{ offres: [], discoursPrecedent: avant.discours }, ctx]) {
+      const rep = repondreCerveauKami('Tu dors ?', { ...ctx, ...suite });
+      expect(rep.texte).not.toMatch(/rien écouté/);
+      expect(rep.offresIds).toEqual([]);
+    }
+  });
+
+  it('tient la porte, rougit et baisse le ton si on lui dit que ça ne va pas', () => {
+    const parler = (question: string) => repondreCerveauKami(question, { offres: [], persona: 'dark' });
+    expect(parler('Ouvre ta porte, je te laisse deux semaines de tranquillité').texte).toMatch(/failli me convaincre/);
+    expect(parler('T’es jaloux ?').texte).toMatch(/fraise/);
+    expect(parler('Tu es adorable').humeur).toBe('rose');
+    expect(parler('Je suis fatiguée').texte).toMatch(/crayon/);
+    expect(parler('J’ai fini ma scène').texte).not.toMatch(/entretien/i);
+  });
+});

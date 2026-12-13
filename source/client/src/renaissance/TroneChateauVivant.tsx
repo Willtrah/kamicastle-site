@@ -22,10 +22,13 @@ import {
   arreterVoixKami,
   jouerJouteKamiDark,
   parlerReponseDarkKami,
+  lirePreferenceVoixLocale,
+  libelleRepliParole,
   parlerVoixKami,
   choisirCleVoixKami,
   type EtapeJouteVocale,
 } from '../utils/voix-kami';
+import { texteDark } from '../../../shared/renaissance/repliques-dark';
 import './trone-chateau-vivant.css';
 
 const PORTES_TRONE: ReadonlyArray<{
@@ -47,7 +50,7 @@ const PORTES_TRONE: ReadonlyArray<{
  *
  * Dès l'ouverture de kamicastle.art, Joanna voit :
  * 1. Le Château de papier nocturne vivant (vidéo 24 ips sur table lumineuse + 5 portes cinématographiques directes),
- * 2. Ses deux compagnons vivants face à face (Planète Kami · Lumière EloiseNeural & Dark Kami · Éclipse RemyMultilingualNeural),
+ * 2. Ses deux compagnons vivants face à face (Planète Kami · Lumière EloiseNeural & Dark Kami · Éclipse, voix studio),
  * 3. Le bouton « ⚔️ Joute Vocale Kami × Dark Kami » qui fait dialoguer les deux planètes à voix haute,
  * 4. Une barre de dialogue direct permettant de parler immédiatement à l'une ou l'autre planète avec réponse vocale neurale.
  */
@@ -80,9 +83,8 @@ export function TroneChateauVivant({
   const [repliqueKami, setRepliqueKami] = useState(
     'Coucou Joanna ! Touche une porte du Château pour la traverser en 24 ips, ou parle-nous juste en dessous !',
   );
-  const [repliqueDark, setRepliqueDark] = useState(
-    'Dark Kami, voix neurale active. Choisis ma planète si tu veux un tri sans complaisance — ou lance notre joute.',
-  );
+  const [repliqueDark, setRepliqueDark] = useState(texteDark('arrivee-2'));
+  const [statutDark, setStatutDark] = useState('');
   const [offresSuggerees, setOffresSuggerees] = useState<OffreAnalysee[]>([]);
   const [navSuggeree, setNavSuggeree] = useState<NavigationChateauSuggeree | null>(null);
 
@@ -107,6 +109,7 @@ export function TroneChateauVivant({
   const arreterAudioLocal = () => {
     stopAudioRef.current?.();
     stopAudioRef.current = null;
+    setStatutDark('');
     arreterVoixKami();
     setLocuteurActif(null);
     setJouteActive(null);
@@ -135,8 +138,9 @@ export function TroneChateauVivant({
     setInterlocuteur('dark');
     setLocuteurActif('dark');
     stopAudioRef.current = parlerReponseDarkKami(repliqueDark, {
-      cleNeuraleDark: repliqueDark.includes('voix neurale active') ? 'arrivee-2' : undefined,
+      onExtrait: () => setStatutDark('Détails à l’écran.'),
       onEtat: ev => {
+        if (ev.etat === 'texte') setStatutDark(libelleRepliParole(ev.raison));
         if (ev.etat === 'parle') setLocuteurActif('dark');
         else if (ev.etat === 'termine' || ev.etat === 'texte') {
           setLocuteurActif(courant => (courant === 'dark' ? null : courant));
@@ -204,10 +208,13 @@ export function TroneChateauVivant({
           ...(idsTop.length ? { offresIds: idsTop } : {}),
         },
       ]);
+      if (lirePreferenceVoixLocale('dark').autoParole === false) return;
       setLocuteurActif('dark');
       stopAudioRef.current = parlerReponseDarkKami(rep.texte, {
+        onExtrait: () => setStatutDark('Détails à l’écran.'),
         emotion: rep.emotionVisage,
         onEtat: ev => {
+          if (ev.etat === 'texte') setStatutDark(libelleRepliParole(ev.raison));
           if (ev.etat === 'parle') setLocuteurActif('dark');
           else if (ev.etat === 'termine' || ev.etat === 'texte') setLocuteurActif(null);
         },
@@ -443,7 +450,7 @@ export function TroneChateauVivant({
                 </svg>
               </div>
               <div className="tcv-planete-meta">
-                <span className="tcv-badge-persona tcv-badge-or">⚡ ÉCLIPSE · REMY NEURAL</span>
+                <span className="tcv-badge-persona tcv-badge-or">⚡ ÉCLIPSE · VOIX STUDIO</span>
                 <h3>Dark Kami</h3>
               </div>
               <button
@@ -458,6 +465,7 @@ export function TroneChateauVivant({
               </button>
             </div>
             <p className="tcv-bulle-apercu">« {repliqueDark} »</p>
+            {statutDark && <small role="status">{statutDark}</small>}
             <div className="tcv-planete-pied">
               <button
                 type="button"

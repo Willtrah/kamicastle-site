@@ -28,7 +28,7 @@ const Igloo = lazy(() => import('./components/Igloo'));
 const PlaneteKami = lazy(() => import('./components/PlaneteKami'));
 const SanctuaireKami = lazy(() => import('./components/SanctuaireKami'));
 import { playFreezeShockwaveSound, playIceCrackClickSound, playIceCrackHoverSound, playNexusActivationSound, prepareIceSound, stopIceSound, isStudioSoundEnabled, setStudioSoundEnabled } from './utils/sound';
-import { arreterVoixKamiSi, jouerCarillonKawaii, parlerVoixDarkKami, parlerVoixKami } from './utils/voix-kami';
+import { arreterVoixKamiSi, jouerCarillonKawaii, lirePreferenceVoixLocale, parlerVoixDarkKami, parlerVoixKami } from './utils/voix-kami';
 import { niveauGraphique } from './utils/sobriete';
 import { FondPhoto } from './decors';
 import { DecorPeint, type AmbianceDecor } from './v2/decor/DecorPeint';
@@ -177,6 +177,14 @@ export default function App() {
   const [sceneMode,setSceneMode]=useState<'chateau-vivant'|'orbitwell'|'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'|'dark-kami'>('chateau-vivant');
   const [chateauMobileOuvert,setChateauMobileOuvert]=useState(false);
   const [darkMobileOuvert,setDarkMobileOuvert]=useState(false);
+  // Un seul interlocuteur monté. Le tiroir et la scène ne doivent pas écrire deux fils concurrents.
+  useEffect(()=>{
+    if(!darkMobileOuvert) return;
+    if(sceneMode!=='dark-kami'){setDarkMobileOuvert(false);return;}
+    const fermerSurBureau=()=>{if(window.innerWidth>700)setDarkMobileOuvert(false);};
+    window.addEventListener('resize',fermerSurBureau);
+    return ()=>window.removeEventListener('resize',fermerSurBureau);
+  },[darkMobileOuvert,sceneMode]);
   const [passageActif,setPassageActif]=useState<RequetePassageChateau|null>(null);
   const compteurPassageRef=useRef(0);
   const [dark,setDark]=useState(()=>{try{const t=localStorage.getItem('kami-cosmos-v5');return t?t==='dark':true;}catch{return true;}});
@@ -293,7 +301,7 @@ export default function App() {
       setSceneMode('dark-kami');
       setChateauMobileOuvert(false);
       setDarkMobileOuvert(typeof window !== 'undefined' && window.innerWidth <= 700);
-      parlerVoixDarkKami('arrivee-2',{accord:true});
+      if(lirePreferenceVoixLocale('dark').autoParole !== false) parlerVoixDarkKami('arrivee-2',{accord:true});
     } else {
       setSceneMode(m=>m==='dark-kami'?'chateau-vivant':m);
       setDarkMobileOuvert(false);
@@ -670,7 +678,7 @@ export default function App() {
                       if(!darkMobileOuvert){
                         setChateauMobileOuvert(false);
                         setDarkMobileOuvert(true);
-                        if(!darkKami)choisirAmbiance('dark');
+                        if(!darkKami)choisirAmbiance('dark');else setSceneMode('dark-kami');
                       }else{
                         setDarkMobileOuvert(false);
                       }
@@ -697,7 +705,7 @@ export default function App() {
                 </div>
               )}
             </div>
-            {darkMobileOuvert&&immersif&&!enBureau&&(
+            {darkMobileOuvert&&sceneMode==='dark-kami'&&immersif&&!enBureau&&(
               <div className="chateau-mobile-tiroir">
                 <DarkKamiScene
                   offres={toutes}
@@ -777,7 +785,7 @@ export default function App() {
                 onBasculerPlaneteKami={()=>choisirAmbiance('nexus')}
               />
             ):sceneMode==='dark-kami'?(
-              <DarkKamiScene
+              !darkMobileOuvert&&<DarkKamiScene
                 offres={toutes}
                 onBasculerPlaneteKami={()=>choisirAmbiance('nexus')}
                 onOuvrirPrisme={()=>{setTiroirEtagere('prisme');setTimeout(()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'}),40);}}
