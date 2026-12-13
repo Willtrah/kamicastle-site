@@ -31,32 +31,19 @@ import {
 import { texteDark } from '../../../shared/renaissance/repliques-dark';
 import './trone-chateau-vivant.css';
 
-const PORTES_TRONE: ReadonlyArray<{
-  id: PorteChateauId;
-  x: number;
-  y: number;
-  court: string;
-}> = [
-  { id: 'vigie', x: 37.5, y: 56, court: 'La Vigie' },
-  { id: 'observatoire', x: 50, y: 45, court: 'L’Observatoire' },
-  { id: 'chambre', x: 62.5, y: 56, court: 'Ma Chambre' },
-  { id: 'atelier', x: 42, y: 74, court: 'L’Atelier 24 ips' },
-  { id: 'mur', x: 58, y: 74, court: 'Le Mur' },
-];
+import { Signe } from './Boussole';
 
-/**
- * Scène Maîtresse d'Accueil — LE CHÂTEAU VIVANT & LES DEUX PLANÈTES COMMUNICANTES
- * (Signature Carbon · Opération Incarnation)
- *
- * Dès l'ouverture de kamicastle.art, Joanna voit :
- * 1. Le Château de papier nocturne vivant (vidéo 24 ips sur table lumineuse + 5 portes cinématographiques directes),
- * 2. Ses deux compagnons vivants face à face (Planète Kami · Lumière EloiseNeural & Dark Kami · Éclipse, voix studio),
- * 3. Le bouton « ⚔️ Joute Vocale Kami × Dark Kami » qui fait dialoguer les deux planètes à voix haute,
- * 4. Une barre de dialogue direct permettant de parler immédiatement à l'une ou l'autre planète avec réponse vocale neurale.
- */
+const PORTES_TRONE = [
+  ['vigie', 'Vigie', 'Offres'],
+  ['atelier', 'Atelier', 'Dessin'],
+  ['observatoire', 'Univers', 'Observatoire'],
+  ['mur', 'Galerie', 'Mur'],
+  ['chambre', 'Chambre', 'Espace privé'],
+] as const;
+
 export function TroneChateauVivant({
   offres,
-  nbPosesCles,
+  children,
   pause = false,
   onOuvrirPorte,
   onOuvrirPlaneteKami,
@@ -65,7 +52,7 @@ export function TroneChateauVivant({
   onNaviguerChateau,
 }: {
   offres: readonly OffreAnalysee[];
-  nbPosesCles: number;
+  children: React.ReactNode;
   pause?: boolean;
   onOuvrirPorte: (id: PorteChateauId) => void;
   onOuvrirPlaneteKami: () => void;
@@ -78,11 +65,12 @@ export function TroneChateauVivant({
   const [jouteActive, setJouteActive] = useState<EtapeJouteVocale | null>(null);
   const [saisie, setSaisie] = useState('');
   const [memoire, setMemoire] = useState<EtatMemoirePlanetes>(() => lireMemoirePlanetes());
-  const [porteSurvol, setPorteSurvol] = useState<PorteChateauId | null>(null);
+  const dialogue = useRef<HTMLDialogElement>(null);
+  const theatre = useRef<HTMLDialogElement>(null);
+  const [film, setFilm] = useState(false);
+  const [dernier, setDernier] = useState<PersonaKami | null>(null);
 
-  const [repliqueKami, setRepliqueKami] = useState(
-    'Coucou Joanna ! Touche une porte du Château pour la traverser en 24 ips, ou parle-nous juste en dessous !',
-  );
+  const [repliqueKami, setRepliqueKami] = useState('Coucou Joanna ! Qu’est-ce qu’on cherche aujourd’hui ?');
   const [repliqueDark, setRepliqueDark] = useState(texteDark('arrivee-2'));
   const [statutDark, setStatutDark] = useState('');
   const [offresSuggerees, setOffresSuggerees] = useState<OffreAnalysee[]>([]);
@@ -93,7 +81,7 @@ export function TroneChateauVivant({
   const demandeRef = useRef<Demande | null>(null);
   const tourRef = useRef(0);
 
-  const lexique = useMemo(() => lexiqueOffres(offres), [offres]);
+  const lexique = useMemo(() => (dernier ? lexiqueOffres(offres) : null), [offres, dernier]);
   const baseUrl = import.meta.env.BASE_URL || '/';
   const prefix = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
 
@@ -125,7 +113,7 @@ export function TroneChateauVivant({
     setLocuteurActif('kami');
     stopAudioRef.current = parlerVoixKami(choisirCleVoixKami(repliqueKami, 'planete-bonjour'), {
       carillon: true,
-      onFin: () => setLocuteurActif(courant => (courant === 'kami' ? null : courant)),
+      onFin: () => setLocuteurActif((courant) => (courant === 'kami' ? null : courant)),
     });
   };
 
@@ -139,11 +127,11 @@ export function TroneChateauVivant({
     setLocuteurActif('dark');
     stopAudioRef.current = parlerReponseDarkKami(repliqueDark, {
       onExtrait: () => setStatutDark('Détails à l’écran.'),
-      onEtat: ev => {
+      onEtat: (ev) => {
         if (ev.etat === 'texte') setStatutDark(libelleRepliParole(ev.raison));
         if (ev.etat === 'parle') setLocuteurActif('dark');
         else if (ev.etat === 'termine' || ev.etat === 'texte') {
-          setLocuteurActif(courant => (courant === 'dark' ? null : courant));
+          setLocuteurActif((courant) => (courant === 'dark' ? null : courant));
         }
       },
     });
@@ -155,8 +143,9 @@ export function TroneChateauVivant({
       return;
     }
     arreterAudioLocal();
+    setDernier(null);
     stopAudioRef.current = jouerJouteKamiDark({
-      onTour: info => {
+      onTour: (info) => {
         setJouteActive(info);
         setLocuteurActif(info.locuteur);
         if (info.locuteur === 'dark') setRepliqueDark(info.texte);
@@ -175,6 +164,7 @@ export function TroneChateauVivant({
     setSaisie('');
     arreterAudioLocal();
 
+    setDernier(interlocuteur);
     const rep = repondreCerveauKami(q, {
       offres,
       persona: interlocuteur,
@@ -183,7 +173,7 @@ export function TroneChateauVivant({
       discoursPrecedent: discoursRef.current,
       memoire,
       persisterMemoire: true,
-      lexique,
+      lexique: lexique ?? lexiqueOffres(offres),
     });
 
     discoursRef.current = rep.discours;
@@ -192,8 +182,8 @@ export function TroneChateauVivant({
     else if (rep.discours.enPauseBoulot) demandeRef.current = null;
 
     const idsTop = rep.offresIds.slice(0, 3);
-    const offresParId = new Map(offres.map(o => [o.id, o]));
-    setOffresSuggerees(idsTop.map(id => offresParId.get(id)).filter((o): o is OffreAnalysee => Boolean(o)));
+    const offresParId = new Map(offres.map((o) => [o.id, o]));
+    setOffresSuggerees(idsTop.map((id) => offresParId.get(id)).filter((o): o is OffreAnalysee => Boolean(o)));
     setNavSuggeree(rep.navigationChateau ?? null);
 
     if (interlocuteur === 'dark') {
@@ -213,7 +203,7 @@ export function TroneChateauVivant({
       stopAudioRef.current = parlerReponseDarkKami(rep.texte, {
         onExtrait: () => setStatutDark('Détails à l’écran.'),
         emotion: rep.emotionVisage,
-        onEtat: ev => {
+        onEtat: (ev) => {
           if (ev.etat === 'texte') setStatutDark(libelleRepliParole(ev.raison));
           if (ev.etat === 'parle') setLocuteurActif('dark');
           else if (ev.etat === 'termine' || ev.etat === 'texte') setLocuteurActif(null);
@@ -231,6 +221,7 @@ export function TroneChateauVivant({
           ...(idsTop.length ? { offresIds: idsTop } : {}),
         },
       ]);
+      if (lirePreferenceVoixLocale('kami').autoParole === false) return;
       setLocuteurActif('kami');
       stopAudioRef.current = parlerVoixKami(choisirCleVoixKami(rep.texte), {
         carillon: false,
@@ -244,319 +235,344 @@ export function TroneChateauVivant({
     envoyerDirect(saisie);
   };
 
+  const rose = (
+    <svg viewBox="0 0 88 88" className="tcv-astre-svg">
+      <defs>
+        <radialGradient id="tcv-grad-kami" cx="35%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#ffd8eb" />
+          <stop offset="52%" stopColor="#ff6fa8" />
+          <stop offset="100%" stopColor="#9c2964" />
+        </radialGradient>
+      </defs>
+      <ellipse
+        cx="44"
+        cy="46"
+        rx="39"
+        ry="11"
+        transform="rotate(-14 44 46)"
+        fill="none"
+        stroke="#93e2ff"
+        strokeWidth="3.2"
+        opacity="0.85"
+      />
+      <circle cx="44" cy="44" r="25" fill="url(#tcv-grad-kami)" />
+      <ellipse cx="35" cy="42" rx="2.6" ry="3.4" fill="#231024" />
+      <ellipse cx="53" cy="42" rx="2.6" ry="3.4" fill="#231024" />
+      <circle cx="34.2" cy="40.8" r="1" fill="#fff" />
+      <circle cx="52.2" cy="40.8" r="1" fill="#fff" />
+      <ellipse cx="30" cy="47" rx="3.5" ry="1.8" fill="#ff9bc2" opacity="0.7" />
+      <ellipse cx="58" cy="47" rx="3.5" ry="1.8" fill="#ff9bc2" opacity="0.7" />
+      {locuteurActif === 'kami' ? (
+        <ellipse cx="44" cy="48.5" rx="3.6" ry="3.2" fill="#3a1028" />
+      ) : (
+        <path
+          d="M 39.5 47.5 Q 44 51.5 48.5 47.5"
+          fill="none"
+          stroke="#231024"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+        />
+      )}
+    </svg>
+  );
+  const eclipse = (
+    <svg viewBox="0 0 88 88" className="tcv-astre-svg">
+      <defs>
+        <radialGradient id="tcv-grad-dark" cx="33%" cy="25%" r="76%">
+          <stop offset="0%" stopColor="#463f4c" />
+          <stop offset="48%" stopColor="#191622" />
+          <stop offset="100%" stopColor="#05040a" />
+        </radialGradient>
+      </defs>
+      <ellipse
+        cx="44"
+        cy="46"
+        rx="40"
+        ry="11.5"
+        transform="rotate(-15 44 46)"
+        fill="none"
+        stroke="#f2cf8d"
+        strokeWidth="3.4"
+        opacity="0.9"
+      />
+      <circle
+        cx="44"
+        cy="44"
+        r="25"
+        fill="url(#tcv-grad-dark)"
+        stroke="#f5d596"
+        strokeOpacity="0.45"
+        strokeWidth="1.2"
+      />
+      <path d="M 30 37 L 39 39.5" stroke="#f5d596" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M 58 36.5 L 49 39" stroke="#f5d596" strokeWidth="2.2" strokeLinecap="round" />
+      <ellipse cx="35" cy="43" rx="2.7" ry="2.6" fill="#7dd3fc" />
+      <ellipse cx="53" cy="43" rx="2.7" ry="2.6" fill="#7dd3fc" />
+      <circle cx="35" cy="43" r="1.3" fill="#0c0a14" />
+      <circle cx="53" cy="43" r="1.3" fill="#0c0a14" />
+      {locuteurActif === 'dark' ? (
+        <ellipse cx="44" cy="50" rx="3.8" ry="3.1" fill="#f5d596" />
+      ) : (
+        <path
+          d="M 39 50 Q 45 52.5 50 48.2"
+          fill="none"
+          stroke="#f5d596"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+        />
+      )}
+    </svg>
+  );
+  const cible = jouteActive?.locuteur ?? interlocuteur;
+  const ouvrir = (qui: PersonaKami) => {
+    arreterAudioLocal();
+    setInterlocuteur(qui);
+    dialogue.current?.showModal();
+  };
   return (
-    <section
-      className="tcv-trone"
-      aria-label="Le Château Vivant et ses deux planètes communicantes"
-      data-testid="trone-chateau-vivant"
-    >
-      {/* Bandeau Signature Carbon : Joute Vocale Neurale & Accès Orbite 360° */}
-      <header className="tcv-entete">
-        <div className="tcv-marque">
-          <span className="tcv-sceau" aria-hidden="true">🏰</span>
-          <div>
-            <span className="tcv-kicker">OPÉRATION INCARNATION · CHÂTEAU VIVANT 24 IPS</span>
-            <strong className="tcv-titre">Les Deux Planètes &amp; Les 5 Portes Cinématographiques</strong>
+    <section className="kc-trone" data-testid="trone-chateau-vivant" aria-label="Le château de papier">
+      <div className="kc-paysage" data-pause={pause}>
+        <div className="kc-ciel">
+          <picture>
+            <source media="(max-width: 700px)" srcSet={prefix + 'media/kami-ciel-960.webp'} />
+            <img
+              alt="Le château de papier éclairé aux lanternes au-dessus des nuages"
+              width="1800"
+              height="818"
+              fetchPriority="high"
+              src={prefix + 'media/kami-ciel-1800.webp'}
+            />
+          </picture>
+          <span className="kc-etoiles" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <button
+            type="button"
+            className="kc-planete kc-rose"
+            aria-haspopup="dialog"
+            aria-label="Parler à Planète Kami"
+            onClick={() => ouvrir('kami')}
+          >
+            {rose}
+            <span>Kami</span>
+          </button>
+          <button
+            type="button"
+            className="kc-planete kc-or"
+            aria-haspopup="dialog"
+            aria-label="Parler à Dark Kami"
+            onClick={() => ouvrir('dark')}
+          >
+            {eclipse}
+            <span>Dark Kami</span>
+          </button>
+          <div className="kc-cinema">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => {
+                ouvrir('dark');
+                basculerJoute();
+              }}
+            >
+              <Signe nom="son" />
+              Joute
+            </button>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => {
+                setFilm(true);
+                theatre.current?.showModal();
+              }}
+            >
+              <Signe nom="film" />
+              Film
+            </button>
+            <button type="button" onClick={onOuvrirOrbite360} aria-label="Tourner autour du château à 360°">
+              <Signe nom="orbite" />
+              360°
+            </button>
           </div>
         </div>
-        <div className="tcv-actions-haut">
-          <button
-            type="button"
-            className={`tcv-btn-joute${jouteActive ? ' est-en-cours' : ''}`}
-            onClick={basculerJoute}
-          >
-            <span aria-hidden="true">{jouteActive ? '⏹' : '⚔️'}</span>
-            <span>
-              {jouteActive
-                ? `Joute en direct (${jouteActive.etape}/${jouteActive.total})…`
-                : 'Joute Vocale Kami × Dark Kami'}
-            </span>
-          </button>
-          <button
-            type="button"
-            className="tcv-btn-orbite"
-            onClick={onOuvrirOrbite360}
-            title="Tourner librement autour des 72 vues du Château de papier"
-          >
-            ◈ Tourner à 360°
-          </button>
-        </div>
-      </header>
-
-      {/* Scène Centrale Tripartite : Planète Kami (Gauche) · Château Vivant (Centre) · Dark Kami (Droite) */}
-      <div className="tcv-scene-centrale">
-        {/* Fenêtre Cinéma du Château de Papier Vivant */}
-        <div className="tcv-chateau-cadre">
-          {pause ? (
-            <img
-              src={`${prefix}media/passages/chateau-vivant-loop.webp`}
-              alt="Château de papier sur table lumineuse"
-              className="tcv-chateau-media"
-            />
-          ) : (
+        <nav className="kc-portes" aria-label="Les cinq portes du château">
+          {PORTES_TRONE.map(([id, nom, aide]) => (
+            <button
+              key={id}
+              type="button"
+              data-porte={id}
+              aria-label={nom + ' · ' + aide}
+              title={PASSAGES_CHATEAU[id].sousTitre}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse' && !pause) prechargerPassageChateau(id, baseUrl);
+              }}
+              onClick={() => onOuvrirPorte(id)}
+            >
+              <span>
+                <Signe nom={id} />
+              </span>
+              {nom}
+            </button>
+          ))}
+        </nav>
+      </div>
+      {children}
+      <dialog
+        ref={theatre}
+        className="kc-dialog kc-film"
+        aria-label="Le château vivant"
+        onClose={() => setFilm(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) theatre.current?.close();
+        }}
+      >
+        <div>
+          <div className="kc-ligne">
+            <h2>Le château vivant</h2>
+            <button
+              type="button"
+              className="kc-close"
+              aria-label="Fermer le film"
+              onClick={() => theatre.current?.close()}
+            >
+              <Signe nom="fermer" />
+            </button>
+          </div>
+          {film && (
             <video
-              className="tcv-chateau-media"
-              src={`${prefix}media/passages/chateau-vivant-loop.mp4`}
-              poster={`${prefix}media/passages/chateau-vivant-loop.webp`}
+              controls
+              autoPlay={!pause}
               muted
               loop
               playsInline
-              autoPlay
+              poster={prefix + 'media/passages/chateau-vivant-loop.webp'}
+              src={prefix + 'media/passages/chateau-vivant-loop.mp4'}
             />
           )}
-          <div className="tcv-chateau-vignette" aria-hidden="true" />
-
-          {/* Les 5 Portes Lumineuses Cliquables déclenchant les passages Higgsfield + Blender 3D */}
-          <div className="tcv-portes-calque">
-            {PORTES_TRONE.map(p => {
-              const spec = PASSAGES_CHATEAU[p.id];
-              const actif = porteSurvol === p.id;
-              return (
+        </div>
+      </dialog>
+      <dialog
+        ref={dialogue}
+        className="kc-dialog kc-conversation"
+        aria-label="Parler aux planètes"
+        onClose={() => {
+          stopAudioRef.current?.();
+          stopAudioRef.current = null;
+          setStatutDark('');
+          setLocuteurActif(null);
+          setJouteActive(null);
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialogue.current?.close();
+        }}
+      >
+        <div>
+          <div className="kc-ligne">
+            <div className="kc-interlocuteurs" role="group" aria-label="Choisir la planète">
+              {(['kami', 'dark'] as const).map((qui) => (
                 <button
-                  key={p.id}
                   type="button"
-                  className={`tcv-porte-point${actif ? ' est-actif' : ''}`}
-                  style={
-                    {
-                      left: `${p.x}%`,
-                      top: `${p.y}%`,
-                      '--tcv-porte-couleur': spec.accentHex,
-                    } as React.CSSProperties
-                  }
-                  onPointerEnter={() => {
-                    setPorteSurvol(p.id);
-                    prechargerPassageChateau(p.id, baseUrl);
+                  key={qui}
+                  aria-pressed={cible === qui}
+                  onClick={() => {
+                    arreterAudioLocal();
+                    setInterlocuteur(qui);
                   }}
-                  onPointerLeave={() => setPorteSurvol(null)}
-                  onFocus={() => {
-                    setPorteSurvol(p.id);
-                    prechargerPassageChateau(p.id, baseUrl);
-                  }}
-                  onBlur={() => setPorteSurvol(null)}
-                  onClick={() => onOuvrirPorte(p.id)}
-                  aria-label={`Traverser ${spec.nom}`}
                 >
-                  <span className="tcv-porte-anneau" aria-hidden="true" />
-                  <span className="tcv-porte-etiquette">
-                    <i aria-hidden="true">{spec.icone}</i> {p.court}
-                  </span>
+                  {qui === 'kami' ? 'Planète Kami' : 'Dark Kami'}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+            <button
+              className="kc-close"
+              type="button"
+              aria-label="Fermer le dialogue"
+              onClick={() => dialogue.current?.close()}
+            >
+              <Signe nom="fermer" />
+            </button>
           </div>
-
-          <div className="tcv-chateau-legende">
-            <span>{offres.length} offres vérifiées · {nbPosesCles} poses clés · {memoire.souvenirs.length} souvenir(s)</span>
-            <span>Clique une porte pour entrer physiquement dans le Château</span>
+          <div className="kc-voix" aria-live="polite">
+            <p>{cible === 'kami' ? repliqueKami : repliqueDark}</p>
+            {cible === 'dark' && statutDark && <small>{statutDark}</small>}
+            {dernier === cible && (
+              <>
+                {navSuggeree && onNaviguerChateau && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      dialogue.current?.close();
+                      onNaviguerChateau(navSuggeree);
+                    }}
+                  >
+                    {navSuggeree.libelle}
+                  </button>
+                )}
+                {offresSuggerees.map((o) => (
+                  <a
+                    key={o.id}
+                    href={'#offre/' + encodeURIComponent(o.id)}
+                    onClick={() => dialogue.current?.close()}
+                  >
+                    {o.titre} · {o.entreprise} ({o.analyse.score} %)
+                  </a>
+                ))}
+              </>
+            )}
           </div>
-        </div>
-
-        {/* Duo des Deux Planètes Vivantes (Cartes d'Incarnation Face-à-Face) */}
-        <div className="tcv-duo-planetes">
-          {/* 1. PLANÈTE KAMI — LUMIÈRE */}
-          <article
-            className={`tcv-carte-planete tcv-carte-kami${
-              locuteurActif === 'kami' ? ' est-parle' : ''
-            }${interlocuteur === 'kami' ? ' est-cible' : ''}`}
-            onClick={() => setInterlocuteur('kami')}
-          >
-            <div className="tcv-planete-haut">
-              <div className="tcv-avatar-kami" aria-hidden="true">
-                <span className="tcv-halo-onde" />
-                <svg viewBox="0 0 88 88" className="tcv-astre-svg">
-                  <defs>
-                    <radialGradient id="tcv-grad-kami" cx="35%" cy="28%" r="72%">
-                      <stop offset="0%" stopColor="#ffd8eb" />
-                      <stop offset="52%" stopColor="#ff6fa8" />
-                      <stop offset="100%" stopColor="#9c2964" />
-                    </radialGradient>
-                  </defs>
-                  <ellipse cx="44" cy="46" rx="39" ry="11" transform="rotate(-14 44 46)" fill="none" stroke="#93e2ff" strokeWidth="3.2" opacity="0.85" />
-                  <circle cx="44" cy="44" r="25" fill="url(#tcv-grad-kami)" />
-                  <ellipse cx="35" cy="42" rx="2.6" ry="3.4" fill="#231024" />
-                  <ellipse cx="53" cy="42" rx="2.6" ry="3.4" fill="#231024" />
-                  <circle cx="34.2" cy="40.8" r="1" fill="#fff" />
-                  <circle cx="52.2" cy="40.8" r="1" fill="#fff" />
-                  <ellipse cx="30" cy="47" rx="3.5" ry="1.8" fill="#ff9bc2" opacity="0.7" />
-                  <ellipse cx="58" cy="47" rx="3.5" ry="1.8" fill="#ff9bc2" opacity="0.7" />
-                  {locuteurActif === 'kami' ? (
-                    <ellipse cx="44" cy="48.5" rx="3.6" ry="3.2" fill="#3a1028" />
-                  ) : (
-                    <path d="M 39.5 47.5 Q 44 51.5 48.5 47.5" fill="none" stroke="#231024" strokeWidth="2.1" strokeLinecap="round" />
-                  )}
-                </svg>
-              </div>
-              <div className="tcv-planete-meta">
-                <span className="tcv-badge-persona">✿ LUMIÈRE · ELOISE NEURAL</span>
-                <h3>Planète Kami</h3>
-              </div>
-              <button
-                type="button"
-                className={`tcv-btn-ecouter${locuteurActif === 'kami' ? ' est-actif' : ''}`}
-                onClick={e => {
-                  e.stopPropagation();
-                  ecouterPresentationKami();
-                }}
-              >
-                {locuteurActif === 'kami' ? '⏹ Stop' : '🔊 Voix'}
-              </button>
-            </div>
-            <p className="tcv-bulle-apercu">« {repliqueKami} »</p>
-            <div className="tcv-planete-pied">
-              <button
-                type="button"
-                className="tcv-btn-ouvrir-scene"
-                onClick={e => {
-                  e.stopPropagation();
-                  onOuvrirPlaneteKami();
-                }}
-              >
-                Ouvrir Planète Kami ↗
-              </button>
-            </div>
-          </article>
-
-          {/* 2. DARK KAMI — ÉCLIPSE NOIRE & VOIX NEURALE REMY */}
-          <article
-            className={`tcv-carte-planete tcv-carte-dark${
-              locuteurActif === 'dark' ? ' est-parle' : ''
-            }${interlocuteur === 'dark' ? ' est-cible' : ''}`}
-            onClick={() => setInterlocuteur('dark')}
-          >
-            <div className="tcv-planete-haut">
-              <div className="tcv-avatar-dark" aria-hidden="true">
-                <span className="tcv-halo-onde tcv-halo-or" />
-                <svg viewBox="0 0 88 88" className="tcv-astre-svg">
-                  <defs>
-                    <radialGradient id="tcv-grad-dark" cx="33%" cy="25%" r="76%">
-                      <stop offset="0%" stopColor="#463f4c" />
-                      <stop offset="48%" stopColor="#191622" />
-                      <stop offset="100%" stopColor="#05040a" />
-                    </radialGradient>
-                  </defs>
-                  <ellipse cx="44" cy="46" rx="40" ry="11.5" transform="rotate(-15 44 46)" fill="none" stroke="#f2cf8d" strokeWidth="3.4" opacity="0.9" />
-                  <circle cx="44" cy="44" r="25" fill="url(#tcv-grad-dark)" stroke="#f5d596" strokeOpacity="0.45" strokeWidth="1.2" />
-                  <path d="M 30 37 L 39 39.5" stroke="#f5d596" strokeWidth="2.2" strokeLinecap="round" />
-                  <path d="M 58 36.5 L 49 39" stroke="#f5d596" strokeWidth="2.2" strokeLinecap="round" />
-                  <ellipse cx="35" cy="43" rx="2.7" ry="2.6" fill="#7dd3fc" />
-                  <ellipse cx="53" cy="43" rx="2.7" ry="2.6" fill="#7dd3fc" />
-                  <circle cx="35" cy="43" r="1.3" fill="#0c0a14" />
-                  <circle cx="53" cy="43" r="1.3" fill="#0c0a14" />
-                  {locuteurActif === 'dark' ? (
-                    <ellipse cx="44" cy="50" rx="3.8" ry="3.1" fill="#f5d596" />
-                  ) : (
-                    <path d="M 39 50 Q 45 52.5 50 48.2" fill="none" stroke="#f5d596" strokeWidth="2.1" strokeLinecap="round" />
-                  )}
-                </svg>
-              </div>
-              <div className="tcv-planete-meta">
-                <span className="tcv-badge-persona tcv-badge-or">⚡ ÉCLIPSE · VOIX STUDIO</span>
-                <h3>Dark Kami</h3>
-              </div>
-              <button
-                type="button"
-                className={`tcv-btn-ecouter tcv-btn-ecouter-or${locuteurActif === 'dark' ? ' est-actif' : ''}`}
-                onClick={e => {
-                  e.stopPropagation();
-                  ecouterPresentationDark();
-                }}
-              >
-                {locuteurActif === 'dark' ? '⏹ Stop' : '🔊 Voix'}
-              </button>
-            </div>
-            <p className="tcv-bulle-apercu">« {repliqueDark} »</p>
-            {statutDark && <small role="status">{statutDark}</small>}
-            <div className="tcv-planete-pied">
-              <button
-                type="button"
-                className="tcv-btn-ouvrir-scene tcv-btn-ouvrir-or"
-                onClick={e => {
-                  e.stopPropagation();
-                  onOuvrirDarkKami();
-                }}
-              >
-                Entrer chez Dark Kami ↗
-              </button>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      {/* Résultats rapides ou bouton de passage déclenchés par la conversation directe */}
-      {(offresSuggerees.length > 0 || navSuggeree) && (
-        <div className="tcv-retour-direct">
-          {navSuggeree && onNaviguerChateau && (
+          <div className="kc-ecoute">
             <button
               type="button"
-              className="tcv-pilule-passage"
-              onClick={() => onNaviguerChateau(navSuggeree)}
+              onClick={
+                jouteActive
+                  ? arreterAudioLocal
+                  : cible === 'dark'
+                    ? ecouterPresentationDark
+                    : ecouterPresentationKami
+              }
             >
-              🎬 {navSuggeree.libelle}
+              <Signe nom="son" />
+              {locuteurActif || jouteActive ? 'Arrêter' : 'Écouter'}
             </button>
-          )}
-          {offresSuggerees.map(o => (
-            <a key={o.id} href={`#offre/${encodeURIComponent(o.id)}`} className="tcv-pilule-offre">
-              <strong>{o.entreprise.replace(/\s*\(fictif\)/gi, '')}</strong>
-              <span>{o.analyse.score} %</span>
-            </a>
-          ))}
-        </div>
-      )}
-
-      {/* Barre de Dialogue Direct avec Bascule d'Interlocuteur & Raccourcis Cinématiques */}
-      <form className="tcv-dialogue-barre" onSubmit={soumettreForm}>
-        <div className="tcv-cible-switch" role="group" aria-label="Choisir à quelle planète parler">
+            <button type="button" onClick={basculerJoute}>
+              {jouteActive
+                ? 'Joute ' + jouteActive.etape + '/' + jouteActive.total + ' · Stop'
+                : 'Joute vocale'}
+            </button>
+          </div>
+          <form className="kc-recherche" onSubmit={soumettreForm}>
+            <input
+              type="text"
+              value={saisie}
+              onChange={(e) => setSaisie(e.target.value)}
+              placeholder={cible === 'dark' ? 'Parle à Dark Kami…' : 'Parle à Kami…'}
+              aria-label="Message aux planètes"
+              maxLength={1500}
+              disabled={!!jouteActive}
+            />
+            <button type="submit" disabled={!saisie.trim() || !!jouteActive} aria-label="Envoyer">
+              <Signe nom="envoi" />
+            </button>
+          </form>
           <button
             type="button"
-            aria-pressed={interlocuteur === 'kami'}
-            className={interlocuteur === 'kami' ? 'est-actif-kami' : ''}
-            onClick={() => setInterlocuteur('kami')}
+            className="kc-vers"
+            onClick={() => {
+              arreterAudioLocal();
+              dialogue.current?.close();
+              if (cible === 'dark') onOuvrirDarkKami();
+              else onOuvrirPlaneteKami();
+            }}
           >
-            ✿ Kami
-          </button>
-          <button
-            type="button"
-            aria-pressed={interlocuteur === 'dark'}
-            className={interlocuteur === 'dark' ? 'est-actif-dark' : ''}
-            onClick={() => setInterlocuteur('dark')}
-          >
-            ⚡ Dark
+            {cible === 'kami' ? 'Ouvrir Planète Kami' : 'Entrer chez Dark Kami'} <Signe nom="aller" />
           </button>
         </div>
-        <input
-          type="text"
-          value={saisie}
-          onChange={e => setSaisie(e.target.value)}
-          placeholder={
-            interlocuteur === 'dark'
-              ? 'Parle à Dark Kami (ex : Yo ! · Studios cut-out 2D · Emmène-moi dans ma chambre)…'
-              : 'Parle à Planète Kami (ex : Coucou ! · Retiens que j’adore Angoulême · Pistes Wakfu)…'
-          }
-          aria-label="Message direct aux planètes communicantes"
-        />
-        <button type="submit" className="tcv-btn-envoyer">
-          Parler
-        </button>
-      </form>
-
-      {/* Réglette directe des 5 Portes Cinématographiques */}
-      <nav className="tcv-portes-rail" aria-label="Franchir une porte du Château">
-        {PORTES_TRONE.map(p => {
-          const spec = PASSAGES_CHATEAU[p.id];
-          return (
-            <button
-              key={p.id}
-              type="button"
-              className="tcv-rail-btn"
-              onPointerEnter={() => prechargerPassageChateau(p.id, baseUrl)}
-              onClick={() => onOuvrirPorte(p.id)}
-            >
-              <span aria-hidden="true">{spec.icone}</span>
-              <strong>{p.court}</strong>
-            </button>
-          );
-        })}
-      </nav>
+      </dialog>
     </section>
   );
 }

@@ -1,4 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Boussole, SCENES, Signe, type Scene } from './renaissance/Boussole';
+import { VeilleDePoche } from './renaissance/VeilleDePoche';
+import { IglooApercu } from './components/IglooApercu';
 import { lirePresentation, type Presentation } from './components/PresentationSite';
 import { SignatureKami } from './components/SignatureKami';
 import { GlypheAtelier } from './components/GlypheAtelier';
@@ -7,9 +10,7 @@ import { profil } from '../../shared/profil-joanna';
 import { champsARemplir } from '../../shared/profil';
 import { analyserOffre } from '../../collector/scoring/score';
 import { normaliser } from '../../collector/scoring/normaliser';
-/** Une offre n'est analysée qu'une fois tant qu'elle ne change pas (l'historique compte plus de mille fiches). */
-const ANALYSES=new Map<string,{cle:string;a:ReturnType<typeof analyserOffre>}>();
-const analyseMemo=(o:Offre)=>{const cle=`${o.titre}|${o.description.length}|${o.description.slice(0,60)}|${o.contrat}|${o.lieu.ville??''}|${o.teletravail}`;const d=ANALYSES.get(o.id);if(d&&d.cle===cle)return d.a;const a=analyserOffre(o,profil);ANALYSES.set(o.id,{cle,a});return a;};
+import { analyseMemo, preparerScores } from './scores';
 import { preparerImport, type ImportSaisie } from '../../shared/import-manuel';
 import { dedoublonner, estOffreEnFrance, filtrer, filtresInitiaux, fusionnerOffresActives, indexOffres, memeOffre, repartitionVillesFrance, villeOffreEnFrance, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
 import { regrouperOffresAffichees } from '../../shared/offres-affichage';
@@ -47,13 +48,14 @@ import { KamiBaladeuse } from './components/KamiBaladeuse';
 import { appliquerPalettePerso } from './palette';
 import { BoutonTeinte } from './components/BoutonTeinte';
 import { Ed, useStudio } from './studio/Studio';
-import { Atelier } from './studio/Atelier';
+const Atelier = lazy(() => import('./studio/Atelier').then(m=>({default:m.Atelier})));
 import type { EtatTableVivante } from './studio/TableLumineuse';
 import { EchoStudioPanneau } from './renaissance/EchoStudioPanneau';
 import { RevoirSiPanneau } from './renaissance/RevoirSiPanneau';
 import { RechercheKamiBarre } from './renaissance/RechercheKamiBarre';
 import { AtelierLumiereCanvas } from './renaissance/AtelierLumiereCanvas';
-import { PortailChateauNeon, type PorteChateauId } from './renaissance/PortailChateauNeon';
+import type { PorteChateauId } from './renaissance/PortailChateauNeon';
+const PortailChateauNeon = lazy(() => import('./renaissance/PortailChateauNeon').then(m=>({default:m.PortailChateauNeon})));
 import { PassageChateauOverlay, type RequetePassageChateau } from './renaissance/PassageChateauOverlay';
 import {
   estPorteChateauId,
@@ -62,7 +64,7 @@ import {
 } from '../../shared/renaissance/passages-chateau';
 import type { NavigationChateauSuggeree } from '../../shared/renaissance/cerveau-kami';
 import { RailLiquideIndicateur } from './renaissance/RailLiquideIndicateur';
-import { DarkKamiScene } from './renaissance/DarkKamiScene';
+const DarkKamiScene = lazy(() => import('./renaissance/DarkKamiScene').then(m=>({default:m.DarkKamiScene})));
 import { TroneChateauVivant } from './renaissance/TroneChateauVivant';
 import { PrismeNeonSignature } from './renaissance/PrismeNeonSignature';
 import { OrbitwellGlassDeck, LaboratoireOptiqueVerre } from './renaissance/OrbitwellGlassDeck';
@@ -152,7 +154,7 @@ export default function App() {
   const [lotProspecteur,setLotProspecteur]=useState<Offre[]|null>(null);
   const [chambreAmenagee,setChambreAmenagee]=useState(()=>{try{return localStorage.getItem('kami-chambre-amenagee-v1')!=='false';}catch{return true;}});
   useEffect(()=>{document.documentElement.dataset.chambreAmenagee=chambreAmenagee?'true':'false';try{localStorage.setItem('kami-chambre-amenagee-v1',chambreAmenagee?'true':'false');}catch{/* mémoire seule */}},[chambreAmenagee]);
-  const [tiroirEtagere,setTiroirEtagere]=useState<'optique'|'univers'|'pellicule'|'prisme'|null>('optique');
+  const [tiroirEtagere,setTiroirEtagere]=useState<'optique'|'univers'|'pellicule'|'prisme'|null> (null);
   // Lot Prospecteur du Nexus validé par Nova 5 (08/12/2026) : chargé dès l’ouverture et fusionné au catalogue actif,
   // car la publication FTPS préserve le data/offres.json du serveur et la veille live remplace le fichier statique.
   useEffect(()=>{
@@ -174,17 +176,8 @@ export default function App() {
   // Tri « Salaire » : du plus élevé au moins élevé par défaut, inversable.
   const [salaireCroissant,setSalaireCroissant]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [sceneMode,setSceneMode]=useState<'chateau-vivant'|'orbitwell'|'chateau'|'astrolabe'|'planete'|'hologramme'|'igloo'|'kami'|'sanctuaire'|'dark-kami'>('chateau-vivant');
-  const [chateauMobileOuvert,setChateauMobileOuvert]=useState(false);
-  const [darkMobileOuvert,setDarkMobileOuvert]=useState(false);
-  // Un seul interlocuteur monté. Le tiroir et la scène ne doivent pas écrire deux fils concurrents.
-  useEffect(()=>{
-    if(!darkMobileOuvert) return;
-    if(sceneMode!=='dark-kami'){setDarkMobileOuvert(false);return;}
-    const fermerSurBureau=()=>{if(window.innerWidth>700)setDarkMobileOuvert(false);};
-    window.addEventListener('resize',fermerSurBureau);
-    return ()=>window.removeEventListener('resize',fermerSurBureau);
-  },[darkMobileOuvert,sceneMode]);
+  const [sceneMode,setSceneMode]=useState<Scene>('chateau-vivant');
+  const [igloo3D,setIgloo3D]=useState(false);
   const [passageActif,setPassageActif]=useState<RequetePassageChateau|null>(null);
   const compteurPassageRef=useRef(0);
   const [dark,setDark]=useState(()=>{try{const t=localStorage.getItem('kami-cosmos-v5');return t?t==='dark':true;}catch{return true;}});
@@ -256,14 +249,15 @@ export default function App() {
     if(next){window.clearTimeout(freezeTimer.current);setIce(false);setEden(false);setDarkKami(false);setBureau(false);setFreezing(false);stopIceSound();if(!garderScene)setSceneMode('kami');}
     else setSceneMode(m=>m==='kami'?'orbitwell':m);
     setNexus(next);if(!silencieux)playNexusActivationSound(next);
-    if(next){setNexusActivating(true);nexusTimer.current=window.setTimeout(()=>setNexusActivating(false),1600);}
+    if(next&&!decorPause&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setNexusActivating(true);nexusTimer.current=window.setTimeout(()=>setNexusActivating(false),1600);}
     else setNexusActivating(false);
   };
   const basculerGlace=()=>{
     const next=!ice;window.clearTimeout(freezeTimer.current);
     if(next){window.clearTimeout(nexusTimer.current);setNexus(false);setEden(false);setDarkKami(false);setBureau(false);setNexusActivating(false);}
-    setIce(next);playFreezeShockwaveSound(next);setFreezing(next);
-    setSceneMode(m=>next?(niveauGraphique()==='riche'?'igloo':'astrolabe'):(m==='igloo'?'orbitwell':m));
+    setIce(next);playFreezeShockwaveSound(next);setFreezing(next&&!decorPause&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(next) setIgloo3D(niveauGraphique()==='riche'&&!window.matchMedia('(max-width: 700px)').matches);
+    setSceneMode(m=>next?'igloo':m==='igloo'?'chateau-vivant':m);
     if(next)freezeTimer.current=window.setTimeout(()=>setFreezing(false),1900);
   };
   const basculerEden=()=>{
@@ -299,12 +293,9 @@ export default function App() {
       setNexusActivating(false);
       stopIceSound();
       setSceneMode('dark-kami');
-      setChateauMobileOuvert(false);
-      setDarkMobileOuvert(typeof window !== 'undefined' && window.innerWidth <= 700);
       if(lirePreferenceVoixLocale('dark').autoParole !== false) parlerVoixDarkKami('arrivee-2',{accord:true});
     } else {
       setSceneMode(m=>m==='dark-kami'?'chateau-vivant':m);
-      setDarkMobileOuvert(false);
     }
     setDarkKami(next);
   };
@@ -316,8 +307,9 @@ export default function App() {
   const [historique,setHistorique]=useState<Offre[]>([]);
   useEffect(()=>{
     const c=new AbortController();
-    void fetch(`${import.meta.env.BASE_URL}data/historique_initial.json`,{signal:c.signal}).then(r=>{if(!r.ok)throw Error('archive');return r.json();}).then(j=>{
+    void fetch(`${import.meta.env.BASE_URL}data/historique_initial.json`,{signal:c.signal}).then(r=>{if(!r.ok)throw Error('archive');return r.json();}).then(async j=>{
       const r=offresFichierSchema.safeParse(j);
+      if(r.success)await preparerScores(r.data.offres,c.signal);
       if(r.success&&!c.signal.aborted)setHistorique(prev=>dedoublonner([...prev,...r.data.offres]));
     }).catch(()=>{/* Le serveur fournit aussi son historique, indépendamment de cette archive initiale. */});
     return()=>c.abort();
@@ -329,7 +321,8 @@ export default function App() {
       if(r.status===401)throw Error('auth');
       if(!r.ok)throw Error('offres');
       return offresFichierSchema.parse(await r.json());
-    }).then(v=>{
+    }).then(async v=>{
+      await preparerScores(v.offres,c.signal);
       if(c.signal.aborted)return;
       setDonnees(v);setDemo(v.origine==='exemple');setAuthExpired(false);
     }).catch(err=>{
@@ -360,7 +353,29 @@ export default function App() {
     return()=>c.abort();
   },[lecture]);
   // La collecte fait autorité pour les offres actuelles ; les absentes restent dans un historique distinct.
-  const {vue:veille,actualiser:actualiserVeille}=useVeille(e=>{if(e.offres.offres.length>0){veilleRecue.current=true;setOffresVeille(e.offres.offres);setDataError('');setAuthExpired(false);}if(e.historique)setHistorique(prev=>dedoublonner([...e.historique!.offres,...prev]));setDonnees(prev=>prev??(e.offres.offres.length>0?e.offres:null));setDemo(false);if(e.sources)setSources(e.sources);});
+  const calculVeille=useRef<AbortController|null>(null);
+  useEffect(()=>()=>calculVeille.current?.abort(),[]);
+  const {vue:veille,actualiser:actualiserVeille}=useVeille(async e=>{
+    calculVeille.current?.abort();
+    const c=new AbortController();
+    calculVeille.current=c;
+    if(e.offres.offres.length>0){
+      veilleRecue.current=true;
+      await preparerScores(e.offres.offres,c.signal);
+      if(c.signal.aborted)return;
+      setOffresVeille(e.offres.offres);
+      setDataError('');
+      setAuthExpired(false);
+    }
+    setDonnees(prev=>prev??(e.offres.offres.length>0?e.offres:null));
+    setDemo(false);
+    if(e.sources)setSources(e.sources);
+    const ancien=e.historique?.offres;
+    if(ancien){
+      await preparerScores(ancien,c.signal);
+      if(!c.signal.aborted)setHistorique(prev=>dedoublonner([...ancien,...prev]));
+    }
+  });
   const enregistrer=(e:typeof local):boolean=>{if(storageError){setNotice('Enregistrement bloqué pour préserver les données locales.');return false;}try{ecrireEtat(localStorage,e);setLocal(e);return true;}catch{setNotice('Enregistrement impossible : stockage bloqué ou plein. Rien n’a été confirmé.');return false;}};
   const statut=(id:string,s:Statut)=>{if(ice)playIceCrackClickSound();if(enregistrer(avecStatut(local,id,s)))setNotice('Statut enregistré dans ce navigateur. Aucune candidature envoyée.');};
   // Synchronisation des candidatures envoyées (chambre + fiche) vers le suivi des offres.
@@ -417,7 +432,9 @@ export default function App() {
   // L'historique n'est préparé qu'une fois la page affichée et le téléphone au repos (ou tout de suite pour une fiche ou les salaires).
   const [archivesPretes,setArchivesPretes]=useState(()=>/^(offre\/|salaires)/.test(route));
   useEffect(()=>{if(archivesPretes)return;if(/^(offre\/|salaires)/.test(route)){setArchivesPretes(true);return;}const viaRepos=typeof window.requestIdleCallback==='function';const id=viaRepos?window.requestIdleCallback(()=>setArchivesPretes(true),{timeout:4000}):window.setTimeout(()=>setArchivesPretes(true),2500);return()=>{if(viaRepos)window.cancelIdleCallback(id);else clearTimeout(id);};},[archivesPretes,route]);
-  const archives=useMemo(()=>{if(!archivesPretes)return [];const actuelle=indexOffres(offresOriginales);return dedoublonner(historique).filter(o=>!actuelle(o)).map(o=>({...o,analyse:analyseMemo(o)})).sort(ordrePublication);},[historique,offresOriginales,archivesPretes]);
+  // Sur la vue de poche le carrousel exploite directement les offres regroupées.
+  const vueDePoche=route==='today'&&immersif&&!bureau&&!edition&&sceneMode==='chateau-vivant';
+  const archives=useMemo(()=>{if(!archivesPretes||vueDePoche)return [];const actuelle=indexOffres(offresOriginales);return dedoublonner(historique).filter(o=>!actuelle(o)).map(o=>({...o,analyse:analyseMemo(o)})).sort(ordrePublication);},[vueDePoche,historique,offresOriginales,archivesPretes]);
   const [revoirSi,setRevoirSi]=useState<RegistreRevoirSi>(()=>lireQuestionsRevoirSi(localStorage).registre);
   const [seulementRevoirSi,setSeulementRevoirSi]=useState(false);
   const [kamiOuvert,setKamiOuvert]=useState(false);
@@ -449,13 +466,13 @@ export default function App() {
     setNotice('Question « Revoir si… » retirée.');
   };
 
-  const lexiqueKami=useMemo(()=>lexiqueOffres(toutes),[toutes]);
+  const lexiqueKami=useMemo(()=>kamiOuvert?lexiqueOffres(toutes):null,[toutes,kamiOuvert]);
   const resultatKami=useMemo(()=>{
     if(!demandeKami||demandeKami.tout||!demandeKami.criteres.length)return null;
     return chercher(toutes,demandeKami);
   },[toutes,demandeKami]);
   const soumettreKami=(texte:string)=>{
-    const d=comprendre(texte,demandeKami,lexiqueKami);
+    const d=comprendre(texte,demandeKami,lexiqueKami??lexiqueOffres(toutes));
     if(d.tout){setDemandeKami(null);return;}
     setDemandeKami(d);
     setKamiOuvert(true);
@@ -484,6 +501,7 @@ export default function App() {
   const offresProspecteurAnalysees=useMemo(()=>(lotProspecteur??[]).map(o=>({...o,analyse:analyseMemo(o)})),[lotProspecteur]);
 
   const visibles=useMemo(()=>{
+    if(vueDePoche)return toutes;
     if(seulementProspecteur){
       const l=filtrer(offresProspecteurAnalysees,f,local.statuts);
       return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;
@@ -504,14 +522,15 @@ export default function App() {
       (!villeSelection||(villeSelection==='__sans_ville__'?!villeOffreEnFrance(o):normaliser(villeOffreEnFrance(o)??'')===villeSelection))
     ),local.statuts);
     return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;
-  },[seulementProspecteur,offresProspecteurAnalysees,offresOriginales,f,local.statuts,selection,seulementRevoirSi,revoirSi,tri,salaireCroissant,seulementFrance,villeSelection,resultatKami,demandeKami]);
+  },[vueDePoche,toutes,seulementProspecteur,offresProspecteurAnalysees,offresOriginales,f,local.statuts,selection,seulementRevoirSi,revoirSi,tri,salaireCroissant,seulementFrance,villeSelection,resultatKami,demandeKami]);
   const nbFranceVisible=useMemo(()=>visibles.filter(estOffreEnFrance).length,[visibles]);
   const visiblesChiffrees=tri==='salaire'?visibles.filter(o=>salaireDeOffre(o)).length:0;
   // Rang de chaque salaire (du plus élevé au moins élevé, ex aequo compris), le même dans les deux sens d'affichage.
   const rangsSalaire=useMemo(()=>{if(tri!=='salaire')return new Map<string,number>();const l=visibles.flatMap(o=>{const s=salaireDeOffre(o);return s?[{id:o.id,s}]:[];}).sort((a,b)=>comparerSalaires(a.s,b.s));const r=rangsSalaires(l.map(x=>x.s));return new Map(l.map((x,i)=>[x.id,r[i]!]));},[visibles,tri]);
   // Accueil : les trois salaires publiés les plus élevés du moment.
-  const salairesDuMoment=useMemo(()=>toutes.flatMap(o=>{const s=o.origine!=='exemple'?salaireDeOffre(o):null;return s?[{o,s}]:[];}).sort((a,b)=>comparerSalaires(a.s,b.s)||ordrePublication(a.o,b.o)).slice(0,3),[toutes]);
-  const nbSalairesPublies=useMemo(()=>toutes.filter(o=>o.origine!=='exemple'&&salaireDeOffre(o)).length,[toutes]);
+  const montrerSalaires=route==='today'&&!vueDePoche;
+  const salairesDuMoment=useMemo(()=>!montrerSalaires?[]:toutes.flatMap(o=>{const s=o.origine!=='exemple'?salaireDeOffre(o):null;return s?[{o,s}]:[];}).sort((a,b)=>comparerSalaires(a.s,b.s)||ordrePublication(a.o,b.o)).slice(0,3),[toutes,montrerSalaires]);
+  const nbSalairesPublies=useMemo(()=>!montrerSalaires?0:toutes.filter(o=>o.origine!=='exemple'&&salaireDeOffre(o)).length,[toutes,montrerSalaires]);
   const nouvelles=toutes.filter(o=>o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)).length, pertinentes=toutes.filter(o=>o.analyse.poseCle).length, sauvees=toutes.filter(o=>local.statuts[o.id]==='a_regarder').length;
   const filtre=<K extends keyof Filtres>(k:K,v:Filtres[K])=>setF(current=>({...current,[k]:v}));
   const detailIdBrut=route.startsWith('offre/')?route.slice(6):null, detailId=detailIdBrut?(()=>{try{return decodeURIComponent(detailIdBrut);}catch{return detailIdBrut;}})():null, detail=detailId?[...offresOriginales,...archives,...offresProspecteurAnalysees].find(o=>o.id===detailId):null;
@@ -576,12 +595,10 @@ export default function App() {
     else if(id==='observatoire'){
       if(page!=='today')location.hash='#today';
       setTiroirEtagere('univers');
-      window.setTimeout(()=>{document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:'smooth'});},60);
+      window.setTimeout(()=>{document.querySelector('.kami-stories-bar')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});},60);
     }
   };
   const lancerPassageChateau=(id:PorteChateauId,options?:{forcerComplet?:boolean})=>{
-    if(chateauMobileOuvert)setChateauMobileOuvert(false);
-    if(darkMobileOuvert)setDarkMobileOuvert(false);
     const plan=resoudrePlanPassage(id,options);
     executerDestinationPorte(id);
     if(!plan.jouerCinematique){
@@ -599,7 +616,6 @@ export default function App() {
     if(nav.cible==='chateau'){
       if(page!=='today')location.hash='#today';
       setSceneMode('chateau');
-      setDarkMobileOuvert(false);
       return;
     }
     if(nav.cible==='dark-kami'){
@@ -613,12 +629,58 @@ export default function App() {
     }
     if(nav.href.startsWith('#'))location.hash=nav.href;
   };
+  const poche=immersif&&!enBureau&&!edition;
+  const panorama=poche&&accueil&&sceneMode==='chateau-vivant';
+  const allerScene=(scene:Scene)=>{
+    if(scene==='kami'||scene==='hologramme')choisirAmbiance('nexus');
+    if(scene==='dark-kami')choisirAmbiance('dark');
+    if(scene==='igloo')choisirAmbiance('glace');
+    if(scene==='sanctuaire')choisirAmbiance('sakura');
+    if(scene==='chateau-vivant')choisirAmbiance('nuit');
+    setSceneMode(scene);
+    if(!accueil) location.hash='#today';
+    window.scrollTo({top:0,behavior:'instant'});
+  };
+  const choisirDimension=(a:AmbianceDecor)=>{
+    choisirAmbiance(a);
+    if(a==='nuit')setSceneMode('chateau-vivant');
+    if(a==='glace')setSceneMode('igloo');
+    if(a==='sakura')setSceneMode('sanctuaire');
+    if(a==='dark')setSceneMode('dark-kami');
+    if(a==='nexus')setSceneMode('kami');
+  };
+  const ouvrirVeille=(vue:'tout'|'selection'|'score'|'france',q='')=>{
+    setF({...filtresInitiaux,recherche:q,scoreMin:vue==='score'?seuil:0});
+    setSelection(vue==='selection');setSeulementRevoirSi(false);reinitialiserKami();
+    setTri(vue==='score'?'score':'recent');
+    location.hash=vue==='france'?'#offres/france':'#offres';
+  };
+  const filtreAccueil=<K extends keyof Filtres>(k:K,v:Filtres[K])=>{
+    if(!panorama){filtre(k,v);return;}
+    ouvrirVeille('tout');filtre(k,v);
+  };
+  const liens=(
+    <>
+      {navigation.map(([id,label])=><a key={id}
+        onClick={id==='today'&&poche?e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey)allerScene('chateau-vivant');}:undefined}
+        aria-label={id==='ajouter'?'Ajouter une annonce':label} className={id==='ajouter'?(poche?'kc-ajouter':'add'):id==='contacts'||id==='salaires'?'nav-secondary':''} href={id==='atelier'?hrefAtelierNav:`#${id}`} aria-current={page===id||(id==='offres'&&page==='detail')||(id==='profil'&&page==='sources')?'page':undefined}><span className={id==='ajouter'&&!poche?'plus':''}><Icon nom={id}/></span><span>{label}</span></a>)}
+    </>
+  );
+  const reglages=(
+          <TiroirAmbiance immersif={immersif} ambiance={ambianceV2} onAmbiance={poche?choisirDimension:choisirAmbiance}
+            onOuvert={setPortailOuvert}
+            sombre={dark} onSombre={choisirTheme} pause={decorPause} onPause={reglerPauseAmbiance} pauseApplicable={!enBureau}
+            son={soundOn} onSon={enabled=>{setStudioSoundEnabled(enabled);setSoundOn(enabled);}}
+            presentation={presentation} onPresentation={setPresentation}
+            teinte={<BoutonTeinte teinte={teinte} onTeinte={ecrireTeinteVisiteur} variante="barre"/>}/>
+  );
 
   return <>
     {immersif&&<>
     {/* V2 : le plateau peint remplace les anciens fonds (pas d'empilement, pas de givre devant les fiches).
         Priorité de compatibilité des anciens modes : Glace > Sakura > Dark Kami > Nexus > Nuit.
         Seule exception gardée : la photo de fond choisie par Joanna, hors modes. */}
+    {!panorama&&<>
     {!ice&&!eden&&!nexus&&!darkKami&&contenu.theme.fond==='photo'&&contenu.theme.photo
       ?<FondPhoto src={urlMedia(contenu.theme.photo)} dark={dark}/>
       :<DecorPeint ambiance={ambianceV2} pause={decorPause}/>}
@@ -627,105 +689,56 @@ export default function App() {
     {/* Le vivant de chaque dimension, par-dessus le tableau peint (pause : le tableau seul reste). */}
     <CouchesVivantes ambiance={ambianceV2} pause={decorPause} suspendu={portailOuvert} dark={dark} gel={freezing} ouvertureNexus={nexusActivating}
       etiquettes={[...toutes].sort((a,b)=>b.dateCollecte.localeCompare(a.dateCollecte)).slice(0,6).map(o=>o.entreprise.replace(/\s*\(fictif\)/gi,''))}/>
+    </>}
     {/* Au téléphone, le bouton Pause vit dans les réglages du portail : quand le décor est en pause, on le dit
         et on propose de reprendre en un geste (sinon le site semble figé sans raison visible). */}
-    {decorPause&&!enBureau&&<div className="pause-pastille" role="status"><span>Décor en pause</span><button type="button" onClick={()=>reglerPauseAmbiance(false)}>Reprendre</button></div>}
+    {decorPause&&!enBureau&&!panorama&&<div className="pause-pastille" role="status"><span>Décor en pause</span><button type="button" onClick={()=>reglerPauseAmbiance(false)}>Reprendre</button></div>}
     {fusionGlobal>150&&<button type="button" className="nexus-reset-zero-banner" onClick={()=>reinitialiserFusionZero()} aria-label="Remettre immédiatement le compteur de Hz et la fusion à zéro">⚡ {Math.round(fusionGlobal*9.99).toLocaleString('fr-FR')} Hz · ⟲ REMETTRE À 0 Hz</button>}
     </>}
     <a className="skip" href="#contenu" onClick={e=>{e.preventDefault();heading.current?.focus();}}>Aller au contenu</a>
-    <nav className="tabs" aria-label="Navigation principale">
+    {poche?<header className="kc-bar">
+      <a className="kc-marque" href="#today" onClick={e=>{sceauKami(e);if(!e.defaultPrevented)allerScene('chateau-vivant');}} aria-label="Kami Castle, accueil">
+        <Signe nom="chateau"/><span>Kami Castle</span>
+      </a>
+      <nav className="kc-nav" aria-label="Navigation principale">{liens}</nav>
+      <div className="kc-menu">
+        <Boussole scene={sceneMode} ambiance={ambianceV2} accueil={accueil} onScene={allerScene}
+          onAmbiance={a=>{choisirDimension(a);if(!accueil)location.hash='#today';}}>
+          <button type="button" aria-pressed={chambreAmenagee} onClick={()=>setChambreAmenagee(v=>!v)}>{chambreAmenagee?'Vue classique':'Vue compacte'}</button>
+          <button type="button" onClick={()=>reglerPauseAmbiance(!decorPause)}>{decorPause?'Animer le décor':'Mettre en pause'}</button>
+        </Boussole>
+        {reglages}
+      </div>
+    </header>:<nav className="tabs" aria-label="Navigation principale">
       <RailLiquideIndicateur route={route}/>
       <a className="nav-brand" href="#today" aria-label="Kami, accueil" onClick={sceauKami}><SignatureKami poseCle={pertinentes>0} animation={false}/><span>Veille emploi</span></a>
-      {navigation.map(([id,label])=><a key={id} aria-label={id==='ajouter'?'Ajouter une annonce':label} className={id==='ajouter'?'add':id==='contacts'||id==='salaires'?'nav-secondary':''} href={id==='atelier'?hrefAtelierNav:`#${id}`} aria-current={page===id||(id==='offres'&&page==='detail')||(id==='profil'&&page==='sources')?'page':undefined}><span className={id==='ajouter'?'plus':''}><Icon nom={id}/></span><span>{label}</span></a>)}
+      {liens}
       {etatTable?.modifie&&<a className="nav-table-vivante" href="#atelier/table" aria-label="Reprendre le dessin actif sur la Table lumineuse"><span className="nav-table-point" aria-hidden="true"/><span>Table · {String(etatTable.imageIndex+1).padStart(2,'0')}/{String(etatTable.totalImages).padStart(2,'0')}</span></a>}
       <ul className="nav-note" aria-label="Spécialités suivies">{SPECIALITES.map(s=><li key={s}><i className={`dot ${s}`}/>{LIBELLE_SPECIALITE[s]}</li>)}</ul>
-    </nav>
-    <main id="contenu" data-page={page} data-dock={admin ? 'true' : 'false'} className={`shell${freezing&&!decorPause?' is-shaking':''}${edition?' est-edition':''}`}>
+    </nav>}
+    <main id="contenu" data-poche={poche} data-ciel={panorama} data-page={page} data-dock={admin ? 'true' : 'false'} className={`shell${freezing&&!decorPause?' is-shaking':''}${edition?' est-edition':''}`}>
       <div key={route} className="changement-plan" aria-hidden="true"/>
-      <header className="topbar">
+      {!poche&&<header className="topbar">
         <span className="topbar-identite"><SignatureKami poseCle={pertinentes>0} animation={immersif&&!enBureau}/><span><strong className={`nom-site-texte${contenu.site.nom.trim().toLowerCase()==='kami'?' est-nom-defaut':''}`}><Ed k="site.nom" def="Kami"/></strong><Ed k="topbar.titre" def="Observatoire Studio"/> · <strong>Joanna Albert</strong></span></span>
         <div className="topbar-actions">
           {immersif&&<button type="button" className="cg-layout-toggle" aria-pressed={chambreAmenagee} onClick={()=>setChambreAmenagee(v=>!v)} title={chambreAmenagee?'Revenir à la colonne latérale classique':'Activer la Chambre réaménagée · Cockpit Liquid Glass'}>{chambreAmenagee?'⊞ Cockpit Glass':'▤ Vue classique'}</button>}
           {immersif&&<RaccourcisDimensions ambiance={ambianceV2} onAmbiance={choisirAmbiance}/>}
-          <TiroirAmbiance immersif={immersif} ambiance={ambianceV2} onAmbiance={choisirAmbiance}
-            onOuvert={setPortailOuvert}
-            sombre={dark} onSombre={choisirTheme} pause={decorPause} onPause={reglerPauseAmbiance} pauseApplicable={!enBureau}
-            son={soundOn} onSon={enabled=>{setStudioSoundEnabled(enabled);setSoundOn(enabled);}}
-            presentation={presentation} onPresentation={setPresentation}
-            teinte={<BoutonTeinte teinte={teinte} onTeinte={ecrireTeinteVisiteur} variante="barre"/>}/>
+          {reglages}
           {immersif&&!enBureau&&<button type="button" className="studio-sound decor-pause" aria-pressed={decorPause} onClick={()=>reglerPauseAmbiance(!decorPause)} aria-label={decorPause?'Reprendre le mouvement du décor':'Mettre le décor en pause'}><span aria-hidden="true" className="decor-pause-icone">{decorPause?'▶':'❚❚'}</span><span className="decor-pause-texte">{decorPause?'Reprendre':'Pause'}</span></button>}
           <a className="chambre-entree" href="#chambre" onPointerEnter={()=>{if(immersif&&!enBureau)prechargerPassageChateau('chambre',import.meta.env.BASE_URL);}} onClick={e=>{if(immersif&&!enBureau&&page!=='chambre'){e.preventDefault();lancerPassageChateau('chambre');}}}><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-5-5 3-3m0 6 3-3"/></svg></span> <span className="chambre-texte">Ma chambre</span></a>
         </div>
-      </header>
+      </header>}
       {dataError&&<p className="error" role="alert">{dataError}{authExpired&&<> <a className="text-link" href="porte-kami.php">Se reconnecter</a></>}</p>}{storageError&&<p className="error" role="alert">{storageError}</p>}<div className="notice" role="status" aria-live="polite">{notice}</div>
       {accueil?<>
-      <div className="astral-deck-unified">
-        {/* Sillon lumineux bleu "Men in Black / Indestructibles" qui signe vers la droite */}
-        <span className="deck-blue-signature-right" aria-hidden="true"/>
-        <section className={`hero${sceneMode!=='astrolabe'&&sceneMode!=='chateau'?' hero-large':''}`}>
-          <div className="hero-text">
+      <div className={poche?'kc-plateau':'astral-deck-unified'}>
+        {!poche&&<span className="deck-blue-signature-right" aria-hidden="true"/>}
+        <section className={poche?'kc-principal':'hero hero-large'}>
+          {!poche&&<div className="hero-text">
             {immersif&&!enBureau&&<MotKami court="auto" as="p"/>}
             <p className="page-context">{darkKami?'Dimension Dark Kami · Éclipse d’Obsidienne & Crayon Impitoyable':eden?'Sanctuaire Sakura · Éden de Kami & Carpes Koï':ice?'Dimension de Glace · Blizzard, Quartz & Aurores':nexus?'Dimension Nexus · Un univers de possibles':<Ed k="hero.kicker" def="Animation 2D · Layout Posing · Vidéo Mapping"/>}</p>
             <div className="hero-titre-ligne">
               <h1 tabIndex={-1} ref={heading}><Ed k="hero.titre" def={titres.today??'Opportunités du jour'}/></h1>
-              {immersif&&!enBureau&&(
-                <div className="hero-mobile-actions">
-                  <button
-                    type="button"
-                    className={`btn-dark-mobile${darkMobileOuvert?' est-ouvert':''}`}
-                    aria-expanded={darkMobileOuvert}
-                    onClick={()=>{
-                      if(!darkMobileOuvert){
-                        setChateauMobileOuvert(false);
-                        setDarkMobileOuvert(true);
-                        if(!darkKami)choisirAmbiance('dark');else setSceneMode('dark-kami');
-                      }else{
-                        setDarkMobileOuvert(false);
-                      }
-                    }}
-                  >
-                    ◈ {darkMobileOuvert?'Replier':'Dark Kami'}
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn-chateau-mobile${chateauMobileOuvert?' est-ouvert':''}`}
-                    aria-expanded={chateauMobileOuvert}
-                    onClick={()=>{setDarkMobileOuvert(false);setChateauMobileOuvert(v=>!v);}}
-                  >
-                    <img
-                      src={`${import.meta.env.BASE_URL}media/beta/chateau-nuit/orbite/00.webp`}
-                      alt=""
-                      className="btn-chateau-thumb"
-                      width={24}
-                      height={24}
-                      decoding="async"
-                    />
-                    <span>{chateauMobileOuvert?'Replier':'Château'}</span>
-                  </button>
-                </div>
-              )}
             </div>
-            {darkMobileOuvert&&sceneMode==='dark-kami'&&immersif&&!enBureau&&(
-              <div className="chateau-mobile-tiroir">
-                <DarkKamiScene
-                  offres={toutes}
-                  onBasculerPlaneteKami={()=>{setDarkMobileOuvert(false);choisirAmbiance('nexus');}}
-                  onOuvrirPrisme={()=>{setTiroirEtagere('prisme');setTimeout(()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'}),40);}}
-                  onNaviguerChateau={naviguerDepuisPlanete}
-                />
-              </div>
-            )}
-            {chateauMobileOuvert&&immersif&&!enBureau&&(
-              <div className="chateau-mobile-tiroir">
-                <PortailChateauNeon
-                  pause={decorPause||portailOuvert}
-                  nbOffres={visibles.length}
-                  nbPosesCles={pertinentes}
-                  onReplier={()=>setChateauMobileOuvert(false)}
-                  onOuvrirPorte={(id: PorteChateauId)=>lancerPassageChateau(id)}
-                />
-              </div>
-            )}
             <p className="intro">{`${pluriel(toutes.length,'opportunité à explorer','opportunités à explorer')}, dont `}<strong>{pluriel(pertinentes,'belle correspondance','belles correspondances')}</strong>{nouvelles>0?` (${pluriel(nouvelles,'nouvelle','nouvelles')})`:''}. Un prochain chapitre à dessiner.</p>
             <div className="hero-paths"><a className="btn primary" href="#offres">Explorer les offres <span aria-hidden="true">↗</span></a><a className="hero-atelier hero-salaires" href="#salaires">Les salaires publiés</a><a className="hero-atelier" href="#atelier">Entrer dans l’atelier <span aria-hidden="true">✧</span></a><a className="hero-atelier" href="#atelier/table">Table lumineuse 24 ips <span aria-hidden="true">✎</span></a><a className="hero-atelier" href="#offres/prospecteur">🔭 Lot Prospecteur (3)</a></div>
             {enBureau?<IndicateursBureau total={toutes.length} enFrance={nbFranceTotal} nouvelles={nouvelles} selection={sauvees} premiereVisite={!visitePrecedente.current}/>:<dl className="day-sheet">
@@ -752,31 +765,26 @@ export default function App() {
               {(f.recherche||f.lieu||f.specialites.length>0||f.scoreMin>0||f.salaire||selection)&&<button type="button" className="hub-reset-btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Tout afficher</button>}
             </div>
             <div className="villes-rapides" role="group" aria-label="Villes prioritaires"><span>Villes</span>{VILLES_PRIORITAIRES.filter(v=>v!=='Roubaix').map(v=><button key={v} type="button" aria-pressed={f.lieu===v} className={f.lieu===v?'is-active':''} onClick={()=>filtre('lieu',f.lieu===v?'':v)}>{v}</button>)}</div>
-          </div>
-          {immersif&&!enBureau&&<div className={`stage${sceneMode!=='astrolabe'&&sceneMode!=='chateau'?' est-large':''}`}>
-            <div className="stage-mode-switch" role="group" aria-label="Mode de visualisation 3D">
-              <button type="button" className={sceneMode==='chateau-vivant'?'is-active':''} aria-pressed={sceneMode==='chateau-vivant'} onClick={()=>setSceneMode('chateau-vivant')}>🏰 Château Vivant</button>
-              <button type="button" className={sceneMode==='dark-kami'?'is-active':''} aria-pressed={sceneMode==='dark-kami'} onClick={()=>{if(!darkKami)choisirAmbiance('dark');else setSceneMode('dark-kami');}}>⚡ Dark Kami</button>
-              <button type="button" className={sceneMode==='kami'?'is-active':''} aria-pressed={sceneMode==='kami'} onClick={()=>{if(!nexus)choisirAmbiance('nexus');setSceneMode('kami');}}>✿ Planète Kami</button>
-              <button type="button" className={sceneMode==='chateau'?'is-active':''} aria-pressed={sceneMode==='chateau'} onClick={()=>setSceneMode('chateau')}>◈ Château 360°</button>
-              <button type="button" className={sceneMode==='orbitwell'?'is-active':''} aria-pressed={sceneMode==='orbitwell'} onClick={()=>setSceneMode('orbitwell')}>💎 Deck Orbital</button>
-              <button type="button" className={sceneMode==='astrolabe'?'is-active':''} aria-pressed={sceneMode==='astrolabe'} onClick={()=>setSceneMode('astrolabe')}>✦ Astrolabe 3D</button>
-              <button type="button" className={sceneMode==='planete'?'is-active':''} aria-pressed={sceneMode==='planete'} onClick={()=>setSceneMode('planete')}>◌ Planète orbitale</button>
-              <button type="button" className={sceneMode==='hologramme'?'is-active':''} aria-pressed={sceneMode==='hologramme'} onClick={()=>setSceneMode('hologramme')}>⬡ Hologramme du Nexus</button>
-              {eden&&<button type="button" className={sceneMode==='sanctuaire'?'is-active':''} aria-pressed={sceneMode==='sanctuaire'} onClick={()=>setSceneMode('sanctuaire')}>🌸 Arbre de Kami</button>}
-              {ice&&<button type="button" className={sceneMode==='igloo'?'is-active':''} aria-pressed={sceneMode==='igloo'} onClick={()=>setSceneMode('igloo')}>❅ Igloo des offres</button>}
-            </div>
+          </div>}
+          {immersif&&!enBureau&&<div className={sceneMode==='chateau-vivant'?'kc-ouverture':'kc-autre'}>
+            {sceneMode!=='chateau-vivant'&&<div className="kc-retour">
+              <button type="button" onClick={()=>allerScene('chateau-vivant')}><Signe nom="chateau"/>Château</button>
+              <h1 tabIndex={-1} ref={poche?heading:undefined}>{SCENES[sceneMode]}</h1>
+              {sceneMode==='igloo'&&igloo3D&&<button type="button" onClick={()=>setIgloo3D(false)}>Vue légère</button>}
+            </div>}
             {sceneMode==='chateau-vivant'?(
               <TroneChateauVivant
                 offres={toutes}
-                nbPosesCles={pertinentes}
                 pause={decorPause||portailOuvert}
                 onOuvrirPorte={id=>lancerPassageChateau(id)}
-                onOuvrirPlaneteKami={()=>{if(!nexus)choisirAmbiance('nexus');setSceneMode('kami');}}
-                onOuvrirDarkKami={()=>{if(!darkKami)choisirAmbiance('dark');else setSceneMode('dark-kami');}}
-                onOuvrirOrbite360={()=>setSceneMode('chateau')}
+                onOuvrirPlaneteKami={()=>allerScene('kami')}
+                onOuvrirDarkKami={()=>allerScene('dark-kami')}
+                onOuvrirOrbite360={()=>allerScene('chateau')}
                 onNaviguerChateau={naviguerDepuisPlanete}
-              />
+              >
+                <VeilleDePoche chargement={!donnees&&!offresVeille&&!dataError} offres={toutes} france={nbFranceTotal} pertinentes={pertinentes} seuil={seuil} collecte={veille.maj?dateLisible(veille.maj):collecteReelle}
+                  sauvees={sauvees} heading={poche?heading:null} statuts={local.statuts} onStatut={statut} onVoir={ouvrirVeille}/>
+              </TroneChateauVivant>
             ):sceneMode==='orbitwell'?(
               <OrbitwellGlassDeck
                 offres={toutes}
@@ -785,27 +793,33 @@ export default function App() {
                 onBasculerPlaneteKami={()=>choisirAmbiance('nexus')}
               />
             ):sceneMode==='dark-kami'?(
-              !darkMobileOuvert&&<DarkKamiScene
-                offres={toutes}
-                onBasculerPlaneteKami={()=>choisirAmbiance('nexus')}
-                onOuvrirPrisme={()=>{setTiroirEtagere('prisme');setTimeout(()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'}),40);}}
-                onNaviguerChateau={naviguerDepuisPlanete}
-              />
+              <Suspense fallback={<p role="status">Ouverture…</p>}>
+                <DarkKamiScene
+                  offres={toutes}
+                  onBasculerPlaneteKami={()=>choisirAmbiance('nexus')}
+                  onOuvrirPrisme={()=>{setTiroirEtagere('prisme');setTimeout(()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'}),40);}}
+                  onNaviguerChateau={naviguerDepuisPlanete}
+                />
+              </Suspense>
             ):sceneMode==='chateau'?(
-              <PortailChateauNeon
-                pause={decorPause||portailOuvert}
-                nbOffres={visibles.length}
-                nbPosesCles={pertinentes}
-                onOuvrirPorte={(id: PorteChateauId)=>lancerPassageChateau(id)}
-              />
+              <Suspense fallback={<p role="status">Ouverture…</p>}>
+                <PortailChateauNeon
+                  pause={decorPause||portailOuvert}
+                  nbOffres={visibles.length}
+                  nbPosesCles={pertinentes}
+                  onOuvrirPorte={(id: PorteChateauId)=>lancerPassageChateau(id)}
+                />
+              </Suspense>
+            ):sceneMode==='igloo'&&ice&&!igloo3D?(
+              <IglooApercu ouvrir3D={()=>setIgloo3D(true)}/>
             ):(
-              <>
+              <div className="stage kc-scene">
                 <svg className="field-guide" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:6},(_,i)=><rect key={i} x={24+i*26} y={18+i*15} width={552-i*52} height={268-i*30}/>)}<path d="M300 137v34M283 154h34"/></svg>
                 <div className={`plane${sceneMode==='igloo'?' plane-igloo':sceneMode==='kami'||sceneMode==='sanctuaire'?' plane-kami':''}`}>
                   {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null} onBasculerDarkKami={()=>choisirAmbiance('dark')} onNaviguerChateau={naviguerDepuisPlanete}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
                 </div>
                 <svg className="peg-bar" viewBox="0 0 600 34" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect className="bar" x="0" y="10" width="600" height="16" rx="3"/><rect className="peg" x="186" y="4" width="54" height="12" rx="6"/><circle className="peg" cx="300" cy="10" r="9"/><rect className="peg" x="360" y="4" width="54" height="12" rx="6"/></svg>
-              </>
+              </div>
             )}
           </div>}
         </section>
@@ -815,32 +829,32 @@ export default function App() {
             <span className="stories-handle"><Ed k="stories.signature" def="Wakfu · Tyler Cross · Bestiale · La Quête d’Ewilan"/></span>
           </div>
           <div className="stories-grid">
-            <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?'is-active':''}`} onClick={()=>filtre('specialites',f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?[]:['cut_out_2d'])}>
+            <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?'is-active':''}`} onClick={()=>filtreAccueil('specialites',f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?[]:['cut_out_2d'])}>
               <span className="story-ring sakura"><span className="story-core"><GlypheAtelier type="cutout"/></span></span>
               <strong className="story-title">Animation cut-out 2D</strong>
               <span className="story-sub">Wakfu · Acting &amp; Rythme 24f</span>
             </button>
-            <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='layout_posing'?'is-active':''}`} onClick={()=>filtre('specialites',f.specialites.length===1&&f.specialites[0]==='layout_posing'?[]:['layout_posing'])}>
+            <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='layout_posing'?'is-active':''}`} onClick={()=>filtreAccueil('specialites',f.specialites.length===1&&f.specialites[0]==='layout_posing'?[]:['layout_posing'])}>
               <span className="story-ring medieval"><span className="story-core"><GlypheAtelier type="layout"/></span></span>
               <strong className="story-title">Layout &amp; action narrative</strong>
               <span className="story-sub">Bestiale · Tyler Cross</span>
             </button>
-            <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='video_mapping'?'is-active':''}`} onClick={()=>filtre('specialites',f.specialites.length===1&&f.specialites[0]==='video_mapping'?[]:['video_mapping'])}>
+            <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='video_mapping'?'is-active':''}`} onClick={()=>filtreAccueil('specialites',f.specialites.length===1&&f.specialites[0]==='video_mapping'?[]:['video_mapping'])}>
               <span className="story-ring astral"><span className="story-core"><GlypheAtelier type="mapping"/></span></span>
               <strong className="story-title">Vidéo mapping &amp; scène</strong>
               <span className="story-sub">Tiny Cabaret · Krokis · Live</span>
             </button>
-            <button type="button" className={`story-medallion ${isFloreActive?'is-active':''}`} onClick={()=>filtre('specialites',isFloreActive?[]:['video_mapping','layout_posing'])}>
+            <button type="button" className={`story-medallion ${isFloreActive?'is-active':''}`} onClick={()=>filtreAccueil('specialites',isFloreActive?[]:['video_mapping','layout_posing'])}>
               <span className="story-ring vegetal"><span className="story-core"><GlypheAtelier type="flore"/></span></span>
               <strong className="story-title">Atmosphères &amp; décors</strong>
               <span className="story-sub">Flore Nocturne · Scénographie</span>
             </button>
-            <button type="button" className={`story-medallion ${f.recherche==='Harmony'?'is-active':''}`} onClick={()=>filtre('recherche',f.recherche==='Harmony'?'':'Harmony')}>
+            <button type="button" className={`story-medallion ${f.recherche==='Harmony'?'is-active':''}`} onClick={()=>filtreAccueil('recherche',f.recherche==='Harmony'?'':'Harmony')}>
               <span className="story-ring cobalt"><span className="story-core"><GlypheAtelier type="pantin"/></span></span>
               <strong className="story-title">Silhouettes &amp; pantins 2D</strong>
               <span className="story-sub">Chara-Design · Rigs Harmony</span>
             </button>
-            <button type="button" className={`story-medallion ${f.scoreMin===70?'is-active':''}`} onClick={()=>filtre('scoreMin',f.scoreMin===70?0:70)}>
+            <button type="button" className={`story-medallion ${f.scoreMin===70?'is-active':''}`} onClick={()=>filtreAccueil('scoreMin',f.scoreMin===70?0:70)}>
               <span className="story-ring arcane"><span className="story-core"><GlypheAtelier type="pose"/></span></span>
               <strong className="story-title">Sélection poses clés</strong>
               <span className="story-sub">Concordance ≥ 70 %</span>
@@ -851,13 +865,13 @@ export default function App() {
       {chambreAmenagee&&!enBureau?(
         <section id="etagere-atelier" className="cg-etagere-atelier" aria-label="Étagère rangée de l’atelier">
           <div className="cg-etagere-barre">
-            <span className="cg-etagere-label">✦ Étagère rangée de l’atelier · Gate of Babylon</span>
-            <div className="cg-etagere-onglets" role="tablist" aria-label="Modules de l’étagère">
-              <button type="button" role="tab" aria-selected={tiroirEtagere==='optique'} className={`cg-etagere-tab${tiroirEtagere==='optique'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='optique'?null:'optique')}>💎 Optique Liquid Glass</button>
-              <button type="button" role="tab" aria-selected={tiroirEtagere==='univers'} className={`cg-etagere-tab${tiroirEtagere==='univers'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='univers'?null:'univers')}>🎨 Univers (6)</button>
-              {presentation!=='lecture'&&<button type="button" role="tab" aria-selected={tiroirEtagere==='pellicule'} className={`cg-etagere-tab${tiroirEtagere==='pellicule'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='pellicule'?null:'pellicule')}>🎞 Pellicule 35 mm</button>}
-              <button type="button" role="tab" aria-selected={tiroirEtagere==='prisme'} className={`cg-etagere-tab${tiroirEtagere==='prisme'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='prisme'?null:'prisme')}>◈ Prisme 24 ips</button>
-              <a className="cg-etagere-tab" href="#offres/prospecteur" style={{textDecoration:'none'}}>🔭 Lot Prospecteur (3)</a>
+            <h2 className="cg-etagere-label">Les outils du château</h2>
+            <div className="cg-etagere-onglets" role="group" aria-label="Modules de l’étagère">
+              <button type="button" aria-expanded={tiroirEtagere==='optique'} className={`cg-etagere-tab${tiroirEtagere==='optique'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='optique'?null:'optique')}>Optique</button>
+              <button type="button" aria-expanded={tiroirEtagere==='univers'} className={`cg-etagere-tab${tiroirEtagere==='univers'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='univers'?null:'univers')}>Univers</button>
+              {presentation!=='lecture'&&<button type="button" aria-expanded={tiroirEtagere==='pellicule'} className={`cg-etagere-tab${tiroirEtagere==='pellicule'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='pellicule'?null:'pellicule')}>Pellicule</button>}
+              <button type="button" aria-expanded={tiroirEtagere==='prisme'} className={`cg-etagere-tab${tiroirEtagere==='prisme'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='prisme'?null:'prisme')}>Prisme</button>
+              <a className="cg-etagere-tab" href="#offres/prospecteur" style={{textDecoration:'none'}}>Prospecteur</a>
             </div>
           </div>
           {tiroirEtagere==='optique'&&<div className="cg-etagere-contenu"><LaboratoireOptiqueVerre/></div>}
@@ -867,32 +881,32 @@ export default function App() {
               <span className="stories-handle"><Ed k="stories.signature" def="Wakfu · Tyler Cross · Bestiale · La Quête d’Ewilan"/></span>
             </div>
             <div className="stories-grid">
-              <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?'is-active':''}`} onClick={()=>filtre('specialites',f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?[]:['cut_out_2d'])}>
+              <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?'is-active':''}`} onClick={()=>filtreAccueil('specialites',f.specialites.length===1&&f.specialites[0]==='cut_out_2d'?[]:['cut_out_2d'])}>
                 <span className="story-ring sakura"><span className="story-core"><GlypheAtelier type="cutout"/></span></span>
                 <strong className="story-title">Animation cut-out 2D</strong>
                 <span className="story-sub">Wakfu · Acting &amp; Rythme 24f</span>
               </button>
-              <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='layout_posing'?'is-active':''}`} onClick={()=>filtre('specialites',f.specialites.length===1&&f.specialites[0]==='layout_posing'?[]:['layout_posing'])}>
+              <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='layout_posing'?'is-active':''}`} onClick={()=>filtreAccueil('specialites',f.specialites.length===1&&f.specialites[0]==='layout_posing'?[]:['layout_posing'])}>
                 <span className="story-ring medieval"><span className="story-core"><GlypheAtelier type="layout"/></span></span>
                 <strong className="story-title">Layout &amp; action narrative</strong>
                 <span className="story-sub">Bestiale · Tyler Cross</span>
               </button>
-              <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='video_mapping'?'is-active':''}`} onClick={()=>filtre('specialites',f.specialites.length===1&&f.specialites[0]==='video_mapping'?[]:['video_mapping'])}>
+              <button type="button" className={`story-medallion ${f.specialites.length===1&&f.specialites[0]==='video_mapping'?'is-active':''}`} onClick={()=>filtreAccueil('specialites',f.specialites.length===1&&f.specialites[0]==='video_mapping'?[]:['video_mapping'])}>
                 <span className="story-ring astral"><span className="story-core"><GlypheAtelier type="mapping"/></span></span>
                 <strong className="story-title">Vidéo mapping &amp; scène</strong>
                 <span className="story-sub">Tiny Cabaret · Krokis · Live</span>
               </button>
-              <button type="button" className={`story-medallion ${isFloreActive?'is-active':''}`} onClick={()=>filtre('specialites',isFloreActive?[]:['video_mapping','layout_posing'])}>
+              <button type="button" className={`story-medallion ${isFloreActive?'is-active':''}`} onClick={()=>filtreAccueil('specialites',isFloreActive?[]:['video_mapping','layout_posing'])}>
                 <span className="story-ring vegetal"><span className="story-core"><GlypheAtelier type="flore"/></span></span>
                 <strong className="story-title">Atmosphères &amp; décors</strong>
                 <span className="story-sub">Flore Nocturne · Scénographie</span>
               </button>
-              <button type="button" className={`story-medallion ${f.recherche==='Harmony'?'is-active':''}`} onClick={()=>filtre('recherche',f.recherche==='Harmony'?'':'Harmony')}>
+              <button type="button" className={`story-medallion ${f.recherche==='Harmony'?'is-active':''}`} onClick={()=>filtreAccueil('recherche',f.recherche==='Harmony'?'':'Harmony')}>
                 <span className="story-ring cobalt"><span className="story-core"><GlypheAtelier type="pantin"/></span></span>
                 <strong className="story-title">Silhouettes &amp; pantins 2D</strong>
                 <span className="story-sub">Chara-Design · Rigs Harmony</span>
               </button>
-              <button type="button" className={`story-medallion ${f.scoreMin===70?'is-active':''}`} onClick={()=>filtre('scoreMin',f.scoreMin===70?0:70)}>
+              <button type="button" className={`story-medallion ${f.scoreMin===70?'is-active':''}`} onClick={()=>filtreAccueil('scoreMin',f.scoreMin===70?0:70)}>
                 <span className="story-ring arcane"><span className="story-core"><GlypheAtelier type="pose"/></span></span>
                 <strong className="story-title">Sélection poses clés</strong>
                 <span className="story-sub">Concordance ≥ 70 %</span>
@@ -902,10 +916,10 @@ export default function App() {
           {tiroirEtagere==='pellicule'&&presentation!=='lecture'&&<div className="cg-etagere-contenu"><Pellicule offres={toutes} depuisVisite={visitePrecedente.current??null} onToutVoir={()=>{setTri('recent');setF(filtresInitiaux);setSelection(false);location.hash='#offres';}}/></div>}
           {tiroirEtagere==='prisme'&&<div className="cg-etagere-contenu"><PrismeNeonSignature
             offres={toutes}
-            onFiltrerSpecialite={s=>{filtre('specialites',[s]);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+            onFiltrerSpecialite={s=>{filtreAccueil('specialites',[s]);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
             onVoirSalaires={()=>{location.hash='#salaires';}}
             onVoirFrance={()=>{location.hash='#offres/france';}}
-            onVoirPosesCles={()=>{filtre('scoreMin',seuil);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+            onVoirPosesCles={()=>{filtreAccueil('scoreMin',seuil);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
           /></div>}
         </section>
       ):(
@@ -914,14 +928,15 @@ export default function App() {
           {!enBureau&&(
             <PrismeNeonSignature
               offres={toutes}
-              onFiltrerSpecialite={s=>{filtre('specialites',[s]);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+              onFiltrerSpecialite={s=>{filtreAccueil('specialites',[s]);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
               onVoirSalaires={()=>{location.hash='#salaires';}}
               onVoirFrance={()=>{location.hash='#offres/france';}}
-              onVoirPosesCles={()=>{filtre('scoreMin',seuil);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
+              onVoirPosesCles={()=>{filtreAccueil('scoreMin',seuil);document.querySelector('.results-heading')?.scrollIntoView({behavior:'smooth'});}}
             />
           )}
         </>
       )}
+      {panorama&&<div className="kc-actualiser"><VeilleLigne vue={veille} actualiser={actualiserVeille}/></div>}
       </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementProspecteur?' dans le lot Prospecteur publié':seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{(seulementFrance||seulementProspecteur)&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres actives ({toutes.length})</a>}{page==='offres'&&!seulementProspecteur&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
       {seulementProspecteur&&(
         <section className="cg-prospecteur-bandeau" role="status" aria-label="Statut du lot Prospecteur du Nexus">
@@ -950,23 +965,25 @@ export default function App() {
           hidden={page!=='atelier'}
           inert={page!=='atelier'?true:undefined}
         >
-          <Atelier
-            sous={page==='atelier'?sousRoute:dernierSousAtelier}
-            headingRef={heading}
-            offresConnues={[...offresOriginales,...archives]}
-            catalogueCharge={donnees!==null||dataError!==''||offresVeille!==null}
-            surfaceActive={page==='atelier'}
-            retourOffresHref={derniereRouteOffres.href}
-            retourOffresLibelle={derniereRouteOffres.libelle}
-            onEtatTable={setEtatTable}
-          />
+          <Suspense fallback={<p role="status">Ouverture…</p>}>
+            <Atelier
+              sous={page==='atelier'?sousRoute:dernierSousAtelier}
+              headingRef={heading}
+              offresConnues={[...offresOriginales,...archives]}
+              catalogueCharge={donnees!==null||dataError!==''||offresVeille!==null}
+              surfaceActive={page==='atelier'}
+              retourOffresHref={derniereRouteOffres.href}
+              retourOffresLibelle={derniereRouteOffres.libelle}
+              onEtatTable={setEtatTable}
+            />
+          </Suspense>
         </div>
       )}
       {page==='chambre'&&<Chambre headingRef={heading} offres={offresOriginales} archives={archives}/>}
-      {(page==='today'||page==='offres')&&<div className="board">
+      {((page==='today'&&!panorama)||page==='offres')&&<div className="board">
         <section className={`filters${filtersOpen?' is-expanded':''}`} aria-label="Filtrer les offres">
-          <div className="filtres-rapides"><input type="search" className="recherche-rapide" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Poste, studio, logiciel…" aria-label="Rechercher une offre"/>
-          <button className="filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="filter-fields" onClick={()=>setFiltersOpen(v=>!v)}>Affiner la sélection <span>{filtersOpen?'−':'+'}</span></button></div>
+          <div className="filtres-rapides"><input type="search" className="recherche-rapide" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Poste ou studio…" aria-label="Rechercher une offre"/>
+          <button className="filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="filter-fields" onClick={()=>setFiltersOpen(v=>!v)}>{poche?'Filtres':'Affiner la sélection'} <span>{filtersOpen?'−':'+'}</span></button></div>
           <div id="filter-fields" className="filter-fields">
           <div className="filters-head"><h2>Spécialités <span>Calques</span></h2><button className="text-btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);setSeulementRevoirSi(false);reinitialiserKami();}}>Réinitialiser</button></div>
           <div className="layer-list">{parCalque.map(({s,n})=>{const actif=f.specialites.includes(s),visible=!f.specialites.length||actif;return <button key={s} className="layer" aria-pressed={actif} onClick={()=>filtre('specialites',actif?f.specialites.filter(v=>v!==s):[...f.specialites,s])}><Oeil ouvert={visible}/><i className={`swatch ${s}`}/><span className="layer-name">{LIBELLE_SPECIALITE[s]}</span><span className="layer-count">{n}<span className="sr-only"> offre(s)</span></span></button>;})}</div>
@@ -1089,10 +1106,10 @@ export default function App() {
       {page==='ajouter'&&<><p className="intro">Collez le texte d’une annonce studio (LinkedIn, site de production, AFCA) pour calculer instantanément sa concordance 24 ips.</p><form className="panel import-form" onSubmit={analyser}><Perforations/><label>Lien de l’annonce<input type="url" required value={saisie.url} onChange={e=>saisir('url',e.target.value)} placeholder="https://…"/></label><label>Intitulé du poste<input required minLength={4} value={saisie.titre} onChange={e=>saisir('titre',e.target.value)}/></label><label>Studio ou entreprise<input value={saisie.entreprise} onChange={e=>saisir('entreprise',e.target.value)}/></label><label>Texte complet de l’annonce<textarea required minLength={30} rows={8} value={saisie.texte} onChange={e=>saisir('texte',e.target.value)} placeholder="Poste, exigences, lieu et contacts publiés…"/></label><button className="btn primary" type="submit">Analyser le texte</button>{importError&&<p className="error" role="alert">{importError}</p>}</form>{apercu&&<section className="panel"><h2>Vérifier avant d’enregistrer</h2><h3>{apercu.titre}</h3><p>{apercu.entreprise}, {apercu.lieu.ville??'Ville non détectée'}</p><Score offre={{...apercu,analyse:analyserOffre(apercu,profil)}}/><ContactsPublies offre={apercu} copier={s=>void copier(s)}/><button className="btn primary" onClick={importer}>Enregistrer l’annonce</button></section>}</>}
       {page==='sources'&&<><a className="text-link back" href="#profil">Retour au profil</a><p className="intro">État des connecteurs et flux de veille.</p>{sources?<div className="sources-grid">{sources.sources.map(s=><section className="panel source-panel" key={s.id}><div><h2>{s.nom}</h2><p className="badge">{s.statut==='ok'?'Actif':s.statut==='erreur'?'En pause':s.statut==='import_manuel'?'Manuel':'Pas encore branchée'}</p></div><p>{s.message}</p><p className="muted">{s.couverture} / {s.nbOffres} offre(s){s.derniereVerification?` / relue le ${new Date(s.derniereVerification).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:''}</p>{s.prerequis.length>0&&<ul>{s.prerequis.map(p=><li key={p}>{p}</li>)}</ul>}</section>)}</div>:<section className="empty panel"><p>État des sources.</p></section>}</>}
       {page==='inconnue'&&<a className="btn primary" href="#today">Revenir à l’accueil</a>}
-      <footer><p><strong><Ed k="site.nom" def="Kami"/></strong> · <Ed k="footer.ligne1" def="Observatoire Animation 2D, Layout Posing & Vidéo Mapping — Joanna Albert"/></p><p><Ed k="footer.ligne2" def="Cadence 24 ips · France & Europe"/></p><a href="constellation.html">✦ Ouvrir Kami Studio</a><a className="etoile-secrete" href="#chambre" aria-label="Entrée privée" title="✦">✦</a></footer>
+      <footer>{poche?<p>Score indicatif selon le profil · Aucune candidature envoyée automatiquement.</p>:<><p><strong><Ed k="site.nom" def="Kami"/></strong> · <Ed k="footer.ligne1" def="Observatoire Animation 2D, Layout Posing & Vidéo Mapping — Joanna Albert"/></p><p><Ed k="footer.ligne2" def="Cadence 24 ips · France & Europe"/></p></>}<a href="constellation.html">✦ Ouvrir Kami Studio</a><a className="etoile-secrete" href="#chambre" aria-label="Entrée privée" title="✦">✦</a></footer>
     </main>
     {page!=='chambre'&&<Dock/>}
-    {immersif&&nexus&&!enBureau&&page!=='chambre'&&<KamiBaladeuse pause={decorPause||portailOuvert} nexus={nexus} ice={ice} eden={eden} dark={dark} teinte={teinte} offres={toutes} onToggleNexus={a=>{if(a!==nexus)basculerNexus(true);}} onToggleIce={a=>{if(a!==ice)basculerGlace();}} onToggleEden={a=>{if(a!==eden)basculerEden();}} onToggleDark={choisirTheme} onChangeTeinte={ecrireTeinteVisiteur} onSelectSpecialite={s=>filtre('specialites',s?[s]:[])} onFilterMot={q=>filtre('lieu',q)}/>}
+    {immersif&&nexus&&!enBureau&&page!=='chambre'&&!(accueil&&['kami','hologramme'].includes(sceneMode))&&<KamiBaladeuse pause={decorPause||portailOuvert} nexus={nexus} ice={ice} eden={eden} dark={dark} teinte={teinte} offres={toutes} onToggleNexus={a=>{if(a!==nexus)basculerNexus(true);}} onToggleIce={a=>{if(a!==ice)basculerGlace();}} onToggleEden={a=>{if(a!==eden)basculerEden();}} onToggleDark={choisirTheme} onChangeTeinte={ecrireTeinteVisiteur} onSelectSpecialite={s=>filtre('specialites',s?[s]:[])} onFilterMot={q=>filtre('lieu',q)}/>}
     {passageActif&&(
       <PassageChateauOverlay
         key={passageActif.requeteId}

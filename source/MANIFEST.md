@@ -1,5 +1,20 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## L’Observatoire de poche · 14 décembre 2026
+
+| Fichier | Intervention |
+| --- | --- |
+| `client/src/App.tsx` | Navigation au pouce, retour au château, scènes chargées à la demande, filtrage et préparation des scores |
+| `client/src/renaissance/TroneChateauVivant.tsx` | Cinq portes séparées, vidéo à la demande, planètes et joute en dialogue natif |
+| `client/src/renaissance/trone-chateau-vivant.css` | Composition téléphone et bureau, thèmes, cibles tactiles et mouvement réduit |
+| `client/src/renaissance/Boussole.tsx` | Pictogrammes, menu des dix scènes et des six dimensions |
+| `client/src/renaissance/VeilleDePoche.tsx` | Recherche, compteurs, tri des offres à l’affiche, balayage et favoris |
+| `client/src/components/IglooApercu.tsx`, `client/src/components/igloo-apercu.css` | Aperçu léger issu de la PR 139, vue 3D à la demande |
+| `client/src/scores.ts`, `client/src/scores.worker.ts` | Calcul local hors du fil principal et cache par contenu |
+| `client/public/media/kami-ciel-960.webp`, `client/public/media/kami-ciel-1800.webp` | Nouvelle illustration du château de papier à deux résolutions |
+| `client/src/scores.test.ts`, `tests/chateau-mobile.spec.ts` | Cache, repli sans Worker et parcours sur téléphone et ordinateur |
+| `docs/JOURNAL.md` | Mesures et limites de la recette du 14 décembre |
+
 ## Dark Kami garde un œil ouvert · 13 décembre 2026
 
 | Fichier | Intervention |
