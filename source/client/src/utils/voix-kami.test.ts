@@ -3,6 +3,9 @@ import { readdirSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   arreterVoixKami,
+  jouerJouteKamiDark,
+  choisirCleVoixDarkKami,
+  voixLocalesDark,
   arreterVoixKamiSi,
   fichierVoixKami,
   FICHIERS_VOIX_DARK,
@@ -10,6 +13,7 @@ import {
   parlerReponseDarkKami,
   parlerVoixKami,
 } from './voix-kami';
+import { avecDetailsDark, texteDark } from '../../../shared/renaissance/repliques-dark';
 import { setStudioSoundEnabled } from './sound';
 
 class Lecteur {
@@ -124,4 +128,72 @@ it('chaque réplique neurale de Dark Kami existe physiquement et parlerReponseDa
   Lecteur.instances[0]!.resolve();
   await Promise.resolve();
   expect(etats).toContain('parle');
+});
+
+it('reconnaît la partition entière avec les espaces françaises et les apostrophes du clavier', () => {
+  for (const cle of FICHIERS_VOIX_DARK) {
+    const texte = texteDark(cle).replaceAll('’', "'").replace(/\s/g, ' ');
+    expect(choisirCleVoixDarkKami(texte)).toBe(cle);
+  }
+});
+
+it('ne remplace ni une confidence ni une absence de résultat par un succès préenregistré', () => {
+  const etats: string[] = [];
+  for (const texte of ['Je suis triste.', 'Aucune offre de layout en France.', 'Je n’ai rien gardé dans le carnet.', 'trouve-exact']) {
+    parlerReponseDarkKami(texte, { onEtat: ev => etats.push(ev.etat) });
+  }
+  expect(Lecteur.instances).toHaveLength(0);
+  expect(etats).toEqual(['texte', 'texte', 'texte', 'texte']);
+});
+
+it('lit le début réel, signale les détails à l’écran et modifie le débit sans changer la hauteur', () => {
+  const onExtrait = vi.fn();
+  parlerReponseDarkKami(avecDetailsDark('trouve-proche', 'Une piste à Lille.'), { rythme: 'pose', onExtrait });
+  const a = Lecteur.instances[0]!;
+  expect(a.src).toContain('trouve-proche.mp3?v=');
+  expect(a).toMatchObject({ playbackRate: 0.92, preservesPitch: true });
+  a.onplaying?.();
+  expect(onExtrait).toHaveBeenCalledOnce();
+  parlerReponseDarkKami(texteDark('reveil'), { rythme: 'vivant' });
+  expect(Lecteur.instances[1]).toMatchObject({ playbackRate: 1.07, preservesPitch: true });
+  expect(a.pause).toHaveBeenCalledOnce();
+});
+
+it('ne confie jamais une réponse libre de Dark à une voix distante, même mémorisée', () => {
+  const moteur = Object.assign(new EventTarget(), {
+    getVoices: () => [{ voiceURI: 'externe', name: 'Remy Natural', lang: 'fr-FR', localService: false }],
+    speak: vi.fn(), cancel: vi.fn(),
+  });
+  vi.stubGlobal('speechSynthesis', moteur);
+  vi.stubGlobal('SpeechSynthesisUtterance', class {});
+  expect(voixLocalesDark()).toEqual([]);
+  const onEtat = vi.fn();
+  parlerReponseDarkKami('Une note dans le carnet.', { voixURI: 'externe', onEtat });
+  vi.advanceTimersByTime(1300);
+  expect(moteur.speak).not.toHaveBeenCalled();
+  expect(onEtat).toHaveBeenLastCalledWith(expect.objectContaining({ etat: 'texte', raison: 'sans-voix' }));
+});
+
+it('respecte la voix locale choisie et conserve le chiffre exact dans une réponse libre', () => {
+  const voix = { voiceURI: 'ici', name: 'Thomas', lang: 'fr-FR', localService: true };
+  const moteur = Object.assign(new EventTarget(), {
+    getVoices: () => [voix], speak: vi.fn(), cancel: vi.fn(),
+  });
+  vi.stubGlobal('speechSynthesis', moteur);
+  vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+  parlerReponseDarkKami('Il reste 7 fiches.', { voixURI: 'ici' });
+  expect(moteur.speak).toHaveBeenCalledWith(expect.objectContaining({ text: 'Il reste 7 fiches.', voice: voix }));
+  expect(Lecteur.instances).toHaveLength(0);
+});
+
+it('annule une joute pendant le silence entre deux tours si le son est coupé', () => {
+  const onFin = vi.fn();
+  const stop = jouerJouteKamiDark({ onFin });
+  Lecteur.instances[0]!.onended?.();
+  setStudioSoundEnabled(false);
+  setStudioSoundEnabled(true);
+  vi.advanceTimersByTime(1000);
+  expect(Lecteur.instances).toHaveLength(1);
+  stop();
+  expect(onFin).toHaveBeenCalledOnce();
 });

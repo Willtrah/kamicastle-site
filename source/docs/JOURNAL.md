@@ -1,5 +1,29 @@
 # JOURNAL DE PASSATION
 
+## 13 décembre 2026 — Codex (GPT-6) — La voix de Dark Kami
+
+Les échanges 🏓 du 15 novembre, la Bible de la PR 97, Éclipse Noire et le point de reprise de Carbon motivent la fausse sieste, le marché à la porte et l’embarras. Voir [le jeu de voix et la reproduction](VOIX_DARK_KAMI.md). Cette version remplace 34 prises et en ajoute 20. Le texte et la lecture utilisent la même partition. Une réponse libre ne déclenche plus de fausse annonce trouvée. Le choix de vitesse s’applique aussi aux MP3. Le tiroir mobile et la scène ne montent plus deux interlocuteurs ensemble.
+
+- `npm ci`, `npm run check`, `NODE_OPTIONS=--no-experimental-webstorage npm test -- --maxWorkers=2` et `npm run build` réussis. 364 tests dans 44 fichiers dont huit nouveaux. Lors d’une exécution concurrente avec le navigateur, un test de sélection de candidatures a dépassé 5 s. La suite a repassé sans modifier son délai ni ses assertions.
+- FFmpeg a décodé les 54 prises, soit 167,428 s et 1 721 976 octets. Crête vraie maximale de −2,45 dBTP. Contrôle de prononciation par transcription automatique locale, deux reprises finales. La démo de 23,142 s enchaîne six fichiers. Validation artistique à l’oreille encore ouverte.
+- Chromium, données locales, lecture MP3 effective au Trône et en scène, interruption de prise, débit à 0,92, recherche suivie de « Tu dors ? », mode muet. Aucun déploiement, aucune candidature ni modification du serveur.
+
+| Contrôle | Constat |
+| --- | --- |
+| Lighthouse mobile | Accueil local à 390 × 844 avant les retouches de taille et contraste du panneau, clair puis sombre. Performance 67 et 69, accessibilité 91 et 91, bonnes pratiques 96 et 96. Les deux premiers seuils globaux restent à atteindre. Endpoints PHP indisponibles en prévisualisation locale. |
+| Contraste | Panneau de voix dans les deux thèmes, sélecteur clair sur obsidienne. Axe ne relève aucune violation sur ce panneau. L’audit de toute la page signale notamment une hiérarchie des titres et des structures de listes à reprendre. |
+| Cibles tactiles | Sept commandes dans les réglages, minimum mesuré de 44 × 44 px. « Vif » mesurait auparavant 40 px de large. |
+| Captures | Scène Dark, fenêtres de 390 × 844 et 1440 × 900 en clair et sombre. Une seule scène visible, panneau de 330 ou 636 px sans débordement. |
+| Stabilité | CLS d’accueil de 0,00027 et 0 lors de l’audit. |
+| Mouvement réduit | Zéro animation active pendant la mesure à 390 px avec réduction du mouvement. |
+| Clavier | De « Marché » à « Gêne » par Tab, activation par Entrée, contour de focus de 2 px. |
+| Texte | Ponctuation française dans les bulles, comparaison tolérante aux espaces insécables et aux apostrophes. |
+| Poids | Entrée JS à 142,38 ko gzip. Environ 378 ko gzip avec les modules préchargés, au-dessus du seuil global. Quatre polices WOFF2 chargées. Le modèle vocal reste hors de l’application. |
+| Confidentialité | Synthèse des prises sur la machine. Pour le texte libre de Dark, seules les voix indiquées comme locales sont admises. |
+| Test du miroir | Suppression de la seconde scène mobile et de la mention promotionnelle du sélecteur. |
+
+Restent l’écoute sur téléphone physique, le choix artistique du propriétaire et les mesures globales au-dessus. Le dépôt de sauvegarde reçoit les sources modifiées, les MP3, le montage et les empreintes. La fusion et la publication sont laissées au propriétaire.
+
 ## 8 décembre 2026 — Gardien du Fil — raccourci personnel dans Ma chambre
 - Le contrôle n’existe que dans la chambre ouverte. Renseigner une adresse HTTPS sans identifiants, paramètres ni fragment une seule fois par navigateur ; le bouton « Ouvrir mon site » ouvre un nouvel onglet. L’adresse n’est ni dans Git ni envoyée au serveur. Le contrôle ne change pas la protection du site de destination.
 - `npm run check`, `npm test` (339 réussis sur 42 fichiers), `npm run build`. Chromium 390 × 844 avec serveur de chambre et destination fictifs : absent sans session, présent après ouverture, adresse mémorisée après rechargement, lien ouvert dans un autre onglet et masqué de nouveau après perte de session. Pas d’essai sur téléphone physique ni de déploiement.

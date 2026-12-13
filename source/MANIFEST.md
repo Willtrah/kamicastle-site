@@ -1,5 +1,25 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Dark Kami garde un œil ouvert · 13 décembre 2026
+
+| Fichier | Intervention |
+| --- | --- |
+| `docs/VOIX_DARK_KAMI.md` | Sources du personnage, direction de jeu, écoute, attribution et reproduction |
+| `shared/renaissance/repliques-dark.json` | Texte affiché, prononciations, pauses et intentions des 54 prises |
+| `shared/renaissance/repliques-dark.ts` | Correspondance entre une réplique entière et son fichier |
+| `shared/renaissance/cerveau-kami.ts` | Réponses contextualisées, notamment la fausse sieste avec une offre encore présente |
+| `scripts/voix_dark.py` | Génération française locale, contrôle des modèles et traitement en mono |
+| `scripts/forge_voix_neurales_dark.py` | La forge historique conserve la vidéo et Planète Kami sans remplacer Dark |
+| `client/public/audio/dark-voix/*.mp3` | 34 fichiers remplacés et 20 nouveaux. Chaque nom correspond à une clé du JSON |
+| `client/src/utils/voix-kami.ts` | Lecture exacte, débit, arrêt, choix d’une voix locale et indication d’extrait |
+| `client/src/utils/voix-kami.test.ts` | Correspondance, lecture, interruption, débit et repli |
+| `client/src/renaissance/DarkKamiScene.tsx` | Réglages, écoute de trois prises et synchronisation des bulles |
+| `client/src/renaissance/TroneChateauVivant.tsx` | Accueil et parole du Trône |
+| `client/src/renaissance/dark-kami.css` | Taille des commandes et retour à la ligne dans le panneau de voix |
+| `client/src/renaissance/incarnation-planetes.test.tsx` | Dialogue, clin d’œil et états de recherche |
+| `client/src/App.tsx` | Une seule scène Dark sur téléphone et respect du choix de lecture |
+| `docs/JOURNAL.md` | Mesures et limites de la validation |
+
 ## Chambre · Raccourci personnel — 8 décembre 2026
 - `client/src/studio/Chambre.tsx` : contrôle visible uniquement dans la chambre ouverte, sans modifier la porte.
 - `client/src/studio/RaccourciPersonnel.tsx` et `RaccourciPersonnel.test.tsx` : destination HTTPS saisie et conservée sur l’appareil, ouverture en nouvel onglet et retrait. Aucun lien personnel dans Git.
