@@ -1,5 +1,30 @@
 # JOURNAL DE PASSATION
 
+## 14 décembre 2026 — Codex (GPT-6) — L’Observatoire de poche
+
+Le propriétaire a demandé une refonte et sa publication. Sur la capture, les noms des cinq portes étaient superposés au texte et aux planètes. Dans la version de départ `50e452e`, à 360 px, le document mesurait 366 px de large et la zone du château commençait à 507 px du haut. La refonte place les portes sous le décor. À 360 × 623, les cinq commandes se trouvent entre 254 et 326 px et le bouton « Voir les offres » se termine à 522 px. La navigation basse démarre à 559 px.
+
+- La [mémoire de Kami](https://github.com/Willtrah/kamicastle-sauvegarde/blob/main/INDEX_INTELLIGENCES.md) relie le défi de la bêta de Fable, la bibliothèque issue des 623 réels, la direction papier, la recherche de Neon sur le mouvement et le chapitre VI du Livre magique. Le dessin de nuit reprend le château de la bêta, avec une nouvelle illustration en deux tailles. La joute, le film et l’orbite de Carbon restent accessibles directement.
+- Les dix scènes et les six dimensions sont regroupées. L’Igloo léger de la [PR 139](https://github.com/Willtrah/kamicastle-site/pull/139) est intégré avec ouverture 3D à la demande sur téléphone. Le bouton « Aujourd’hui » revient au château. Le mode Bureau et la présentation de lecture gardent leurs propres commandes.
+- « À l’affiche » retient au plus 24 offres réelles nouvelles ou à regarder, par score puis par date, avec recherche, trois métiers, balayage et marque-page local. L’indicateur de score et la fiche détaillée utilisent le moteur existant. Les grands lots sont analysés dans un Worker local avec repli synchrone. Les annonces enregistrées, le serveur, la collecte et l’envoi de candidatures restent hors du périmètre des modifications.
+- `npm ci`, `npm run check`, `NODE_OPTIONS=--no-experimental-webstorage npm test -- --maxWorkers=2` et `npm run build` réussis. 367 tests dans 45 fichiers. Huit parcours Playwright avec Chromium local, service worker désactivé pour isoler les interactions. Le catalogue du dépôt affiche 794 offres dans cet essai. Les données en ligne peuvent différer.
+
+| Contrôle | Constat |
+| --- | --- |
+| Lighthouse mobile | Accueil construit en local à 390 × 844, clair puis sombre. Performance 85 et 81, accessibilité 100 et 100, bonnes pratiques 96 et 96. LCP 1,55 et 1,52 s. Blocage total simulé 582 et 766 ms, contre 6 100 ms sur le premier essai clair avant déport du calcul. Le seuil de performance de 95 reste ouvert. |
+| Contraste | L’audit de l’accueil ne relève aucun défaut de contraste dans les deux thèmes. Les scènes internes n’ont pas fait l’objet d’un audit AA complet. |
+| Cibles tactiles | Minimum de 44 px dans chaque axe pour les commandes visibles du bandeau et du château. Portes de 65,59 × 72,31 px à 360 px. Balayage tactile Chromium de l’offre 1 à 2 sur 24. |
+| Captures | 360 × 623, 390 × 844 et 1440 × 900. Vérification des largeurs 320, 360, 390, 430, 768, 1024 et 1440. Les dix scènes ont été parcourues à 360 et 1024 px. |
+| Stabilité | CLS 0,0163 ou moins pour les deux thèmes. Aucun défilement horizontal observé sur les formats d’accueil testés. |
+| Mouvement réduit | Aucune animation en cours lors des six captures d’accueil avec réduction du mouvement. Le givre et le flash Nexus respectent la préférence. |
+| Clavier | Ouverture de « Scènes » par Entrée, retour du focus par Échap, contour de 3 px. |
+| Typographie | Jour en capitale initiale, mois en minuscules, intitulé de recherche raccourci et titres d’offres sur plusieurs lignes. |
+| Poids | Entrée de 127,85 ko gzip. 358 790 octets gzip pour les neuf modules initiaux, au-dessus du plafond de 200 ko. Worker de 34 687 octets gzip. Trois polices chargées. Image mobile de 47 520 octets. |
+| Confidentialité | Aucun nouveau service tiers. Le calcul local reçoit les champs utiles au score et le profil, sans contacts. Aucun envoi de candidature ou de message. |
+| Test du miroir | Suppression de la seconde scène mobile et du halo rotatif débordant sur la planète et l’Igloo. |
+
+Limites de la recette locale — navigateur émulé, sans téléphone physique ni session privée du serveur PHP. Les contrôles de publication GitHub font foi pour le déploiement. Les captures et les sources sont destinées au dossier `memoire_fondatrice/observatoire_de_poche` de la sauvegarde.
+
 ## 13 décembre 2026 — Codex (GPT-6) — La voix de Dark Kami
 
 Les échanges 🏓 du 15 novembre, la Bible de la PR 97, Éclipse Noire et le point de reprise de Carbon motivent la fausse sieste, le marché à la porte et l’embarras. Voir [le jeu de voix et la reproduction](VOIX_DARK_KAMI.md). Cette version remplace 34 prises et en ajoute 20. Le texte et la lecture utilisent la même partition. Une réponse libre ne déclenche plus de fausse annonce trouvée. Le choix de vitesse s’applique aussi aux MP3. Le tiroir mobile et la scène ne montent plus deux interlocuteurs ensemble.
