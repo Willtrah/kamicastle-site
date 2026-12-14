@@ -1,0 +1,325 @@
+import type { Seuil } from './dimensions';
+import type { Visite } from './visite';
+
+const NB_VUES = 72;
+const NB_DEPLIAGE = 34;
+const CADENCE_MS = 1000 / 12;
+const CLE_DEPLIE = 'kami-ancien-papier-deplie-v1';
+
+const PORTES_ZONES: ReadonlyArray<{ id: Seuil; x: number; y: number; r: number }> = [
+  { id: 'vigie', x: 0.432, y: 0.575, r: 0.065 },
+  { id: 'observatoire', x: 0.499, y: 0.575, r: 0.065 },
+  { id: 'chambre', x: 0.565, y: 0.575, r: 0.065 },
+  { id: 'atelier', x: 0.423, y: 0.744, r: 0.075 },
+  { id: 'mur', x: 0.579, y: 0.743, r: 0.075 },
+];
+
+const nomFrame = (i: number) => `${String(i).padStart(2, '0')}.webp`;
+
+function chargerImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(url));
+    img.src = url;
+  });
+}
+
+function dejaDeplie(): boolean {
+  try {
+    return sessionStorage.getItem(CLE_DEPLIE) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function marquerDeplie() {
+  try {
+    sessionStorage.setItem(CLE_DEPLIE, '1');
+  } catch {
+    /* session */
+  }
+}
+
+/**
+ * Ancien Château de papier 360° (héritage KAMI BÊTA · 34 vues de dépliage + 72 vues d'orbite)
+ * adapté au contrat `Visite` de `Palais.tsx` sans altérer les nouveautés du site
+ * (mode Immersif, CielPrivé, dimensions, Igloo, Dark Kami, portes et raccourcis).
+ */
+export async function installerAncienPapier(
+  canvas: HTMLCanvasElement,
+  pause: () => boolean,
+  survole: (id: Seuil | null) => void,
+  depart: (id: Seuil) => void,
+  arrivee: (id: Seuil) => void,
+  perte: () => void,
+  signal?: AbortSignal,
+): Promise<Visite> {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    perte();
+    throw new Error('2d-unavailable');
+  }
+
+  const baseUrl = `${import.meta.env.BASE_URL}media/beta/chateau-nuit/`;
+  const vues: (HTMLImageElement | undefined)[] = new Array(NB_VUES);
+  const depliage: (HTMLImageElement | undefined)[] = new Array(NB_DEPLIAGE);
+  const reduit = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+  let mort = false;
+  let vue = 0;
+  let phaseDepliage: number | null = null;
+  let glisse: { x: number; vueDepart: number; bouge: boolean } | null = null;
+  let porteEnCours: Seuil | null = null;
+  let timerPorte = 0;
+  let timerDeplie = 0;
+  let raf = 0;
+  let rectImage = { dx: 0, dy: 0, dw: 1, dh: 1 };
+
+  const dessiner = () => {
+    if (mort) return;
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pw = Math.round(w * dpr);
+    const ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+
+    const img =
+      phaseDepliage !== null
+        ? depliage[phaseDepliage] ?? vues[0]
+        : vues[vue] ?? vues[0];
+    if (!img || !img.naturalWidth) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    const dx = (w - dw) / 2;
+    const dy = (h - dh) / 2;
+    rectImage = { dx, dy, dw, dh };
+    ctx.drawImage(img, dx, dy, dw, dh);
+  };
+
+  const planifierDessin = () => {
+    if (mort || raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      dessiner();
+    });
+  };
+
+  const estFace = () => phaseDepliage === null && (vue <= 2 || vue >= NB_VUES - 2);
+
+  const porteSousPointeur = (clientX: number, clientY: number): Seuil | null => {
+    if (!estFace()) return null;
+    const r = canvas.getBoundingClientRect();
+    const rx = (clientX - r.left - rectImage.dx) / Math.max(1, rectImage.dw);
+    const ry = (clientY - r.top - rectImage.dy) / Math.max(1, rectImage.dh);
+    for (const p of PORTES_ZONES) {
+      if (Math.hypot(rx - p.x, ry - p.y) <= p.r) return p.id;
+    }
+    return null;
+  };
+
+  const arreterDepliage = () => {
+    if (timerDeplie) {
+      window.clearInterval(timerDeplie);
+      timerDeplie = 0;
+    }
+    if (phaseDepliage !== null) {
+      phaseDepliage = null;
+      marquerDeplie();
+      planifierDessin();
+    }
+  };
+
+  const franchir = (id: Seuil) => {
+    if (mort) return;
+    arreterDepliage();
+    if (timerPorte) window.clearTimeout(timerPorte);
+    porteEnCours = id;
+    depart(id);
+    if (reduit || pause()) {
+      porteEnCours = null;
+      arrivee(id);
+      return;
+    }
+    timerPorte = window.setTimeout(() => {
+      timerPorte = 0;
+      if (mort) return;
+      const cible = porteEnCours;
+      porteEnCours = null;
+      if (cible) arrivee(cible);
+    }, 220);
+  };
+
+  const ctrl = new AbortController();
+  const opts = { signal: ctrl.signal };
+
+  canvas.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      arreterDepliage();
+      glisse = { x: e.clientX, vueDepart: vue, bouge: false };
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        /* capture optionnelle */
+      }
+    },
+    opts,
+  );
+
+  canvas.addEventListener(
+    'pointermove',
+    (e) => {
+      if (glisse) {
+        const dx = e.clientX - glisse.x;
+        if (Math.abs(dx) > 6) glisse.bouge = true;
+        const delta = Math.round(dx / 8);
+        const suivante = ((glisse.vueDepart - delta) % NB_VUES + NB_VUES) % NB_VUES;
+        if (suivante !== vue) {
+          vue = suivante;
+          survole(null);
+          planifierDessin();
+        }
+        return;
+      }
+      const p = porteSousPointeur(e.clientX, e.clientY);
+      survole(p);
+      canvas.style.cursor = p ? 'pointer' : 'grab';
+    },
+    opts,
+  );
+
+  canvas.addEventListener(
+    'pointerup',
+    (e) => {
+      const etat = glisse;
+      glisse = null;
+      if (!etat || etat.bouge) return;
+      const p = porteSousPointeur(e.clientX, e.clientY);
+      if (p) franchir(p);
+    },
+    opts,
+  );
+
+  canvas.addEventListener(
+    'pointercancel',
+    () => {
+      glisse = null;
+    },
+    opts,
+  );
+
+  canvas.addEventListener(
+    'pointerleave',
+    () => {
+      if (!glisse) survole(null);
+    },
+    opts,
+  );
+
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => planifierDessin()) : null;
+  ro?.observe(canvas);
+
+  try {
+    const face = await chargerImage(`${baseUrl}orbite/${nomFrame(0)}`);
+    if (mort || signal?.aborted) throw new Error('aborted');
+    vues[0] = face;
+    dessiner();
+  } catch (err) {
+    ctrl.abort();
+    ro?.disconnect();
+    if (!mort && !signal?.aborted) perte();
+    throw err;
+  }
+
+  // Préchargement progressif des 71 autres vues d'orbite en arrière-plan
+  void (async () => {
+    for (let i = 1; i < NB_VUES; i++) {
+      if (mort || signal?.aborted) return;
+      try {
+        vues[i] = await chargerImage(`${baseUrl}orbite/${nomFrame(i)}`);
+      } catch {
+        /* vue optionnelle */
+      }
+    }
+  })();
+
+  // Dépliage d'entrée à 12 ips une fois par session (hors pause / mouvement réduit)
+  if (!reduit && !pause() && !dejaDeplie()) {
+    void (async () => {
+      try {
+        const premiere = await chargerImage(`${baseUrl}deplie/${nomFrame(0)}`);
+        if (mort || signal?.aborted) return;
+        depliage[0] = premiere;
+        phaseDepliage = 0;
+        planifierDessin();
+        for (let i = 1; i < NB_DEPLIAGE; i++) {
+          if (mort || signal?.aborted) return;
+          depliage[i] = await chargerImage(`${baseUrl}deplie/${nomFrame(i)}`);
+        }
+        if (mort || signal?.aborted) return;
+        let idx = 0;
+        timerDeplie = window.setInterval(() => {
+          if (mort) {
+            arreterDepliage();
+            return;
+          }
+          idx += 1;
+          if (idx >= NB_DEPLIAGE) {
+            arreterDepliage();
+            return;
+          }
+          phaseDepliage = idx;
+          planifierDessin();
+        }, CADENCE_MS);
+      } catch {
+        arreterDepliage();
+      }
+    })();
+  }
+
+  return {
+    tourner(direction: number) {
+      if (mort) return;
+      arreterDepliage();
+      vue = direction === 0 ? 0 : ((vue + direction * 6) % NB_VUES + NB_VUES) % NB_VUES;
+      planifierDessin();
+    },
+    eclairer() {
+      /* le survol est déjà affiché par .pc-guide et .kc-portes */
+    },
+    deployer() {
+      /* l'ancien château de papier utilise son dépliage natif 34 vues */
+    },
+    franchir,
+    passer() {
+      if (timerPorte) {
+        window.clearTimeout(timerPorte);
+        timerPorte = 0;
+      }
+      const cible = porteEnCours;
+      porteEnCours = null;
+      if (cible && !mort) arrivee(cible);
+    },
+    detruire() {
+      mort = true;
+      ctrl.abort();
+      ro?.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      if (timerDeplie) window.clearInterval(timerDeplie);
+      if (timerPorte) window.clearTimeout(timerPorte);
+      canvas.style.cursor = '';
+    },
+  };
+}
