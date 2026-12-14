@@ -31,6 +31,7 @@ import { texteDark } from '../../../shared/renaissance/repliques-dark';
 import { CarnetMemoirePlanete } from './CarnetMemoirePlanete';
 import { CassePlanetesJeu } from './CassePlanetesJeu';
 import './dark-kami.css';
+import './eclipse.css';
 
 type OngletDark = 'dialogue' | 'crayon' | 'contrechamp' | 'casse-planetes';
 
@@ -245,297 +246,73 @@ function VisageDarkKami({
         style={{ '--dk-visee': viseeCss } as React.CSSProperties}
         aria-hidden="true"
       >
+
         <defs>
-          <radialGradient id={`${uid}-corps`} cx="33%" cy="24%" r="82%">
-            <stop offset="0%" stopColor="#3b363b" />
-            <stop offset="40%" stopColor="#1b1921" />
-            <stop offset="75%" stopColor="#0d0c12" />
-            <stop offset="100%" stopColor="#040407" />
+          <radialGradient id={uid+'-corps'} cx=".37" cy=".29" r=".75">
+            <stop stopColor={rose?'#ffcdcf':'#43496a'} />
+            <stop offset=".44" stopColor={rose?'#ff839c':'#16172d'}/>
+            <stop offset=".8" stopColor={rose?'#ce3569':'#060719'}/>
+            <stop offset=".96" stopColor={rose?'#ff9baf':'#184960'}/>
+            <stop offset="1" stopColor="#91f3f6"/>
           </radialGradient>
-          <radialGradient id={`${uid}-rose`} cx="32%" cy="24%" r="78%">
-            <stop offset="0%" stopColor="#ffe5ef" />
-            <stop offset="58%" stopColor="#ff8ec0" />
-            <stop offset="100%" stopColor="#c44d82" />
-          </radialGradient>
-          <linearGradient id={`${uid}-anneau`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#71553c" />
-            <stop offset="42%" stopColor="#f8e4b7" />
-            <stop offset="64%" stopColor="#d3a768" />
-            <stop offset="100%" stopColor="#574234" />
+          <linearGradient id={uid+'-or'} x2=".95" y2=".3">
+           {['#d98d49','#fff6c1','#b3702f','#fff1a7','#e29846','#ffffd7'].map((col,i)=><stop key={col} offset={i/5} stopColor={col}/>)}
           </linearGradient>
-          <linearGradient id={`${uid}-reflet`} x1="0.12" y1="0.12" x2="0.88" y2="0.86">
-            <stop offset="0%" stopColor="#fff4d6" stopOpacity="0.42" />
-            <stop offset="38%" stopColor="#fff2cf" stopOpacity="0" />
-            <stop offset="76%" stopColor="#38bdf8" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#04030a" stopOpacity="0.54" />
+          <linearGradient id={uid+'-iris'} x2="0" y2="1">
+           <stop stopColor="#020512"/><stop offset=".51" stopColor="#0d193a"/><stop offset=".83" stopColor="#27e7ee"/><stop offset="1" stopColor="#defffe"/>
           </linearGradient>
-          <pattern id={`${uid}-grain`} width="15" height="11" patternUnits="userSpaceOnUse">
-            <path d="m2 3 2-.4m4 5 1.3-.2" stroke="#fff9e9" strokeOpacity="0.18" strokeWidth="0.7" strokeLinecap="round" />
-            <circle cx="12" cy="5" r="0.6" fill="#7dd3fc" opacity="0.16" />
-          </pattern>
-          <clipPath id={`${uid}-masque`}>
-            <circle cx="150" cy="118" r="73" />
-          </clipPath>
+          <radialGradient id={uid+'-fard'}><stop stopColor="#ff829e"/><stop offset="1" stopColor="#f0567d" stopOpacity="0"/></radialGradient>
+          <path id={uid+'-etoile'} d="M0 -10Q0 0 8 0Q0 0 0 10Q0 0 -8 0Q0 0 0 -10"/>
         </defs>
-
-        {/* Ombre portée au sol */}
-        <g className="dk-ombre">
-          <ellipse cx="151" cy="216" rx="58" ry="6.5" fill="#030208" opacity="0.52" />
-          <ellipse cx="151" cy="215" rx="36" ry="3.4" fill="#38bdf8" opacity="0.14" />
-        </g>
-
-        <g className="dk-flotte">
-          <g className="dk-bascule">
-            {/* Passe arrière de l'anneau d'éclipse */}
-            {!rose && (
-              <ellipse
-                cx="150"
-                cy="119"
-                rx="108"
-                ry="28"
-                transform="rotate(-15 150 119)"
-                fill="none"
-                stroke={grad('anneau')}
-                strokeWidth="7.5"
-                strokeDasharray={pose === 'teleporte' ? '14 8' : undefined}
-                opacity="0.82"
-              />
-            )}
-
-            {/* Couronne solaire d'Éclipse & ondes audio-réactives Carbon */}
-            <g className="dk-couronne-eclipse" aria-hidden="true">
-              <circle
-                className="dk-halo-externe"
-                cx="150"
-                cy="118"
-                r="92"
-                fill="none"
-                stroke={rose ? '#ff8ec0' : '#f5d596'}
-                strokeOpacity="0.22"
-                strokeWidth="1.6"
-                strokeDasharray="6 10"
-              />
-              <circle
-                className="dk-halo-onde-voix"
-                cx="150"
-                cy="118"
-                r="82"
-                fill="none"
-                stroke={rose ? '#fda4af' : '#fbbf24'}
-                strokeOpacity="0.45"
-                strokeWidth="2.4"
-              />
-              <circle cx="62" cy="96" r="2.1" fill="#fde68a" opacity="0.75" />
-              <circle cx="238" cy="134" r="2.4" fill="#38bdf8" opacity="0.7" />
-              <circle cx="216" cy="68" r="1.8" fill="#fde68a" opacity="0.65" />
-            </g>
-
-            {/* Halo de découpe papier + Sphère principale */}
-            <circle cx="150" cy="119" r="75.2" fill="#38bdf8" opacity={rose ? '0.08' : '0.16'} />
-            <circle
-              cx="150"
-              cy="118"
-              r="73"
-              fill={grad(rose ? 'rose' : 'corps')}
-              stroke={rose ? '#ffd6e8' : '#e5cba0'}
-              strokeWidth="2.4"
-            />
-            <circle className="dk-fard" cx="150" cy="118" r="72" fill={grad('rose')} />
-
-            {/* Grain papier découpé, croissant de lumière et cratères lunaires */}
-            {!rose && (
-              <g clipPath={grad('masque')}>
-                <circle cx="150" cy="118" r="72" fill={grad('reflet')} />
-                <circle cx="150" cy="118" r="72" fill={grad('grain')} />
-                <g fill="none" strokeLinecap="round">
-                  <path d="M84 87Q99 48 147 48" stroke="#ffedcc" strokeWidth="2.4" opacity="0.82" />
-                  <path d="M93 151Q125 190 178 173M104 160Q141 188 177 177" stroke="#7dd3fc" strokeWidth="1" opacity="0.42" />
-                  <path d="M79 100Q89 81 109 72M183 60q24 11 29 34" stroke="#b69fd6" strokeWidth="1.1" opacity="0.36" />
-                </g>
-              </g>
-            )}
-            <g clipPath={grad('masque')} fill="none" strokeLinecap="round">
-              <path d="M95 82q14-24 39-27" stroke="#ffffff" strokeOpacity={rose ? '0.52' : '0.26'} strokeWidth="4.5" />
-              <g fill={rose ? '#9e3b68' : '#090714'} stroke="none" opacity="0.28">
-                <ellipse cx="93" cy="116" rx="5" ry="8" />
-                <circle cx="102" cy="102" r="2.8" />
-                <ellipse cx="201" cy="85" rx="7" ry="4" transform="rotate(38 201 85)" />
-                <circle cx="207" cy="97" r="2.3" />
-              </g>
-            </g>
-
-            {/* Petite fleur d'humiliation cosmique en pose Rose Intégral */}
-            {rose && (
-              <g className="dk-fleur-humiliation" transform="translate(98 70)">
-                {[0, 72, 144, 216, 288].map(a => (
-                  <ellipse
-                    key={a}
-                    cx="0"
-                    cy="-6.5"
-                    rx="3.2"
-                    ry="5.2"
-                    transform={`rotate(${a})`}
-                    fill="#fff0f6"
-                    stroke="#a74777"
-                    strokeWidth="0.9"
-                  />
-                ))}
-                <circle r="3.1" fill="#fde047" />
-              </g>
-            )}
-
-            {/* Joues réactives */}
-            <g className="dk-joues" fill={rose ? '#ff3b8d' : '#fb7185'}>
-              <ellipse cx="109" cy="137" rx="10.5" ry="5.2" />
-              <ellipse cx="191" cy="137" rx="10.5" ry="5.2" />
-            </g>
-
-            {/* Yeux découpés avec paupières courbes, clin d'œil ou sommeil */}
-            {pose === 'dort' || pose === 'baille' ? (
-              <g fill="none" stroke={rose ? '#591638' : '#f8f1df'} strokeWidth="3.2" strokeLinecap="round">
-                <path d="M115 117 Q127 124 139 116" />
-                <path d="M161 116 Q173 124 185 117" />
-              </g>
-            ) : (
-              <g className="dk-regard">
-                {[127, 173].map((x, i) => {
-                  if (i === 1 && pose === 'clin') {
-                    return (
-                      <path
-                        key={x}
-                        d="M161 117 Q173 108 185 117"
-                        fill="none"
-                        stroke="#fbe2af"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                      />
-                    );
-                  }
-                  const ouverture = `M${x - 12} 111q13 3 24-2 1 18-12 18-12-1-12-16z`;
-                  return (
-                    <g key={x} className={`dk-oeil oeil-${i}`} style={{ transformOrigin: `${x}px 117px` }}>
-                      {!rose && (
-                        <>
-                          <clipPath id={`${uid}-oeil-${i}`}>
-                            <path d={ouverture} />
-                          </clipPath>
-                          <path d={ouverture} fill="#fff8ea" stroke="#120e24" strokeWidth="1.6" />
-                        </>
-                      )}
-                      <g clipPath={rose ? undefined : grad(`oeil-${i}`)}>
-                        <g className="dk-iris-pose">
-                          <g className="dk-pupille">
-                            <ellipse cx={x} cy="117" rx={rose ? 8 : 7.2} ry={rose ? 12.5 : 8.6} fill={rose ? '#591638' : '#16112b'} />
-                            <circle cx={x + 1.5} cy="118.5" r={rose ? 3.2 : 3.4} fill={rose ? '#ad2e6c' : '#38bdf8'} opacity="0.55" />
-                            <circle cx={x - 2.6} cy="113.4" r={rose ? 3.3 : 2.5} fill="#ffffff" />
-                          </g>
-                        </g>
-                      </g>
-                      {!rose && (
-                        <path
-                          d={`M${x - 12} 111q13 2 24-2`}
-                          fill="none"
-                          stroke="#fbe2af"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                        />
-                      )}
-                    </g>
-                  );
-                })}
-              </g>
-            )}
-
-            {/* Sourcils épais et expressifs (signature de caractère Dark Kami) */}
-            <g
-              className="dk-sourcils"
-              fill="none"
-              stroke={rose ? '#591638' : '#f6dfb2'}
-              strokeWidth={rose ? 2.8 : 4.3}
-              strokeLinecap="round"
-            >
-              <path
-                className="sourcil-g"
-                d={rose ? 'M117 99Q126 93 134 98' : 'M115 101Q125 99 136 105'}
-                style={{ transformOrigin: '126px 103px' }}
-              />
-              <path
-                className="sourcil-d"
-                d={rose ? 'M165 98Q174 93 183 100' : 'M163 103Q174 96 185 97'}
-                style={{ transformOrigin: '175px 101px' }}
-              />
-            </g>
-
-            {/* Zzz de fausse sieste */}
-            {(pose === 'dort' || pose === 'baille') && (
-              <g className="dk-sommeil" fill="#fbe2af" fontFamily="Georgia, serif" fontStyle="italic">
-                <text x="206" y="84" fontSize="17">z</text>
-                <text x="220" y="70" fontSize="24">Z</text>
-              </g>
-            )}
-
-            {/* Bouches : moue blasée, demi-sourire caché en coin, bâillement ou parole synchronisée */}
-            <path
-              className="dk-moue"
-              d={rose ? 'M140 139q5 7 10 1 6 6 11-1' : 'M142 139q7 2 15-2'}
-              fill="none"
-              stroke={rose ? '#591638' : '#f6dfb2'}
-              strokeWidth="3.1"
-              strokeLinecap="round"
-            />
-            <path
-              className="dk-sourire-cache"
-              d="M141 138q7 5 14 0l4-3.2"
-              fill="none"
-              stroke={rose ? '#591638' : '#fbe2af'}
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <g className="dk-bouche">
-              <ellipse cx="150" cy="140" rx="9.5" ry="10.2" fill="#3a1c33" stroke="#fbe2af" strokeWidth="1.4" />
-              <path d="M144 144.5q6-3.8 12-0.8-5 6.8-12 0.8" fill="#fb7185" />
-            </g>
-
-            {/* Hachures d'embarras */}
-            <g className="dk-embarras" fill="none" stroke={rose ? '#9d174d' : '#fb7185'} strokeWidth="1.7" strokeLinecap="round">
-              <path d="m103 138 3-5m3.5 6 3-6m74 5 3-5m3.5 6 3-6" />
-            </g>
-
-            {/* Ruban kawaii humiliant en pose Rose OU passe avant de l'anneau doré d'éclipse */}
-            {rose ? (
-              <g transform="translate(192 66) rotate(24)" fill="#ff5ca1" stroke="#9d174d" strokeWidth="2">
-                <path d="M0 0Q-22-22-19 3T0 2Q23 21 19-5T0 0" />
-                <circle r="4.2" fill="#fde68a" />
-              </g>
-            ) : (
-              <g fill="none" strokeLinecap="round">
-                <path d="M48 146C50 165 118 159 175 144S258 111 252 97" stroke="#080612" strokeWidth="9.4" opacity="0.65" />
-                <path d="M48 145C50 164 118 158 175 143S258 110 252 97" stroke={grad('anneau')} strokeWidth="6.6" />
-                <path d="M57 152Q83 157 128 146M214 126q15-8 22-15" stroke="#fff9e6" strokeWidth="1.5" />
-              </g>
-            )}
-
-            {/* Pieds cartoon éphémères pour l'entrée au coup de pied comique (Bible PR #97) */}
-            {pose === 'arrive' && (
-              <g className="dk-pieds-cartoon">
-                <path d="M126 184 L112 204" stroke="#f8e4b7" strokeWidth="4.2" strokeLinecap="round" />
-                <ellipse cx="106" cy="206" rx="11" ry="6" transform="rotate(-18 106 206)" fill="#1b1921" stroke="#f8e4b7" strokeWidth="2" />
-                <path d="M168 182 L196 192" stroke="#f8e4b7" strokeWidth="4.2" strokeLinecap="round" />
-                <ellipse cx="203" cy="193" rx="12" ry="6.2" transform="rotate(14 203 193)" fill="#1b1921" stroke="#f8e4b7" strokeWidth="2" />
-                <polygon points="222,186 227,192 235,190 229,197 233,204 225,200 219,205 221,197 215,192 222,192" fill="#fde047" />
-              </g>
-            )}
-
-            {/* Mini valise gag lors d'une fuite */}
-            {(enFuite || pose === 'valise') && (
-              <g transform="translate(202 146) rotate(-8)">
-                <rect x="0" y="7" width="34" height="23" rx="4" fill="#1e293b" stroke="#fbe2af" strokeWidth="2" />
-                <path d="M11 7 V2 H23 V7" stroke="#fbe2af" strokeWidth="2" />
-                <line x1="17" y1="7" x2="17" y2="30" stroke="#fbe2af" strokeWidth="1.4" opacity="0.7" />
-              </g>
-            )}
-          </g>
-        </g>
+        <ellipse cx="149" cy="228" rx="60" ry="7" fill="#06041e" opacity=".56"/>
+        <g className="dk-flotte"><g className="dk-bascule">
+         <g transform="rotate(-17 150 135)" fill="none" stroke={grad('or')}>
+           <ellipse cx="150" cy="135" rx="133" ry="31" strokeWidth="7"/>
+           <ellipse cx="150" cy="135" rx="142" ry="37" strokeWidth="1.2"/>
+         </g>
+         <circle cx="150" cy="117" r="95" fill={grad('corps')} stroke={grad('or')} strokeWidth="2"/>
+         <path d="M69 94Q84 36 151 29Q90 50 69 94" fill="#ffe2b0" opacity=".5"/>
+         <path d="M219 62Q254 111 222 162" fill="none" stroke="#81fbff" opacity=".42" strokeWidth="2"/>
+         <ellipse cx="109" cy="50" rx="12" ry="4" fill="white" opacity=".52" transform="rotate(-31 109 50)"/>
+         <path d="M144 40a13 13 0 1 0 20 12q-19 6-20-12" fill={grad('or')}/>
+         <use href={'#'+uid+'-etoile'} transform="translate(157 44) scale(.64)" fill="#fff5c3"/>
+         <g style={{transform:viseeCss}}>
+         {[0,1].map(i=>{
+           const x=i?191:109;
+           const ferme=pose==='dort'||pose==='baille'||(pose==='clin'&&i===1);
+           return <g key={i}>
+           <ellipse cx={x+(i?10:-10)} cy="141" rx="23" ry="12" fill={grad('fard')} opacity={rose?1:.52}/>
+           {ferme?<path d={i?'M174 122Q192 109 207 121':'M92 121Q109 109 126 122'} stroke="#fff1d2" fill="none" strokeWidth="6" strokeLinecap="round"/>:
+           <g style={{transformOrigin:x+'px 116px'}} className={'dk-oeil oeil-'+i}>
+             <ellipse cx={x} cy="115" rx="19" ry="26" fill="#020315" stroke="#645976" strokeWidth="1.5"/>
+             <ellipse cx={x} cy="117" rx="15" ry="22" fill={grad('iris')}/>
+             <ellipse cx={x} cy="113" rx="9" ry="16" fill="#070923"/>
+             <circle cx={x-7} cy="104" r="6" fill="#fffffb"/>
+             <circle cx={x+8} cy="116" r="2.8" fill="#ecffff"/>
+             <path d={i?'M208 109l7-7':'M91 109l-7-7'} stroke="#07051c" strokeWidth="5" strokeLinecap="round"/>
+           </g>}
+           </g>;
+         })}
+         <g className="dk-sourcils" fill="none" stroke={grad('or')} strokeWidth="7" strokeLinecap="round">
+           <path className="sourcil-g" d="M87 82Q99 81 126 94"/>
+           <path className="sourcil-d" d="M174 91Q189 76 211 81"/>
+         </g>
+         {parle||pose==='baille'?<ellipse className="dk-chant" cx="151" cy="146" rx="10" ry="9" fill="#ff9f9e" stroke="#fff3cf" strokeWidth="3"/>:
+           <path d={pose==='dort'?'M143 146Q150 143 157 146':'M137 142Q149 154 165 137'} stroke="#fff1ce" strokeWidth="5" strokeLinecap="round" fill="none"/>}
+         </g>
+         <g transform="rotate(-17 150 135)" fill="none" stroke={grad('or')}>
+           <path d="M17 135A133 31 0 0 0 283 135" strokeWidth="9"/>
+           <path d="M8 135A142 37 0 0 0 292 135" strokeWidth="1.4"/>
+         </g>
+         <g fill="#ffefa1">
+           <path d="M70 187v27" stroke="#ffe590"/>
+           <use href={'#'+uid+'-etoile'} transform="translate(70 211) scale(1.35)"/>
+           <use href={'#'+uid+'-etoile'} transform="translate(274 96) scale(1.4)"/>
+           <use href={'#'+uid+'-etoile'} transform="translate(47 140) scale(.94)"/>
+         </g>
+         {pose==='dort'&&<text x="223" y="45" fill="#fbe6ab" fontSize="21">z Z</text>}
+         {(enFuite||pose==='valise')&&<g stroke="#ffdfa1" fill="#874933" strokeWidth="3"><rect x="203" y="150" width="32" height="19" rx="5"/><rect x="185" y="160" width="68" height="46" rx="7"/><path d="M200 160v46m38-46v46"/></g>}
+        </g></g>
       </svg>
     </button>
   );
@@ -554,8 +331,9 @@ export function DarkKamiScene({
   offres,
   onBasculerPlaneteKami,
   onOuvrirPrisme,
-  onNaviguerChateau,
+  onNaviguerChateau, filDark,
 }: {
+  filDark?:React.MutableRefObject<EtatDiscoursKami>;
   offres: readonly OffreAnalysee[];
   onBasculerPlaneteKami?: () => void;
   onOuvrirPrisme?: () => void;
@@ -601,7 +379,8 @@ export function DarkKamiScene({
 
   const timersPoseRef = useRef<number[]>([]);
   const demandeRef = useRef<Demande | null>(null);
-  const discoursRef = useRef<EtatDiscoursKami>(etatDiscoursInitial());
+  const filLocal = useRef<EtatDiscoursKami>(etatDiscoursInitial());
+  const discoursRef=filDark??filLocal;
   const memoireRef = useRef<EtatMemoirePlanetes>(memoire);
   memoireRef.current = memoire;
   const tourRef = useRef(0);
@@ -656,7 +435,7 @@ export function DarkKamiScene({
 
   useEffect(() => {
     const el = filListRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el) el.scrollTop = el.scrollHeight - Math.max(el.clientHeight, el.lastElementChild?.clientHeight ?? 0);
   }, [bulles, onglet]);
 
   useEffect(() => {
@@ -1006,9 +785,9 @@ export function DarkKamiScene({
       {/* En-tête Éclipse Noire : Identité PK / DK, Jauge de Chakra, Mémoire & Voix française locale fidèle */}
       <header className="dk-header">
         <div className="dk-titre-scene">
-          <span className="dk-sur-titre">NEXUS / DIMENSION ÉCLIPSE</span>
+          <span className="dk-sur-titre">Nexus · L’observatoire</span>
           <h2>Dark Kami</h2>
-          <p>Le gardien sarcastique de la face cachée.</p>
+
         </div>
         <div className="dk-identite">
           <span className="dk-badge-live">
@@ -1029,7 +808,7 @@ export function DarkKamiScene({
             onClick={basculerJouteKamiDark}
             title="Faire débattre Dark Kami et Planète Kami avec leurs vraies voix neurales"
           >
-            {jouteEnCours ? '⏹ Stop Joute' : '⚔️ Joute Kami × Dark'}
+            {jouteEnCours ? '⏹ Stop Joute' : 'Joute Kami × Dark'}
           </button>
           <button
             type="button"
@@ -1038,7 +817,7 @@ export function DarkKamiScene({
             onClick={() => setCarnetOuvert(o => !o)}
             title="Voir, compléter ou effacer la mémoire partagée"
           >
-            🧠 Mémoire ({memoire.souvenirs.length})
+            Mémoire ({memoire.souvenirs.length})
           </button>
           {bulles.length > 1 && (
             <button
@@ -1057,7 +836,7 @@ export function DarkKamiScene({
               onClick={() => lireDerniereRepliqueDark(derniereBulleDark.texte)}
               aria-label={enParole ? 'Arrêter la voix de Dark Kami' : 'Écouter la réponse de Dark Kami'}
             >
-              🔊 {enParole ? 'Stop' : 'Voix'}
+              {enParole ? 'Stop' : 'Voix'}
             </button>
           )}
           <button
@@ -1195,17 +974,6 @@ export function DarkKamiScene({
       <div className="dk-stage-grid">
         <div className="dk-avatar-col">
           <div className="dk-theatre" data-pose={pose}>
-            <div className="dk-ciel" aria-hidden="true">
-              <i /><i /><i /><i /><i />
-            </div>
-            <svg className="dk-trace" viewBox="0 0 300 245" aria-hidden="true">
-              <path pathLength={1} d="M 18 156 Q 92 72 150 118" />
-              <circle cx="24" cy="152" r="3" />
-            </svg>
-            <div className="dk-sol" aria-hidden="true" />
-            <div className="dk-horizon" aria-hidden="true" />
-            <span className="dk-scene-caption" aria-hidden="true">OBSERVATOIRE · FACE CACHÉE</span>
-
             <button
               type="button"
               className="dk-claquette"
@@ -1215,7 +983,7 @@ export function DarkKamiScene({
               }}
               title="Jouer la scène d'entrée de Dark Kami"
             >
-              <span aria-hidden="true">🎬</span> Premier contact
+              Premier contact
             </button>
 
             {/* La Porte Interdite physique debout sur la scène ! */}
@@ -1253,7 +1021,7 @@ export function DarkKamiScene({
                 aria-expanded={tiroirPorte}
                 onClick={() => setTiroirPorte(o => !o)}
               >
-                🚪 Porte Interdite {tiroirPorte ? '▾' : '▸'}
+                Porte Interdite {tiroirPorte ? '▾' : '▸'}
               </button>
               <button
                 type="button"
@@ -1263,7 +1031,7 @@ export function DarkKamiScene({
                   direEnScene(texteDark(prochain === 'dort' ? 'sieste' : 'reveil'), prochain);
                 }}
               >
-                {pose === 'dort' ? '👁️ Réveiller' : '💤 Sieste'}
+                {pose === 'dort' ? '👁️ Réveiller' : 'Sieste'}
               </button>
             </div>
 
@@ -1281,16 +1049,16 @@ export function DarkKamiScene({
         <div className="dk-panel-col">
           <div className="dk-tabs" role="tablist" aria-label="Outils de Dark Kami">
             <button type="button" role="tab" aria-selected={onglet === 'dialogue'} className={onglet === 'dialogue' ? 'is-active' : ''} onClick={() => setOnglet('dialogue')}>
-              💬 Dialogue
+              Dialogue
             </button>
             <button type="button" role="tab" aria-selected={onglet === 'crayon'} className={onglet === 'crayon' ? 'is-active' : ''} onClick={() => setOnglet('crayon')}>
               ✒️ Crayon CV
             </button>
             <button type="button" role="tab" aria-selected={onglet === 'contrechamp'} className={onglet === 'contrechamp' ? 'is-active' : ''} onClick={() => setOnglet('contrechamp')}>
-              💡 Contrechamp
+              Contrechamp
             </button>
             <button type="button" role="tab" aria-selected={onglet === 'casse-planetes'} className={onglet === 'casse-planetes' ? 'is-active' : ''} onClick={() => setOnglet('casse-planetes')}>
-              💥 Casse-Planètes
+              Casse-Planètes
             </button>
           </div>
 
@@ -1344,6 +1112,7 @@ export function DarkKamiScene({
               </ol>
 
               <div className="dk-chips" role="group" aria-label="Interactions rapides avec Dark Kami">
+                {discoursRef.current.pistes?<><button type="button" onClick={()=>envoyer('Compare les deux')}>Comparer</button><button type="button" onClick={()=>envoyer('Et en France ?')}>France</button><button type="button" onClick={()=>envoyer('En télétravail ?')}>À distance</button><button type="button" onClick={()=>envoyer('Les suivantes')}>Suivantes</button><button type="button" onClick={()=>envoyer('Sans filtre')}>Tout voir</button></>:<button type="button" onClick={()=>envoyer('Ya du boulot ?')}>Ya du boulot ?</button>}
                 <button type="button" onClick={() => envoyer('Yo ! T’as passé une bonne journée ?')}>Papoter</button>
                 <button type="button" onClick={() => envoyer('Souviens-toi que je préfère le télétravail')}>+ Mémoire</button>
                 <button type="button" onClick={() => envoyer('Emmène-moi dans ma chambre')}>Passage Chambre</button>
@@ -1370,7 +1139,7 @@ export function DarkKamiScene({
                   type="text"
                   value={saisie}
                   onChange={e => setSaisie(e.target.value)}
-                  placeholder={ecouteMic ? 'Je t’écoute… parle maintenant' : 'Discute librement, confie un souvenir ou demande un studio…'}
+                  placeholder={ecouteMic ? 'Je t’écoute… parle maintenant' : 'Parle à Dark Kami…'}
                 />
                 <button type="submit" disabled={!saisie.trim()}>Envoyer</button>
               </form>

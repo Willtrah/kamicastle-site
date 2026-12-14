@@ -5,12 +5,13 @@ import {
   type Demande,
   type Recherche,
 } from '../../../shared/dialogue-planete';
-import { repondreCerveauKami, type PersonaKami } from '../../../shared/renaissance/cerveau-kami';
+import { repondreCerveauKami, type PersonaKami, type EtatDiscoursKami } from '../../../shared/renaissance/cerveau-kami';
 import type { OffreAnalysee } from '../../../shared/types';
 import './recherche-kami.css';
 
 interface RechercheKamiBarreProps {
   ouvert: boolean;
+  nexus?: boolean;
   onBasculer: (ouvert: boolean) => void;
   demande: Demande | null;
   resultat: Recherche | null;
@@ -50,7 +51,7 @@ export function RechercheKamiBarre({
   onSoumettre,
   onRetirerCritere,
   onReinitialiser,
-  onOuvrirDarkKami,
+  onOuvrirDarkKami, nexus=true,
 }: RechercheKamiBarreProps) {
   const [saisie, setSaisie] = useState('');
   const [persona, setPersona] = useState<PersonaKami>('kami');
@@ -59,6 +60,7 @@ export function RechercheKamiBarre({
   const [offresSuggeres, setOffresSuggeres] = useState<string[]>([]);
   const historiqueRef = useRef<string[]>([]);
   const tourRef = useRef(0);
+  const fil=useRef<EtatDiscoursKami|null>(null);
 
   const offresParId = useMemo(() => new Map(offres.map(o => [o.id, o])), [offres]);
   const actif = Boolean(demande && !demande.tout && demande.criteres.length > 0);
@@ -72,10 +74,12 @@ export function RechercheKamiBarre({
       tour: tourRef.current++,
       historiqueReponses: historiqueRef.current,
       demandePrecedente: demande,
+      discoursPrecedent: fil.current,
     });
+    fil.current=rep.discours;
     historiqueRef.current = [...historiqueRef.current, rep.texte].slice(-10);
     setReponseLibre(rep.texte);
-    setCameoTexte(rep.cameo ? `${rep.cameo.de === 'kami' ? '✿ Planète Kami' : '◈ Dark Kami'} : ${rep.cameo.texte}` : '');
+    setCameoTexte(nexus && rep.cameo ? `${rep.cameo.de === 'kami' ? '✿ Planète Kami' : '◈ Dark Kami'} : ${rep.cameo.texte}` : '');
     setOffresSuggeres(rep.offresIds.slice(0, 3));
 
     // Synchronise aussi le filtre d'offres du tableau si des critères structurés ont été reconnus
@@ -100,6 +104,7 @@ export function RechercheKamiBarre({
   };
 
   const toutEffacer = () => {
+    fil.current=null;
     setReponseLibre('');
     setCameoTexte('');
     setOffresSuggeres([]);
@@ -120,9 +125,9 @@ export function RechercheKamiBarre({
       <div className="recherche-kami-tete">
         <div className="recherche-kami-identite">
           <span className="recherche-kami-titre">
-            {persona === 'dark' ? '◈ Demander à Dark Kami' : '✿ Demander à Kami'}
+            {!nexus?'Recherche en français':persona === 'dark' ? '◈ Demander à Dark Kami' : '✿ Demander à Kami'}
           </span>
-          <div className="recherche-kami-persona-switch" role="group" aria-label="Choisir le compagnon">
+          {nexus&&<div className="recherche-kami-persona-switch" role="group" aria-label="Choisir le compagnon">
             <button
               type="button"
               className={persona === 'kami' ? 'is-active' : ''}
@@ -139,7 +144,7 @@ export function RechercheKamiBarre({
             >
               DK {persona === 'dark' ? '🟢' : '○'}
             </button>
-          </div>
+          </div>}
         </div>
         <div className="recherche-kami-actions-tete">
           {onOuvrirDarkKami && (

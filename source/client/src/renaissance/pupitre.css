@@ -1,0 +1,407 @@
+#contenu[data-poche='true'] {
+  --reflet: #ffc875;
+  --papier: var(--kc-fond);
+}
+#contenu[data-dimension='glace'] {
+  --reflet: #57fff2;
+  --papier: #0e264a;
+}
+#contenu[data-dimension='sakura'] {
+  --reflet: #ffb1d0;
+  --papier: #281634;
+}
+#contenu[data-dimension='nexus'] {
+  --reflet: #83f9dd;
+  --papier: #0e1635;
+}
+#contenu[data-dimension='bureau'] {
+  --reflet: #d7c7af;
+  --papier: #162f32;
+}
+html[data-theme='light'] #contenu[data-poche='true'] {
+  --reflet: #80502b;
+  --papier: #fffcf8;
+}
+#contenu[data-poche='true']
+  :is(.kc-veille, .kc-billet, .page-heading, .panel, .filters, .fiche, .profile-speciality) {
+  min-width: 0;
+}
+#contenu[data-poche='true'] .kc-veille {
+  background: radial-gradient(
+    ellipse at 87% 14%,
+    color-mix(in srgb, var(--reflet) 10%, transparent),
+    transparent 57%
+  );
+  border: 1px solid color-mix(in srgb, var(--reflet) 22%, transparent);
+  border-radius: 24px;
+  padding: clamp(12px, 1.8vw, 23px);
+}
+#contenu[data-poche='true'] .kc-veille h1 {
+  scroll-margin: 80px;
+  margin: 6px 0 14px;
+}
+#contenu[data-poche='true'] .kc-date,
+#contenu[data-poche='true'] .kc-veille .kc-compteurs strong {
+  color: var(--reflet);
+}
+#contenu[data-poche='true'] .kc-billet {
+  background: linear-gradient(137deg, color-mix(in srgb, var(--reflet) 8%, var(--papier)), var(--papier) 70%);
+  border-color: color-mix(in srgb, var(--reflet) 34%, transparent);
+}
+#contenu[data-poche='true'] .kc-recherche button {
+  background: var(--reflet);
+  color: var(--kc-nuit);
+}
+#contenu[data-poche='true'] .kc-metiers button[aria-pressed='true'] {
+  color: var(--reflet);
+  border-color: var(--reflet);
+}
+#contenu[data-poche='true'] .kc-projection {
+  margin-top: 7px;
+}
+#contenu[data-poche='true'] .kc-releve {
+  flex-wrap: wrap;
+}
+#contenu[data-poche='true'] :is(.panel, .filters, .fiche, .profile-speciality) {
+  border-radius: 18px;
+  border-color: color-mix(in srgb, var(--reflet) 24%, transparent);
+  background: var(--papier);
+  color: var(--kc-encre);
+  box-shadow: 0 10px 24px -21px #000b;
+}
+#contenu[data-poche='true'] :is(.profile-intro, .page-heading) {
+  background: linear-gradient(108deg, var(--papier), color-mix(in srgb, var(--reflet) 14%, var(--papier)));
+  border: 1px solid color-mix(in srgb, var(--reflet) 24%, transparent);
+  border-radius: 22px;
+  padding: clamp(16px, 2.4vw, 36px);
+  color: var(--kc-encre);
+  max-width: 100%;
+}
+#contenu[data-poche='true'] .page-heading h1 {
+  color: var(--kc-encre);
+  text-wrap: balance;
+  font:
+    italic clamp(2.2rem, 4vw, 3.8rem)/1 'Instrument Serif',
+    serif;
+}
+#contenu[data-poche='true'] :is(.page-context, .profile-title) {
+  color: var(--reflet);
+}
+#contenu[data-poche='true'] .fiche {
+  border-inline-start: 3px solid var(--reflet);
+}
+#contenu[data-poche='true'] .fiche-titre a {
+  color: var(--kc-encre);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+#contenu[data-poche='true']
+  :is(.filters, .panel, .profile-speciality)
+  :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  border-radius: 12px;
+  min-height: 44px;
+  background: var(--kc-nuit);
+  color: var(--kc-encre);
+  border: 1px solid var(--kc-trait);
+  font-size: 1rem;
+}
+#contenu[data-poche='true'] .filters .filter-toggle {
+  background: var(--reflet);
+  color: var(--kc-nuit);
+}
+#contenu[data-poche='true'] .kc-paysage {
+  width: 100%;
+}
+html:has(.pc-pupitre dialog[open]) {
+  overflow: hidden;
+}
+.shell .pc-pupitre .pc-duel,
+.shell .pc-pupitre dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  background: var(--papier);
+  color: var(--reflet);
+  border: 1px solid color-mix(in srgb, var(--reflet) 35%, transparent);
+  border-radius: 13px;
+  font: 650 0.92rem var(--kc-texte);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.shell .pc-pupitre .pc-duel {
+  width: 100%;
+  margin-top: 10px;
+}
+.shell .pc-pupitre dialog {
+  position: fixed;
+  inset: 0;
+  padding: 16px;
+  margin: auto;
+  width: min(734px, 96vw);
+  max-width: 96vw;
+  max-height: 90dvh;
+  border-radius: 22px;
+  background: var(--kc-nuit);
+  color: var(--kc-encre);
+  border: 1px solid var(--kc-trait);
+  box-shadow: 0 10px 70px #0006;
+  overscroll-behavior: contain;
+}
+.pc-pupitre dialog::backdrop {
+  background: #01041ddd;
+  backdrop-filter: blur(8px);
+}
+.pc-pupitre dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--kc-nuit);
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  padding: 8px 0;
+}
+.shell .pc-pupitre dialog h2 {
+  color: var(--kc-encre);
+  font:
+    italic 2.3rem 'Instrument Serif',
+    serif;
+  margin: 0;
+}
+.shell .pc-pupitre dialog header button {
+  font-size: 1.55rem;
+}
+.pc-pupitre dialog p {
+  font-size: 0.9rem;
+  color: var(--kc-fin);
+  margin: 0 0 14px;
+}
+.pc-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  grid-template-rows: auto auto auto auto auto auto auto auto;
+}
+.pc-duo section {
+  display: grid;
+  grid-row: span 8;
+  grid-template-rows: subgrid;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  min-width: 0;
+  border-radius: 16px;
+  background: var(--papier);
+  font: 500 0.92rem/1.36 var(--kc-texte);
+}
+.pc-duo section select {
+  width: 100%;
+  font-size: 1rem;
+  color: var(--kc-encre);
+  background: var(--kc-nuit);
+  border: 1px solid var(--kc-trait);
+  border-radius: 10px;
+  padding: 6px;
+  min-height: 44px;
+}
+.pc-duo strong {
+  font: 600 1.65rem var(--kc-titre);
+  color: var(--reflet);
+}
+.pc-duo a,
+.kc-trone .pc-duo a {
+  display: block;
+  color: var(--reflet);
+  font-weight: 700;
+  text-decoration: underline;
+  margin: 6px 0;
+}
+.pc-duo small {
+  display: block;
+  color: var(--kc-fin);
+  margin-bottom: 3px;
+}
+.pc-duo section div {
+  min-width: 0;
+  border-top: 1px solid var(--kc-trait);
+  padding-top: 8px;
+}
+.shell .pc-duo section button[aria-pressed='true'] {
+  background: var(--reflet);
+  color: var(--kc-nuit);
+}
+@media (max-width: 600px) {
+  #contenu[data-poche='true'] .kc-veille {
+    padding: 9px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  #contenu[data-poche='true'] .kc-veille .kc-compteurs {
+    margin-bottom: 11px;
+  }
+  #contenu[data-poche='true'] .kc-trone {
+    gap: 7px;
+  }
+  #contenu[data-poche='true'] .kc-veille h1 {
+    font-size: 2.24rem;
+    margin: 2px 0 8px;
+  }
+  #contenu[data-poche='true'] .kc-veille .kc-date {
+    font-size: 0.85rem;
+  }
+  #contenu[data-poche='true'] .kc-veille .kc-compteurs button {
+    font-size: 0.8rem;
+  }
+  #contenu[data-poche='true'] .kc-compteurs button strong {
+    font-size: 1.27rem;
+  }
+  #contenu[data-poche='true'] .kc-veille .kc-recherche button {
+    font-size: 0.86rem;
+  }
+  .shell .pc-pupitre dialog {
+    padding: 10px;
+  }
+  .pc-duo {
+    gap: 6px;
+  }
+  .pc-duo section {
+    padding: 8px;
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 375px) and (max-height: 680px) {
+  #contenu .pc-palais .pc-horizon[data-etendu='false'] {
+    height: 225px;
+  }
+  #contenu .pc-palais .kc-portes {
+    margin: 6px auto;
+  }
+  #contenu .pc-palais .kc-portes button span {
+    width: 39px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 750px) {
+  #contenu[data-poche='true'] .kc-veille {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 0;
+  }
+  #contenu[data-poche='true'] .kc-veille .kc-recherche {
+    order: -2;
+    margin: 0;
+  }
+  #contenu[data-poche='true'] .kc-veille .kc-compteurs {
+    order: -1;
+    margin: 0;
+  }
+  #contenu[data-poche='true'] .kc-veille .kc-date {
+    margin-top: 7px;
+  }
+  #contenu .pc-palais .pc-horizon[data-etendu='false'] {
+    height: clamp(204px, 34dvh, 253px);
+  }
+  #contenu .pc-palais .pc-dimensions {
+    margin-bottom: 4px;
+  }
+  #contenu .pc-palais .kc-portes {
+    margin: 6px auto;
+  }
+  #contenu .pc-palais .kc-portes button span {
+    width: 37px;
+    height: 40px;
+  }
+  #contenu .pc-palais .kc-portes button {
+    gap: 2px;
+  }
+  #contenu .pc-cartouche {
+    font-size: 1.04rem;
+    top: 6px;
+  }
+  .pc-palais .pc-pilote {
+    bottom: 1px;
+    background: none;
+    border: 0;
+    backdrop-filter: none;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .pc-palais .pc-pilote button:nth-child(2) {
+    font-size: 0.72rem;
+    text-shadow: 1px 1px 3px #000;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  #contenu .pc-palais .pc-horizon[data-etendu='false'] {
+    height: 365px;
+  }
+}
+
+html[data-nexus='false'] :is(.sk-avatar, .sk-evolution-scene, .porte-kami-apercu) {
+  display: none !important;
+}
+#contenu[data-poche='true'] :is(.atelier-hero, .porte-formulaire) {
+  background: linear-gradient(130deg, var(--papier), color-mix(in srgb, var(--reflet) 10%, var(--papier)));
+  border: 1px solid color-mix(in srgb, var(--reflet) 32%, transparent);
+  border-radius: 24px;
+  padding: clamp(14px, 3vw, 34px);
+  color: var(--kc-encre);
+}
+#contenu[data-poche='true'] .atelier .atelier-onglets {
+  gap: 6px;
+  max-width: 100%;
+  overflow: auto;
+}
+#contenu[data-poche='true'] .atelier-onglets a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+#contenu[data-poche='true'] .atelier-onglets a[aria-current='page'] {
+  background: var(--reflet);
+  color: var(--kc-nuit);
+}
+#contenu .pc-scrub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 14px;
+  padding: 4px 12px;
+  background: var(--papier);
+  color: var(--kc-encre);
+  font: 600 0.85rem var(--kc-texte);
+  font-variant-numeric: tabular-nums;
+}
+#contenu .pc-scrub input {
+  min-height: 44px;
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--reflet);
+}
+#contenu .pc-scrub output {
+  color: var(--reflet);
+  text-align: right;
+}
+#contenu[data-poche='true'][data-page='offres'] .page-heading {
+  border-radius: 18px !important;
+  padding: 14px 18px !important;
+  margin-bottom: 6px !important;
+}
+#contenu[data-poche='true'][data-page='offres'] .page-heading h1 {
+  font:
+    italic clamp(2.1rem, 5vw, 3rem)/1 'Instrument Serif',
+    serif !important;
+  letter-spacing: normal;
+}
+#contenu[data-poche='true'] .results .fiche {
+  border-inline-start: 3px solid var(--reflet) !important;
+}

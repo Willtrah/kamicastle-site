@@ -86,6 +86,8 @@ export interface EchangeDiscursif {
 }
 
 export interface EtatDiscoursKami {
+  // Seul le fil actif garde les filtres. Les fiches sont recalculées à chaque tour.
+  pistes?: { france?: boolean; ville?: string; distance?: 'total' | 'souple'; contrat?: string; page: number; selection?: string; proposer?: "comparer"|"detail"|"elargir" };
   dernierSujet:
     | 'accueil'
     | 'discussion'
@@ -469,6 +471,7 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
   const discBase = discoursPrecedent ?? etatDiscoursInitial();
   const offresParId = new Map(offres.map(o => [o.id, o]));
 
+  let pistes: EtatDiscoursKami['pistes'];
   const emballer = (
     texte: string,
     humeur: HumeurCerveau,
@@ -487,9 +490,10 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
     const propre = typo(texte);
     const ids = opts.offresIds ?? [];
     const prochainDiscours: EtatDiscoursKami = {
+      ...(pistes ? { pistes } : {}),
       dernierSujet: opts.sujetDiscours ?? (opts.conversationPure ? 'discussion' : ids.length ? 'recherche' : discBase.dernierSujet),
       dernieresOffresIds:
-        opts.conserverListeDiscours && discBase.dernieresOffresIds.length > 0
+        pistes && !ids.length ? [] : opts.conserverListeDiscours && discBase.dernieresOffresIds.length > 0
           ? discBase.dernieresOffresIds
           : ids.length
             ? ids.slice(0, 10)
@@ -731,6 +735,82 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
     });
   }
 
+
+  // « Ya du boulot ? » est une intention, pas une expression à rechercher dans les titres.
+  const phrase = n.replace(/[^a-z0-9 -]/g, ' ').replace(/\s+/g,' ').trim();
+  const avant = discBase.pistes;
+  const invitation = /^(?:(?:dis |salut |hey |coucou |alors |dark |kami |bon |et |du coup |est ce qu |il |tu |toi |oui )*)(?:y ?a(?:urait)?(?: t il)?|t ?as|as tu|aurais tu|trouve moi|montre moi|cherche moi|je (?:cherche|veux)|donne moi|il me faut|on a|on trouve|tu as trouve|j ai besoin)(?: quelque chose| quoi| trouve)? (?:un peu |du |un |des |de |le |la |mon |ton |quelques |nouveau |nouveaux |nouvelles |comme )*(?:boulot|boulots|taf|taff|travail|jobs?|postes?|offres?|missions?|pistes?|emploi|trucs?|t[r]?ucs? pour moi)(?: (?:pour moi|la|aujourd hui|ce matin|ce soir|a me proposer|en ce moment|de dispo|de neuf|ou quoi|stp|s il te plait|dans le coin|en france|a paris|en teletravail|en cdi|en cdd|en stage|en remote|en hybride|en freelance))*$/.test(phrase)
+     || /^(?:(?:et |alors |du coup |bon )*)(?:ca recrute|qui recrute|tu (?:as|m as) trouve quoi|t as quoi pour moi|tu me conseilles quoi|on postule ou|quoi de neuf (?:cote|comme) (?:taf|boulot|offres)|du (?:taf|boulot|travail)|je cherche du travail|je veux bosser)(?: aujourd hui| pour moi| en france| la| en ce moment)?$/.test(phrase);
+  const accord = /^(?:oui|vas y|ok|ouais|d accord|allez|pourquoi pas|oui stp|oui vas y|montre)$/.test(phrase);
+  const relance = accord && avant?.proposer==='elargir'?'sans filtre':phrase.replace(/^(?:(?:et|mais|ou|ok|oui|alors|sinon|juste|seulement|plutot|uniquement|cherche|aussi|du coup|pour moi) )+/, '');
+  const sans = /^(?:sans|retire|enleve|oublie) (?:le |la |l |filtre )?(?:teletravail|france|contrat|ville|cdi|cdd|stage|remote)$/.test(relance);
+  const critere = /^(?:(?:en |a |du |sur |un |100 |full )?(?:france|remote|teletravail|hybride|cdi|cdd|cddu|alternance|stage|freelance|paris|lyon|montreal|toulouse|rennes|bordeaux|lille|nantes|marseille|angouleme|londres|annecy|bruxelles)(?: complet| total| seulement| uniquement| stp| et)? *)+$/.test(relance);
+  const avance = /^(?:suivantes?|encore|les autres|la suite|autre chose|montre moi les autres|d autres(?: offres)?|bof|change|quoi d autre|les suivantes)$/.test(relance);
+  const raz = /^(?:repars de zero|partout|toutes les offres|tout le catalogue|sans filtre[s]?|on recommence|peu importe)$/.test(relance);
+  if (invitation || (avant && (critere || sans || avance || raz))) {
+    const f: NonNullable<EtatDiscoursKami['pistes']> = pistes = { ...(raz||invitation?{}:avant), page: avance ? (avant?.page ?? 0)+1 : 0, selection:undefined, proposer:undefined };
+    const mode = phrase.match(/\b(cdi|cdd|cddu|stage|freelance|alternance)\b/)?.[1];
+    if(mode||/contrat/.test(relance)) f.contrat=sans?undefined:mode;
+    if(/\bfrance\b/.test(phrase)) { f.france=!sans;f.ville=undefined; }
+    const ville = phrase.match(/\b(paris|lyon|montreal|toulouse|rennes|bordeaux|lille|nantes|marseille|angouleme|londres|annecy|bruxelles)\b/)?.[1];
+    if(ville||/ville/.test(relance)){ f.ville=sans?undefined:ville;if(ville)f.france=false; }
+    if(/\b(remote|teletravail|hybride)\b/.test(phrase)) f.distance=sans?undefined:/hybride/.test(phrase)?'souple':'total';
+    const liste = meilleures.filter(o=>
+      (!f.france||estOffreEnFrance(o)) && (!f.ville||norm(o.lieu.ville??'').split(/[,(/]/)[0]?.trim()===f.ville)
+      && (!f.contrat||norm(o.contrat)===f.contrat)
+      && (!f.distance||o.teletravail===(f.distance==='total'?'total':'hybride')));
+    const filtres=[f.france?'France':null, f.ville && f.ville[0]!.toUpperCase()+f.ville.slice(1), f.contrat?.toUpperCase(),f.distance==='total'?'100 % à distance':f.distance?'hybride':null].filter(Boolean).join(' · ');
+    const trio=liste.slice(f.page*3,f.page*3+3);
+    const premiere=trio[0];
+    const meta={offresIds:trio.map(o=>o.id),sujetDiscours:'recherche' as const,enPauseBoulot:false,villeDiscours:f.ville??null,studioDiscours:null};
+    if(!premiere){
+      if(f.page>0) f.page=-1;
+      if(!liste.length) f.proposer="elargir";
+      const manque=!meilleures.length?'Je n’ai aucune fiche vérifiée à te montrer pour l’instant.':liste.length?'C’était la dernière fiche. Dis « encore » pour revenir à la première.':'Aucune fiche pour « '+filtres+' ». Essaie « sans filtre » ou change un critère.';
+      return emballer(estDark&&!liste.length?avecDetailsDark('trouve-vide',manque):manque,'jauge',{...meta,exact:false});
+    }
+    const accroche:CleVoixDarkKami = invitation?'clin':f.distance==='total'?'studio-teletravail':f.france?'studio-france':'trouve-exact';
+    f.proposer=trio.length>1?'comparer':'detail';
+    const bilan=liste.length+' offre'+(liste.length>1?'s':'')+(filtres?' · '+filtres:' dans la vigie')+'. ';
+    const details=bilan+(avance?'La suite commence par ':estDark?'Je regarderais d’abord ':'Je te propose ')+resumeCourtOffre(premiere)+'. '+(trio.length>1?'On compare les deux premières ?':'Tu veux le détail ?');
+    return emballer(estDark?avecDetailsDark(accroche,details):details,estDark?'clin':'contente',{...meta,recherche:construireRechercheSynth(question,trio,liste.length)});
+  }
+  if(avant){
+    if((avant.proposer==='comparer'&&accord)||/^(?:compare|compare les deux|compare les deux premieres|laquelle|laquelle tu choisirais|laquelle tu me conseilles|tu prendrais laquelle|j hesite entre les deux)$/.test(relance)){
+      pistes={...avant,proposer:undefined};
+      const [a,b]=discBase.dernieresOffresIds.map(id=>meilleures.find(o=>o.id===id));
+      if(!a||!b)return emballer('Il me manque une deuxième fiche. On élargit la sélection ?','jauge',{conserverListeDiscours:true,exact:false});
+      const ligne=(o:OffreAnalysee)=>{
+        const paie=salaireDeOffre(o);
+        return propreNom(o.entreprise)+' · '+o.analyse.score+' % · '+LIBELLE_CONTRAT[o.contrat]+' · '+LIBELLE_TELETRAVAIL[o.teletravail]+(paie?' · '+formaterSalaire(paie):' · salaire non indiqué');
+      };
+      const avis=a.analyse.score===b.analyse.score?'Même score. Tu privilégies la distance ou le type de contrat ?':'Pour le profil, je commencerais par '+propreNom(a.entreprise)+'. Tu veux creuser la première ou la deuxième ?';
+      const detail=ligne(a)+'\n'+ligne(b)+'\n'+avis;
+      return emballer(estDark?avecDetailsDark('trouve-exact',detail):detail,'jauge',{offresIds:[a.id,b.id],conserverListeDiscours:true});
+    }
+    const rang=/(?:^| )(?:la |le |numero |n )?(1ere|1re|1|premiere?|2eme|2e|2|deuxieme|seconde?|3eme|3e|3|troisieme)$/.exec(phrase)?.[1];
+    const suite=/^(?:detail|le detail|pourquoi|pourquoi celle la|pourquoi elle|dis m en plus|combien|quel contrat|le salaire|ca paie combien|elle est ou|c est ou|et le salaire|elle paie combien)$/.test(relance);
+    if(rang||suite||(accord&&avant.proposer==='detail')){
+      pistes={...avant,proposer:undefined};
+      const index=rang&&/^(2|deux|sec)/.test(rang)?1:rang&&/^(3|trois)/.test(rang)?2:0;
+      const id=!rang&&avant.selection?avant.selection:discBase.dernieresOffresIds[index];
+      const o=id&&meilleures.find(o=>o.id===id);
+      if(!o)return emballer('Je n’ai pas cette fiche dans la sélection. On repart sans filtre ?','jauge',{exact:false, conserverListeDiscours:true});
+      pistes.selection=o.id;
+      const sal=salaireDeOffre(o);
+      const texte=/paie|salaire|combien/.test(relance)?propreNom(o.entreprise)+(sal?' indique '+formaterSalaire(sal)+'.':' n’indique pas de rémunération exploitable sur cette fiche.'):detaillerOffreSuivi(o,estDark);
+      return emballer(estDark?avecDetailsDark('trouve-exact',texte):texte,'jauge',{offresIds:[o.id],conserverListeDiscours:true,studioDiscours:propreNom(o.entreprise)});
+    }
+    if(/compare|hesite|laquelle/.test(n)) pistes=avant;
+  }
+  if(estDark&&/^(?:qu est ce que tu sais faire|a quoi tu sers|tu sais faire quoi|tu peux faire quoi|comment tu peux m aider|tu peux m aider)$/.test(phrase)){
+    pistes=avant;
+    return emballer(avecDetailsDark('identite','Dis « Ya du boulot ? », puis « en France » et « la deuxième ». Je garde le fil. Ou donne-moi une phrase à revoir dans Crayon CV. Pour le reste, on peut aussi papoter.'),'clin',{conversationPure:true});
+  }
+  if(estDark&&/^(?:salut |hey )?(?:et toi|tu fais quoi|tu as fait quoi|t as fait quoi|quoi de neuf|tu penses a quoi|ta journee|tu racontes quoi)(?: la| aujourd hui| de beau)?$/.test(phrase)){
+    pistes=avant;
+    return emballer(avecDetailsDark('identite',discBase.enPauseBoulot?'J’ai tenté de dessiner le silence. Kami a ajouté des paillettes. Et toi, tu dessinerais quoi ce soir ?':'Je surveille la porte du coin de l’œil. Si tu promets de ne pas y toucher, on peut papoter. Comment s’est passée ta journée ?'),'clin',{conversationPure:true});
+  }
   // ── 1.8. Navigation conversationnelle dans les pièces du Château ──────────────────────────
   const navChateau = detecterNavigationChateau(n, estDark);
   if (navChateau) {
@@ -798,7 +878,7 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
   }
 
   // ── 2. Déclencheurs canoniques Dark Kami (Porte Interdite, Rose Intégral, Jalousie, Chakra, Sommeil) ──
-  if (estDark && /\b(porte|ouvre|derriere|secret|cache|royaume|interdite|cle|verrou)\b/.test(n)) {
+  if (estDark && /\b(porte|ouvre(?! (?:la|le) (?:prem|deux|trois|sec|[123]))|derriere|secret|cache|royaume|interdite|cle|verrou)\b/.test(n)) {
     const rep = /\b(deux|2) semaines?\b/.test(n) ? texteDark('porte-marche')
       : /\bpoignee\b/.test(n) ? texteDark('porte-poignee')
       : jouer('porte-toc-1', 'porte-toc-2', 'porte-poignee');

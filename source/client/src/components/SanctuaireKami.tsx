@@ -40,7 +40,7 @@ export default function SanctuaireKami({ offres }: Props) {
   const [hanamiCount, setHanamiCount] = useState(0);
   const [ouvert, setOuvert] = useState(false);
   const [parole, setParole] = useState(
-    'Bienvenue au Sanctuaire 🌸 Chaque lanterne est une offre vérifiée : touche-en une.',
+    'Touche une lanterne pour lire sa fiche ou la fleur centrale pour voir le meilleur score.',
   );
 
   const liste = useMemo(() => {
@@ -55,6 +55,7 @@ export default function SanctuaireKami({ offres }: Props) {
 
   const apiRef = useRef<{
     aller: (delta: number) => void;
+    meilleure: () => void;
     declencherHanami: () => void;
   } | null>(null);
 
@@ -101,8 +102,7 @@ export default function SanctuaireKami({ offres }: Props) {
     let bouge = false;
     let pointeur: { x: number; y: number } | null = null;
     let survol = -1;
-    let cligne = 0;
-    let prochainCligne = 2.6;
+
     let joie = 0.6;
     const bursts: PetalBurst[] = [];
     let cibles: Array<{ k: number; x0: number; x1: number; y0: number; y1: number; prof: number }> = [];
@@ -125,7 +125,18 @@ export default function SanctuaireKami({ offres }: Props) {
       joie = 1.5;
     };
 
+    const meilleure = () => {
+      const fiches=listeRef.current;
+      if(!fiches.length){setParole('Aucune lanterne dans cette sélection.');return}
+      const i=fiches.reduce((best,f,k)=>f.analyse.score>fiches[best]!.analyse.score?k:best,0);
+      vel=0;pos=cible=i;setCourant(i);
+      const f=fiches[i]!;
+      setParole(f.entreprise+' · '+f.titre+' · '+f.analyse.score+' % de correspondance dans cette sélection.');
+      spawnHanami(W*.5,H*.36,30);
+      jouerCarillonKawaii(4);
+    };
     apiRef.current = {
+      meilleure,
       aller: (delta: number) => {
         cible = Math.round(cible) + delta;
         playPlaneteBulleSound();
@@ -189,13 +200,9 @@ export default function SanctuaireKami({ offres }: Props) {
           }
           return;
         }
-        // Clic sur l'Arbre ou sur l'Esprit Kami au cœur du cerisier
+        // Le cœur de la fleur rejoint la meilleure offre du filtre en cours.
         if (Math.hypot(pointeur.x - W * 0.5, pointeur.y - H * 0.36) < 95) {
-          spawnHanami(pointeur.x, pointeur.y, 38);
-          parlerVoixKami('eden-bienvenue', { forcer: true });
-          setParole(
-            'Kyaa~ 🌸 Les pétales de mon cerisier sacré portent chance à tes candidatures ! Clique sur une lanterne dorée pour voir le studio !',
-          );
+          meilleure();
         }
       }
     };
@@ -237,11 +244,6 @@ export default function SanctuaireKami({ offres }: Props) {
         setCourant(iFront);
       }
 
-      if (t > prochainCligne) {
-        cligne = 1;
-        prochainCligne = t + 2.4 + Math.random() * 3.2;
-      }
-      cligne = Math.max(0, cligne - dt * 7);
       joie = Math.max(0, joie - dt * 0.6);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -459,71 +461,31 @@ export default function SanctuaireKami({ offres }: Props) {
         if (Math.cos(v.phi) < 0) dessinerLanterne(v);
       }
 
-      // 4. Esprit Floral Kami au cœur du Cerisier (Couronne de Sakura & Yeux Émeraude/Rose)
-      const rKami = R * 0.56;
-      const ky = cy + R * 0.08 + Math.sin(t * 1.8) * 3;
+
+      // La rosace appartient au cerisier. Les avatars restent dans le Nexus.
+      const taille = R * (.45 + .045*joie);
       ctx.save();
-      ctx.translate(cx, ky);
-      const gradKami = ctx.createRadialGradient(-rKami * 0.3, -rKami * 0.3, 2, 0, 0, rKami);
-      gradKami.addColorStop(0, '#fff7fb');
-      gradKami.addColorStop(0.5, '#ffb8dc');
-      gradKami.addColorStop(1, '#e15b9c');
-      ctx.fillStyle = gradKami;
-      ctx.beginPath();
-      ctx.arc(0, 0, rKami, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Couronne de fleurs de cerisier et feuilles d'émeraude sur la tête de Kami
-      for (let i = -2; i <= 2; i++) {
-        const fx = i * rKami * 0.32;
-        const fy = -rKami * 0.82 + Math.abs(i) * rKami * 0.08;
-        ctx.fillStyle = i % 2 === 0 ? '#ffd1e8' : '#fde047';
-        ctx.beginPath();
-        ctx.arc(fx, fy, rKami * 0.16, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = '#f43f5e';
-        ctx.beginPath();
-        ctx.arc(fx, fy, rKami * 0.05, 0, TAU);
-        ctx.fill();
-      }
-
-      // Regard de Kami Florale
-      const rx = pointeur ? Math.max(-1, Math.min(1, (pointeur.x - cx) / (W * 0.4))) : 0;
-      const ry = pointeur ? Math.max(-1, Math.min(1, (pointeur.y - ky) / (H * 0.4))) : 0;
-      for (const sx of [-1, 1]) {
-        const ex = sx * rKami * 0.34 + rx * 3;
-        const ey = -rKami * 0.08 + ry * 2.5;
-        if (cligne > 0.5 || joie > 0.8) {
-          ctx.strokeStyle = '#3b0724';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.arc(ex, ey + 2, rKami * 0.1, 1.15 * Math.PI, 1.85 * Math.PI);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = '#134e4a';
-          ctx.beginPath();
-          ctx.ellipse(ex, ey, rKami * 0.11, rKami * 0.15, 0, 0, TAU);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(ex - rKami * 0.035, ey - rKami * 0.05, rKami * 0.04, 0, TAU);
-          ctx.fill();
+      ctx.translate(cx,cy+R*.08);
+      ctx.rotate(pos*.055);
+      for(let rang=0;rang<2;rang++){
+        ctx.rotate(Math.PI/5);
+        for(let i=0;i<5;i++){
+          ctx.rotate(TAU/5);
+          const r=taille*(rang?.68:1);
+          const rose=ctx.createLinearGradient(0,0,0,-r);
+          rose.addColorStop(0,'#cd386e');
+          rose.addColorStop(.65,rang?'#ffadc1':'#fb82ac');
+          rose.addColorStop(1,'#ffefe2');
+          ctx.fillStyle=rose;ctx.strokeStyle='#ffe0b9';ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.moveTo(0,0);
+          ctx.bezierCurveTo(-.67*r,-.5*r,-.38*r,-1.27*r,0,-.87*r);
+          ctx.bezierCurveTo(.38*r,-1.27*r,.67*r,-.5*r,0,0);
+          ctx.fill();ctx.stroke();
+          ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-r*.64);ctx.stroke();
         }
-        // Joues roses sakura
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
-        ctx.beginPath();
-        ctx.ellipse(sx * rKami * 0.52, rKami * 0.1, rKami * 0.14, rKami * 0.08, 0, 0, TAU);
-        ctx.fill();
       }
-      // Sourire kawaii
-      ctx.strokeStyle = '#3b0724';
-      ctx.lineWidth = 2.1;
-      ctx.beginPath();
-      ctx.arc(0, rKami * 0.08, rKami * 0.1, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
+      ctx.fillStyle='#ffcb69';ctx.shadowColor='#ffe49c';ctx.shadowBlur=15;
+      ctx.beginPath();ctx.arc(0,0,taille*.31,0,TAU);ctx.fill();
       ctx.restore();
 
       // Lanternes devant l'Arbre
@@ -588,7 +550,7 @@ export default function SanctuaireKami({ offres }: Props) {
         </strong>
         <span>
           {liste.length} lanterne{liste.length > 1 ? 's' : ''} de vœux ·{' '}
-          <b>Clairière Ghibli &amp; Carpes Koï</b>
+          <b>Sous les cerisiers</b>
         </span>
       </div>
 
@@ -610,9 +572,9 @@ export default function SanctuaireKami({ offres }: Props) {
         <button
           type="button"
           className="kami-nouvelle"
-          onClick={() => parlerVoixKami('eden-bienvenue', { forcer: true })}
+          onClick={() => apiRef.current?.meilleure()}
         >
-          🔊 Voix de Kami
+          Meilleur score
         </button>
       </div>
 

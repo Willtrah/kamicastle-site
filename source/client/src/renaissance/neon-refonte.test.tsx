@@ -238,7 +238,7 @@ describe('DarkKamiScene & 6e Dimension Dark Kami', () => {
   it('affiche Dark Kami, sa Porte Interdite sur scène et ses 4 onglets (Dialogue, Crayon CV, Contrechamp, Casse-Planètes)', () => {
     render(<DarkKamiScene offres={offresTest} />);
     expect(screen.getByText(/DK 🟢 Actif/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /🚪 Porte Interdite/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Porte Interdite [▾▸]/i }));
     fireEvent.click(screen.getByRole('button', { name: /La poignée/i }));
     expect(screen.getAllByText(/poignée|atelier|verrouill|fermée|tranquillité|interdit/i).length).toBeGreaterThanOrEqual(1);
 

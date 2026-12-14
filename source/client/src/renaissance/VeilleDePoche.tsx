@@ -1,3 +1,4 @@
+import {Pupitre} from './Pupitre';
 import { useMemo, useRef, useState, type Ref } from 'react';
 import { LIBELLE_CONTRAT, type OffreAnalysee, type Specialite, type Statut } from '../../../shared/types';
 import { dateLisible } from '../components/Offre';
@@ -225,6 +226,7 @@ export function VeilleDePoche({
             </p>
           )}
         </div>
+        <Pupitre offres={offres} statuts={statuts} garder={onStatut} premiere={plan?.id}/>
         <div className="kc-releve">
           <a href="#sources">{collecte ? 'Dernière veille le ' + collecte : 'État de la veille'}</a>
           <a href="#salaires">Salaires publiés</a>
