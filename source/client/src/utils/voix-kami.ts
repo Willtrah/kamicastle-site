@@ -602,10 +602,11 @@ export function voixLocalesDark(): SpeechSynthesisVoice[] {
 const INTERPRETATION_DARK: InterpretationLocale = {
   choisir: (catalogue, uri) => {
     const locales = catalogue.filter(v => v.localService === true);
-    if (uri) return locales.find(v => v.voiceURI === uri);
+    const choisie = locales.find(v => v.voiceURI === uri);
+    if (choisie) return choisie;
     return trouverVoixMasculineNeurale(locales) ??
       locales.find(v => /\b(r[eé]my|henri|thomas|nicolas|antoine|xavier|aur[eé]lien)\b/i.test(v.name) &&
-        !/desktop/i.test(v.name));
+        !/desktop/i.test(v.name)) ?? locales[0];
   },
   prosodie: prosodieDarkKami,
 };
@@ -645,7 +646,9 @@ export function parlerReponseDarkKami(texte: string, options: ReglagesParoleLoca
   const rythme = options.rythme ?? pref.rythme;
   const emotion = options.emotion ?? 'douce';
   const prise = priseDark(texte);
-  if (!prise || (voixURI && voixLocalesDark().some(v => v.voiceURI === voixURI))) {
+  const locales = voixLocalesDark();
+  // Pour une réponse variable, lire aussi la suite si l'appareil sait la prononcer.
+  if (!prise || (prise.partielle && locales.length > 0) || (voixURI && locales.some(v => v.voiceURI === voixURI))) {
     return parlerTexteLocal(texte, { ...options, voixURI, rythme }, INTERPRETATION_DARK);
   }
   return parlerVoixDarkKami(prise.cle, {

@@ -12,6 +12,7 @@ import './lecture.css';
 import './sobriete.css';
 import './renaissance/neon-refonte.css';
 import './renaissance/chambre-verre-carbon.css';
+import './renaissance/firmament.css';
 import { appliquerOptiqueVerre, lireOptiqueVerre } from './renaissance/OrbitwellGlassDeck';
 import { demarrerSobriete } from './utils/sobriete';
 import { lirePresentation } from './components/PresentationSite';

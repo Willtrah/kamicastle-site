@@ -1,0 +1,72 @@
+
+/* seuil-celeste */
+body .seuil {
+  background: #0c0819;
+  --or: #ffcd78;
+  --place: 29% 50%;
+}
+.seuil .art {
+  inset: 0;
+  width: 100%;
+  aspect-ratio: auto;
+  transform: none;
+  background: linear-gradient(90deg, transparent 47%, #10091b33 58%, #10091bd9 76%, #10091b77),
+              url(data:image/webp;base64,IMAGE_WEBP) var(--place) / cover;
+  transform-origin: 29% 66%;
+  transition: scale 2s cubic-bezier(.16,.76,.36,1), filter 1.5s;
+}
+.seuil .art img { display: none }
+.seuil .marque, .seuil .bas {
+  color: #ffe4ae;
+  text-shadow: 0 1px 5px #000;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  font-size: .75rem;
+}
+.seuil .bas { justify-self: end }
+.seuil main {
+  width: min(28%, 26rem);
+  margin: 0 6vw 0 auto;
+  padding: 2rem 0;
+  text-shadow: 0 2px 20px #08041d;
+}
+.seuil h1 { font-size: clamp(3rem,5.25vw,6.6rem); letter-spacing: -.05em; color: #fff6e2; line-height: 1.02; margin-bottom: 2rem }
+.seuil h1 span { color: #ffd18c }
+.seuil form, .seuil .actions { width: 100% }
+.seuil label { color: #fff1de }
+.seuil .saisie input { background: #100b21dc; border-color: #b89a79; border-radius: .6rem }
+.seuil .saisie input:focus { box-shadow: 0 0 30px #ffaf372f; outline: 2px solid #ffe6af }
+.seuil form button:not(.lien), .seuil .bouton { border-radius: .6rem; font-size: clamp(.88rem,1.1vw,1.05rem) }
+.seuil form button:not(.destination,.lien), .seuil .bouton {
+  background: linear-gradient(105deg,#ffdfa4,#ffbc5f 77%,#ffdb98);
+  color: #281322;
+  box-shadow: 0 6px 32px #ff852233;
+}
+.seuil form button.destination { background: #0d2525d9; color: #c1ffea; border-color: #7cb4a8 }
+.seuil form button:hover { filter: brightness(1.15) }
+.seuil .art .etincelle { left: 28%; top: 16%; box-shadow: 0 0 28px 8px #fff3bb; background: #fff6cf }
+.seuil .art .etincelle.b { left: 20%; top: 53%; animation-delay: -2s }
+.seuil .art .etincelle.c { left: 40%; top: 43%; animation-delay: -4s }
+@media (prefers-reduced-motion:no-preference) {
+  .seuil:focus-within .art { scale: 1.055; filter: brightness(1.14) }
+  .seuil:has(input:valid:focus) .art { scale: 1.1 }
+}
+@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+  body .seuil { grid-template-rows: auto minmax(7rem,1fr) auto auto }
+  .seuil .art {
+    height: 64%;
+    background-position: 26% center;
+    mask-image: linear-gradient(black 55%, transparent);
+  }
+  .seuil main { grid-row: 3; width: min(88%,27rem); margin: 0 auto; padding: 1rem 0 .4rem }
+  .seuil h1 { font-size: clamp(2.4rem,9.3vw,3.8rem); margin-bottom: 1.35rem }
+  .seuil h1 span { display: inline }
+  .seuil .bas { justify-self: center; padding: 1rem 0 }
+  .seuil .marque { padding: 1rem 0 }
+  .seuil .art .etincelle { left: 52%; top: 12% }
+}
+@media (max-height:520px) and (min-width:761px) {
+  .seuil main { padding: 0; width: 35% }
+  .seuil h1 { font-size: 2rem; margin-bottom: .8rem }
+  .seuil h1 span { display: inline }
+}

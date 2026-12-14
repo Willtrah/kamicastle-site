@@ -1,5 +1,17 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Le seuil des mondes · 14 décembre 2026
+
+| Fichier ou groupe | Intervention |
+| --- | --- |
+| `client/public/media/{ciel,nexus,salles,seuil}.webp` | Quatre décors originaux, encodés en WebP |
+| `client/src/main.tsx`, `App.tsx`, `renaissance/firmament.css` | Ciel, lisibilité, salles, mouvements et petits écrans |
+| `client/src/renaissance/{Palais.tsx,architecture.ts,visite.ts,dimensions.ts,VeilleDePoche.tsx}` | Livre 3D, architecture, passage, son et commandes |
+| `client/src/components/Igloo.tsx`, `client/src/studio/Chambre.tsx` | Maçonnerie opaque et entrée de la Chambre |
+| `client/src/renaissance/{DarkKamiScene,TroneChateauVivant}.tsx`, `client/src/utils/voix-kami.ts`, `shared/renaissance/cerveau-kami.ts` | Observatoire, conversation et voix sur appareil |
+| `shared/renaissance/observatoire.test.ts`, `client/src/utils/voix-kami.test.ts`, `tests/chateau-mobile.spec.ts` | Choix narratifs, voix locale, lecture MP3 et livre |
+| `scripts/seuil.mjs`, `scripts/seuil.css`, [guide](docs/PALAIS.md), [journal](docs/JOURNAL.md) | Intégration séparée du seuil et vérifications |
+
 ## Palais des dimensions · 14 décembre 2026
 
 | Fichier ou groupe | Intervention |

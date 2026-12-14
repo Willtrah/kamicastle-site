@@ -48,10 +48,10 @@ function blocsIgloo(R: number): Bloc[] {
       x.set(Math.sin(th), 0, -Math.cos(th));                // « droite » vue de dehors : la carte se lit à l'endroit
       y.crossVectors(z, x);                                // « haut » le long du dôme
       base.makeBasis(x, y, z);
-      const largeur = ((TAU * R * Math.cos(phi)) / n) * 0.93;
+      const largeur = ((TAU * R * Math.cos(phi)) / n) * 1.075;
       blocs.push({
         pos: z.clone().multiplyScalar(R), quat: new THREE.Quaternion().setFromRotationMatrix(base),
-        taille: new THREE.Vector3(largeur, R * dPhi * 0.9, 0.36), normale: z.clone(), anneau: k, tunnel: false,
+        taille: new THREE.Vector3(largeur, R * dPhi * 1.07, 0.36), normale: z.clone(), anneau: k, tunnel: false,
       });
     }
   }
@@ -59,7 +59,7 @@ function blocsIgloo(R: number): Bloc[] {
   blocs.push({
     pos: new THREE.Vector3(0, R * Math.sin(phiMax + dPhi * 0.35), 0),
     quat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)),
-    taille: new THREE.Vector3(0.62, 0.62, 0.3), normale: new THREE.Vector3(0, 1, 0), anneau: K, tunnel: false,
+    taille: new THREE.Vector3(R * 0.53, R * 0.53, 0.36), normale: new THREE.Vector3(0, 1, 0), anneau: K, tunnel: false,
   });
   // Le tunnel d'entrée : trois arches de cinq blocs.
   const rt = 0.66, L = 0.5, z0 = R * 0.83;
@@ -73,7 +73,7 @@ function blocsIgloo(R: number): Bloc[] {
       blocs.push({
         pos: new THREE.Vector3(Math.cos(a) * rt, Math.sin(a) * rt, z0 + (j + 0.5) * L),
         quat: new THREE.Quaternion().setFromRotationMatrix(base),
-        taille: new THREE.Vector3(L * 0.94, ((rt * Math.PI) / 5) * 0.9, 0.32), normale: z.clone(), anneau: K + 1, tunnel: true,
+        taille: new THREE.Vector3(L * 0.99, ((rt * Math.PI) / 5) * 1.2, 0.32), normale: z.clone(), anneau: K + 1, tunnel: true,
       });
     }
   }
@@ -323,7 +323,7 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
     scene.add(flamme);
     // Intérieur éclairé par la lanterne : la glace s'illumine de l'intérieur.
     const R = 2;
-    const dedans = new THREE.Mesh(garder(new THREE.SphereGeometry(R - 0.3, 32, 16, 0, TAU, 0, Math.PI / 2)), garder(new THREE.MeshStandardMaterial({ color: '#c9def4', roughness: 1, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.15 })));
+    const dedans = new THREE.Mesh(garder(new THREE.SphereGeometry(R - 0.3, 32, 16, 0, TAU, 0, Math.PI / 2)), garder(new THREE.MeshStandardMaterial({ color: '#c9def4', roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.15 })));
     scene.add(dedans);
     const porte = new THREE.Mesh(garder(new THREE.CircleGeometry(0.5, 28, 0, Math.PI)), garder(new THREE.MeshBasicMaterial({ color: '#0a1526' })));
     porte.position.set(0, 0.02, R * 0.83 + 0.03);
@@ -345,14 +345,12 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
     // Les blocs de glace.
     const blocs = blocsIgloo(R);
     const N = blocs.length;
-    // La transmission physique redessine la scène et sature certains GPU de téléphone.
-    // Reflets simples par défaut. La haute résolution active la transmission sur demande.
+    // La neige tassée occulte les pierres de l'autre côté du dôme.
     const glace = garder(leger
-      ? new THREE.MeshPhongMaterial({ color: '#33deff', transparent: true, opacity: 0.52, shininess: 85, specular: '#e8fbff', depthWrite: false })
+      ? new THREE.MeshPhongMaterial({ color: '#b7e5ff', shininess: 21, specular: '#94ceef' })
       : new THREE.MeshPhysicalMaterial({
-          color: '#afeeff', transmission: 0.94, thickness: 0.5, ior: 1.31, roughness: 0.1, metalness: 0,
-          attenuationColor: new THREE.Color('#6cc6ff'), attenuationDistance: 0.85, clearcoat: 1, clearcoatRoughness: 0.08,
-          envMapIntensity: 0.75, specularIntensity: 1,
+          color: '#c4eaff', roughness: 0.72, clearcoat: 0.19, clearcoatRoughness: 0.32,
+          envMapIntensity: 0.38, specularIntensity: 0.45,
         }));
     const geoBloc = garder(new RoundedBoxGeometry(1, 1, 1, petit ? 1 : 2, 0.1));
     const murs = new THREE.InstancedMesh(geoBloc, glace, N);
@@ -361,10 +359,10 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
     murs.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.5, 0), 16);
     scene.add(murs);
 
-    // Les cartes d'offres prises dans la glace (une par cube-offre). Opaques : la glace les voit par transparence.
+    // Les cartes sont serties sur la face extérieure de chaque brique.
     const geoCarte = garder(new THREE.PlaneGeometry(1, 1));
     // Place de la carte dans son cube : au cœur de la glace, ou sortie devant quand on la lit (nette, sans reflets).
-    const localCarte = new THREE.Matrix4(), posCarte = new THREE.Vector3(), rotCarte = new THREE.Quaternion(), tailleCarte = new THREE.Vector3(0.86, 0.84, 1);
+    const localCarte = new THREE.Matrix4(), posCarte = new THREE.Vector3(), rotCarte = new THREE.Quaternion(), tailleCarte = new THREE.Vector3();
     // La glace bleue mange le rose : on ravive les cartes prises dans la glace pour qu'elles gardent leur couleur.
     const eclatNeuve = new THREE.Color(1.55, 1.15, 1.25), eclatVue = new THREE.Color(1.6, 1.3, 0.9), eclat = new THREE.Color(1.25, 1.1, 1.05), blanc = new THREE.Color(1, 1, 1);
     let cartes: THREE.Mesh[] = [];
@@ -802,7 +800,8 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
         if (carte) {
           // La carte sort vite de la glace (avant que le cube ne grandisse) : elle reste nette pendant tout le geste.
           const sortie = Math.min(1, Math.max(gonfle[i]!, rappr[i]!) * 2.5);
-          localCarte.compose(posCarte.set(0, 0, 0.16 + 0.42 * sortie), rotCarte, tailleCarte);
+          tailleCarte.set(0.66 + 0.22 * sortie, 0.62 + 0.24 * sortie, 1);
+          localCarte.compose(posCarte.set(0, 0, 0.508 + 0.072 * sortie), rotCarte, tailleCarte);
           carte.matrix.multiplyMatrices(m, localCarte);
           carte.matrixWorldNeedsUpdate = true;
           (carte.material as THREE.MeshBasicMaterial).color.copy(vue[ko] ? eclatVue : neuve[ko] ? eclatNeuve : eclat).lerp(blanc, sortie);
@@ -901,7 +900,7 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
       <div className="igloo-toile" ref={toile} />
       <div className="igloo-legende">
         <strong>L’igloo des offres</strong>
-        <span>{reelles.length} cartes sous la glace{nbNeuves > 0 ? <> · <b className="rose">{nbNeuves} nouvelle{nbNeuves > 1 ? 's' : ''} en rose</b></> : null}{vuesPresentes.length > 0 ? <> · <b className="ambre">{vuesPresentes.length} vue{vuesPresentes.length > 1 ? 's' : ''} récemment en ambre</b></> : null}</span>
+        <span>{reelles.length} cartes sur les briques{nbNeuves > 0 ? <> · <b className="rose">{nbNeuves} nouvelle{nbNeuves > 1 ? 's' : ''} en rose</b></> : null}{vuesPresentes.length > 0 ? <> · <b className="ambre">{vuesPresentes.length} vue{vuesPresentes.length > 1 ? 's' : ''} récemment en ambre</b></> : null}</span>
       </div>
       <p className={`igloo-annonce${ouvert ? ' est-visible' : ''}`} aria-live="polite">
         {!ouvert ? '' : lecture

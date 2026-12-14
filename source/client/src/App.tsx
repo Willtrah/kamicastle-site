@@ -700,7 +700,7 @@ export default function App() {
       {etatTable?.modifie&&<a className="nav-table-vivante" href="#atelier/table" aria-label="Reprendre le dessin actif sur la Table lumineuse"><span className="nav-table-point" aria-hidden="true"/><span>Table · {String(etatTable.imageIndex+1).padStart(2,'0')}/{String(etatTable.totalImages).padStart(2,'0')}</span></a>}
       <ul className="nav-note" aria-label="Spécialités suivies">{SPECIALITES.map(s=><li key={s}><i className={`dot ${s}`}/>{LIBELLE_SPECIALITE[s]}</li>)}</ul>
     </nav>}
-    <main id="contenu" data-poche={poche} data-ciel={panorama} data-dimension={monde} data-page={page} data-dock={admin ? 'true' : 'false'} className={`shell${freezing&&!decorPause?' is-shaking':''}${edition?' est-edition':''}`}>
+    <main id="contenu" data-poche={poche} data-repos={decorPause} data-ciel={panorama} data-dimension={monde} data-page={page} data-dock={admin ? 'true' : 'false'} className={`shell${freezing&&!decorPause?' is-shaking':''}${edition?' est-edition':''}`}>
       <div key={route} className="changement-plan" aria-hidden="true"/>
       {!poche&&<header className="topbar">
         <span className="topbar-identite"><SignatureKami poseCle={pertinentes>0} animation={immersif&&!enBureau}/><span><strong className={`nom-site-texte${contenu.site.nom.trim().toLowerCase()==='kami'?' est-nom-defaut':''}`}><Ed k="site.nom" def="Kami"/></strong><Ed k="topbar.titre" def="Observatoire Studio"/> · <strong>Joanna Albert</strong></span></span>

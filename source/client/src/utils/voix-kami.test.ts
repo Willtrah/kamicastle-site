@@ -197,3 +197,15 @@ it('annule une joute pendant le silence entre deux tours si le son est coupé', 
   stop();
   expect(onFin).toHaveBeenCalledOnce();
 });
+
+it('lit les détails variables avec une voix française locale même après un changement d’appareil', () => {
+  const voix = { voiceURI: 'locale', name: 'Français', lang: 'fr-FR', localService: true };
+  const moteur = Object.assign(new EventTarget(), {
+    getVoices: () => [voix], speak: vi.fn(), cancel: vi.fn(),
+  });
+  vi.stubGlobal('speechSynthesis', moteur);
+  vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+  parlerReponseDarkKami(avecDetailsDark('trouve-proche', 'Une piste à Lille.'), { voixURI: 'ancienne' });
+  expect(moteur.speak).toHaveBeenCalledWith(expect.objectContaining({ voice: voix }));
+  expect(Lecteur.instances).toHaveLength(0);
+});
