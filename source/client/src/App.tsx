@@ -264,7 +264,13 @@ export default function App() {
   const [offresVeille,setOffresVeille]=useState<Offre[]|null>(null);
   const veilleRecue=useRef(false);
   const [historique,setHistorique]=useState<Offre[]>([]);
+  // L'accueil immersif ne lit aucune archive. Attendre la première sortie de
+  // cette vue pour ne pas analyser deux catalogues pendant le montage 3D.
+  const vueDePoche=route==='today'&&immersif&&!bureau&&!edition&&sceneMode==='chateau-vivant';
+  const [historiqueDemande,demanderHistorique]=useState(!vueDePoche);
+  useEffect(()=>{ if(!vueDePoche)demanderHistorique(true); },[vueDePoche]);
   useEffect(()=>{
+    if(!historiqueDemande)return;
     const c=new AbortController();
     void fetch(`${import.meta.env.BASE_URL}data/historique_initial.json`,{signal:c.signal}).then(r=>{if(!r.ok)throw Error('archive');return r.json();}).then(async j=>{
       const r=offresFichierSchema.safeParse(j);
@@ -272,7 +278,7 @@ export default function App() {
       if(r.success&&!c.signal.aborted)setHistorique(prev=>dedoublonner([...prev,...r.data.offres]));
     }).catch(()=>{/* Le serveur fournit aussi son historique, indépendamment de cette archive initiale. */});
     return()=>c.abort();
-  },[]);
+  },[historiqueDemande]);
   useEffect(()=>{
     if(!lecture.erreur){try{const e={...lecture.etat,derniereVisite:new Date().toISOString()};ecrireEtat(localStorage,e);setLocal(e);}catch{setStorageError('Stockage indisponible : changements non conservés.');}}
     const c=new AbortController();
@@ -381,18 +387,22 @@ export default function App() {
     });
   },[candidatures,storageError]);
   const copier=async(s:string)=>{try{await navigator.clipboard.writeText(s);setNotice('Coordonnée copiée.');}catch{setNotice('Copie indisponible : sélectionnez le texte pour le copier.');}};
-  const offresOriginales=useMemo(()=>(demo?fusionnerOffresActives(offresVeille,donnees,local.imports):dedoublonner([...fusionnerOffresActives(offresVeille,donnees,local.imports),...(lotProspecteur??[])])).map(o=>({...o,analyse:analyseMemo(o)})),[donnees,offresVeille,local.imports,demo,lotProspecteur]);
+  // Prospecteur vient en dernier, après les imports. Fusion et dédoublonnage
+  // partagent ainsi le même index et le même ordre de priorité.
+  const offresOriginales=useMemo(()=>{
+    const ajouts=demo||!lotProspecteur?.length?local.imports:[...local.imports,...lotProspecteur];
+    return fusionnerOffresActives(offresVeille,donnees,ajouts).map(o=>({...o,analyse:analyseMemo(o)}));
+  },[donnees,offresVeille,local.imports,demo,lotProspecteur]);
   const toutes=useMemo(()=>regrouperOffresAffichees(offresOriginales,local.statuts),[offresOriginales,local.statuts]);
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
   const nbPartout=useMemo(()=>offresOriginales.filter(o=>o.origine==='reelle'&&o.contacts.some(c=>c.type==='email')).length,[offresOriginales]);
   const nbFranceTotal=useMemo(()=>toutes.filter(estOffreEnFrance).length,[toutes]);
-  const repartitionFrance=useMemo(()=>repartitionVillesFrance(toutes),[toutes]);
+  const repartitionFrance=useMemo(()=>repartitionVillesFrance(seulementFrance?toutes:[]),[seulementFrance,toutes]);
   // Historique : index des offres actuelles (au lieu de comparer chaque fiche à chacune) et analyses gardées en mémoire.
   // L'historique n'est préparé qu'une fois la page affichée et le téléphone au repos (ou tout de suite pour une fiche ou les salaires).
   const [archivesPretes,setArchivesPretes]=useState(()=>/^(offre\/|salaires)/.test(route));
   useEffect(()=>{if(archivesPretes)return;if(/^(offre\/|salaires)/.test(route)){setArchivesPretes(true);return;}const viaRepos=typeof window.requestIdleCallback==='function';const id=viaRepos?window.requestIdleCallback(()=>setArchivesPretes(true),{timeout:4000}):window.setTimeout(()=>setArchivesPretes(true),2500);return()=>{if(viaRepos)window.cancelIdleCallback(id);else clearTimeout(id);};},[archivesPretes,route]);
-  // Sur la vue de poche le carrousel exploite directement les offres regroupées.
-  const vueDePoche=route==='today'&&immersif&&!bureau&&!edition&&sceneMode==='chateau-vivant';
+
   const archives=useMemo(()=>{if(!archivesPretes||vueDePoche)return [];const actuelle=indexOffres(offresOriginales);return dedoublonner(historique).filter(o=>!actuelle(o)).map(o=>({...o,analyse:analyseMemo(o)})).sort(ordrePublication);},[vueDePoche,historique,offresOriginales,archivesPretes]);
   const [revoirSi,setRevoirSi]=useState<RegistreRevoirSi>(()=>lireQuestionsRevoirSi(localStorage).registre);
   const [seulementRevoirSi,setSeulementRevoirSi]=useState(false);
@@ -482,7 +492,7 @@ export default function App() {
     ),local.statuts);
     return tri==='recent'?l.slice().sort(ordrePublication):tri==='salaire'?trierParSalaire(l,ordrePublication,salaireCroissant):l;
   },[vueDePoche,toutes,seulementProspecteur,offresProspecteurAnalysees,offresOriginales,f,local.statuts,selection,seulementRevoirSi,revoirSi,tri,salaireCroissant,seulementFrance,villeSelection,resultatKami,demandeKami]);
-  const nbFranceVisible=useMemo(()=>visibles.filter(estOffreEnFrance).length,[visibles]);
+  const nbFranceVisible=useMemo(()=>visibles===toutes?nbFranceTotal:visibles.filter(estOffreEnFrance).length,[visibles,toutes,nbFranceTotal]);
   const visiblesChiffrees=tri==='salaire'?visibles.filter(o=>salaireDeOffre(o)).length:0;
   // Rang de chaque salaire (du plus élevé au moins élevé, ex aequo compris), le même dans les deux sens d'affichage.
   const rangsSalaire=useMemo(()=>{if(tri!=='salaire')return new Map<string,number>();const l=visibles.flatMap(o=>{const s=salaireDeOffre(o);return s?[{id:o.id,s}]:[];}).sort((a,b)=>comparerSalaires(a.s,b.s));const r=rangsSalaires(l.map(x=>x.s));return new Map(l.map((x,i)=>[x.id,r[i]!]));},[visibles,tri]);
@@ -622,8 +632,9 @@ export default function App() {
   };
   const ouvrirPalais=(id:Seuil)=>{
     if(id==='pont'){
-      const titre=document.querySelector<HTMLElement>('.kc-veille h1');
-      titre?.focus({preventScroll:true});titre?.scrollIntoView({block:'start'});
+      const affiche=document.getElementById('affiche-du-jour');
+      affiche?.focus({preventScroll:true});
+      affiche?.scrollIntoView({block:'center'});
     }else executerDestinationPorte(id);
   };
   const habiter=()=>{
@@ -768,7 +779,7 @@ export default function App() {
                 entrerDark={()=>allerScene('dark-kami')} entrerKami={()=>allerScene('kami')}
                 onNaviguerChateau={naviguerDepuisPlanete}
               >
-                <VeilleDePoche chargement={!donnees&&!offresVeille&&!dataError} offres={toutes} france={nbFranceTotal} pertinentes={pertinentes} seuil={seuil} collecte={veille.maj?dateLisible(veille.maj):collecteReelle}
+                <VeilleDePoche monde={monde} chargement={!donnees&&!offresVeille&&!dataError} offres={toutes} france={nbFranceTotal} pertinentes={pertinentes} seuil={seuil} collecte={veille.maj?dateLisible(veille.maj):collecteReelle}
                   sauvees={sauvees} heading={poche?heading:null} statuts={local.statuts} onStatut={statut} onVoir={ouvrirVeille}/>
               </TroneChateauVivant>
             ):sceneMode==='orbitwell'?(

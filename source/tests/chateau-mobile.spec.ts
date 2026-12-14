@@ -215,3 +215,66 @@ test('la voix enregistrée démarre dans le lecteur local et le conte suit les c
   await expect(page.locator('.dk-bulle').last()).toContainText('coquillage');
   await verifierLargeur(page);
 });
+
+test('déployer les tours, changer de monde et rejoindre la feuille du jour', async ({page}) => {
+  await ouvrir(page);
+  const scene = page.locator('.pc-palais');
+  await scene.locator('.pc-deployer').click({timeout:17000});
+  for (const monde of ['glace', 'sakura', 'nuit']) {
+    await scene.locator('button[data-monde='+monde+']').click();
+    await expect(scene).toHaveAttribute('data-monde', monde);
+    await expect(scene.locator('.pc-deployer')).toHaveAttribute('aria-pressed','true');
+    await verifierLargeur(page);
+  }
+  await scene.locator('.pc-special').click();
+  await expect(page.locator('#affiche-du-jour')).toBeFocused();
+  await expect(page.locator('.kc-billet')).toBeInViewport();
+  await scene.locator('[data-porte=atelier]').click();
+  await expect(page).toHaveURL(/#atelier/);
+});
+
+test('accrocher un dessin, le déplacer et le retirer en préservant le film', async ({page}) => {
+  await ouvrir(page);
+  await page.evaluate(() => { location.hash = '#atelier/table'; });
+  await page.getByTestId('table-btn-exemple').click();
+  const empreinte = () => page.locator('.table-frise canvas').evaluateAll(cs =>
+    cs.map(c => (c as HTMLCanvasElement).toDataURL()).join(''));
+  await expect(page.locator('.table-frise canvas')).toHaveCount(12);
+  const film = await empreinte();
+  await page.getByRole('button',{name:'Suspendre au château'}).click();
+  const boite = page.getByRole('dialog',{name:'Mon ciel'});
+  await expect(boite.locator('img')).toHaveJSProperty('naturalWidth',320);
+  await boite.getByText('Fixer dans le ciel').click();
+  expect(await empreinte()).toEqual(film);
+  await page.evaluate(() => { location.hash = '#today'; });
+  const bijou = page.locator('.ciel-suspendu');
+  await bijou.click();
+  await boite.getByText('À droite').click();
+  await boite.getByText('Fixer dans le ciel').click();
+  await page.reload();
+  await expect(bijou).toHaveAttribute('data-droite','true');
+  await bijou.click();
+  await boite.getByText('Retirer du ciel').click();
+  await expect(bijou).toHaveCount(0);
+  await verifierLargeur(page);
+});
+
+
+test('sans WebGL la veille et les portes restent disponibles', async ({page}) => {
+  await page.addInitScript(() => {
+    const initial = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{
+      value(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+        return type.startsWith('webgl') ? null : Reflect.apply(initial,this,[type,...args]);
+      }
+    });
+  });
+  await ouvrir(page);
+  await expect(page.locator('.pc-repli button')).toHaveCount(5);
+  expect(await page.evaluate(() => performance.getEntriesByType('resource')
+    .some(e => e.name.includes('/renaissance/visite.ts')))).toBe(false);
+  await expect(page.locator('.pc-deployer')).toHaveCount(0);
+  await page.locator('.pc-repli button').first().click();
+  await expect(page).toHaveURL(/#offres$/);
+  await verifierLargeur(page);
+});

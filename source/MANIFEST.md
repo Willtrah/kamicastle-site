@@ -1,5 +1,17 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## L’archipel des mondes habités · 14 décembre 2026
+
+| Fichier ou groupe | Intervention |
+| --- | --- |
+| `client/public/media/{aurores,sakura-ciel}.webp` | Paysages des dimensions Glace et Sakura |
+| `client/src/App.tsx`, `client/src/renaissance/{firmament.css,VeilleDePoche.tsx}` | Accueil, navigation vers la sélection et lecture différée des archives |
+| `client/src/renaissance/{Palais.tsx,visite.ts,architecture.ts}` | Déploiement, parallaxe, découpes du livre, maisons, galerie et montage progressif |
+| `client/src/components/Igloo.tsx` | Dôme, forêt enneigée et lanternes du tunnel |
+| `client/src/studio/TableLumineuse.tsx`, `client/src/renaissance/{CielPrive.tsx,ciel-prive.css}` | Médaillon local, aperçu et retrait |
+| `client/src/renaissance/DarkKamiScene.tsx`, `shared/renaissance/{cerveau-kami,impro,observatoire.test}.ts` | Récit proposé par Joanna, corrections en cours de dialogue, essais |
+| `tests/chateau-mobile.spec.ts`, [guide](docs/PALAIS.md), [journal](docs/JOURNAL.md) | Recette du dessin et des portes, fonctionnement du seuil public |
+
 ## Le seuil des mondes · 14 décembre 2026
 
 | Fichier ou groupe | Intervention |

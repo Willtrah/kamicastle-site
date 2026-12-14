@@ -2,7 +2,16 @@ import {Pupitre} from './Pupitre';
 import { useMemo, useRef, useState, type Ref } from 'react';
 import { LIBELLE_CONTRAT, type OffreAnalysee, type Specialite, type Statut } from '../../../shared/types';
 import { dateLisible } from '../components/Offre';
+import type { Monde } from './dimensions';
 import { Signe } from './Boussole';
+
+const domaines = {
+  nuit: ['Le château', 'des étoiles'],
+  glace: ['Le palais', 'des aurores'],
+  sakura: ['Le temple', 'des cerisiers'],
+  nexus: ['La citadelle', 'des signes'],
+  bureau: ['La maison', 'des plans'],
+};
 
 const specialites = [
   ['tout', 'Tout'],
@@ -33,6 +42,7 @@ export function choisirPlans(
 }
 
 export function VeilleDePoche({
+  monde,
   chargement,
   offres,
   france,
@@ -45,6 +55,7 @@ export function VeilleDePoche({
   onStatut,
   onVoir,
 }: {
+  monde: Monde;
   chargement: boolean;
   offres: readonly OffreAnalysee[];
   france: number;
@@ -72,13 +83,20 @@ export function VeilleDePoche({
   const tourner = (delta: number) => setPosition(Math.max(0, Math.min(plans.length - 1, i + delta)));
   return (
     <section className="kc-veille" aria-label="Veille du jour">
+      <div className="kc-bienvenue">
       <div className="kc-date">
         <i aria-hidden="true" />
         {jour.charAt(0).toUpperCase() + jour.slice(1)}
       </div>
       <h1 ref={heading} tabIndex={-1}>
-        {salutation}, Joanna
+        <span className="kc-salut">{salutation}, Joanna</span>
+        <span className="kc-domaine" key={monde}>
+          {domaines[monde][0]} <em>{domaines[monde][1]}</em>
+        </span>
       </h1>
+      <p className="kc-accroche">{salutation}, Joanna. {chargement ? 'La Vigie rassemble tes offres.' :
+        pertinentes ? <>La Vigie a repéré <strong>{nombre(pertinentes)} {pertinentes === 1 ? 'offre' : 'offres'}</strong> à {seuil}&nbsp;% ou plus.</> :
+        'Ta sélection est dans la Vigie.'}</p>
       <div className="kc-compteurs">
         <button type="button" onClick={() => onVoir('tout')}>
           <strong>{nombre(offres.length)}</strong>Offres
@@ -88,7 +106,7 @@ export function VeilleDePoche({
           onClick={() => onVoir('score')}
           aria-label={nombre(pertinentes) + ' Score ≥ ' + seuil + ' % · Voir les offres'}
         >
-          <strong>{nombre(pertinentes)}</strong>Score ≥ {seuil} %
+          <strong>{nombre(pertinentes)}</strong>Score ≥ {seuil}&nbsp;%
         </button>
         <button type="button" onClick={() => onVoir('france')}>
           <strong>{nombre(france)}</strong>En France
@@ -116,7 +134,8 @@ export function VeilleDePoche({
         />
         <button type="submit">{recherche.trim() ? 'Chercher' : 'Voir les offres'}</button>
       </form>
-      <div className="kc-projection">
+      </div>
+      <div className="kc-projection" id="affiche-du-jour" tabIndex={-1}>
         <div className="kc-ligne">
           <h2>À l’affiche</h2>
           {plan && (

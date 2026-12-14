@@ -5,6 +5,7 @@ import type { Monde, Seuil } from './dimensions';
 export interface Visite {
   tourner: (direction: number) => void;
   eclairer: (id: Seuil | null) => void;
+  deployer: (ouvert: boolean) => void;
   franchir: (id: Seuil) => void;
   passer: () => void;
   detruire: () => void;
@@ -13,7 +14,7 @@ const lisser = (v: number) => {
   const a = Math.max(0, Math.min(1, v));
   return a * a * (3 - 2 * a);
 };
-export function installer(
+export async function installer(
   canvas: HTMLCanvasElement,
   monde: Monde,
   second: Monde | null,
@@ -22,8 +23,11 @@ export function installer(
   depart: (id: Seuil) => void,
   arrivee: (id: Seuil) => void,
   perte: () => void,
-  papier = false,
-): Visite {
+  papier: boolean,
+  signal: AbortSignal,
+): Promise<Visite> {
+  const modele = await batir(monde, second, papier, signal);
+  signal.throwIfAborted();
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -32,13 +36,21 @@ export function installer(
   });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(30, 1, 0.026, 110);
-  const modele = batir(monde, second, papier);
   scene.add(modele.racine, modele.galerie);
   const reduit = matchMedia('(prefers-reduced-motion: reduce)');
   const ctrl = new AbortController(),
     options = { signal: ctrl.signal };
   let finPassage = 0;
   let repere: Seuil | null = null;
+  let separation = 0, cible = 0, defilement = 0;
+  // La molette garde sa fonction de défilement. Le parallaxe suit la page
+  // uniquement quand le château est encore dans le champ.
+  const cadrer = () => {
+    const suivant = Math.min(1, Math.max(0, window.scrollY / Math.max(1, canvas.clientHeight)));
+    if (defilement === suivant) return;
+    defilement = suivant;
+    if (visible && !pause() && !reduit.matches && !vol) reveil();
+  };
   let relief = 0, visee = 0;
   let debut = performance.now(),
     angle = 0,
@@ -65,6 +77,7 @@ export function installer(
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w > 950 ? 1.45 : 2));
     renderer.setSize(w, h, false);
     camera.updateProjectionMatrix();
+    cadrer();
     resolution = 1;
     reveil();
   };
@@ -88,15 +101,21 @@ export function installer(
     if (mort || document.hidden || (!visible && !vol)) return;
     const fixe = pause() || reduit.matches;
     const dt = Math.max(0, t - dernier);
+    // Une entrée trop saccadée cède la place à la maquette entière dès l'image suivante.
     if (dernier && dt > 100 && entree) entree = false;
+    if (fixe && vol) { passer(); return; }
     if (!resolution && dt < (vol || doigt !== null ? 14 : 32)) {
       reveil();
       return;
     }
     resolution = 0;
     dernier = t;
-    const phase = fixe || !entree ? 1 : (t - debut) / 1150;
+    const phase = fixe || !entree ? 1 : Math.max(0, t - debut) / 1150;
     if (phase >= 1 || vol) entree = false;
+    const vise = vol ? 0 : cible;
+    separation += (vise - separation) * (fixe ? 1 : 1 - Math.exp(-dt / (vol ? 72 : 195)));
+    if (Math.abs(separation - vise) < .001) separation = vise;
+    const ouverture = lisser(separation);
     for (const [k, g] of modele.pieces.entries()) {
       const op = entree ? lisser((phase - 0.067 * k) * 1.58) : 1;
       g.position.y = (1 - op) * (k % 2 ? 2.45 : -1.6);
@@ -109,14 +128,21 @@ export function installer(
         g.position.y = 0;
         g.scale.y = 1;
       }
+      if (k) {
+        g.position.x *= 1 + .43 * ouverture;
+        g.position.y += (k === 3 ? 1.65 : k % 2 ? .72 : 0.12) * ouverture;
+        g.position.z = g.userData.z + (k === 3 ? -1.7 : k % 2 ? .8 : 0) * ouverture;
+        g.rotation.y -= g.userData.x * .093 * ouverture;
+      }
     }
     angle += (but - angle) * (fixe || doigt !== null ? 1 : 1 - Math.exp(-dt / 115));
     const tr = vol ? Math.max(0, Math.min(1, (t - t0) / 2430)) : 0;
     const az = vol ? ancre * (1 - lisser(tr / 0.36)) : angle;
     relief += ((fixe ? 0 : visee) - relief) * (1 - Math.exp(-dt / 145));
-    const hauteur = monde === 'bureau' ? 2.1 : 2.86;
-    const distance = Math.max(22.7, 26.8 / camera.aspect);
-    attente.set(Math.sin(az) * distance, hauteur + 3.33 + relief, Math.cos(az) * distance);
+    const plongee = fixe || vol || canvas.closest('[data-immersif=true]') ? 0 : lisser(defilement);
+    const hauteur = (monde === 'bureau' ? 2.1 : 2.86) + ouverture * 1.02 - 1.95 * plongee;
+    const distance = Math.max(22.7 + ouverture*2.7, (26.8 + ouverture*5.7) / camera.aspect) * (1 - .27*plongee);
+    attente.set(Math.sin(az) * distance, hauteur + 3.33 + relief + 3.7*plongee, Math.cos(az) * distance);
     regard.set(0, hauteur, 0);
     camera.fov = 30;
     for (const [i, p] of modele.portes.entries()) {
@@ -169,7 +195,7 @@ export function installer(
       passer();
       return;
     }
-    if (vol || entree || Math.abs(angle - but) > 0.001 || (!fixe && Math.abs(visee-relief)>0.005)) reveil();
+    if (vol || entree || separation !== vise || Math.abs(angle - but) > 0.001 || (!fixe && Math.abs(visee-relief)>0.005)) reveil();
     // La dernière image reste à l’écran. Seules les étoiles CSS continuent de scintiller.
   }
   function reveil() {
@@ -180,7 +206,7 @@ export function installer(
     clearTimeout(finPassage);
     const id = vol;
     vol = null;
-    but = angle = 0;
+    but = angle = ancre;
     modele.racine.visible = true;
     modele.galerie.visible = false;
     for (const p of modele.portes) {
@@ -196,6 +222,7 @@ export function installer(
       arrivee(id);
       return;
     }
+    if (id === 'pont') { arrivee(id); return; }
     ancre = Math.atan2(Math.sin(angle), Math.cos(angle));
     modele.apercevoir(id);
     vol = id;
@@ -276,6 +303,7 @@ export function installer(
     },
     options,
   );
+  window.addEventListener('scroll', cadrer, { ...options, passive:true });
   document.addEventListener('visibilitychange', reveil, options);
   reduit.addEventListener('change', reveil, options);
   function detruire() {
@@ -293,6 +321,10 @@ export function installer(
   return {
     franchir,
     passer,
+    deployer: ouvert => {
+      cible = ouvert ? 1 : 0;
+      reveil();
+    },
     eclairer: id => {
       repere = id;
       reveil();

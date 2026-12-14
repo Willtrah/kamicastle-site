@@ -250,7 +250,7 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
     const jetables: Array<{ dispose: () => void }> = [];
     const garder = <T extends { dispose: () => void }>(o: T): T => { jetables.push(o); return o; };
 
-    // Préfiltrage HDR coûteux : utile uniquement pour la glace transmissive riche.
+    // Les reflets de l’environnement sont réservés au mode haute résolution.
     if (!leger) {
       const pmrem = new THREE.PMREMGenerator(renderer);
       const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -293,6 +293,30 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
       scene.add(new THREE.Mesh(garder(anneauMontagnes(r, h, g)), garder(new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }))));
     });
 
+    // Deux crêtes boisées. Les silhouettes et leur manteau partagent un seul appel de rendu.
+    const nbPins = petit ? 126 : 228;
+    const foret = garder(new THREE.InstancedMesh(
+      garder(new THREE.ConeGeometry(1,1,6)),
+      garder(new THREE.MeshBasicMaterial()), nbPins*6,
+    ));
+    const branche = new THREE.Object3D();
+    const pigment = new THREE.Color();
+    for(let i=0;i<nbPins;i++){
+      const a=i*2.39996, r=15+7*(.5+.5*Math.sin(i*13.7));
+      const h=1.38+1.12*fbm(4*a,21)+.99*Math.cos(i*3.47);
+      for(let j=0;j<6;j++){
+        const niveau=Math.floor(j/2), neige=j%2;
+        const rayon=h*(.223-.046*niveau)*(neige ? .86:1);
+        branche.position.set(Math.sin(a)*r,h*(.18+niveau*.21+neige*.048)-.16,Math.cos(a)*r);
+        branche.scale.set(rayon,h*(.61-neige*.059),rayon);
+        branche.rotation.y = a;
+        branche.updateMatrix();
+        foret.setMatrixAt(i*6+j,branche.matrix);
+        foret.setColorAt(i*6+j,pigment.set(neige ? (r>16?'#4066a2':'#648ccc') : '#11234a'));
+      }
+    }
+    scene.add(foret);
+
     // Sol de neige, doucement bosselé, plat autour de l'igloo.
     const sol = garder(new THREE.PlaneGeometry(90, 90, 120, 120));
     const sp = sol.attributes.position as THREE.BufferAttribute;
@@ -323,10 +347,10 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
     scene.add(flamme);
     // Intérieur éclairé par la lanterne : la glace s'illumine de l'intérieur.
     const R = 2;
-    const dedans = new THREE.Mesh(garder(new THREE.SphereGeometry(R - 0.3, 32, 16, 0, TAU, 0, Math.PI / 2)), garder(new THREE.MeshStandardMaterial({ color: '#c9def4', roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.15 })));
+    const dedans = new THREE.Mesh(garder(new THREE.SphereGeometry(R - 0.095, 32, 16, 0, TAU, 0, Math.PI / 2)), garder(new THREE.MeshStandardMaterial({ color: '#c9def4', roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.15 })));
     scene.add(dedans);
     const porte = new THREE.Mesh(garder(new THREE.CircleGeometry(0.5, 28, 0, Math.PI)), garder(new THREE.MeshBasicMaterial({ color: '#0a1526' })));
-    porte.position.set(0, 0.02, R * 0.83 + 0.03);
+    porte.position.set(0, 0.02, R - .065);
     scene.add(porte);
     const degrade = (stops: Array<[number, string]>) => {
       const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -341,6 +365,27 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
     const flaque = new THREE.Mesh(garder(new THREE.PlaneGeometry(3.2, 3.2)), garder(new THREE.MeshBasicMaterial({ map: degrade([[0, 'rgba(255,190,120,0.55)'], [1, 'rgba(255,190,120,0)']]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
     flaque.rotation.x = -Math.PI / 2; flaque.position.set(0, 0.02, R * 0.83 + 1.9);
     scene.add(flaque);
+
+    // Deux balises à l’entrée du tunnel, une seule texture de lueur.
+    const ambre = degrade([[0,'#fffada'],[.18,'#ffc075c7'],[1,'#ff912500']]);
+    const seuil = new THREE.Group();
+    const bois = garder(new THREE.MeshStandardMaterial({color:'#4c3347'}));
+    const feu = garder(new THREE.MeshBasicMaterial({color:'#fff1ab'}));
+    const pied = garder(new THREE.CylinderGeometry(.036,.054,.4,6));
+    const cage = garder(new THREE.CylinderGeometry(.075,.067,.19,6));
+    const chapeau = garder(new THREE.ConeGeometry(.123,.14,6));
+    const lueur = garder(new THREE.SpriteMaterial({map:ambre,blending:THREE.AdditiveBlending,depthWrite:false}));
+    for (const sens of [-1,1]) {
+      const lampe = new THREE.Group();
+      lampe.position.set(sens*.67,0,3.35);
+      const mat = new THREE.Mesh(pied,bois), vitre = new THREE.Mesh(cage,feu), toit=new THREE.Mesh(chapeau,bois);
+      const reflet = new THREE.Sprite(lueur);
+      mat.position.y=.2; vitre.position.y=.48; toit.position.y=.64;
+      reflet.position.set(0,.48,.08); reflet.scale.setScalar(.78);
+      lampe.add(mat, vitre, toit, reflet);
+      seuil.add(lampe);
+    }
+    scene.add(seuil);
 
     // Les blocs de glace.
     const blocs = blocsIgloo(R);
@@ -414,7 +459,7 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       tg = Math.tan(THREE.MathUtils.degToRad(19)) * camera.aspect;
-      dist = Math.max(8.4, 3.0 / tg);
+      dist = Math.max(8.35, 3.0 / tg);
     };
     redimensionner();
     const ro = new ResizeObserver(redimensionner);
@@ -827,7 +872,9 @@ function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;cat
       // Brume plus légère quand les offres lévitent : celles du fond restent nettes au lieu de griser.
       if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0.019 - 0.013 * ouvC;
       dedans.visible = etat === 'igloo';
-      porte.visible = etat === 'igloo';
+      porte.visible = seuil.visible = etat === 'igloo';
+      foret.visible = d < 14.5;
+      foret.position.y = -4 * THREE.MathUtils.smoothstep(d, 13.4, 14.5);
       ombre.visible = flaque.visible = !ouvre;
 
       // Neige et aurore.

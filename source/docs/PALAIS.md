@@ -65,15 +65,23 @@ Dans Glace, les briques sont opaques dans les deux réglages. La haute résoluti
 
 Dans Nexus → Dark Kami, essayer **Écouter**, puis **Une histoire**, « dans le ciel », « Lune », « on frappe ». Le chemin de la mer change les scènes. Une question d’emploi permet de reprendre la recherche. Les détails variables sont lus par synthèse française locale si disponible. En son coupé, utiliser Ambiance. La voix studio conserve les enregistrements exacts. La conversation repose sur les intentions reconnues et les choix du fil.
 
-### Porte publique, hors du déploiement Git
+## L’archipel des mondes habités · 14 décembre 2026
 
-L’entrée de la Chambre est intégrée à React. Le premier écran de connexion du domaine est produit séparément par `porte-kami.php`. Le workflow de publication préserve expressément ce fichier. Sa politique de contenu permet les styles intégrés et les images en données. Aucun assouplissement nécessaire.
+**Déployer** écarte les cinq tours. La caméra suit le volume de la maquette. En entrant dans une tour depuis la vue déployée, les éléments se rejoignent avant le passage. **Réunir** referme la maquette. La rotation permet de découvrir les maisons au dos du livre de papier. Le pont et **Mes offres du jour** amènent au bloc À l’affiche. Les archives locales sont chargées à la première sortie de l’accueil immersif.
+
+Sur la Table lumineuse, tracer une forme ou ouvrir l’exemple d’atterrissage. **Suspendre au château** calcule un masque à partir de la seule image sélectionnée. Choisir le côté puis confirmer. Revenir avec **Aujourd’hui**. Toucher le médaillon pour changer de côté ou le retirer. Le PNG de 320 × 320 reste dans le stockage local du navigateur sur ce domaine, visible par toute personne utilisant ce profil sur le site. Il ne contient ni titre, ni calques voisins, ni traits effacés. Il ne remplace jamais l’enregistrement du projet. Il n’apparaît pas sur le seuil public.
+
+Dans l’observatoire de Dark Kami, essayer « J’ai inventé un dragon qui a peur du vide », « Dans une tour », « Il s’appelle Silex », « Il construit un ascenseur », puis **Notre histoire**. Le personnage, un lieu et le dernier détail sont conservés dans le fil. « Remplace la tour par une cabane » corrige le décor. Une demande d’emploi met fin au récit. Le dialogue repose sur des règles et des répliques locales avec des limites de vocabulaire.
+
+### Porte publique, indépendante de la publication de l’application
+
+L’entrée de la Chambre est intégrée à React. Le chargeur `porte-kami.php` appelle le gabarit privé `page.php`. Le workflow habituel préserve le chargeur. Le gabarit a été habillé séparément avec sauvegarde préalable lors de la [livraison du seuil](https://github.com/Willtrah/kamicastle-site/actions/runs/49345403611) sur la branche isolée `ops/entree-celeste` (3798114). La branche d’exploitation reste séparée. Sa politique de contenu permet les styles intégrés et les images en données. Aucun assouplissement nécessaire.
 
 Depuis `source`, sur une copie privée du gabarit d’origine hors de la racine web, la commande suivante produit un nouveau fichier. Elle ajoute uniquement du CSS et le WebP encodé avant la fermeture du style. Elle refuse un fichier de sortie déjà présent et un gabarit inconnu.
 
 ```sh
-node scripts/seuil.mjs /chemin/prive/porte-kami.php /chemin/prive/porte-habillee.php
+node scripts/seuil.mjs /chemin/prive/page.php /chemin/prive/porte-habillee.php
 php -l /chemin/prive/porte-habillee.php
 ```
 
-Vérifier sur une instance privée le rendu d’erreur, les deux destinations et la réponse non authentifiée 401 avant tout remplacement sur le serveur. Conserver le fichier PHP hors de Git. Aucun remplacement n’a été réalisé ici.
+Vérifier sur une instance privée le rendu d’erreur, les deux destinations et la réponse non authentifiée 401 avant tout remplacement sur le serveur. Conserver le fichier PHP hors de Git. La réponse publique a été relue en 320, 390 et 1440 px sans soumettre le formulaire.

@@ -17,6 +17,7 @@
  * 5. Fonctionnement 100 % souverain hors-ligne / sans clé API exposée, compatible hébergement réel KAMI.
  */
 
+import { improviser, type Recit } from './impro';
 import {
   chercher,
   comprendre,
@@ -86,6 +87,7 @@ export interface EchangeDiscursif {
 }
 
 export interface EtatDiscoursKami {
+  recit?: Recit;
   conte?: { lieu: 'mer' | 'ciel'; etape: 'choix' | 'nom' | 'denouement'; nom?: string };
   confidence?: 'jour' | 'dessin';
   // Seul le fil actif garde les filtres. Les fiches sont recalculées à chaque tour.
@@ -632,6 +634,13 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
     }
   }
 
+  if (estDark && discBase.recit && /^(?:de quoi on parlait|on parlait de quoi|rappelle.moi notre discussion)\b/.test(n)) {
+    const scene = improviser('résume','resume',discBase.recit)!;
+    const rep = emballer(scene.texte,'clin',{conversationPure:true});
+    rep.discours.recit=scene.recit;
+    return rep;
+  }
+
   // ── 0.5. Rappel de la conversation immédiate (« de quoi on parlait ? », « tu te souviens de ce que je viens de dire ? ») ──
   if (
     /\b(de quoi on parlait|on parlait de quoi|qu[' ]est[- ]ce que je viens de (?:dire|te dire)|tu te souviens de ce que je (?:viens de (?:dire|te dire)|t[' ]ai dit)|rappelle[- ]moi notre discussion)\b/.test(
@@ -1031,11 +1040,13 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
   // L'improvisation reste dans le fil de cette session. Un changement de
   // sujet abandonne la scène, sans inscrire les personnages dans le carnet.
   if (estDark) {
-    const aparté = (texte: string, suite: Pick<EtatDiscoursKami, 'conte' | 'confidence'> = {}) => {
+    const aparté = (texte: string, suite: Pick<EtatDiscoursKami, 'conte' | 'confidence' | 'recit'> = {}) => {
       const rep = emballer(texte, 'clin', { conversationPure: true, sujetDiscours: 'discussion' });
       Object.assign(rep.discours, suite);
       return rep;
     };
+    const scene = improviser(question, phrase, discBase.recit);
+    if (scene) return aparté(scene.texte, { recit: scene.recit });
     const conte = discBase.conte;
     if (/\b(invente|inventer|raconte|raconter|imagine|imaginons|ecris|improvise|creons)\b.*\b(histoire|conte|aventure)\b/.test(phrase)) {
       return aparté('Une seule histoire. Après, je dors. À minuit, une baleine minuscule cogne à ma fenêtre. Elle a perdu sa maison. On cherche sous la mer ou dans le ciel ?', { conte: { lieu: 'ciel', etape: 'choix' } });

@@ -18,7 +18,12 @@ function arceau(w: number, h: number) {
   return new T.ShapeGeometry(s, 7);
 }
 // Un dégradé par face apporte le grain de lumière du papier sans éclairage temps réel.
-export function batir(monde: Monde, second: Monde | null, papier = false) {
+export async function batir(monde: Monde, second: Monde | null, papier: boolean, signal: AbortSignal) {
+  // La saisie et les portes doivent rester disponibles entre deux tours.
+  const souffle = async () => {
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    signal.throwIfAborted();
+  };
   const racine = new T.Group(),
     portes: Portail[] = [],
     pieces: T.Group[] = [];
@@ -148,6 +153,32 @@ export function batir(monde: Monde, second: Monde | null, papier = false) {
         boite(d * 2.78, -0.39 + 0.068 * i, 0, 5.5, 0.058, 7.54,
           i === 4 ? '#ffebc1' : i % 2 ? '#f5bc76' : '#f7d8ac', 0, d * 0.04);
       boite(d * 5.31, 0.105, 0, 0.04, 0.01, 7.28, '#b87e41');
+      // Rangs de sapins à deux feuilles entrecroisées sur les bords du livre.
+      for (let j=0; j<12; j++) {
+        const x = d * (j<6 ? 4.93 - j*.62 : 5.04 - (j-6)*.81);
+        const z = j<6 ? 1.65 + .24*j + .36*(j%2) : -2.95 + .48*(j%2);
+        const h = j<6 ? (j===0 ? 1.3 : j===3 ? .88 : .36+.12*Math.cos(j*2.7)) : 1.46+.36*Math.cos(j*2.7);
+        const pin = new T.Shape();
+        pin.moveTo(0,h);
+        for (const [a,b] of [[.23,.56],[.12,.6],[.31,.27],[.18,.34],[.39,.04],
+          [-.39,.04],[-.18,.34],[-.31,.27],[-.12,.6],[-.23,.56]] as const) pin.lineTo(a*h,b*h);
+        pin.closePath();
+        for (let k=0;k<2;k++) forme(new T.ExtrudeGeometry(pin,{depth:.028,bevelEnabled:false}),
+          x,.08,z,k ? '#153a4a' : j%2 ? '#246256' : '#34806a',.25+k*Math.PI/2);
+      }
+      // Maisons sur le second versant, pignons et vitres ambre visibles au dos.
+      for (let j=0;j<2;j++) {
+        const x = d*(1.46+j*2.04), z = -2.04;
+        boite(x,.58,z,1.14,1.03,.82,'#e39e71');
+        for (const s of [-1,1]) {
+          boite(x+s*.36,1.24,z,.94,.085,1.13,j?'#314877':'#a83941',0,-s*.59);
+          boite(x+s*.29,.67,z-.424,.22,.38,.04,'#ffb35a',0,0,1.16);
+        }
+        boite(x,.42,z-.44,.23,.65,.05,'#74383d');
+        halo(x,.76,z-.53,'#ffaf56',1.72,.35);
+      }
+      // Deux filets de cuivre traversent la double page.
+      for(const z of [-3.55,3.55]) boite(d*2.94,.054,z,4.76,.016,.036,'#bd7134',0,d*.04);
     }
   } else for (let i = 0; i < 4; i++) {
     const debut = fragments.length;
@@ -218,6 +249,7 @@ export function batir(monde: Monde, second: Monde | null, papier = false) {
       });
       continue;
     }
+    await souffle();
     piece(id, x, z);
     const mode = source(i),
       [mur, ombre, bleu, rouge, dore, feu, pierre, nuit] = teintes[mode] as [
@@ -347,6 +379,33 @@ export function batir(monde: Monde, second: Monde | null, papier = false) {
           forme(new T.ExtrudeGeometry(pan,{depth:0.06,bevelEnabled:false}),
             xx,h-0.035,zz+0.1,toit,d*0.23);
         }
+        // Au revers de la carte, une galerie de fenêtres et ses meneaux en cuivre.
+        if (zz < .3) {
+          for (let etage=1.48; etage<h-.37; etage+=.95) {
+            for(const aile of [-1,0,1]) {
+              const u = xx+aile*l*.24;
+              contour(u,etage,zz-.055,.2,.44,'#813935');
+              contour(u,etage+.04,zz-.062,.12,.34,'#ffd57b',1.14);
+            }
+            boite(xx,etage-.04,zz-.077,l*.78,.054,.1,'#a44f35');
+          }
+        }
+        // Fenêtres en retrait et tranches contrastées des petits pignons.
+        boite(xx,h-.052,zz+.12,l*1.21,.06,.12,'#963e31');
+        boite(xx,h-.14,zz+.09,l*1.12,.075,.08,'#f9b753');
+        for (const d of [-1,1]) {
+          boite(xx+d*l*.29,h-.58,zz+.064,.12,.43,.04,'#893e31');
+          boite(xx+d*l*.29,h-.59,zz+.095,.074,.34,.026,'#ffbf57',0,0,1.12);
+          boite(xx+d*(l/2-.075),h-.71,zz-.29,.069,.51,.19,'#ffcc6d',-d*.26,0,1.07);
+          boite(xx+d*l*.31,h+l*.49,zz+.195,.032,l*1.19,.043,'#f0ab59',0,d*.55);
+        }
+        if (h>3.1) {
+          const y=h+l*1.04;
+          boite(xx,y+.15,zz,.029,.57,.035,'#ffc251');
+          const fanion=new T.Shape();
+          fanion.moveTo(0,0); fanion.lineTo(.53,-.115); fanion.lineTo(0,-.23); fanion.closePath();
+          forme(new T.ExtrudeGeometry(fanion,{bevelEnabled:false,depth:.03}),xx,y+.43,zz,'#ffe480',-.18,0,1.1);
+        }
         contour(xx,h-0.82,zz+0.055,0.28,0.6,'#673f38');
         contour(xx,h-0.81,zz+0.062,0.18,0.53,feu,1);
         halo(xx,h-0.55,zz+0.09,feu,0.7,0.38);
@@ -360,7 +419,15 @@ export function batir(monde: Monde, second: Monde | null, papier = false) {
         for (let j=-2;j<=2;j++) boite(j*.36,4.29,0.56,0.21,0.21,0.09,'#f8d59b');
         contour(0,2.23,0.61,0.81,1.37,'#744331');
         contour(0,2.23,0.625,0.74,1.31,'#a4a171');
-        boite(0.23,2.7,0.665,0.072,0.072,0.06,'#ffd57c');
+        boite(.23,2.7,.665,.072,.072,.06,'#ffd57c');
+        // Balcon en saillie devant la grande baie.
+        boite(0,2.28,.97,1.42,.09,.79,'#924436');
+        boite(0,2.72,1.32,1.46,.06,.08,'#b26036');
+        for(let a=-3;a<=3;a++) boite(a*.21,2.49,1.32,.052,.44,.07,'#ac5934');
+        for(const d of [-1,1]) {
+          boite(d*.7,2.72,.98,.054,.06,.75,'#b26036');
+          boite(d*.71,3.43,.67,.085,1.12,.067,'#af543c');
+        }
       }
       boite(0,1.02,0.88,w,2.04,0.105,brique);
       for(let j=-2;j<=2;j++) boite(j*w/5,2.15,0.88,w/9,0.24,0.105,brique);
@@ -525,6 +592,7 @@ export function batir(monde: Monde, second: Monde | null, papier = false) {
     finir();
   }
 
+  await souffle();
   // Un vrai vestibule derrière le seuil. Il est invisible lors du survol du château.
   const galerie = (aile = new T.Group());
   const plafond = teintes[monde][7]!,
@@ -537,9 +605,9 @@ export function batir(monde: Monde, second: Monde | null, papier = false) {
   let fresque: T.Texture | undefined;
   let ferme = false;
   function apercevoir(id: Seuil) {
-    const salle = id === 'vigie' ? 0 : id === 'atelier' || id === 'mur' ? 1 : -1;
+    const salle = id === 'vigie' ? 0 : id === 'atelier' ? 1 : id === 'mur' ? 2 : -1;
     const porte = id === 'chambre';
-    const url = salle >= 0 ? 'salles' : porte ? 'seuil' : 'ciel';
+    const url = salle >= 0 ? 'salles' : porte ? 'seuil' : 'nexus';
     const centre = porte ? 0.29 : 0.7;
     const largeur = salle >= 0 ? 0.21 : 0.355;
     for (let i=0; i<uv.count; i++) {

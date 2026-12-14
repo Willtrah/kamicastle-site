@@ -1,5 +1,29 @@
 # JOURNAL DE PASSATION
 
+## 14 décembre 2026 — Codex (GPT-6) — L’archipel des mondes habités
+
+Sur demande directe du propriétaire, branche `codex/grande-entree` depuis la fusion de la PR 143. Le [guide de visite](PALAIS.md) décrit les commandes, la mémoire locale et la livraison séparée du seuil. La page publique était rendue par un gabarit privé indépendant. Nouvelle composition déjà vérifiée sur le domaine à 320, 390, 1440 et 1919 px, réponse 401 conservée sans soumettre le formulaire. L’intérieur décrit ici est contrôlé en aperçu local. La fusion dans main déclenchera sa publication.
+
+La dimension choisie donne au château son paysage et son titre. Les tours se déploient, le livre de papier accueille un balcon et un village au revers, la banquise retrouve un dôme opaque. Le pont place le focus sur la sélection. Les annonces et le calcul des scores sont conservés. Comparaison exacte des catalogues avant et après le dédoublonnage en une passe, dont deux cas avec 796 fiches et un avec 612. Les archives statiques attendent la première sortie de l’accueil immersif et les navigateurs sans WebGL 2 n’importent plus la visite 3D.
+
+Une image active de la Table lumineuse peut devenir une découpe dorée du ciel avec aperçu, déplacement et retrait. Elle reste dans le profil du navigateur et ne sauvegarde pas le film. Dark Kami suit le personnage et les corrections dans une fiction courte à partir de règles locales. Lecture MP3 contrôlée dans Chrome. Synthèse selon les voix disponibles sur l’appareil, à écouter sur un iPhone physique. Aucune candidature envoyée. La bibliothèque 3D reste réservée à la bêta.
+
+| Contrôle | Constat |
+| --- | --- |
+| Types, construction et tests | npm run check et build réussis. Avertissements sur la taille de bloc et les annotations Zod. Vitest avec stockage web expérimental désactivé, deux processus et délai de 20 s, 375 tests sur 47 fichiers réussis. Playwright sur chateau-mobile et fil-carriere, 22 parcours réussis. Suite historique parcours.spec.ts basée sur les exemples non exécutée. |
+| Lighthouse mobile | Lighthouse mobile sur accueil local sombre à 390 × 844, performance 53, accessibilité 100, bonnes pratiques 96, LCP 3,78 s et blocage 1 580 ms. Cible 95 en performance non atteinte. Mesure précédente sur ce poste avant les dernières optimisations, 62 en performance, LCP 1,84 s et blocage 1 890 ms. |
+| Contraste | Contrôle visuel clair et sombre sur la visite, l’igloo et le dialogue. Pas de certification AA exhaustive. |
+| Cibles tactiles | Cinq portes séparées de 44 × 44 px ou plus entre 320 et 1440 px sur les tailles testées. |
+| Captures | Album local hors Git avec comparateur et 18 vues, dont 390 × 844 et 1440 × 900 en sombre et clair sur les scènes principales. Les écrans secondaires ne sont pas tous photographiés. |
+| Stabilité | CLS 0,0016 sur l’accueil. Aucun saut de police remarqué dans les captures. |
+| Mouvement réduit et clavier | Entrée immédiate avec mouvement réduit, navigation des portes au clavier, focus sur la sélection, sortie par Échap et parcours sans WebGL. |
+| Typographie | Espaces insécables avant les pourcentages, titres vérifiés aux deux formats. |
+| Poids | 371 918 octets gzip pour les dix scripts du document initial. Cible 200 Ko dépassée. Bloc Three.js séparé de 136,75 Ko gzip. Trois polices WOFF2 chargées sur l’accueil. |
+| Confidentialité | Décors locaux, aucun nouveau service tiers ou traqueur. Les erreurs 404 du serveur d’aperçu correspondent aux services privés et au script hors ligne désactivés pour la visite locale. |
+| Test du miroir | Suppression du second titre de la dimension au-dessus de la maquette sur grand écran. Le cartouche reste utile en papier, en fusion et sur mobile. |
+
+À poursuivre sur appareil physique, en particulier le démarrage du moteur 3D et la lecture vocale. Réduire les dépendances chargées au premier écran et vérifier la session privée en production après autorisation.
+
 ## 14 décembre 2026 — Codex (GPT-6) — Le seuil des mondes
 
 Sur demande directe du propriétaire, refonte de l’interface et du parcours dans la branche `codex/seuil-des-mondes` à partir de la PR 142. Lecture des passages transmis sur l’ambition, des notes de Muse, de la dernière intervention sur la voix, du guide du palais et de la synthèse des 623 références chez Argon. Le tunnel de HALCYN a inspiré la perspective de la salle visible à travers le vitrail. Le livre reprend les plans en gradins du château de nuit conservé en archives. Aucun média externe chargé. La bibliothèque 3D reste destinée à la bêta.
