@@ -56,3 +56,24 @@ Sur la Table lumineuse, la réglette parcourt les dessins et affiche le temps en
 ## Continuité
 
 Les mesures et limites sont dans le [journal](JOURNAL.md). Les captures et les sources sont regroupées dans la [sauvegarde du palais](https://github.com/Willtrah/kamicastle-sauvegarde/tree/main/memoire_fondatrice/palais_des_dimensions).
+
+## Le seuil des mondes · 14 décembre 2026
+
+Depuis le palais, **Papier** déplie une maquette sur un livre ouvert. La préférence locale `kami-papier-3d` survit au rechargement. Les deux architectures utilisent les mêmes volumes de sélection, les cinq destinations et les fusions. La commande reste disponible en mode Immersif. Sans WebGL, le livre utilise l’image des archives et les boutons restent accessibles.
+
+Dans Glace, les briques sont opaques dans les deux réglages. La haute résolution augmente le nombre de fiches et le détail des reflets. La carte est plaquée sur la face visible et se dégage quand le bloc approche.
+
+Dans Nexus → Dark Kami, essayer **Écouter**, puis **Une histoire**, « dans le ciel », « Lune », « on frappe ». Le chemin de la mer change les scènes. Une question d’emploi permet de reprendre la recherche. Les détails variables sont lus par synthèse française locale si disponible. En son coupé, utiliser Ambiance. La voix studio conserve les enregistrements exacts. La conversation repose sur les intentions reconnues et les choix du fil.
+
+### Porte publique, hors du déploiement Git
+
+L’entrée de la Chambre est intégrée à React. Le premier écran de connexion du domaine est produit séparément par `porte-kami.php`. Le workflow de publication préserve expressément ce fichier. Sa politique de contenu permet les styles intégrés et les images en données. Aucun assouplissement nécessaire.
+
+Depuis `source`, sur une copie privée du gabarit d’origine hors de la racine web, la commande suivante produit un nouveau fichier. Elle ajoute uniquement du CSS et le WebP encodé avant la fermeture du style. Elle refuse un fichier de sortie déjà présent et un gabarit inconnu.
+
+```sh
+node scripts/seuil.mjs /chemin/prive/porte-kami.php /chemin/prive/porte-habillee.php
+php -l /chemin/prive/porte-habillee.php
+```
+
+Vérifier sur une instance privée le rendu d’erreur, les deux destinations et la réponse non authentifiée 401 avant tout remplacement sur le serveur. Conserver le fichier PHP hors de Git. Aucun remplacement n’a été réalisé ici.

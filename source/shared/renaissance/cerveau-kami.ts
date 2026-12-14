@@ -86,6 +86,8 @@ export interface EchangeDiscursif {
 }
 
 export interface EtatDiscoursKami {
+  conte?: { lieu: 'mer' | 'ciel'; etape: 'choix' | 'nom' | 'denouement'; nom?: string };
+  confidence?: 'jour' | 'dessin';
   // Seul le fil actif garde les filtres. Les fiches sont recalculées à chaque tour.
   pistes?: { france?: boolean; ville?: string; distance?: 'total' | 'souple'; contrat?: string; page: number; selection?: string; proposer?: "comparer"|"detail"|"elargir" };
   dernierSujet:
@@ -1026,6 +1028,52 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
     }
   }
 
+  // L'improvisation reste dans le fil de cette session. Un changement de
+  // sujet abandonne la scène, sans inscrire les personnages dans le carnet.
+  if (estDark) {
+    const aparté = (texte: string, suite: Pick<EtatDiscoursKami, 'conte' | 'confidence'> = {}) => {
+      const rep = emballer(texte, 'clin', { conversationPure: true, sujetDiscours: 'discussion' });
+      Object.assign(rep.discours, suite);
+      return rep;
+    };
+    const conte = discBase.conte;
+    if (/\b(invente|inventer|raconte|raconter|imagine|imaginons|ecris|improvise|creons)\b.*\b(histoire|conte|aventure)\b/.test(phrase)) {
+      return aparté('Une seule histoire. Après, je dors. À minuit, une baleine minuscule cogne à ma fenêtre. Elle a perdu sa maison. On cherche sous la mer ou dans le ciel ?', { conte: { lieu: 'ciel', etape: 'choix' } });
+    }
+    if (conte && !aIndiceEmploi && !/\b(stop|arrete|laisse tomber|autre sujet|au revoir|bonne nuit)\b/.test(phrase)) {
+      if (conte.etape === 'choix' && /\b(mer|ocean|eau|plonge|ciel|espace|etoiles|vole|nuages|choisis|continue)\b/.test(phrase)) {
+        const mer = /\b(mer|ocean|eau|plonge)\b/.test(phrase);
+        const depart = mer
+          ? 'Je plonge. Mes cratères font des bulles. Pas un mot à Kami. Au fond, une maison en coquillage nous demande le prénom de la petite.'
+          : 'La petite s’accroche à mon anneau. Au-dessus des nuages, un phare clignote en morse. Il demande son prénom.';
+        return aparté(depart + ' Tu l’appelles comment ?', { conte: { lieu: mer ? 'mer' : 'ciel', etape: 'nom' } });
+      }
+      if (conte.etape === 'nom') {
+        const nom = question.replace(/^(?:elle s['’]appelle|je l['’]appelle|appelons[- ]la|son nom est)\s+/i, '').replace(/[.!]+$/, '').trim();
+        if (/^\p{L}[\p{L}’'-]{0,20}$/u.test(nom) && !/^(?:salut|bonjour|merci|non|oui|stop)$/.test(phrase)) {
+          const lieu = conte.lieu === 'mer' ? 'Le coquillage bâille.' : 'Le phare ouvre un œil.';
+          return aparté(nom + '… ' + lieu + ' Une voix répond « Enfin ! » et une clé tombe sur mon nez. On ouvre ou on frappe ?', { conte: { ...conte, nom, etape: 'denouement' } });
+        }
+      }
+      if (conte.etape === 'denouement' && /\b(ouvre|ouvrir|frappe|frapper|toque|toc|cle|suite|continue)\b/.test(phrase)) {
+        const entree = /frapp|toque|toc/.test(phrase) ? 'Trois coups. La porte répond en chantant.' : 'Je tourne la clé. La porte éternue.';
+        const maison = conte.lieu === 'mer' ? 'dans son coquillage' : 'tout en haut du phare';
+        return aparté(entree + ' ' + conte.nom + ' retrouve sa famille ' + maison + '. Elle me laisse une étoile de poche. Je la garde pour éclairer mes siestes, évidemment.');
+      }
+    }
+    if (/\b(ma journee|journee (de dingue|nulle|geniale|pourrie|incroyable)|ce qui m est arrive)\b/.test(phrase) && !aIndiceEmploi)
+      return aparté('Attends, je baisse le son des étoiles. C’est quel moment de ta journée qui te reste en tête ?', { confidence: 'jour' });
+    if (/\b(j ai dessine|je viens de dessiner|je fais un dessin|mon croquis|mon dessin)\b/.test(phrase) && !aIndiceEmploi)
+      return aparté('Je peux jeter un œil par-dessus ton épaule ? Enfin… façon de parler. Qu’est-ce que tu as préféré dessiner ?', { confidence: 'dessin' });
+    if (discBase.confidence && !aIndiceEmploi && !/[?]/.test(question) && !/\b(merci|salut|bonjour|stop|bonne nuit|au revoir)\b/.test(phrase)) {
+      if (discBase.confidence === 'dessin')
+        return aparté(/yeux|regard/.test(phrase) ? 'Le regard, hein ? Essaie de déplacer juste le reflet. Deux millimètres et ton perso a déjà un secret.' : 'Moi, je garderais ce morceau sur un calque à part. Tu le verrais bouger comment ?');
+      return aparté(/rate|nul|mal|decu|difficile|pleur|dispute/.test(phrase)
+        ? 'Aïe. Pas étonnant que ça te reste en tête. Tu veux vider ton sac ou réfléchir à la suite ?'
+        : 'Et toi, sur le coup, tu as réagi comment ? J’essaie de me représenter la scène.');
+    }
+  }
+
   // ── 2.5. Vraie discussion vivante multi-tours (ZÉRO offre poussée tant qu'on discute !) ────
   if (!aIndiceEmploi && !citeStudioSource && !question.includes('«') && !question.includes('"')) {
     // a) Salutations pures (« yo », « wesh », « salut », « coucou », « bonjour », « hey »…)
@@ -1572,10 +1620,10 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
   if (!aIndiceEmploi) {
     const rep = estDark
       ? choisirVariante([
-          `Sur « ${apercuQ} », je t’écoute volontiers : ça change des fiches de poste. Qu’est-ce qui t’y fait penser en ce moment ?`,
-          `Intéressant comme angle (« ${apercuQ} »). En animation aussi, les meilleures idées viennent souvent de ce qu’on observe hors de l’écran. Développe un peu.`,
-          `Hmm, « ${apercuQ} »… Je n’ai pas d’avis préfabriqué là-dessus, mais le calme de l’orbite se prête bien à la discussion. Raconte-m’en plus.`,
-          `Tu vois, quand on parle de « ${apercuQ} » tranquillement, même moi j’arrête de froncer les sourcils deux secondes. Dis-moi la suite.`,
+          'Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?',
+          'Je vois pas encore le tableau. Tu me le racontes à ta façon ?',
+          'Hm. Je vais éviter de faire semblant d’avoir compris. Tu pensais à quoi exactement ?',
+          'Je veux bien la suite. C’est pour ma culture générale, évidemment.',
         ], tour, historiqueReponses, 131 + question.length)
       : choisirVariante([
           `J’aime bien que tu me parles de « ${apercuQ} » ! Tout ce qui nourrit ton regard nourrit aussi tes dessins. Qu’est-ce qui te plaît le plus là-dedans ?`,

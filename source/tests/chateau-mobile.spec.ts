@@ -176,3 +176,42 @@ test('fusion, comparateur et traversée 3D de la Vigie par un vrai toucher', asy
   await expect(page.locator('.pc-duel')).toBeVisible();
   await verifierLargeur(page);
 });
+
+test('le livre en volume conserve le choix des portes après rechargement', async ({ page }) => {
+  await ouvrir(page);
+  await page.locator('.pc-papier').click();
+  await page.reload();
+  await expect(page.locator('.pc-papier')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pc-horizon')).toHaveAttribute('data-pret', 'true', { timeout: 17000 });
+  await page.getByRole('button', { name: 'Tourner à droite' }).click();
+  await page.locator('[data-porte=chambre]').click();
+  await expect(page.locator('.porte input[type=password]')).toBeVisible();
+  await verifierLargeur(page);
+});
+
+test('la voix enregistrée démarre dans le lecteur local et le conte suit les choix', async ({ page }) => {
+  // Observer le lecteur réel, sans simuler play() ni solliciter le micro.
+  await page.addInitScript(() => {
+    const AudioNatif = window.Audio;
+    window.Audio = class extends AudioNatif {
+      constructor(url?: string) {
+        super(url);
+        this.addEventListener('playing', () => {
+          if (this.currentSrc.includes('/audio/dark-voix/')) document.body.dataset.lectureDark = 'oui';
+        });
+      }
+    };
+  });
+  await ouvrir(page);
+  await page.locator('button[data-monde=nexus]').click();
+  await page.locator('.pc-dark').click();
+  await page.getByRole('button', { name: 'Écouter la réponse de Dark Kami' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-lecture-dark', 'oui');
+  await page.getByRole('button', { name: 'Une histoire', exact: true }).click();
+  await expect(page.locator('.dk-bulle').last()).toContainText('baleine');
+  const champ = page.locator('#dk-input');
+  await champ.fill('La mer');
+  await champ.press('Enter');
+  await expect(page.locator('.dk-bulle').last()).toContainText('coquillage');
+  await verifierLargeur(page);
+});

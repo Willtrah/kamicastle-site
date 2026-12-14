@@ -86,7 +86,7 @@ export function VeilleDePoche({
         <button
           type="button"
           onClick={() => onVoir('score')}
-          aria-label={nombre(pertinentes) + ' offres à partir de ' + seuil + ' %'}
+          aria-label={nombre(pertinentes) + ' Score ≥ ' + seuil + ' % · Voir les offres'}
         >
           <strong>{nombre(pertinentes)}</strong>Score ≥ {seuil} %
         </button>

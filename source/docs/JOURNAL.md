@@ -1,5 +1,26 @@
 # JOURNAL DE PASSATION
 
+## 14 décembre 2026 — Codex (GPT-6) — Le seuil des mondes
+
+Sur demande directe du propriétaire, refonte de l’interface et du parcours dans la branche `codex/seuil-des-mondes` à partir de la PR 142. Lecture des passages transmis sur l’ambition, des notes de Muse, de la dernière intervention sur la voix, du guide du palais et de la synthèse des 623 références chez Argon. Le tunnel de HALCYN a inspiré la perspective de la salle visible à travers le vitrail. Le livre reprend les plans en gradins du château de nuit conservé en archives. Aucun média externe chargé. La bibliothèque 3D reste destinée à la bêta.
+
+Le choix actuel du propriétaire remplace le verre de l’Igloo, y compris en haute résolution. Le dialogue reste local, avec des embranchements écrits pour le conte et des relances sur la journée et le dessin. Aucun modèle distant ajouté. La connexion publique utilise un fichier absent de Git, exclu de la publication. Le style a été essayé sur le HTML public sans envoyer de formulaire. Voir [le guide](PALAIS.md).
+
+| Contrôle | Constat |
+| --- | --- |
+| Tests | npm run check, build, 373 tests Vitest sur 47 fichiers, deux processus et délai de 20 s, stockage web expérimental désactivé. Playwright sur chateau-mobile et fil-carriere, 16 parcours réussis. Ancienne suite parcours.spec.ts basée sur les exemples non exécutée. |
+| Lighthouse mobile | Accueil sombre local 390 × 844 avant les dernières retouches des commandes et du son. Performance 79, accessibilité 100, bonnes pratiques 96, LCP 1,554 s, blocage 870 ms. Trois réponses 401 des API privées sans session. Cible 95 de performance non atteinte. |
+| Contraste | Contrôle visuel clair et sombre, titres et champ privé corrigés. Pas d’audit AA exhaustif. |
+| Cibles tactiles | Cinq portes séparées de 44 × 44 px ou plus sur les largeurs de 320 à 1440 px testées. |
+| Captures | Accueil, papier, observatoire, igloo, atelier, connexion, veille et Chambre sur Chromium. Mobile émulé, aucun essai sur téléphone physique. |
+| Stabilité | CLS 0,00264. |
+| Mouvement réduit | Essais des portes avec et sans mouvement. Décors fixes et passage direct en mode réduit. |
+| Clavier | Contrôle du focus de Scènes et de la sortie du mode immersif avec Échap. |
+| Typographie | Titres de salle en Instrument Serif et commandes lisibles à 390 px. |
+| Poids | Neuf modules initiaux, 367 719 octets gzip, au-dessus de la cible. Three.js séparé, 136,69 ko gzip. |
+| Confidentialité | Aucun envoi de candidature, aucun changement des API ou de la serrure. MP3 vérifié par événement playing sur Chrome. |
+| Test du miroir | Retrait de la guirlande et du deuxième décor de porte sur la Chambre. |
+
 ## 14 décembre 2026 — Codex (GPT-6) — Le palais des dimensions
 
 Le propriétaire a remis en cause la PR 141, demandé un château réellement navigable dès le premier écran, des planètes réservées au Nexus et une refonte qui serve la recherche de travail. [Le guide du palais](PALAIS.md) réunit les traces consultées, les décisions et les limites. Il explique aussi la différence entre les cinq mondes et les deux espaces du Nexus.

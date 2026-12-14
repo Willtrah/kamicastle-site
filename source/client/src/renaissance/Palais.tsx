@@ -4,6 +4,7 @@ import { Signe } from './Boussole';
 import type { Visite } from './visite';
 import { GLYPHES } from '../v2/ambiance/RaccourcisDimensions';
 import './palais.css';
+import { playPorteChambreSound, playSouffleNuageSound, playTintementBoiteSound } from '../utils/sound';
 
 const portes = {
   vigie: 'Vigie',
@@ -51,6 +52,9 @@ export function Palais({
     [pret, setPret] = useState(false);
   const [composition, composer] = useState(false);
   const [large, agrandir] = useState(false);
+  const [papier, plier] = useState(() => {
+    try { return localStorage.getItem('kami-papier-3d') === '1'; } catch { return false; }
+  });
   const cadre = useRef<HTMLDivElement>(null);
   const immerge = large || !!vol;
   useLayoutEffect(() => {
@@ -85,6 +89,7 @@ export function Palais({
     };
   }, [immerge]);
   const [survol, surligner] = useState<Seuil | null>(null);
+  useEffect(() => { moteur.current?.eclairer(survol); }, [survol]);
   const stop = useRef(pause);
   stop.current = pause;
   const choisir = (id: Seuil) => {
@@ -118,7 +123,12 @@ export function Palais({
           second,
           () => stop.current || monde === 'bureau',
           surligner,
-          (id) => setVol(id),
+          (id) => {
+            setVol(id);
+            if (id === 'chambre') playPorteChambreSound();
+            else if (id === 'atelier' || id === 'mur') playTintementBoiteSound();
+            else playSouffleNuageSound();
+          },
           (id) => {
             if (fini) return;
             setVol(null);
@@ -126,6 +136,7 @@ export function Palais({
             cible.current(id);
           },
           replier,
+          papier,
         );
         setPret(true);
       })
@@ -135,7 +146,7 @@ export function Palais({
       moteur.current?.detruire();
       moteur.current = null;
     };
-  }, [monde, second]);
+  }, [monde, second, papier]);
   useEffect(() => {
     if (!large && !vol) return;
     const echap = (e: KeyboardEvent) => {
@@ -148,10 +159,27 @@ export function Palais({
     return () => window.removeEventListener('keydown', echap);
   }, [large, vol]);
   const nom = second ? noms[monde] + ' × ' + noms[second] : titres[monde];
+  const indication = survol ? portes[survol] : repli ? 'Choisir une porte' : large ? 'Touche une tour' : 'Glisse à 360°';
+  const livre = (
+    <button type="button" className="pc-papier" aria-pressed={papier}
+      aria-label="Château de papier 3D"
+      onClick={() => {
+        composer(false);
+        plier(!papier);
+        if (!pause && monde !== 'bureau') playSouffleNuageSound();
+        try { localStorage.setItem('kami-papier-3d', papier ? '0' : '1'); } catch { /* session */ }
+      }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15"/>
+      </svg>
+      <span>Papier</span>
+    </button>
+  );
   return (
     <div
       ref={cadre}
       className="pc-palais"
+      data-papier={papier}
       data-immersif={immerge}
       data-traversee={!!vol}
       data-monde={monde}
@@ -213,7 +241,8 @@ export function Palais({
           </div>
         )}
         <div className="pc-cartouche">
-          <span>{nom}</span>
+          <span>{papier && !second ? 'Château de papier' : nom}</span>
+          {large && !vol && livre}
         </div>
         {!vol && (
           <button
@@ -242,15 +271,9 @@ export function Palais({
             <button
               type="button"
               onClick={() => moteur.current?.tourner(0)}
-              aria-label="Recentrer la maquette"
+              aria-label={indication + ' · Recentrer la maquette'}
             >
-              {survol
-                ? portes[survol]
-                : repli
-                  ? 'Choisir une porte'
-                  : large
-                    ? 'Touche une tour'
-                    : 'Glisse à 360°'}
+              {indication}
             </button>
             <button type="button" aria-label="Tourner à droite" onClick={() => moteur.current?.tourner(1)}>
               <Signe nom="aller" />
@@ -274,6 +297,8 @@ export function Palais({
             data-porte={id}
             data-visible={survol === id}
             aria-label={portes[id]}
+            onFocus={() => surligner(id)}
+            onBlur={() => surligner(null)}
             onPointerEnter={() => surligner(id)}
             onPointerLeave={() => surligner(null)}
             onClick={() => choisir(id)}
@@ -298,6 +323,7 @@ export function Palais({
           }{' '}
           <Signe nom="aller" />
         </button>
+        {!large && livre}
         <button type="button" aria-expanded={composition} onClick={() => composer(!composition)}>
           <Signe nom="scenes" />
           {second ? 'Délier' : 'Fusion'}

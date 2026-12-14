@@ -3,7 +3,7 @@ import type { PorteChateauId } from '../../../shared/renaissance/passages-chatea
 export type Monde = 'nuit' | 'glace' | 'sakura' | 'nexus' | 'bureau';
 export type Seuil = PorteChateauId | 'pont';
 export const teintes: Record<Monde, string[]> = {
-  nuit: ['#ffd4a0', '#cd8460', '#384379', '#a93347', '#ffca77', '#fff3b1', '#364261', '#1d2548'],
+  nuit: ['#474064', '#252245', '#181938', '#3c295d', '#ffb352', '#ffe294', '#312750', '#100f27'],
   glace: ['#99f7ff', '#428bd7', '#2973bf', '#64efed', '#dbfaff', '#c0ffff', '#275993', '#122865'],
   sakura: ['#ffedcd', '#cb4a50', '#342d57', '#85324b', '#f2ac56', '#fff3ac', '#e8869c', '#4f284a'],
   nexus: ['#385696', '#203264', '#27d4dc', '#925be6', '#9efffd', '#70fffc', '#3f478e', '#130e37'],

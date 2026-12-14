@@ -1,3 +1,4 @@
+import { isStudioSoundEnabled } from '../utils/sound';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { lexiqueOffres, type Demande } from '../../../shared/dialogue-planete';
 import {
@@ -117,6 +118,10 @@ export function TroneChateauVivant({
     }
     arreterAudioLocal();
     setInterlocuteur('dark');
+    if (!isStudioSoundEnabled()) {
+      setStatutDark('Le son du château est coupé dans Ambiance.');
+      return;
+    }
     setLocuteurActif('dark');
     stopAudioRef.current = parlerReponseDarkKami(repliqueDark, {
       onExtrait: () => setStatutDark('Détails à l’écran.'),

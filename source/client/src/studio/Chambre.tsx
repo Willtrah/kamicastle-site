@@ -61,7 +61,7 @@ function Porte({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null
       <form className="porte-formulaire" onSubmit={tourner}>
         <div className="porte-kami-apercu"><SuperKamiAvatar evolue={false} actif={etat === 'essai'} compact /></div>
         <p className="porte-kicker">Entrée privée</p>
-        <h1 tabIndex={-1} ref={headingRef}>Et si Kami évoluait ?</h1>
+        <h1 tabIndex={-1} ref={headingRef}>La Chambre privée</h1>
         <p className="porte-texte">Entre la clé de ta chambre. Super Kami retrouve ton courrier, prépare tes lettres et t’accompagne pour candidater.</p>
         <label className="porte-champ">
           <span className="sr-only">La clé</span>
@@ -70,7 +70,7 @@ function Porte({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null
           <button type="button" onClick={() => setVoir(v => !v)} aria-pressed={voir} aria-label={voir ? 'Cacher la clé' : 'Montrer la clé'}>{voir ? '◉' : '○'}</button>
         </label>
         <label className="porte-souvenir"><input type="checkbox" checked={durable} onChange={e => setDurable(e.target.checked)} /> Rester ouverte sur cet appareil</label>
-        <button type="submit" className="btn primary porte-bouton" disabled={etat === 'essai' || !cle.trim()}>{etat === 'essai' ? 'La serrure tourne…' : 'Faire évoluer Kami'}</button>
+        <button type="submit" className="btn primary porte-bouton" disabled={etat === 'essai' || !cle.trim()}>{etat === 'essai' ? 'La serrure tourne…' : 'Ouvrir la Chambre'}</button>
         <p className={`porte-message${etat === 'attente' ? '' : ' visible'}`} role="alert">
           {etat === 'refus' && 'Cette clé n’ouvre rien. Essaie encore — les majuscules et les accents ne comptent pas.'}
           {etat === 'patience' && `Trop d’essais. Reprends dans ${attente} minute${attente > 1 ? 's' : ''}.`}

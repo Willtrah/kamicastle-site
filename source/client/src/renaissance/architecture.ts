@@ -18,7 +18,7 @@ function arceau(w: number, h: number) {
   return new T.ShapeGeometry(s, 7);
 }
 // Un dégradé par face apporte le grain de lumière du papier sans éclairage temps réel.
-export function batir(monde: Monde, second: Monde | null) {
+export function batir(monde: Monde, second: Monde | null, papier = false) {
   const racine = new T.Group(),
     portes: Portail[] = [],
     pieces: T.Group[] = [];
@@ -140,7 +140,16 @@ export function batir(monde: Monde, second: Monde | null) {
     string,
     string,
   ];
-  for (let i = 0; i < 4; i++) {
+  if (papier) {
+    // Reliure en V, feuilles superposées et filet de dorure.
+    for (const d of [-1, 1]) {
+      boite(d * 2.8, -0.5, 0, 5.65, 0.13, 7.8, '#803536', 0, d * 0.042);
+      for (let i = 0; i < 5; i++)
+        boite(d * 2.78, -0.39 + 0.068 * i, 0, 5.5, 0.058, 7.54,
+          i === 4 ? '#ffebc1' : i % 2 ? '#f5bc76' : '#f7d8ac', 0, d * 0.04);
+      boite(d * 5.31, 0.105, 0, 0.04, 0.01, 7.28, '#b87e41');
+    }
+  } else for (let i = 0; i < 4; i++) {
     const debut = fragments.length;
     rond(0, -0.8 + i * 0.23, 0, 5.28 + i * 0.1, 5.15 + i * 0.1, 0.245, [roc, or, roc, sol][i]!, 40, 0);
     fragments[debut]!.scale(1, 1, 0.75);
@@ -157,7 +166,15 @@ export function batir(monde: Monde, second: Monde | null) {
         halo(x, 0.39 - i * 0.043, z, '#ffad42', 0.58, 0.65);
       }
   }
-  for (let i = 0; i < 39; i++) {
+  if (!papier && monde === 'nuit') {
+    // Le socle se prolonge sous les nuages en une île de basalte.
+    for (let j = 0; j < 31; j++) {
+      const a = j * 2.4, h = 0.55 + (j % 7) * 0.34;
+      rond(Math.sin(a) * 4.52, -0.55 - h / 2, Math.cos(a) * 3.28,
+        0.67, 0.035, h, j % 3 ? roc : sol, 5);
+    }
+  }
+  for (let i = 0; !papier && i < 39; i++) {
     const a = i * 2.399,
       x = Math.cos(a) * (4.66 + 0.48 * Math.sin(i)),
       z = Math.sin(a) * 3.12;
@@ -282,7 +299,18 @@ export function batir(monde: Monde, second: Monde | null) {
             couleur,
             10,
           );
-          rond(x, y + (k * h) / 3, z, rr + 0.018, rr + 0.032, 0.045, k ? couleur : dore, 10);
+          rond(x, y + (k * h) / 3, z, rr + 0.018, rr + 0.032, 0.038, k ? '#ac7248' : dore, 10);
+        }
+        // Nervures du toit, en suivant les arêtes du cône à dix pans.
+        for (let j = 0; j < 10; j++) {
+          const a = j * Math.PI / 5;
+          forme(new T.CylinderGeometry(0.008, 0.021, Math.hypot(h, rayon), 4)
+            .rotateX(-Math.atan2(rayon,h)), x + Math.sin(a)*rayon*.505,
+            y+h/2,z+Math.cos(a)*rayon*.505,'#d89a61',a);
+          const sx=x+Math.sin(a)*rayon*.82, sz=z+Math.cos(a)*rayon*.82;
+          rond(sx,y+h*.17,sz,0.091,0.104,.26,nuit,6);
+          rond(sx,y+h*.17+.21,sz,0,.136,.21,dore,6);
+          boite(sx+0.091*Math.sin(a),y+h*.17,sz+0.091*Math.cos(a),.068,.2,.028,feu,a,0,1.1);
         }
       }
       const sommet = y + h * (mode === 'bureau' ? 0.38 : mode === 'glace' ? 1.3 : 1);
@@ -301,6 +329,56 @@ export function batir(monde: Monde, second: Monde | null) {
           );
       }
     }
+    if (papier) {
+      // Chaque plan a une épaisseur, deux rabats et une ombre au pli.
+      const brique = centre ? '#dfa777' : '#ffe4b2';
+      const azur = mode === 'nuit' ? '#3d6087' : bleu;
+      const vermillon = mode === 'nuit' ? '#dc584b' : rouge;
+      const tour = (xx: number, zz: number, l: number, h: number, couleur: string, toit: string) => {
+        boite(xx, h/2, zz, l, h, 0.095, couleur);
+        for (const d of [-1,1]) {
+          boite(xx+d*(l/2-0.09), h/2, zz-0.32, 0.054, h, 0.67, '#dbac79', -d*0.26);
+          boite(xx+d*(l/2-0.035), h/2, zz+0.052, 0.036, h, 0.01, '#ffebc4');
+        }
+        // Un pignon en deux pans jointifs, légèrement pliés sur l'arête.
+        for (const d of [-1,1]) {
+          const pan = new T.Shape();
+          pan.moveTo(0,0); pan.lineTo(d*l*0.64,0); pan.lineTo(0,l*1.04); pan.closePath();
+          forme(new T.ExtrudeGeometry(pan,{depth:0.06,bevelEnabled:false}),
+            xx,h-0.035,zz+0.1,toit,d*0.23);
+        }
+        contour(xx,h-0.82,zz+0.055,0.28,0.6,'#673f38');
+        contour(xx,h-0.81,zz+0.062,0.18,0.53,feu,1);
+        halo(xx,h-0.55,zz+0.09,feu,0.7,0.38);
+      };
+      const hauteur = centre ? 5.72 : i%2 ? 4.75 : 3.38;
+      tour(0,0.21,centre ? 1.87 : 1.4,hauteur,brique,i%2 ? azur : vermillon);
+      if (i%2) tour(0,0.66,1.15,3.01,'#f3cc94',vermillon);
+      if (centre) {
+        // Deuxième plan de papier derrière la herse.
+        boite(0,2.1,0.56,1.78,4.2,0.09,'#f8d59b');
+        for (let j=-2;j<=2;j++) boite(j*.36,4.29,0.56,0.21,0.21,0.09,'#f8d59b');
+        contour(0,2.23,0.61,0.81,1.37,'#744331');
+        contour(0,2.23,0.625,0.74,1.31,'#a4a171');
+        boite(0.23,2.7,0.665,0.072,0.072,0.06,'#ffd57c');
+      }
+      boite(0,1.02,0.88,w,2.04,0.105,brique);
+      for(let j=-2;j<=2;j++) boite(j*w/5,2.15,0.88,w/9,0.24,0.105,brique);
+      if (!centre) {
+        const d = i < 2 ? -1 : 1;
+        const sx = d * (i%2 ? 1.03 : 1.18), sy = i%2 ? 5.6 : 3.09;
+        boite(sx,sy+0.61,0,0.014,1.22,0.016,dore);
+        boite(sx/2,sy+1.22,0,Math.abs(sx),0.015,0.015,dore);
+        const etoile = new T.Shape();
+        for (let j=0;j<10;j++) {
+          const a=j*Math.PI/5, r=j%2 ? 0.133 : 0.32;
+          if (!j) etoile.moveTo(0,r); else etoile.lineTo(Math.sin(a)*r,Math.cos(a)*r);
+        }
+        etoile.closePath();
+        forme(new T.ExtrudeGeometry(etoile,{depth:0.04,bevelEnabled:false}),sx,sy,0,'#ffd77e',0,0,1.15);
+        halo(sx,sy,0.08,dore,1.15,0.58);
+      }
+    } else {
     // Le donjon arrière, les coursives, les baies, les toits propres à chaque monde.
     const rec = centre ? 4.8 : haut + 0.78,
       largeur = centre ? 1.06 : 0.71;
@@ -359,6 +437,40 @@ export function batir(monde: Monde, second: Monde | null) {
       }
       boite(0.051, 2.29, 0.97, 0.033, 0.24, 0.035, feu, 0, -0.4, 1.1);
       boite(-0.074, 2.2, 0.98, 0.15, 0.035, 0.035, feu, 0, 0.3, 1.1);
+    }
+    if (mode === 'nuit') {
+      // Flèches jumelles et fenêtres à meneaux, regroupées avec leur tour.
+      for (const d of [-1,1]) {
+        const sx = d * (w/2 - 0.08);
+        const h = haut + (centre ? 1.21 : 0.55);
+        rond(sx, h/2, 0.76, 0.15,0.21,h,ombre,8);
+        rond(sx, h+0.57,0.76,0,0.244,1.24,bleu,8);
+        rond(sx,h+1.23,0.76,0,0.06,0.45,dore,6);
+        for (const y of [0.2,haut-0.22,h]) rond(sx,y,0.76,0.22,0.23,0.077,dore,8);
+        boite(sx,h-0.36,0.925,0.046,0.43,0.04,feu,0,0,1.12);
+        halo(sx,h-0.36,0.965,feu,0.65,0.51);
+        const tx = d * 0.74;
+        rond(tx,rec/2,-1.7,0.25,0.32,rec+0.92,mur,8);
+        rond(tx,rec+1.28,-1.7,0,0.32,1.7,bleu,8);
+        for(let j=0;j<5;j++)
+          boite(tx,rec+0.24-j*0.49,-1.41,0.075,0.26,0.035,feu,0,0,1.15);
+      }
+      if (centre) {
+        for (let j=0;j<10;j++) {
+          const a = j*Math.PI/5;
+          const dx=Math.sin(a),dz=Math.cos(a);
+          boite(dx*0.945,3.98,-1.24+dz*0.945,0.14,1.14,0.1,feu,a,0,1.1);
+          boite(dx*0.965,3.98,-1.24+dz*0.965,0.032,1.2,0.13,dore,a);
+        }
+        forme(new T.TorusGeometry(2.78,0.019,5,96).rotateX(Math.PI/2-0.08),0,6.52,-1.24,dore,0,0,1.42);
+        for (let j=0;j<12;j++) {
+          const a=j*Math.PI/6;
+          halo(2.78*Math.cos(a),6.52+0.22*Math.sin(a),-1.24+2.78*Math.sin(a),dore,0.8,0.82);
+        }
+        halo(0,7.36,-1.2,feu,2,1);
+        forme(new T.OctahedronGeometry(0.13).scale(1,3,1),0,7.36,-1.24,feu,0,0,1.36);
+      }
+    }
     }
     const dh = centre ? 1.58 : 1.2,
       dw = centre ? 1.12 : 0.9;
@@ -419,6 +531,32 @@ export function batir(monde: Monde, second: Monde | null) {
     metal = teintes[monde][4]!;
   const ton = new T.MeshBasicMaterial({ color: '#fffdf0' });
   const vitrail = new T.Mesh(arceau(2.4, 3.8), ton);
+  // Déplier les UV de l'arche dans le panneau correspondant de la fresque.
+  const uv = vitrail.geometry.getAttribute('uv');
+  const sommets = vitrail.geometry.getAttribute('position');
+  let fresque: T.Texture | undefined;
+  let ferme = false;
+  function apercevoir(id: Seuil) {
+    const salle = id === 'vigie' ? 0 : id === 'atelier' || id === 'mur' ? 1 : -1;
+    const porte = id === 'chambre';
+    const url = salle >= 0 ? 'salles' : porte ? 'seuil' : 'ciel';
+    const centre = porte ? 0.29 : 0.7;
+    const largeur = salle >= 0 ? 0.21 : 0.355;
+    for (let i=0; i<uv.count; i++) {
+      const v = sommets.getY(i) / 3.8;
+      uv.setXY(i, centre + sommets.getX(i) / 2.4 * largeur, salle >= 0 ? (2-salle+v)/3 : v);
+    }
+    uv.needsUpdate = true;
+    fresque?.dispose();
+    ton.map = null;
+    ton.needsUpdate = true;
+    fresque = new T.TextureLoader().load(import.meta.env.BASE_URL + 'media/' + url + '.webp', image => {
+      if (ferme || image !== fresque) { image.dispose(); return; }
+      image.colorSpace = T.SRGBColorSpace;
+      ton.map = image;
+      ton.needsUpdate = true;
+    });
+  }
   vitrail.position.set(0, 0, -12);
   galerie.add(vitrail);
   boite(0, -0.045, -5, 6, 0.086, 17, plafond);
@@ -454,7 +592,10 @@ export function batir(monde: Monde, second: Monde | null) {
     galerie,
     ton,
     fin,
+    apercevoir,
     liberer() {
+      ferme = true;
+      fresque?.dispose();
       for (const groupe of [racine, galerie])
         groupe.traverse((m) => {
           if (m instanceof T.Mesh || m instanceof T.Sprite) {

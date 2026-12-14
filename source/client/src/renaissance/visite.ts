@@ -4,6 +4,7 @@ import type { Monde, Seuil } from './dimensions';
 
 export interface Visite {
   tourner: (direction: number) => void;
+  eclairer: (id: Seuil | null) => void;
   franchir: (id: Seuil) => void;
   passer: () => void;
   detruire: () => void;
@@ -21,6 +22,7 @@ export function installer(
   depart: (id: Seuil) => void,
   arrivee: (id: Seuil) => void,
   perte: () => void,
+  papier = false,
 ): Visite {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -30,12 +32,14 @@ export function installer(
   });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(30, 1, 0.026, 110);
-  const modele = batir(monde, second);
+  const modele = batir(monde, second, papier);
   scene.add(modele.racine, modele.galerie);
   const reduit = matchMedia('(prefers-reduced-motion: reduce)');
   const ctrl = new AbortController(),
     options = { signal: ctrl.signal };
   let finPassage = 0;
+  let repere: Seuil | null = null;
+  let relief = 0, visee = 0;
   let debut = performance.now(),
     angle = 0,
     but = 0,
@@ -99,13 +103,20 @@ export function installer(
       g.position.x = g.userData.x * (1 + 0.29 * (1 - op));
       g.rotation.y = (1 - op) * (k % 2 ? 1 : -1) * 0.92;
       g.scale.y = 0.035 + 0.965 * op;
+      if (papier && k) {
+        g.rotation.x = -(1 - op) * 1.49;
+        g.rotation.y = 0;
+        g.position.y = 0;
+        g.scale.y = 1;
+      }
     }
     angle += (but - angle) * (fixe || doigt !== null ? 1 : 1 - Math.exp(-dt / 115));
     const tr = vol ? Math.max(0, Math.min(1, (t - t0) / 2430)) : 0;
     const az = vol ? ancre * (1 - lisser(tr / 0.36)) : angle;
+    relief += ((fixe ? 0 : visee) - relief) * (1 - Math.exp(-dt / 145));
     const hauteur = monde === 'bureau' ? 2.1 : 2.86;
     const distance = Math.max(22.7, 26.8 / camera.aspect);
-    attente.set(Math.sin(az) * distance, hauteur + 3.33, Math.cos(az) * distance);
+    attente.set(Math.sin(az) * distance, hauteur + 3.33 + relief, Math.cos(az) * distance);
     regard.set(0, hauteur, 0);
     camera.fov = 30;
     for (const [i, p] of modele.portes.entries()) {
@@ -133,16 +144,22 @@ export function installer(
           // utilisent la même caméra et la même couleur de destination.
           modele.racine.visible = false;
           modele.galerie.visible = true;
-          modele.ton.color.copy(p.lumiere.color);
+          if (modele.ton.map) modele.ton.color.set('#ffffff');
+          else modele.ton.color.copy(p.lumiere.color);
           modele.fin.material.color.copy(p.lumiere.color);
           const course = (tr - 0.625) / 0.375;
           const z = 0.55 - course * 12.2;
           attente.set(Math.sin(course * Math.PI * 2) * 0.17, 1.04 + course * 0.43, z);
           regard.set(0, 1.6, z - 4);
           camera.fov = (camera.aspect < 0.82 ? 82 : 65) - 14 * course;
+          modele.fin.material.opacity = modele.ton.map ? 0.13 : 0.9;
           modele.fin.scale.setScalar(5 + 10 * course ** 4);
         }
-      } else p.halo.material.opacity = fixe ? 0.5 : 0.48 + 0.19 * Math.sin(t * 0.002 + i);
+      } else {
+        const accent = repere === p.id && !vol;
+        p.halo.scale.setScalar(accent ? 2.7 : 1.25);
+        p.halo.material.opacity = accent ? 0.94 : fixe ? 0.5 : 0.48 + 0.19 * Math.sin(t * 0.002 + i);
+      }
     }
     camera.position.copy(attente);
     camera.lookAt(regard);
@@ -152,7 +169,7 @@ export function installer(
       passer();
       return;
     }
-    if (vol || entree || Math.abs(angle - but) > 0.001) reveil();
+    if (vol || entree || Math.abs(angle - but) > 0.001 || (!fixe && Math.abs(visee-relief)>0.005)) reveil();
     // La dernière image reste à l’écran. Seules les étoiles CSS continuent de scintiller.
   }
   function reveil() {
@@ -180,6 +197,7 @@ export function installer(
       return;
     }
     ancre = Math.atan2(Math.sin(angle), Math.cos(angle));
+    modele.apercevoir(id);
     vol = id;
     t0 = performance.now();
     // Certains navigateurs suspendent la boucle graphique durant une rotation.
@@ -216,7 +234,11 @@ export function installer(
       if (doigt === e.pointerId) {
         if (Math.abs(e.clientX - x) > 5) but = base - ((e.clientX - x) * Math.PI * 1.7) / canvas.clientWidth;
         reveil();
-      } else if (e.pointerType === 'mouse') survole(trouver(e));
+      } else if (e.pointerType === 'mouse') {
+        survole(trouver(e));
+        visee = (0.5 - e.offsetY / canvas.clientHeight) * 1.65;
+        reveil();
+      }
     },
     options,
   );
@@ -240,7 +262,11 @@ export function installer(
     },
     options,
   );
-  canvas.addEventListener('pointerleave', () => survole(null), options);
+  canvas.addEventListener('pointerleave', () => {
+    visee = 0;
+    survole(null);
+    reveil();
+  }, options);
   canvas.addEventListener(
     'webglcontextlost',
     () => {
@@ -267,6 +293,10 @@ export function installer(
   return {
     franchir,
     passer,
+    eclairer: id => {
+      repere = id;
+      reveil();
+    },
     tourner: (d) => {
       if (!vol) {
         but = d ? but + (d * Math.PI) / 4 : Math.round(angle / (Math.PI * 2)) * Math.PI * 2;

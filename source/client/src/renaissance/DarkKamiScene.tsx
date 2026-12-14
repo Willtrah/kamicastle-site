@@ -1,3 +1,4 @@
+import { isStudioSoundEnabled } from '../utils/sound';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   analyserPhraseCvDarkKami,
@@ -271,6 +272,14 @@ function VisageDarkKami({
            <ellipse cx="150" cy="135" rx="142" ry="37" strokeWidth="1.2"/>
          </g>
          <circle cx="150" cy="117" r="95" fill={grad('corps')} stroke={grad('or')} strokeWidth="2"/>
+         <g fill="#070722" stroke="#8475a9" strokeWidth=".8" opacity=".58">
+           <ellipse cx="92" cy="65" rx="8" ry="5" transform="rotate(-38 92 65)"/>
+           <ellipse cx="124" cy="58" rx="4" ry="3"/>
+           <ellipse cx="211" cy="68" rx="6" ry="4" transform="rotate(42 211 68)"/>
+           <ellipse cx="190" cy="184" rx="10" ry="5" transform="rotate(-31 190 184)"/>
+           <ellipse cx="178" cy="180" rx="3" ry="2"/>
+           <ellipse cx="78" cy="145" rx="4" ry="7" transform="rotate(-27 78 145)"/>
+         </g>
          <path d="M69 94Q84 36 151 29Q90 50 69 94" fill="#ffe2b0" opacity=".5"/>
          <path d="M219 62Q254 111 222 162" fill="none" stroke="#81fbff" opacity=".42" strokeWidth="2"/>
          <ellipse cx="109" cy="50" rx="12" ry="4" fill="white" opacity=".52" transform="rotate(-31 109 50)"/>
@@ -448,6 +457,10 @@ export function DarkKamiScene({
 
   const lireDerniereRepliqueDark = useCallback(
     (texte: string, emotionExplicite?: EmotionKami, forcerLecture = false) => {
+      if (!isStudioSoundEnabled()) {
+        setStatutVoix('Le son du château est coupé. Tu peux le réactiver dans Ambiance.');
+        return;
+      }
       setStatutVoix('');
       stopJouteRef.current?.();
       stopJouteRef.current = null;
@@ -836,7 +849,7 @@ export function DarkKamiScene({
               onClick={() => lireDerniereRepliqueDark(derniereBulleDark.texte)}
               aria-label={enParole ? 'Arrêter la voix de Dark Kami' : 'Écouter la réponse de Dark Kami'}
             >
-              {enParole ? 'Stop' : 'Voix'}
+              {enParole ? 'Arrêter' : 'Écouter'}
             </button>
           )}
           <button
@@ -943,8 +956,8 @@ export function DarkKamiScene({
             ))}
           </div>
           <span className="dk-voix-aucune">
-            La voix studio joue les répliques enregistrées. Les détails restent à l’écran.
-            {voixLocales.length > 0 && ' Choisis une voix de cet appareil pour lire le texte complet.'}
+            Les répliques enregistrées ont leur propre voix. Pour les réponses libres, Dark Kami utilise une voix française de cet appareil.
+            {!voixLocales.length && ' Aucune voix française locale détectée.'}
           </span>
         </div>
       )}
@@ -1113,10 +1126,11 @@ export function DarkKamiScene({
 
               <div className="dk-chips" role="group" aria-label="Interactions rapides avec Dark Kami">
                 {discoursRef.current.pistes?<><button type="button" onClick={()=>envoyer('Compare les deux')}>Comparer</button><button type="button" onClick={()=>envoyer('Et en France ?')}>France</button><button type="button" onClick={()=>envoyer('En télétravail ?')}>À distance</button><button type="button" onClick={()=>envoyer('Les suivantes')}>Suivantes</button><button type="button" onClick={()=>envoyer('Sans filtre')}>Tout voir</button></>:<button type="button" onClick={()=>envoyer('Ya du boulot ?')}>Ya du boulot ?</button>}
+                <button type="button" onClick={() => envoyer('On invente une histoire ?')}>Une histoire</button>
                 <button type="button" onClick={() => envoyer('Yo ! T’as passé une bonne journée ?')}>Papoter</button>
                 <button type="button" onClick={() => envoyer('Souviens-toi que je préfère le télétravail')}>+ Mémoire</button>
                 <button type="button" onClick={() => envoyer('Emmène-moi dans ma chambre')}>Passage Chambre</button>
-                <button type="button" onClick={() => envoyer('T’es adorable Dark Kami')}>Compliment (⚠️)</button>
+                <button type="button" onClick={() => envoyer('T’es adorable Dark Kami')}>Le taquiner</button>
                 <button type="button" onClick={() => agirSurPorte('frapper')}>Toc toc Porte</button>
                 <button type="button" onClick={() => envoyer('Quelles sont mes 3 meilleures offres ?')}>Top 3 offres</button>
               </div>
