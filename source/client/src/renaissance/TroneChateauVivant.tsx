@@ -8,15 +8,12 @@ import {
   type PersonaKami,
 } from '../../../shared/renaissance/cerveau-kami';
 import {
-  ecrireFilPlanetePersistant,
+  ecrireFilPlanetePersistant, lireFilPlanetePersistant,
   lireMemoirePlanetes,
   type EtatMemoirePlanetes,
 } from '../../../shared/renaissance/memoire-planetes';
-import {
-  PASSAGES_CHATEAU,
-  prechargerPassageChateau,
-  type PorteChateauId,
-} from '../../../shared/renaissance/passages-chateau';
+import {Palais} from './Palais';
+import type {Monde,Seuil} from './dimensions';
 import type { OffreAnalysee } from '../../../shared/types';
 import {
   arreterVoixKami,
@@ -33,14 +30,6 @@ import './trone-chateau-vivant.css';
 
 import { Signe } from './Boussole';
 
-const PORTES_TRONE = [
-  ['vigie', 'Vigie', 'Offres'],
-  ['atelier', 'Atelier', 'Dessin'],
-  ['observatoire', 'Univers', 'Observatoire'],
-  ['mur', 'Galerie', 'Mur'],
-  ['chambre', 'Chambre', 'Espace privé'],
-] as const;
-
 export function TroneChateauVivant({
   offres,
   children,
@@ -48,16 +37,19 @@ export function TroneChateauVivant({
   onOuvrirPorte,
   onOuvrirPlaneteKami,
   onOuvrirDarkKami,
-  onOuvrirOrbite360,
+  monde,changer,habiter,entrerDark,entrerKami,second,associer,filDark,
   onNaviguerChateau,
 }: {
   offres: readonly OffreAnalysee[];
+  filDark:React.MutableRefObject<EtatDiscoursKami>;
   children: React.ReactNode;
   pause?: boolean;
-  onOuvrirPorte: (id: PorteChateauId) => void;
+  onOuvrirPorte: (id: Seuil) => void;
   onOuvrirPlaneteKami: () => void;
   onOuvrirDarkKami: () => void;
-  onOuvrirOrbite360: () => void;
+  monde: Monde; changer:(m:Monde)=>void; habiter:()=>void;
+  entrerDark:()=>void;entrerKami:()=>void;
+  second:Monde|null; associer:(m:Monde|null)=>void;
   onNaviguerChateau?: (nav: NavigationChateauSuggeree) => void;
 }) {
   const [interlocuteur, setInterlocuteur] = useState<PersonaKami>('dark');
@@ -71,13 +63,14 @@ export function TroneChateauVivant({
   const [dernier, setDernier] = useState<PersonaKami | null>(null);
 
   const [repliqueKami, setRepliqueKami] = useState('Coucou Joanna ! Qu’est-ce qu’on cherche aujourd’hui ?');
-  const [repliqueDark, setRepliqueDark] = useState(texteDark('arrivee-2'));
+  const [repliqueDark, setRepliqueDark] = useState(()=>monde==='nexus'?lireFilPlanetePersistant('dark').filter(b=>b.de==='dark').at(-1)?.texte??texteDark('arrivee-2'):texteDark('arrivee-2'));
   const [statutDark, setStatutDark] = useState('');
   const [offresSuggerees, setOffresSuggerees] = useState<OffreAnalysee[]>([]);
   const [navSuggeree, setNavSuggeree] = useState<NavigationChateauSuggeree | null>(null);
 
   const stopAudioRef = useRef<(() => void) | null>(null);
-  const discoursRef = useRef<EtatDiscoursKami>(etatDiscoursInitial());
+  const filKami = useRef<EtatDiscoursKami>(etatDiscoursInitial());
+  const discoursRef=interlocuteur==='dark'?filDark:filKami;
   const demandeRef = useRef<Demande | null>(null);
   const tourRef = useRef(0);
 
@@ -189,6 +182,7 @@ export function TroneChateauVivant({
     if (interlocuteur === 'dark') {
       setRepliqueDark(rep.texte);
       ecrireFilPlanetePersistant('dark', [
+        ...lireFilPlanetePersistant('dark'),
         { id: `u-${Date.now()}`, de: 'toi', texte: q, heure: '' },
         {
           id: `d-${Date.now() + 1}`,
@@ -212,6 +206,7 @@ export function TroneChateauVivant({
     } else {
       setRepliqueKami(rep.texte);
       ecrireFilPlanetePersistant('kami', [
+        ...lireFilPlanetePersistant('kami'),
         { id: `u-${Date.now()}`, de: 'toi', texte: q, heure: '' },
         {
           id: `k-${Date.now() + 1}`,
@@ -235,94 +230,7 @@ export function TroneChateauVivant({
     envoyerDirect(saisie);
   };
 
-  const rose = (
-    <svg viewBox="0 0 88 88" className="tcv-astre-svg">
-      <defs>
-        <radialGradient id="tcv-grad-kami" cx="35%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#ffd8eb" />
-          <stop offset="52%" stopColor="#ff6fa8" />
-          <stop offset="100%" stopColor="#9c2964" />
-        </radialGradient>
-      </defs>
-      <ellipse
-        cx="44"
-        cy="46"
-        rx="39"
-        ry="11"
-        transform="rotate(-14 44 46)"
-        fill="none"
-        stroke="#93e2ff"
-        strokeWidth="3.2"
-        opacity="0.85"
-      />
-      <circle cx="44" cy="44" r="25" fill="url(#tcv-grad-kami)" />
-      <ellipse cx="35" cy="42" rx="2.6" ry="3.4" fill="#231024" />
-      <ellipse cx="53" cy="42" rx="2.6" ry="3.4" fill="#231024" />
-      <circle cx="34.2" cy="40.8" r="1" fill="#fff" />
-      <circle cx="52.2" cy="40.8" r="1" fill="#fff" />
-      <ellipse cx="30" cy="47" rx="3.5" ry="1.8" fill="#ff9bc2" opacity="0.7" />
-      <ellipse cx="58" cy="47" rx="3.5" ry="1.8" fill="#ff9bc2" opacity="0.7" />
-      {locuteurActif === 'kami' ? (
-        <ellipse cx="44" cy="48.5" rx="3.6" ry="3.2" fill="#3a1028" />
-      ) : (
-        <path
-          d="M 39.5 47.5 Q 44 51.5 48.5 47.5"
-          fill="none"
-          stroke="#231024"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
-      )}
-    </svg>
-  );
-  const eclipse = (
-    <svg viewBox="0 0 88 88" className="tcv-astre-svg">
-      <defs>
-        <radialGradient id="tcv-grad-dark" cx="33%" cy="25%" r="76%">
-          <stop offset="0%" stopColor="#463f4c" />
-          <stop offset="48%" stopColor="#191622" />
-          <stop offset="100%" stopColor="#05040a" />
-        </radialGradient>
-      </defs>
-      <ellipse
-        cx="44"
-        cy="46"
-        rx="40"
-        ry="11.5"
-        transform="rotate(-15 44 46)"
-        fill="none"
-        stroke="#f2cf8d"
-        strokeWidth="3.4"
-        opacity="0.9"
-      />
-      <circle
-        cx="44"
-        cy="44"
-        r="25"
-        fill="url(#tcv-grad-dark)"
-        stroke="#f5d596"
-        strokeOpacity="0.45"
-        strokeWidth="1.2"
-      />
-      <path d="M 30 37 L 39 39.5" stroke="#f5d596" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M 58 36.5 L 49 39" stroke="#f5d596" strokeWidth="2.2" strokeLinecap="round" />
-      <ellipse cx="35" cy="43" rx="2.7" ry="2.6" fill="#7dd3fc" />
-      <ellipse cx="53" cy="43" rx="2.7" ry="2.6" fill="#7dd3fc" />
-      <circle cx="35" cy="43" r="1.3" fill="#0c0a14" />
-      <circle cx="53" cy="43" r="1.3" fill="#0c0a14" />
-      {locuteurActif === 'dark' ? (
-        <ellipse cx="44" cy="50" rx="3.8" ry="3.1" fill="#f5d596" />
-      ) : (
-        <path
-          d="M 39 50 Q 45 52.5 50 48.2"
-          fill="none"
-          stroke="#f5d596"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
-      )}
-    </svg>
-  );
+  useEffect(()=>{if(monde!=='nexus'&&dialogue.current?.open)dialogue.current.close()},[monde]);
   const cible = jouteActive?.locuteur ?? interlocuteur;
   const ouvrir = (qui: PersonaKami) => {
     arreterAudioLocal();
@@ -332,94 +240,15 @@ export function TroneChateauVivant({
   return (
     <section className="kc-trone" data-testid="trone-chateau-vivant" aria-label="Le château de papier">
       <div className="kc-paysage" data-pause={pause}>
-        <div className="kc-ciel">
-          <picture>
-            <source media="(max-width: 700px)" srcSet={prefix + 'media/kami-ciel-960.webp'} />
-            <img
-              alt="Le château de papier éclairé aux lanternes au-dessus des nuages"
-              width="1800"
-              height="818"
-              fetchPriority="high"
-              src={prefix + 'media/kami-ciel-1800.webp'}
-            />
-          </picture>
-          <span className="kc-etoiles" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <button
-            type="button"
-            className="kc-planete kc-rose"
-            aria-haspopup="dialog"
-            aria-label="Parler à Planète Kami"
-            onClick={() => ouvrir('kami')}
-          >
-            {rose}
-            <span>Kami</span>
-          </button>
-          <button
-            type="button"
-            className="kc-planete kc-or"
-            aria-haspopup="dialog"
-            aria-label="Parler à Dark Kami"
-            onClick={() => ouvrir('dark')}
-          >
-            {eclipse}
-            <span>Dark Kami</span>
-          </button>
-          <div className="kc-cinema">
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => {
-                ouvrir('dark');
-                basculerJoute();
-              }}
-            >
-              <Signe nom="son" />
-              Joute
-            </button>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => {
-                setFilm(true);
-                theatre.current?.showModal();
-              }}
-            >
-              <Signe nom="film" />
-              Film
-            </button>
-            <button type="button" onClick={onOuvrirOrbite360} aria-label="Tourner autour du château à 360°">
-              <Signe nom="orbite" />
-              360°
-            </button>
-          </div>
+       <Palais monde={monde} changer={changer} pause={pause} ouvrir={onOuvrirPorte} habiter={habiter} second={second} associer={associer} film={()=>{setFilm(true);theatre.current?.showModal()}}>
+        <div className="pc-nexus" id="choix-nexus">
+          <button type="button" className="pc-kami" onClick={entrerKami}>Planète Kami</button>
+          <button type="button" className="pc-dark" onClick={entrerDark}>Dark Kami</button>
+          <button type="button" className="kc-rose" aria-label="Parler à Planète Kami" onClick={()=>ouvrir('kami')}>Discussion</button>
+          <button type="button" className="kc-or" aria-label="Parler à Dark Kami" onClick={()=>ouvrir('dark')}>Discussion</button>
+          <button type="button" className="pc-joute" onClick={()=>{ouvrir('dark');basculerJoute()}}><Signe nom="son"/>Joute vocale</button>
         </div>
-        <nav className="kc-portes" aria-label="Les cinq portes du château">
-          {PORTES_TRONE.map(([id, nom, aide]) => (
-            <button
-              key={id}
-              type="button"
-              data-porte={id}
-              aria-label={nom + ' · ' + aide}
-              title={PASSAGES_CHATEAU[id].sousTitre}
-              onPointerEnter={(e) => {
-                if (e.pointerType === 'mouse' && !pause) prechargerPassageChateau(id, baseUrl);
-              }}
-              onClick={() => onOuvrirPorte(id)}
-            >
-              <span>
-                <Signe nom={id} />
-              </span>
-              {nom}
-            </button>
-          ))}
-        </nav>
+       </Palais>
       </div>
       {children}
       <dialog

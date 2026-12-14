@@ -10,7 +10,7 @@ import './portail-dimensions.css';
  * - Entrée : le châssis choisi s'agrandit jusqu'au plein écran (0,58 s, puis un temps de pose), et la dimension prend le relais
  *   (son propre effet d'entrée). En pause ou en mouvement réduit : changement immédiat, miniatures figées.
  */
-export const ORDRE_DIMENSIONS: AmbianceDecor[] = ['nuit', 'nexus', 'glace', 'sakura', 'dark', 'bureau'];
+export const ORDRE_DIMENSIONS: AmbianceDecor[] = ['nuit', 'nexus', 'glace', 'sakura', 'bureau'];
 const TEXTES: Record<AmbianceDecor, { phrase: string; vie: string; entrer: string; rester: string }> = {
   nuit: { phrase: 'La pluie d’étoiles filantes du cosmos de Kami, comme au premier jour.', vie: 'pluie d’étoiles filantes, étincelles, constellations ; une étoile part de là où tu cliques.', entrer: 'Entrer sous les étoiles', rester: 'Rester sous les étoiles' },
   nexus: { phrase: 'Planète de papier et maisons-studios.', vie: 'pluie de signes, portail qui s’ouvre, la Planète Kami.', entrer: 'Ouvrir le Nexus', rester: 'Rester dans le Nexus' },
@@ -53,7 +53,7 @@ export function PortailDimensions({ titreId, ambiance, pause, onAmbiance, onFerm
   /** La rangée de réglages (Papier clair, pause, son, présentation…), rendue par le tiroir. */
   reglages: ReactNode;
 }) {
-  const [apercu, setApercu] = useState<AmbianceDecor>(ambiance);
+  const [apercu, setApercu] = useState<AmbianceDecor>(ambiance==='dark'?'nexus':ambiance);
   const [entree, setEntree] = useState<{ a: AmbianceDecor; cadre: { top: number; left: number; width: number; height: number }; plein: boolean } | null>(null);
   const [reglagesTel, setReglagesTel] = useState(false);
   const minuteurs = useRef<number[]>([]);

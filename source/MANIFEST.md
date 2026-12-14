@@ -1,5 +1,19 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Palais des dimensions · 14 décembre 2026
+
+| Fichier ou groupe | Intervention |
+| --- | --- |
+| [Guide du palais](docs/PALAIS.md), [journal](docs/JOURNAL.md), [carnet](docs/CARNET_DU_PROPRIETAIRE.md) | Sources, parcours, limites et mesures de la refonte |
+| `client/public/media/vallee.webp` et `secret.webp` | Ciel du château et observatoire intérieur |
+| `client/src/renaissance/Palais.tsx`, `palais.css`, `architecture.ts`, `visite.ts`, `dimensions.ts` | Géométrie, portes, caméra, fusions et repli illustré |
+| `client/src/App.tsx`, `Boussole.tsx`, `PortailDimensions.tsx`, `TroneChateauVivant.tsx` | Navigation, contrôle du Nexus et passage de la discussion à la scène |
+| `client/src/renaissance/Pupitre.tsx`, `pupitre.css`, `VeilleDePoche.tsx` | Veille mobile, comparaison, apparence des autres écrans |
+| `DarkKamiScene.tsx`, `eclipse.css`, `RechercheKamiBarre.tsx`, `shared/renaissance/cerveau-kami.ts` | Visage, dialogue, sélection en plusieurs tours et prises studio |
+| `client/src/components/Igloo.tsx`, `igloo.css`, `SanctuaireKami.tsx` | Aurore, qualité et lots d’offres, fleur du meilleur score |
+| `client/src/studio/TableLumineuse.tsx` et `aller-retour.ts` | Réglette, lecture et export WebM |
+| `tests/chateau-mobile.spec.ts`, `incarnation-planetes.test.tsx`, `neon-refonte.test.tsx`, `RaccourcisDimensions.test.tsx`, `TiroirAmbiance.test.tsx`, `aller-retour.test.ts` | Recette 3D, dialogue, périmètre du Nexus et cycle de dessin |
+
 ## L’Observatoire de poche · 14 décembre 2026
 
 | Fichier | Intervention |

@@ -367,3 +367,26 @@ describe('Le clin d’œil de Dark Kami', () => {
     expect(parler('J’ai fini ma scène').texte).not.toMatch(/entretien/i);
   });
 });
+
+describe('Le fil de la vigie', () => {
+  it('répond à la question mobile, recalcule les filtres et suit la deuxième offre', () => {
+    const offres=Array.from({length:10},(_,i)=>creerOffre({id:'job'+i,titre:'Animator',entreprise:'Studio '+i,lieu:{ville:i<5?'Paris':'Lyon',pays:'France',codePays:'FR'},teletravail:i<2?'total':'sur_site'}));
+    let discours=etatDiscoursInitial();
+    function dire(question:string){
+      const rep=repondreCerveauKami(question,{offres,persona:'dark',discoursPrecedent:discours});
+      discours=rep.discours;
+      return rep;
+    }
+    expect(dire('Ya du boulot ?').offresIds).toHaveLength(3);
+    expect(dire('Et en France ?').texte).toContain('10 offres');
+    expect(dire('À Paris ?').texte).toContain('5 offres');
+    const duo=dire('Plutôt en télétravail ?');
+    expect(duo.offresIds).toHaveLength(2);
+    expect(dire('Oui').offresIds).toEqual(duo.offresIds);
+    expect(dire('Ouvre la 2e').offresIds).toEqual([duo.offresIds[1]]);
+    expect(dire('Et le salaire ?').offresIds).toEqual([duo.offresIds[1]]);
+    expect(dire('Et à Lyon ?').offresIds).toEqual([]);
+    expect(dire('Sans télétravail').texte).toContain('5 offres');
+    expect(dire('Sans filtre').texte).toContain('10 offres');
+  });
+});

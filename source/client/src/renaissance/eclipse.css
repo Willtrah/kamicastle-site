@@ -1,0 +1,272 @@
+.shell .dk-scene-card {
+  background: linear-gradient(140deg, #091933, #080e21 35%, #0b2132);
+  padding: clamp(12px, 2vw, 26px);
+  border: 1px solid #5ccdcc44;
+  border-radius: 26px;
+  box-shadow: none;
+  color: #f6f7ff;
+  max-width: 1220px;
+  margin: 10px auto 28px;
+}
+.shell .dk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.shell .dk-titre-scene .dk-sur-titre {
+  color: #8ce4df;
+  letter-spacing: 2px;
+  font-size: 0.67rem;
+}
+.shell .dk-titre-scene h2 {
+  color: #ffe7bd;
+  margin: 0;
+  font:
+    italic clamp(1.65rem, 4vw, 2.4rem) Georgia,
+    serif;
+}
+.shell .dk-identite {
+  width: auto;
+  margin: 0;
+  gap: 4px;
+}
+.shell .dk-identite :is(.dk-badge-live, .dk-badge-pk) {
+  position: absolute;
+  clip-path: inset(100%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+.shell .dk-header-actions,
+.shell .dk-panel-col .dk-tabs,
+.shell .dk-dialogue-zone .dk-chips {
+  display: flex;
+  width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 6px;
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 0 0 3px;
+}
+.shell .dk-header-actions button,
+.shell .dk-panel-col .dk-tabs button,
+.shell .dk-dialogue-zone .dk-chips button {
+  font-size: 0.82rem;
+  flex: none;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 4px 11px;
+  background: #a0dbfa0c;
+  border: 1px solid #6893b33d;
+  color: #dcf6ff;
+  border-radius: 12px;
+}
+.shell .dk-panel-col .dk-tabs button[aria-selected='true'],
+.shell .dk-header-actions .is-speaking,
+.shell .dk-dialogue-zone .dk-chips button:first-child {
+  background: #94e4db;
+  color: #061a28;
+}
+.shell .dk-header-actions button[aria-label*='voix'],
+.shell .dk-header-actions button[aria-label*='Écouter'] {
+  order: -2;
+}
+.shell .dk-stage-grid {
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 16px;
+  margin: 0;
+}
+.shell .dk-avatar-col,
+.shell .dk-panel-col {
+  min-width: 0;
+  gap: 7px;
+}
+.shell .dk-theatre {
+  background: #071225 url('/media/secret.webp') center center/100% 100% no-repeat;
+  height: auto;
+  aspect-ratio: 1.75;
+  box-shadow: none;
+  border: 1px solid #76c1cd4d;
+  border-radius: 18px;
+}
+.shell .dk-claquette {
+  top: auto;
+  bottom: 5px;
+  left: 6px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  background: #030d21a6;
+}
+.shell .dk-theatre .dk-porte-scene {
+  left: auto;
+  right: 5%;
+  top: 32%;
+  height: 51%;
+  width: 17%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  z-index: 5;
+  transform: none;
+}
+.shell .dk-porte-scene i {
+  display: none;
+}
+.shell .dk-theatre .dk-astre-cadre {
+  inset: 0 16% 0 14%;
+  filter: drop-shadow(0 10px 12px #02061b85);
+}
+.shell .dk-porte-box,
+.shell .dk-porte-actions-row {
+  margin: 0;
+  padding: 0;
+}
+.shell .dk-porte-actions-row button {
+  min-height: 44px;
+  padding: 4px 8px;
+  background: #0a1c30;
+  border: 1px solid #396274;
+  color: #ffe4a8;
+  font-size: 0.84rem;
+}
+.dk-chant {
+  transform-origin: 151px 146px;
+  animation: murmure 0.23s ease-in-out infinite alternate;
+}
+@keyframes murmure {
+  to {
+    transform: scaleY(0.28);
+  }
+}
+.shell .dk-dialogue-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.shell .dk-dialogue-zone .dk-chips {
+  order: 2;
+}
+.shell .dk-fil {
+  max-height: clamp(206px, 40dvh, 430px);
+  min-height: 90px;
+  gap: 8px;
+  padding: 0 3px 4px;
+  margin: 0;
+}
+.shell .dk-fil .dk-bulle {
+  max-width: 96%;
+  border: 0;
+  background: #162944;
+  color: #f4f9ff;
+  text-align: left;
+  border-radius: 4px 18px 18px 18px;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.shell .dk-fil .dk-bulle--toi {
+  border-radius: 18px 4px 18px 18px;
+  background: #28535e;
+}
+.shell .dk-form {
+  padding: 0;
+  gap: 6px;
+  margin: 0;
+}
+.shell .dk-form #dk-input {
+  min-width: 0;
+  flex: 1;
+  background: #effffa;
+  color: #061a28;
+  border-radius: 15px;
+  min-height: 48px;
+  font-size: 16px;
+  padding: 0 10px;
+}
+.shell #dk-input::placeholder {
+  color: #49546b;
+}
+.shell .dk-form button[type='submit'] {
+  background: #ffdb9c;
+  color: #081324;
+  min-height: 48px;
+  padding: 0 10px;
+  border-radius: 15px;
+}
+@media (max-width: 850px) {
+  .shell .dk-stage-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .shell .dk-panel-col,
+  .shell .dk-avatar-col {
+    width: 100%;
+  }
+  .shell .dk-theatre {
+    max-height: 295px;
+  }
+  .shell .dk-identite .dk-chakra-pill {
+    font-size: 0.74rem;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .shell .dk-header-actions {
+    flex-basis: 100%;
+  }
+  .shell .dk-fil {
+    max-height: clamp(160px, 30dvh, 275px);
+  }
+  .shell .dk-chips,
+  .shell .dk-tabs,
+  .shell .dk-header-actions {
+    scrollbar-width: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-chant {
+    animation: none;
+  }
+}
+
+@media (max-width: 850px) {
+  .shell .dk-scene-card {
+    margin: 0 auto;
+  }
+  .shell .dk-scene-card .dk-titre-scene,
+  .shell .dk-scene-card .dk-identite {
+    display: none;
+  }
+  .shell .dk-scene-card .dk-avatar-col {
+    display: contents;
+  }
+  .shell .dk-scene-card .dk-porte-box {
+    order: 4;
+    width: 100%;
+  }
+  .shell .dk-scene-card .dk-theatre {
+    aspect-ratio: 1.92;
+  }
+  .shell .dk-stage-grid .dk-panel-col .dk-dialogue-zone .dk-fil {
+    max-height: clamp(175px, 30dvh, 310px);
+  }
+  .shell .dk-fil .dk-bulle {
+    padding: 10px 12px;
+  }
+  .shell .dk-bulle .dk-offre-pill {
+    line-height: 1.25;
+  }
+  .shell .dk-scene-card .dk-statut-voix {
+    margin: 0;
+    padding: 3px 4px;
+    font-size: 0.75rem;
+  }
+}

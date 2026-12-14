@@ -1,0 +1,58 @@
+# Le palais des dimensions
+
+Le 14 décembre 2026, le propriétaire a montré le problème sur téléphone. Deux captures donnent exactement la même réponse vide à « Ya du boulot ? ». Le château du premier écran est une illustration. La vue à 360° et les vidéos arrivent dans un autre écran. L’Igloo annonce tout le catalogue alors qu’une partie seulement tient sur le dôme.
+
+Le point de départ est la [PR 141](https://github.com/Willtrah/kamicastle-site/pull/141). Le projet sert à trouver du travail en animation 2D cut-out, en layout et posing, et en vidéo mapping. La personne garde la décision de candidater. Le château relie la veille, les pièces privées, les outils de dessin et les œuvres.
+
+## Ce qui a orienté la refonte
+
+| Trace conservée | Décision |
+| --- | --- |
+| [Journal maître Claude Code et Fable](https://github.com/Willtrah/kamicastle-sauvegarde/tree/main/memoire_fondatrice/08_heritage_claude_fable/05_journal_maitre_claude), échanges autour de la fusion et réponse 1927 du journal reconstitué | Les cinq tours gardent leurs fonctions. Deux architectures peuvent cohabiter sur la même maquette. La sixième entrée est le pont qui donne sur le tableau de bord. |
+| [Direction de la bêta](https://github.com/Willtrah/kamicastle-sauvegarde/blob/main/memoire_fondatrice/11_heritage_argon/01_ANALYSES_VIDEO/archives_623_reels/BETA_DIRECTION.md), [branche de Fable](https://github.com/Willtrah/kamicastle-site/tree/claude/beta-fable/source/client/src/beta) et [références des 623 reels](https://github.com/Willtrah/kamicastle-sauvegarde/blob/main/memoire_fondatrice/08_heritage_claude_fable/08_tresors_623_reels_et_skills/BIBLIOTHEQUE_SKILLS.md) | La silhouette traduit le monde choisi. La maquette est construite en volume et répond au toucher. Le film de Carbon et la visionneuse de Neon restent consultables séparément. |
+| [Livre magique](https://github.com/Willtrah/kamicastle-sauvegarde/blob/main/memoire_fondatrice/LE_LIVRE_MAGIQUE.md), chapitre VI et [défi de Neon](https://github.com/Willtrah/kamicastle-sauvegarde/blob/main/memoire_fondatrice/11_heritage_argon/PROMPT_NEON_REFONTE_CARTE_BLANCHE_EGO.md) | Le critère de réussite est vérifiable. Toucher la Vigie dans la scène doit conduire aux vraies offres. Demander du travail dans la fenêtre rapide puis préciser le lieu dans l’observatoire doit conserver la recherche. |
+| [Échanges 🏓 et voix de Dark Kami](VOIX_DARK_KAMI.md), [bible du personnage](DARK_KAMI_BIBLE.md) | Le gardien feint de somnoler et répond par un clin d’œil avec une sélection utile. Son anneau reste en or. Le rose trahit son embarras. Son observatoire appartient au Nexus. |
+| [Carnet du propriétaire](CARNET_DU_PROPRIETAIRE.md), 7 novembre | Le verre à transmission est un choix mémorisé. L’aurore, les reflets turquoise et les cartes restent en couleur dans les deux réglages. |
+
+Le corpus de travail englobe les textes des deux dépôts, les trois exports de conversation disponibles et les journaux Claude archivés. Le journal maître a été réassemblé depuis 64 fragments. L’indexation et la recherche dans ces textes ont guidé la lecture des passages pertinents. Les échanges privés et les fichiers de travail n’ont pas été recopiés dans le site.
+
+## Repères
+
+| Dimension | Forme et usage |
+| --- | --- |
+| Nuit | Château de papier, horloge, veille par métier et accès aux offres gardées. |
+| Glace | Flèches de cristal, igloo par lots de 36 cartes ou jusqu’à 60 en haute résolution. Filtres France, télétravail intégral et score de 70 % ou plus. La liste textuelle du lot fonctionne aussi sans WebGL. |
+| Sakura | Pagodes et cerisiers. Dans le sanctuaire, toucher la fleur choisit le meilleur score du filtre actif. |
+| Nexus | Citadelle à étages suspendus. Les deux planètes, le choix du personnage, la joute et les espaces de discussion y sont disponibles. |
+| Bureau | Maquette sur papier quadrillé. L’entrée ouvre le bureau calme. |
+
+Dans Fusion, le premier monde règle les commandes et l’ambiance. Le second fournit les deux ailes intermédiaires. Les dix paires sont disponibles dans les deux sens. Un toit Nexus sur une maquette Glace n’active aucune planète.
+
+### Traversée
+
+La commande **Immersif** agrandit la scène en conservant le sélecteur de dimensions et les cinq entrées. Toucher une tour, même depuis la vue compacte, étend automatiquement le château à la taille de l’écran pendant le voyage. Les commandes de navigation s’effacent pour ne laisser que le raccourci de passage.
+
+Le moteur Three.js regroupe les géométries par tour. Il teste le rayon du doigt sur les maillages. Le glissement fait tourner la vue. La caméra rejoint la porte, les battants pivotent et le seuil lumineux raccorde la façade à un vestibule intérieur en perspective. La caméra traverse ses arches avant d’ouvrir la destination. L’Observatoire déploie les univers, le Mur ouvre la galerie, l’Atelier rejoint la table et la Chambre conserve sa serrure.
+
+Échap permet de passer. En pause ou en mouvement réduit, la destination est immédiate. En l’absence de WebGL, le décor illustré et les commandes textuelles prennent le relais. Les deux décors peints sont des WebP originaux. Les tours, les portes et le couloir sont des volumes calculés dans le navigateur. Les anciennes séquences vidéo ne pilotent pas les tours.
+
+### Ce que Dark Kami sait faire
+
+Essai reproductible depuis Nexus, puis Discussion sous Dark Kami.
+
+1. Demander « Ya du boulot ? ». Le personnage sort les trois meilleures fiches disponibles et annonce le nombre trouvé. La réplique du clin d’œil a un enregistrement français.
+2. Entrer chez Dark Kami et demander « Et en France ? », puis « À Paris ? » et « Plutôt en télétravail ? ». La sélection est recalculée sur le catalogue complet à chaque demande.
+3. Répondre « oui » à la comparaison, demander « la deuxième », puis « et le salaire ? ». Le salaire reste inconnu quand la fiche ne le précise pas.
+4. Essayer « les suivantes », « sans télétravail » ou « sans filtre ». Recommencer efface la discussion. Quitter Nexus réinitialise les filtres conversationnels en mémoire.
+
+Le dialogue s’appuie sur les règles locales, les fiches et les répliques déjà produites. Il ne dispose pas d’une compréhension générale de toutes les conversations. Une prise studio ne lit que les mots qu’elle contient. Les détails variables restent affichés. Leur lecture complète dépend de la voix locale choisie sur l’appareil.
+
+### Outils de décision et de dessin
+
+Le comparateur ouvre deux colonnes depuis la veille ou depuis les résultats filtrés. Chaque colonne permet de changer de fiche, vérifier le contrat, le lieu, les spécialités, les dates et le salaire, puis garder l’offre. Les candidatures qui ont déjà avancé conservent leur état.
+
+Sur la Table lumineuse, la réglette parcourt les dessins et affiche le temps en millisecondes. Le choix Aller-retour s’applique à la prévisualisation et au WebM. Pour six dessins à 24 images par seconde, le cycle comporte dix images. Les dessins sources et la sauvegarde du projet restent intacts.
+
+## Continuité
+
+Les mesures et limites sont dans le [journal](JOURNAL.md). Les captures et les sources sont regroupées dans la [sauvegarde du palais](https://github.com/Willtrah/kamicastle-sauvegarde/tree/main/memoire_fondatrice/palais_des_dimensions).

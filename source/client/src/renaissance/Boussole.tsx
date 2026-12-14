@@ -41,7 +41,7 @@ export function Signe({ nom, plein = false }: { nom: keyof typeof traits; plein?
 
 export const SCENES = {
   'chateau-vivant': 'Château de papier',
-  chateau: 'Château à 360°',
+  chateau: 'Archives à 360°',
   kami: 'Planète Kami',
   'dark-kami': 'Dark Kami',
   sanctuaire: 'Arbre de Kami',
@@ -74,6 +74,7 @@ export function Boussole({
   onAmbiance: (a: AmbianceDecor) => void;
   children: ReactNode;
 }) {
+  const nexus=ambiance==='nexus'||ambiance==='dark';
   const cadre = useRef<HTMLDialogElement>(null);
   const fermer = () => cadre.current?.close();
   return (
@@ -102,7 +103,7 @@ export function Boussole({
             </button>
           </div>
           <div className="kc-choix">
-            {(Object.keys(SCENES) as Scene[]).map((s) => (
+            {(Object.keys(SCENES) as Scene[]).filter(s=>nexus||!['kami','dark-kami','planete','hologramme'].includes(s)).map((s) => (
               <button
                 type="button"
                 key={s}
@@ -125,7 +126,7 @@ export function Boussole({
           </div>
           <h3>Dimensions</h3>
           <div className="kc-mondes">
-            {(Object.keys(RACCOURCIS) as AmbianceDecor[]).map((a) => (
+            {(Object.keys(RACCOURCIS) as AmbianceDecor[]).filter(a=>a!=='dark').map((a) => (
               <button
                 type="button"
                 key={a}

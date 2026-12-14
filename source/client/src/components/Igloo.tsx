@@ -1,11 +1,12 @@
-import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { dprScene, enDefilement, pasScene, niveauGraphique } from '../utils/sobriete';
+import { dprScene, enDefilement, pasScene } from '../utils/sobriete';
 import type { OffreAnalysee } from '../../../shared/types';
 import { playIceCrackClickSound, playIceCrackHoverSound } from '../utils/sound';
 import { EVENEMENT_CONSULTEES, depuisQuand, lireConsultees, type Consultee } from '../utils/consultees';
+import {estOffreEnFrance} from '../../../shared/offres';
 import './igloo.css';
 
 /**
@@ -145,7 +146,7 @@ function lignes(g: CanvasRenderingContext2D, texte: string, largeur: number, max
 
 /** La petite carte d'une offre, dessinée pour être prise dans la glace. */
 type Marque = 'neuve' | 'vue' | 'simple';
-const ACCENT: Record<Marque, string> = { neuve: '#ff6fa8', vue: '#ffc46b', simple: '#7fe3ff' };
+const ACCENT: Record<Marque, string> = { neuve: '#ff6fa8', vue: '#ffc46b', simple: '#61faff' };
 const ETIQUETTE: Record<Marque, string> = { neuve: 'NOUVELLE', vue: 'VUE RÉCEMMENT', simple: 'OFFRE' };
 function carteOffre(o: OffreAnalysee, marque: Marque): THREE.CanvasTexture {
   const W = 320, H = 224;
@@ -161,9 +162,9 @@ function carteOffre(o: OffreAnalysee, marque: Marque): THREE.CanvasTexture {
   const fond = g.createLinearGradient(0, 0, 0, H);
   // Une offre déjà ouverte se reconnaît de loin : toute la carte prend la chaleur de l'ambre.
   if (marque === 'vue') { fond.addColorStop(0, '#6a4210'); fond.addColorStop(1, '#2a1706'); }
-  else { fond.addColorStop(0, '#13335a'); fond.addColorStop(1, '#06111f'); }
+  else { fond.addColorStop(0, '#074598'); fond.addColorStop(1, '#120c4b'); }
   g.fillStyle = fond; g.fill();
-  g.lineWidth = 7; g.strokeStyle = acc; g.shadowColor = acc; g.shadowBlur = 16; g.stroke(); g.shadowBlur = 0;
+  g.lineWidth = 10; g.strokeStyle = acc; g.shadowColor = acc; g.shadowBlur = 16; g.stroke(); g.shadowBlur = 0;
   const m = 28, larg = W - m * 2;
   const ville = (o.lieu.ville ?? o.lieu.pays ?? '').trim();
   g.fillStyle = acc;
@@ -198,7 +199,7 @@ const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x 
 interface Api { majOffres: (o: OffreAnalysee[], depuis: string | null, vues: string[]) => void; basculer: () => void; }
 interface Props { offres: OffreAnalysee[]; depuisVisite: string | null }
 
-function Igloo({ offres, depuisVisite }: Props) {
+function Igloo({ offres, depuisVisite, hd, catalogue }: Props & { hd:boolean;catalogue:OffreAnalysee[] }) {
   const boite = useRef<HTMLDivElement | null>(null);
   const bulle = useRef<HTMLDivElement | null>(null);
   const toile = useRef<HTMLDivElement | null>(null);
@@ -229,15 +230,15 @@ function Igloo({ offres, depuisVisite }: Props) {
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tactile = !window.matchMedia('(hover: hover)').matches;
     const petit = Math.min(window.innerWidth, window.innerHeight) < 700 || (navigator.hardwareConcurrency ?? 8) <= 4;
-    const leger = petit || niveauGraphique() !== 'riche';
+    const leger = !hd;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: !petit, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ antialias: hd || !petit, powerPreference: 'high-performance' });
     } catch {
       setRepli(true);
       return;
     }
-    renderer.setPixelRatio(dprScene(leger ? 1.1 : 1.75));
+    if (!hd) renderer.setPixelRatio(dprScene(1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
@@ -245,7 +246,7 @@ function Igloo({ offres, depuisVisite }: Props) {
     (toile.current ?? el).appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(new THREE.Color('#4f6f90'), 0.036);
+    scene.fog = new THREE.FogExp2(new THREE.Color('#143184'), 0.019);
     const jetables: Array<{ dispose: () => void }> = [];
     const garder = <T extends { dispose: () => void }>(o: T): T => { jetables.push(o); return o; };
 
@@ -268,14 +269,19 @@ function Igloo({ offres, depuisVisite }: Props) {
           uniform float uTemps; varying vec3 vDir;
           void main(){
             vec3 d = normalize(vDir); float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
-            vec3 horizon = vec3(0.31, 0.435, 0.565); vec3 haut = vec3(0.02, 0.05, 0.12);
+            vec3 horizon = vec3(0.065, 0.205, 0.526); vec3 haut = vec3(0.02, 0.014, 0.14);
             vec3 c = mix(horizon, haut, smoothstep(0.47, 0.92, h));
             float ang = atan(d.z, d.x);
-            float bande = smoothstep(0.06, 0.13, d.y) * smoothstep(0.5, 0.2, d.y);
+            float bande = smoothstep(-0.02, 0.1, d.y) * (1.0-smoothstep(0.23, 0.56, d.y));
             float rideau = pow(max(0.0, sin(ang * 7.0 + sin(d.y * 12.0 + uTemps * 0.35) * 1.6 + uTemps * 0.07)), 3.0);
             float voile = 0.55 + 0.45 * sin(ang * 3.0 - uTemps * 0.11);
-            c += vec3(0.12, 0.95, 0.78) * rideau * bande * voile * 0.6;
+            c += vec3(0.12, 0.95, 0.78) * (0.22+rideau) * bande * (0.53+voile) * 0.78;
             c += vec3(0.95, 0.32, 0.62) * rideau * bande * smoothstep(0.16, 0.32, d.y) * 0.3;
+            float ondulation=sin(ang*11.0+uTemps*.18)*.044+sin(ang*4.0+uTemps*.2)*.08;
+            float pli=abs(d.y-.116-ondulation);
+            float rayons=.81+.19*sin(ang*295.0+sin(d.y*11.0+uTemps*.24));
+            c+=vec3(.08,.86,.66)*exp(-pli*24.0)*rayons;
+            c+=vec3(.54,.14,.86)*exp(-abs(pli-.078)*32.0)*bande;
             gl_FragColor = vec4(c, 1.0);
           }`,
       })),
@@ -283,7 +289,7 @@ function Igloo({ offres, depuisVisite }: Props) {
     scene.add(ciel);
 
     // Montagnes dans la brume (trois plans).
-    ([[26, 2.8, 3, '#1f3958'], [34, 4.4, 7, '#355172'], [46, 6.8, 11, '#56718f']] as const).forEach(([r, h, g, c]) => {
+    ([[26, 2.8, 3, '#071942'], [34, 4.4, 7, '#143375'], [46, 6.8, 11, '#3952ba']] as const).forEach(([r, h, g, c]) => {
       scene.add(new THREE.Mesh(garder(anneauMontagnes(r, h, g)), garder(new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }))));
     });
 
@@ -296,15 +302,19 @@ function Igloo({ offres, depuisVisite }: Props) {
       sp.setZ(i, (fbm(px * 0.18 + 3, 2) * 0.9 + fbm(py * 0.21, 5) * 0.6 - 0.75) * plat);
     }
     sol.computeVertexNormals();
-    const solMesh = new THREE.Mesh(sol, garder(new THREE.MeshStandardMaterial({ color: '#b9cde0', roughness: 0.95, metalness: 0, envMapIntensity: 0.35 })));
+    const solMesh = new THREE.Mesh(sol, garder(new THREE.MeshStandardMaterial({ color: '#699fff', roughness: 0.95, metalness: 0, envMapIntensity: 0.35 })));
     solMesh.rotation.x = -Math.PI / 2;
     scene.add(solMesh);
 
     // Lumières : lune froide, ciel, et la lanterne ambrée à l'intérieur.
     scene.add(new THREE.HemisphereLight('#9cc0ef', '#1d2840', 0.55));
-    const lune = new THREE.DirectionalLight('#cfe4ff', 1.3);
+    const lune = new THREE.DirectionalLight('#91eaff', 1.3);
     lune.position.set(-6, 9, 5);
     scene.add(lune);
+    const reflet=new THREE.DirectionalLight('#9764ff',1.72);
+    reflet.position.set(6,3,-4);scene.add(reflet);
+    const rive=new THREE.PointLight('#29ffe2',23,9,2);
+    rive.position.set(-2.7,1.3,1.2);scene.add(rive);
     const lanterne = new THREE.PointLight('#ffc58a', 40, 9, 2);
     lanterne.position.set(0, 0.75, 0.2);
     scene.add(lanterne);
@@ -336,11 +346,11 @@ function Igloo({ offres, depuisVisite }: Props) {
     const blocs = blocsIgloo(R);
     const N = blocs.length;
     // La transmission physique redessine la scène et sature certains GPU de téléphone.
-    // Sur appareil économe : reflets + transparence simples ; sur PC : rendu originel intégral.
+    // Reflets simples par défaut. La haute résolution active la transmission sur demande.
     const glace = garder(leger
-      ? new THREE.MeshPhongMaterial({ color: '#b9e9ff', transparent: true, opacity: 0.66, shininess: 85, specular: '#e8fbff', depthWrite: false })
+      ? new THREE.MeshPhongMaterial({ color: '#33deff', transparent: true, opacity: 0.52, shininess: 85, specular: '#e8fbff', depthWrite: false })
       : new THREE.MeshPhysicalMaterial({
-          color: '#ffffff', transmission: 1, thickness: 0.5, ior: 1.31, roughness: 0.1, metalness: 0,
+          color: '#afeeff', transmission: 0.94, thickness: 0.5, ior: 1.31, roughness: 0.1, metalness: 0,
           attenuationColor: new THREE.Color('#6cc6ff'), attenuationDistance: 0.85, clearcoat: 1, clearcoatRoughness: 0.08,
           envMapIntensity: 0.75, specularIntensity: 1,
         }));
@@ -401,6 +411,7 @@ function Igloo({ offres, depuisVisite }: Props) {
     let azMain = 0, elMain = 0;
     const redimensionner = () => {
       const w = el.clientWidth || 1, h = el.clientHeight || 1;
+      if(hd)renderer.setPixelRatio(Math.min(2.25,Math.sqrt(1760000 / Math.max(1,w*h)),Math.max(1.75,window.devicePixelRatio || 1)));
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -743,7 +754,7 @@ function Igloo({ offres, depuisVisite }: Props) {
       cumul += brut; nbImages++;
       if (t - bilan > 2) {
         // Qualité adaptative : moins de pixels si l'appareil peine.
-        if (nbImages > 0 && cumul / nbImages > 0.034 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); redimensionner(); }
+        if (!hd && nbImages > 0 && cumul / nbImages > 0.034 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); redimensionner(); }
         bilan = t; cumul = 0; nbImages = 0;
       }
 
@@ -815,7 +826,7 @@ function Igloo({ offres, depuisVisite }: Props) {
       halo.material.opacity = ouvC * (0.75 + 0.15 * Math.sin(t * 2.4));
       halo.visible = ouvC > 0.01;
       // Brume plus légère quand les offres lévitent : celles du fond restent nettes au lieu de griser.
-      if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0.036 - 0.026 * ouvC;
+      if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0.019 - 0.013 * ouvC;
       dedans.visible = etat === 'igloo';
       porte.visible = etat === 'igloo';
       ombre.visible = flaque.visible = !ouvre;
@@ -856,12 +867,12 @@ function Igloo({ offres, depuisVisite }: Props) {
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [hd]);
 
   useEffect(() => { api.current?.majOffres(offres, depuisVisite, idsVues ? idsVues.split('|') : []); }, [offres, depuisVisite, idsVues]);
 
   const reelles = offres.filter(o => o.origine !== 'exemple');
-  const parId = new Map(reelles.map(o => [o.id, o]));
+  const parId = new Map(catalogue.map(o => [o.id, o]));
   const vuesPresentes = consultees.flatMap(c => { const o = parId.get(c.id); return o ? [{ o, le: c.le }] : []; });
   const idsPresents = new Set(vuesPresentes.map(v => v.o.id));
   const nbNeuves = reelles.filter(o => !idsPresents.has(o.id) && (depuisVisite ? o.dateCollecte > depuisVisite : Date.now() - new Date(o.dateCollecte).getTime() < 2 * 86400000)).length;
@@ -890,12 +901,12 @@ function Igloo({ offres, depuisVisite }: Props) {
       <div className="igloo-toile" ref={toile} />
       <div className="igloo-legende">
         <strong>L’igloo des offres</strong>
-        <span>Chaque carte prise dans la glace est une vraie offre · {reelles.length} au total{nbNeuves > 0 ? <> · <b className="rose">{nbNeuves} nouvelle{nbNeuves > 1 ? 's' : ''} en rose</b></> : null}{vuesPresentes.length > 0 ? <> · <b className="ambre">{vuesPresentes.length} vue{vuesPresentes.length > 1 ? 's' : ''} récemment en ambre</b></> : null}</span>
+        <span>{reelles.length} cartes sous la glace{nbNeuves > 0 ? <> · <b className="rose">{nbNeuves} nouvelle{nbNeuves > 1 ? 's' : ''} en rose</b></> : null}{vuesPresentes.length > 0 ? <> · <b className="ambre">{vuesPresentes.length} vue{vuesPresentes.length > 1 ? 's' : ''} récemment en ambre</b></> : null}</span>
       </div>
       <p className={`igloo-annonce${ouvert ? ' est-visible' : ''}`} aria-live="polite">
         {!ouvert ? '' : lecture
           ? <>Touche-la encore pour ouvrir l’annonce<small>Touche ailleurs pour la reposer</small></>
-          : <>{reelles.length} offres en lévitation<small>{tactile ? 'Touche une offre pour l’approcher · glisse pour tourner' : 'Survole une offre pour la lire · clique pour l’ouvrir'}</small></>}
+          : <>{reelles.length} cartes en lévitation<small>{tactile ? 'Touche une offre pour l’approcher · glisse pour tourner' : 'Survole une offre pour la lire · clique pour l’ouvrir'}</small></>}
       </p>
       <div className="igloo-bulle" ref={bulle} aria-hidden="true" />
       <button type="button" className="igloo-bouton" onClick={() => api.current?.basculer()} aria-pressed={ouvert}>
@@ -925,10 +936,34 @@ class GardeIgloo extends Component<{ total: number; children: ReactNode }, { err
   override render() { return this.state.erreur ? <IglooRepli total={this.props.total} /> : this.props.children; }
 }
 
+
+const capacite=Math.min(MAX_CARTES,blocsIgloo(2).filter(b=>!b.tunnel).length);
 export default function IglooProtege(props: Props) {
+  const [numero,ouvrir]=useState(0);
+  const [categorie,choisir]=useState('Toutes');
+  const [hd,affiner]=useState(()=>{try{return localStorage.getItem('kami-givre-hd')==='1'}catch{return false}});
+  const catalogue=useMemo(()=>props.offres.filter(o=>o.origine!=='exemple' && (
+    categorie==='France'?estOffreEnFrance(o):categorie==='À distance'?o.teletravail==='total':categorie==='Score ≥ 70 %'?o.analyse.score>=70:true
+  )).sort((a,b)=>b.dateCollecte.localeCompare(a.dateCollecte)||(b.analyse?.score??0)-(a.analyse?.score??0)||a.id.localeCompare(b.id)),[categorie,props.offres]);
+  const lot=hd?capacite:Math.min(36,capacite);
+  const pages=Math.max(1,Math.ceil(catalogue.length/lot));
+  const courant=Math.min(numero,pages-1);
+  const cartes=useMemo(()=>catalogue.slice(courant*lot,courant*lot+lot),[catalogue,courant,lot]);
   return (
-    <GardeIgloo total={props.offres.filter(o => o.origine !== 'exemple').length}>
-      <Igloo {...props} />
-    </GardeIgloo>
+    <div className="glacier">
+      <div className="glacier-filtres" role="group" aria-label="Offres dans la glace">
+        {['Toutes','France','À distance','Score ≥ 70 %'].map(c=><button type="button" key={c} aria-pressed={c===categorie} onClick={()=>{choisir(c);ouvrir(0)}}>{c}</button>)}
+      </div>
+      {cartes.length?<GardeIgloo total={cartes.length}>
+        <Igloo {...props} key={String(hd)} hd={hd} catalogue={catalogue} offres={cartes} />
+      </GardeIgloo>:<p role="status">Aucune carte ici. Choisis une autre sélection.</p>}
+      <div className="glacier-pager">
+        <button type="button" aria-label="Lot précédent" disabled={!courant} onClick={()=>ouvrir(courant-1)}>←</button>
+        <span aria-live="polite">{catalogue.length} offres · lot {courant+1} / {pages}</span>
+        <button type="button" aria-label="Lot suivant" disabled={courant+1>=pages} onClick={()=>ouvrir(courant+1)}>→</button>
+      </div>
+      <button type="button" className="glacier-hd" aria-pressed={hd} onClick={()=>{ouvrir(Math.floor(courant*lot/(hd?Math.min(36,capacite):capacite)));affiner(!hd);try{localStorage.setItem('kami-givre-hd',hd?'0':'1')}catch{/* préférence temporaire */}}}>{hd?'Haute résolution · alléger':'Augmenter la résolution'}</button>
+      <details className="glacier-liste"><summary>Lire les cartes de ce lot</summary>{cartes.map(o=><a key={o.id} href={'#offre/'+encodeURIComponent(o.id)}>{propre(o.entreprise)} · {propre(o.titre)}</a>)}</details>
+    </div>
   );
 }

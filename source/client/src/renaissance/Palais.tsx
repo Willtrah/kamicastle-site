@@ -1,0 +1,343 @@
+import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from 'react';
+import { noms, plan, type Monde, type Seuil } from './dimensions';
+import { Signe } from './Boussole';
+import type { Visite } from './visite';
+import { GLYPHES } from '../v2/ambiance/RaccourcisDimensions';
+import './palais.css';
+
+const portes = {
+  vigie: 'Vigie',
+  atelier: 'Atelier',
+  observatoire: 'Univers',
+  mur: 'Galerie',
+  chambre: 'Chambre',
+  pont: 'Tableau de bord',
+};
+const titres = {
+  nuit: 'Le château des étoiles',
+  glace: 'Le palais des aurores',
+  sakura: 'Le temple des cerisiers',
+  nexus: 'La citadelle des signes',
+  bureau: 'La maison des plans',
+};
+const mondes = Object.keys(noms) as Monde[];
+export function Palais({
+  monde,
+  changer,
+  ouvrir,
+  pause,
+  habiter,
+  children,
+  film,
+  second,
+  associer,
+}: {
+  monde: Monde;
+  changer: (m: Monde) => void;
+  ouvrir: (id: Seuil) => void;
+  pause: boolean;
+  habiter: () => void;
+  children: ReactNode;
+  film: () => void;
+  second: Monde | null;
+  associer: (m: Monde | null) => void;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null),
+    moteur = useRef<Visite | null>(null),
+    cible = useRef(ouvrir);
+  cible.current = ouvrir;
+  const [vol, setVol] = useState<Seuil | null>(null);
+  const [repli, setRepli] = useState(false),
+    [pret, setPret] = useState(false);
+  const [composition, composer] = useState(false);
+  const [large, agrandir] = useState(false);
+  const cadre = useRef<HTMLDivElement>(null);
+  const immerge = large || !!vol;
+  useLayoutEffect(() => {
+    const region = cadre.current;
+    if (!immerge || !region) return;
+    // Le même canevas passe au premier plan. La caméra, le contexte GL et
+    // le point de vue choisi au doigt restent vivants pendant le passage.
+    if (typeof region.showPopover === 'function') {
+      region.setAttribute('popover', 'manual');
+      region.showPopover();
+    }
+    const horsScene: HTMLElement[] = [];
+    for (let n: HTMLElement | null = region; n && n !== document.body; n = n.parentElement) {
+      for (const autre of Array.from(n.parentElement?.children ?? [])) {
+        if (
+          autre !== n &&
+          autre instanceof HTMLElement &&
+          !autre.inert &&
+          !autre.matches('script,style,link')
+        ) {
+          autre.inert = true;
+          horsScene.push(autre);
+        }
+      }
+    }
+    return () => {
+      for (const autre of horsScene) autre.inert = false;
+      if (region.hasAttribute('popover')) {
+        if (region.isConnected && region.matches(':popover-open')) region.hidePopover();
+        region.removeAttribute('popover');
+      }
+    };
+  }, [immerge]);
+  const [survol, surligner] = useState<Seuil | null>(null);
+  const stop = useRef(pause);
+  stop.current = pause;
+  const choisir = (id: Seuil) => {
+    if (vol) return;
+    if (!moteur.current || pause || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      agrandir(false);
+      ouvrir(id);
+      return;
+    }
+    moteur.current.franchir(id);
+  };
+  useEffect(() => {
+    let fini = false;
+    setVol(null);
+    surligner(null);
+    setPret(false);
+    setRepli(false);
+    const replier = () => {
+      if (!fini) {
+        setRepli(true);
+        setVol(null);
+        setPret(false);
+      }
+    };
+    import('./visite')
+      .then(({ installer }) => {
+        if (fini || !ref.current) return;
+        moteur.current = installer(
+          ref.current,
+          monde,
+          second,
+          () => stop.current || monde === 'bureau',
+          surligner,
+          (id) => setVol(id),
+          (id) => {
+            if (fini) return;
+            setVol(null);
+            agrandir(false);
+            cible.current(id);
+          },
+          replier,
+        );
+        setPret(true);
+      })
+      .catch(replier);
+    return () => {
+      fini = true;
+      moteur.current?.detruire();
+      moteur.current = null;
+    };
+  }, [monde, second]);
+  useEffect(() => {
+    if (!large && !vol) return;
+    const echap = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (vol) moteur.current?.passer();
+        else agrandir(false);
+      }
+    };
+    window.addEventListener('keydown', echap);
+    return () => window.removeEventListener('keydown', echap);
+  }, [large, vol]);
+  const nom = second ? noms[monde] + ' × ' + noms[second] : titres[monde];
+  return (
+    <div
+      ref={cadre}
+      className="pc-palais"
+      data-immersif={immerge}
+      data-traversee={!!vol}
+      data-monde={monde}
+      data-pause={pause || monde === 'bureau'}
+    >
+      <div className="pc-dimensions" role="group" aria-label="Dimensions du château">
+        {mondes.map((m) => (
+          <button
+            type="button"
+            key={m}
+            data-monde={m}
+            aria-pressed={monde === m}
+            onClick={() => {
+              changer(m);
+              associer(null);
+              composer(false);
+            }}
+          >
+            {GLYPHES[m]}
+            {noms[m]}
+          </button>
+        ))}
+      </div>
+      <div className="pc-horizon" data-etendu={large} data-envol={!!vol} data-pret={pret} data-repli={repli}>
+        <div className="pc-voile" aria-hidden="true" />
+        <div className="pc-poussiere" aria-hidden="true">
+          {Array.from({ length: monde === 'bureau' ? 0 : 36 }, (_, k) => (
+            <i
+              key={k}
+              style={{
+                left: ((k * 37.7) % 100) + '%',
+                top: ((k * 17.67) % 99) + '%',
+                animationDelay: -k * 0.83 + 's',
+                animationDuration: 4 + (k % 8) + 's',
+              }}
+            >
+              {monde === 'nexus' ? '✧◇∑カミΨ⌘✴'[k % 8] : ''}
+            </i>
+          ))}
+        </div>
+        <canvas
+          ref={ref}
+          className="pc-maquette"
+          aria-label={
+            nom +
+            '. Glisse pour tourner, touche une tour pour entrer. Les portes sont aussi accessibles juste après.'
+          }
+        />
+        {repli && (
+          <div className="pc-repli">
+            {plan.slice(0, 5).map(([id]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => choisir(id)}
+                aria-label={'Entrer · ' + portes[id]}
+              />
+            ))}
+          </div>
+        )}
+        <div className="pc-cartouche">
+          <span>{nom}</span>
+        </div>
+        {!vol && (
+          <button
+            type="button"
+            className="pc-agrandir"
+            aria-label={large ? 'Quitter le mode immersif' : 'Mode immersif · agrandir le château'}
+            aria-pressed={large}
+            onClick={() => {
+              composer(false);
+              agrandir(!large);
+            }}
+          >
+            <span>{large ? 'Quitter' : 'Immersif'}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <path
+                d={large ? 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6' : 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5'}
+              />
+            </svg>
+          </button>
+        )}
+        {!vol && (
+          <div className="pc-pilote">
+            <button type="button" aria-label="Tourner à gauche" onClick={() => moteur.current?.tourner(-1)}>
+              <Signe nom="aller" />
+            </button>
+            <button
+              type="button"
+              onClick={() => moteur.current?.tourner(0)}
+              aria-label="Recentrer la maquette"
+            >
+              {survol
+                ? portes[survol]
+                : repli
+                  ? 'Choisir une porte'
+                  : large
+                    ? 'Touche une tour'
+                    : 'Glisse à 360°'}
+            </button>
+            <button type="button" aria-label="Tourner à droite" onClick={() => moteur.current?.tourner(1)}>
+              <Signe nom="aller" />
+            </button>
+          </div>
+        )}
+        {vol && (
+          <>
+            <div className="pc-lumiere" />
+            <button autoFocus className="pc-passer" type="button" onClick={() => moteur.current?.passer()}>
+              Entrer · {portes[vol]} <Signe nom="aller" />
+            </button>
+          </>
+        )}
+      </div>
+      <nav className="kc-portes" aria-label="Portes du château">
+        {plan.slice(0, 5).map(([id]) => (
+          <button
+            key={id}
+            type="button"
+            data-porte={id}
+            data-visible={survol === id}
+            aria-label={portes[id]}
+            onPointerEnter={() => surligner(id)}
+            onPointerLeave={() => surligner(null)}
+            onClick={() => choisir(id)}
+          >
+            <span>
+              <Signe nom={id === 'pont' ? 'chateau' : id} />
+            </span>
+            {portes[id]}
+          </button>
+        ))}
+      </nav>
+      <div className="pc-commandes">
+        <button type="button" className="pc-special" onClick={habiter}>
+          {
+            {
+              nuit: 'Mes offres du jour',
+              glace: 'Entrer dans l’igloo',
+              sakura: 'Éveiller l’arbre',
+              nexus: 'Choisir une planète',
+              bureau: 'Ouvrir mon bureau',
+            }[monde]
+          }{' '}
+          <Signe nom="aller" />
+        </button>
+        <button type="button" aria-expanded={composition} onClick={() => composer(!composition)}>
+          <Signe nom="scenes" />
+          {second ? 'Délier' : 'Fusion'}
+        </button>
+        <button type="button" onClick={film} aria-label="Voir le film de Carbon">
+          <Signe nom="film" />
+        </button>
+      </div>
+      {composition && (
+        <div className="pc-allier" role="group" aria-label="Architecture secondaire">
+          <strong>Fusionner avec…</strong>
+          {mondes
+            .filter((m) => m !== monde)
+            .map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={m === second}
+                onClick={() => {
+                  associer(m === second ? null : m);
+                  composer(false);
+                }}
+              >
+                {noms[m]}
+              </button>
+            ))}
+          {second && (
+            <button
+              type="button"
+              onClick={() => {
+                associer(null);
+                composer(false);
+              }}
+            >
+              Séparer
+            </button>
+          )}
+        </div>
+      )}
+      {monde === 'nexus' && children}
+    </div>
+  );
+}

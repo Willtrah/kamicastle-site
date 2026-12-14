@@ -1,5 +1,31 @@
 # JOURNAL DE PASSATION
 
+## 14 décembre 2026 — Codex (GPT-6) — Le palais des dimensions
+
+Le propriétaire a remis en cause la PR 141, demandé un château réellement navigable dès le premier écran, des planètes réservées au Nexus et une refonte qui serve la recherche de travail. [Le guide du palais](PALAIS.md) réunit les traces consultées, les décisions et les limites. Il explique aussi la différence entre les cinq mondes et les deux espaces du Nexus.
+
+- La maquette possède cinq tours, un pont et un vestibule en volume. Le glissement fait pivoter la scène. Les battants s’ouvrent avant le passage sous les arches. Un délai de secours garantit la sortie si le rendu s’interrompt. Le bouton Immersif étend la scène. Toucher une tour fait passer le même canevas au premier plan sur toute la hauteur.
+- Le carnet du 7 novembre se retrouve dans la Glace. La résolution et le verre à transmission sont activés à la demande. Les lots rendent l’ensemble du catalogue parcourable. La fleur de Sakura révèle la meilleure correspondance.
+- Dans le Nexus, la fenêtre et l’observatoire de Dark Kami partagent le fil en cours. Les questions générales sur le travail donnent des fiches. Le moteur peut affiner, comparer et suivre une fiche. Les phrases enregistrées ont priorité en l’absence de voix locale choisie.
+- Face à face compare deux fiches du tableau ou des résultats filtrés. La réglette de la Table lumineuse sert au dessin, la lecture aller-retour fonctionne aussi en WebM.
+- Vérifications locales réussies avec npm ci, npm run check, npm run build et 369 tests Vitest sur 46 fichiers. Le test de lettre simulée dépassait cinq secondes pendant un audit parallèle. Relance complète avec deux processus, stockage web expérimental désactivé et délai de 20 secondes. Aucune lettre envoyée.
+- Dix parcours Playwright sur Chromium mobile et ordinateur ont validé les portes, la fusion, le toucher, le comparateur, le dialogue entre écrans, la visionneuse conservée, le filtrage, la sauvegarde et l’Igloo. La recette complémentaire a porté sur le réglage de verre, le cerisier et la table. Le jeu de données embarqué peut différer des offres actualisées sur le serveur.
+
+| Contrôle | Constat |
+| --- | --- |
+| Lighthouse mobile | Accueil local à 390 × 844 avant l’ajout de la commande Immersif, avec rendu logiciel, clair puis sombre. Performance 70 et 73, accessibilité 100 et 100, bonnes pratiques 96 et 96. LCP 1,72 et 1,78 s. Le blocage simulé descend de 78 404 et 92 186 ms à 3 403 et 1 690 ms en arrêtant le rendu WebGL au repos. Le seuil de 95 reste à atteindre. |
+| Contraste | Aucun échec de contraste signalé par Lighthouse sur l’accueil. Les autres écrans n’ont pas tous fait l’objet d’un audit AA. |
+| Cibles tactiles | Boussole et château mesurés à 390 px, minimum 44 × 44 px. Cinq portes non superposées sur les sept largeurs contrôlées. |
+| Captures | Accueil et scènes sur Chromium émulé. Largeurs de 320, 360, 390, 430, 768, 1024 et 1440 px testées. Validation sur appareil Android physique encore à faire. |
+| Stabilité | CLS 0,00162 et 0,00027. Le champ de recherche passe avant les compteurs sur les écrans courts. À 360 × 623, il se termine à 519 px et la navigation commence à 559 px. |
+| Mouvement réduit | La navigation contourne le vol, la maquette montre sa pose finale, les étoiles restent fixes et le mode Bureau est immobile. |
+| Clavier | Ouverture de Scènes par Entrée et restitution du focus par Échap. Les portes existent aussi en boutons, le comparateur en dialogue natif. |
+| Typographie | Mois en minuscules, libellés de porte séparés, caractère accentué conservé au rendu, retours à la ligne sur les intitulés longs. |
+| Poids | Entrée de 130,52 ko gzip, neuf modules initiaux totalisant 364 052 octets gzip, au-dessus du seuil de 200 ko. Moteur Three.js chargé séparément. Worker de 34 687 octets gzip. Décors de 161 372 et 193 644 octets. |
+| Confidentialité | Aucun nouveau fournisseur de dialogue ou de mesure. Pas de candidature automatique, pas de clé dans le client, aucune modification du contrôle d’accès privé. |
+| Test du miroir | Suppression de la seconde planète décorative de l’accueil et du cadran en surimpression sur le portrait. Les pictogrammes de contrôle ont été allégés. |
+
+
 ## 14 décembre 2026 — Codex (GPT-6) — L’Observatoire de poche
 
 Le propriétaire a demandé une refonte et sa publication. Sur la capture, les noms des cinq portes étaient superposés au texte et aux planètes. Dans la version de départ `50e452e`, à 360 px, le document mesurait 366 px de large et la zone du château commençait à 507 px du haut. La refonte place les portes sous le décor. À 360 × 623, les cinq commandes se trouvent entre 254 et 326 px et le bouton « Voir les offres » se termine à 522 px. La navigation basse démarre à 559 px.

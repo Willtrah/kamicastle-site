@@ -129,3 +129,21 @@
 @media (prefers-reduced-motion: reduce) {
   .igloo-annonce, .igloo-bulle, .igloo-bouton, .igloo-brique { transition: none; }
 }
+
+.glacier{width:100%;min-width:0;color:#e3fdff;background:linear-gradient(155deg,#112869,#061439);border:1px solid #6be9fa70;border-radius:22px;overflow:hidden}
+.glacier-pager,.glacier-filtres{display:flex;align-items:center;justify-content:space-between;padding:6px;gap:3px}
+.glacier .igloo{border-radius:0;border:0;box-shadow:none}
+.glacier .igloo-legende{padding:9px 13px;background:#011531ad;max-width:90%}
+.glacier .igloo-annonce{background:#010d2dd9;border-radius:16px;padding:7px;line-height:1.24;font-size:1.16rem}
+.glacier .igloo-annonce small{font-size:.77rem}
+.shell .glacier :is(.glacier-filtres,.glacier-pager) button,.shell .glacier .glacier-hd{color:#d8ffff;min-height:44px;background:transparent;border:0;border-radius:13px;font:600 clamp(.7rem,2.95vw,.94rem) system-ui;padding:0 4px;box-shadow:none;flex:auto;cursor:pointer}
+.shell .glacier .glacier-pager button{font-size:1.44rem;max-width:64px;background:#9bdfff19}
+.shell .glacier .glacier-pager button:disabled{opacity:.42}
+.shell .glacier .glacier-hd{display:block;margin:auto;font-size:.95rem;background:#c4f6ff18;padding:0 14px}
+.shell .glacier :is(.glacier-filtres button,.glacier-hd)[aria-pressed=true]{color:#031342;background:#80fff6}
+.glacier-liste{margin:6px 12px}
+.glacier-liste summary,.glacier-liste a{padding:12px 0;cursor:pointer;color:#a8f3ff}
+.glacier-liste a{display:block;border-top:1px solid #fff3}
+@media(max-width:600px){.shell .glacier .igloo{height:clamp(355px,51dvh,450px)}}
+
+.shell .glacier .glacier-hd{box-shadow:0 0 23px -6px #47fff4,inset 0 0 0 1px #89faff7a}

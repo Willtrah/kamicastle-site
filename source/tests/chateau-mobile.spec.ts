@@ -60,10 +60,17 @@ test('cinq portes séparées, accessibles au premier écran et au clavier', asyn
       if (i > 0) expect(zone.x).toBeGreaterThanOrEqual(zones[i - 1]!.fin);
     }
     await expect(page.locator('.kc-recherche[role=search] button')).toBeInViewport({ ratio: 0.99 });
+    if (mobile && width! <= 390) {
+      const bas = await page
+        .locator('.kc-recherche[role=search]')
+        .evaluate((el) => el.getBoundingClientRect().bottom);
+      const haut = await page.locator('.kc-nav').evaluate((el) => el.getBoundingClientRect().top);
+      expect(bas).toBeLessThanOrEqual(haut);
+    }
     await expect(page.locator('.kc-menu button.ambiance-declencheur')).toHaveAccessibleName('Ambiance');
     await page.locator('.kc-scenes').focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('.kc-choix button')).toHaveCount(10);
+    await expect(page.locator('.kc-choix button')).toHaveCount(6);
     await verifierLargeur(page);
     await page.keyboard.press('Escape');
     await expect(page.locator('.kc-scenes')).toBeFocused();
@@ -96,43 +103,76 @@ test('feuilleter, garder une annonce, retrouver sa fiche et chercher', async ({ 
   await verifierLargeur(page);
 });
 
-test('planètes, joute, orbite et igloo reviennent au château', async ({ page }, info) => {
+test('le Nexus est le seul accès aux planètes, dialogue et Igloo', async ({ page }) => {
   await ouvrir(page);
-  await page.locator('.kc-cinema button').first().click();
+  await expect(page.locator('.pc-nexus')).toHaveCount(0);
+  await page.locator('button[data-monde=nexus]').click();
+  await page.locator('.pc-joute').click();
   await expect(page.locator('.kc-conversation')).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.locator('.kc-or').click();
+  await page.locator('.pc-nexus .kc-or').click();
+  const champ = page.getByRole('textbox', { name: 'Message aux planètes' });
+  await champ.fill('Ya du boulot ?');
+  await champ.press('Enter');
+  await expect(page.locator('.kc-voix a')).toHaveCount(3);
+  await expect(page.locator('.kc-voix')).toContainText('dans la vigie');
   await page.locator('.kc-vers').click();
   await expect(page.locator('.kc-retour h1')).toHaveText('Dark Kami');
+  await page.locator('#dk-input').fill('Et en France ?');
+  await page.locator('#dk-input').press('Enter');
+
+  await expect(page.locator('.dk-bulle').last()).toContainText('France');
+  await verifierLargeur(page);
   await page.locator('.kc-retour button').first().click();
-  await page.locator('.kc-cinema button').last().click();
-  await expect(page.locator('.pcn-reglette')).toBeVisible();
-  await page.locator('.kc-nav a').first().click();
+  await page.locator('button[data-monde=glace]').click();
+  await expect(page.locator('.pc-nexus,.dk-scene-card')).toHaveCount(0);
+  await page.locator('.pc-special').click();
+  await expect(page.locator('.glacier')).toBeVisible({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Lot suivant' }).click();
+  await expect(page.locator('.glacier-pager')).toContainText('lot 2');
+  await page.getByRole('button', { name: 'Augmenter la résolution' }).click();
+  await expect(page.locator('.glacier-hd')).toHaveAttribute('aria-pressed', 'true');
+  await verifierLargeur(page);
+  await page.locator('.kc-retour button').first().click();
   await expect(page.locator('.kc-portes')).toBeVisible();
-  if (info.project.name === 'mobile') {
-    await page.locator('.kc-scenes').click();
-    await page.locator('.kc-choix button').filter({ hasText: 'Igloo' }).click();
-    await expect(page.locator('.igloo-apercu-action')).toBeVisible();
-    await verifierLargeur(page);
-    await page.locator('.kc-retour button').first().click();
-    await expect(page.locator('.kc-portes')).toBeVisible();
-  }
 });
 
-test('les cinq portes mènent chacune à leur destination', async ({ page }) => {
+test('la visionneuse historique reste accessible depuis les scènes', async ({ page }) => {
   await ouvrir(page);
-  await page.locator('[data-porte=observatoire]').click();
-  await expect(page.locator('.kami-stories-bar').first()).toBeVisible();
-  for (const [porte, hash] of [
-    ['vigie', '#offres'],
-    ['mur', '#atelier'],
-    ['atelier', '#atelier/table'],
-    ['chambre', '#chambre'],
-  ] as const) {
-    await page.locator('[data-porte=' + porte + ']').click();
-    await expect.poll(() => page.evaluate(() => location.hash)).toBe(hash);
-    await verifierLargeur(page);
-    await page.locator('.kc-nav a').first().click();
-    await expect(page.locator('.kc-portes')).toBeVisible();
-  }
+  await page.locator('.kc-scenes').click();
+  await page.locator('.kc-choix button').filter({ hasText: 'Archives' }).click();
+  await expect(page.locator('.pcn-reglette')).toBeVisible();
+});
+
+test('fusion, comparateur et traversée 3D de la Vigie par un vrai toucher', async ({ page }, info) => {
+  await ouvrir(page);
+  await page.locator('button[data-monde=sakura]').click();
+  await page.getByRole('button', { name: 'Fusion', exact: true }).click();
+  await page.locator('.pc-allier button').filter({ hasText: 'Glace' }).click();
+  await expect(page.locator('.pc-cartouche')).toContainText('Sakura × Glace');
+  await page.locator('.pc-duel').click();
+  await expect(page.locator('.pc-duo section')).toHaveCount(2);
+  await page.locator('.pc-duo select').nth(1).selectOption({ index: 3 });
+  await page.locator('.pc-duo button').last().click();
+  await expect(page.locator('.pc-duo button').last()).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('button[data-monde=nuit]').click();
+  await expect(page.locator('.pc-horizon')).toHaveAttribute('data-pret', 'true', { timeout: 17000 });
+  await page.waitForTimeout(1400);
+  await page.locator('.pc-agrandir').click();
+  await expect(page.locator('.pc-palais')).toHaveAttribute('data-immersif', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pc-palais')).toHaveAttribute('data-immersif', 'false');
+  const c = page.locator('.pc-maquette');
+  await c.scrollIntoViewIfNeeded();
+  const box = (await c.boundingBox())!;
+  const position = { x: box.width / 2 - box.height * 0.33, y: box.height * 0.59 };
+  if (info.project.name === 'mobile') await c.tap({ position });
+  else await c.click({ position });
+  await expect(page.locator('.pc-passer')).toContainText('Vigie');
+  await expect(page.locator('video:visible')).toHaveCount(0);
+  await expect(page).toHaveURL(/#offres$/, { timeout: 10000 });
+  await expect(page.locator('.pc-duel')).toBeVisible();
+  await verifierLargeur(page);
 });

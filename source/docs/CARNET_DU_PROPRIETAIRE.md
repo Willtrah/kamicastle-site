@@ -7,7 +7,7 @@ Règle : quand il dit « note ça », l'agent l'écrit **ici**, dans le dépôt,
 
 ## À faire
 
-### 1. Igloo léger par défaut, « Augmenter la résolution » pour le super igloo — noté le 7 novembre 2026
+### 1. Fait le 14 décembre 2026 · Igloo léger par défaut, « Augmenter la résolution » pour le super igloo — noté le 7 novembre 2026
 - En dimension Glace, charger d'abord un igloo léger (glace simple, moins de cartes, pas de verre à transmission) pour que le site reste fluide.
 - Un gros bouton à aura « Augmenter la résolution » fait apparaître le super igloo (verre à transmission, qualité complète).
 - Le choix est retenu sur l'appareil. La lenteur devient un choix de la personne, jamais une surprise.
