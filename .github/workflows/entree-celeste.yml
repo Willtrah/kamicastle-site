@@ -1,0 +1,22 @@
+name: Présentation du seuil privé
+on:
+  push:
+    branches: [ops/entree-celeste]
+    paths: ['operations/entree/**', '.github/workflows/entree-celeste.yml']
+permissions:
+  contents: read
+concurrency:
+  group: kami-operations-genesis-vii
+  cancel-in-progress: false
+jobs:
+  seuil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier Genesis VIII et actualiser la présentation
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: python3 operations/entree/livrer.py
