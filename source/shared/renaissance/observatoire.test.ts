@@ -31,3 +31,27 @@ it('ne transforme pas un dessin en recherche et accepte un changement de sujet',
   expect(suite.discours.conte).toBeUndefined();
   expect(suite.discours.pistes).toBeDefined();
 });
+
+it('improvise à partir de la proposition de Joanna et reprend le récit', () => {
+  const dire = conversation();
+  expect(dire('J’ai inventé un dragon qui a peur du vide.').texte).toContain('caméra');
+  expect(dire('Dans une tour').texte).toContain('vertige');
+  expect(dire('Il s’appelle Silex.').texte).toContain('Silex');
+  expect(dire('Il construit un ascenseur.').texte).toContain('tour');
+  const suite = dire('De quoi on parlait ?');
+  expect(suite.texte).toMatch(/dragon.*tour.*Silex.*ascenseur/);
+  expect(suite.memoireMaj).toBeUndefined();
+  expect(dire('À toi !').texte).toContain('Silex');
+  expect(dire('Ya du boulot ?').discours.recit).toBeUndefined();
+});
+it('corrige un élément du récit et sépare deux univers', () => {
+  const dire = conversation();
+  dire('J’imagine une ville sur le dos d’une tortue.');
+  const modif = dire('Remplace la tortue par une baleine');
+  expect(modif.texte).toContain('baleine');
+  expect(modif.texte).not.toContain('tortue');
+  expect(dire('Comment produire de l’électricité ?').texte).toContain('éoliennes');
+  dire('J’ai imaginé un lapin bleu.');
+  expect(dire('Résume notre histoire').texte).not.toContain('baleine');
+  expect(dire('Autre sujet').discours.recit).toBeUndefined();
+});

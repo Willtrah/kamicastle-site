@@ -70,3 +70,74 @@ body .seuil {
   .seuil h1 { font-size: 2rem; margin-bottom: .8rem }
   .seuil h1 span { display: inline }
 }
+
+/* Grande entrée · les étincelles dérivent indépendamment de la peinture. */
+.seuil .marque { display:none }
+.seuil main { grid-row:2; margin-right:5.7vw; width:min(30%,28rem) }
+.seuil .bas { grid-row:3; justify-self:center; margin:0; justify-content:center }
+.seuil .bas::after { content:''; width:1.9rem; height:1px; background:#9d7857 }
+.seuil .bas { color:#ffdfb4; font-size:.66rem }
+.seuil .insigne { display:block; width:6.7rem; margin:0 auto 1.15rem; color:#ffdc89; filter: drop-shadow(0 0 12px #ffae436e) }
+.seuil h1 { text-align:center; font:400 clamp(2.7rem,5.25vw,5.25rem)/1 Georgia,serif; letter-spacing:-.055em; margin:0 auto 2.45rem }
+.seuil h1 span { display:inline; color:#ffd486 }
+.seuil .titre { display:block; font:600 .71rem/1.6 system-ui; text-transform:uppercase; color:#ffe3ab; letter-spacing:.31em; margin-top:1.12rem }
+.seuil .titre::before,.seuil .titre::after { content:''; display:inline-block; width:2.1rem; height:1px; background:var(--or); vertical-align:middle; margin:0 .9rem }
+.seuil .saisie input { min-height:3.75rem; background:#0f0b20eb }
+.seuil form button:not(.lien),.seuil .bouton { min-height:3.65rem; margin-top:1rem; transition:box-shadow .3s,filter .3s }
+.seuil form button:not(.lien):hover { box-shadow:0 0 32px #ffa34754 }
+
+.seuil .art::before,.seuil .art::after {
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 8% 62%,#ffe8ac 1px,transparent 2.5px),
+    radial-gradient(circle at 19% 73%,#ffe4a3 1px,transparent 3px),
+    radial-gradient(circle at 27% 82%,#ffb268 1.5px,transparent 3.5px),
+    radial-gradient(circle at 36% 58%,#fff5b4 1px,transparent 2.5px),
+    radial-gradient(circle at 43% 85%,#ffdfaa 1.5px, transparent 3px),
+    radial-gradient(circle at 51% 47%,#ffe6b4 1px,transparent 2.5px),
+    radial-gradient(circle at 56% 80%,#ffc26b 1px,transparent 3px);
+  filter:drop-shadow(0 0 5px #ffad30);
+  opacity:.75;
+}
+.seuil .art::after { scale: .72; translate: 4% 8% }
+@media(prefers-reduced-motion:no-preference) {
+  .seuil .art::before,.seuil .art::after { animation:cendres 9s linear infinite }
+  .seuil .art::after { animation-delay:-4s; animation-duration:7s }
+  @keyframes cendres {
+    0% { opacity:0; transform:translate(0,20%) }
+    30%,65% { opacity:1 }
+    100% { opacity:0; transform:translate(5%,-38%) }
+  }
+  .seuil:has(.destination:hover) .art { filter:hue-rotate(35deg) brightness(1.12) }
+  .seuil.entree .art { animation: passages 1.2s ease-in both }
+  @keyframes passages { to { scale:1.7; filter:brightness(1.8) } }
+}
+@media(min-aspect-ratio: 5/4) and (max-height:740px) {
+  .seuil .insigne { width:4.7rem; margin-bottom:.75rem }
+  .seuil h1 { margin-bottom:1.4rem; font-size:clamp(2.25rem,4.6vw,4rem) }
+  .seuil main { padding: .8rem 0 }
+}
+@media(max-aspect-ratio: 5/4),(max-width:760px) {
+  body .seuil { grid-template-rows:minmax(10rem,1fr) auto auto }
+  .seuil .art { height:60%; background-position:15% 50%; mask-image:linear-gradient(black 54%,transparent 99%) }
+  .seuil main { grid-row:2; margin:auto; width:min(88%,28rem); padding:.25rem 0 .45rem }
+  .seuil .insigne { width:4rem; margin:0 auto .65rem }
+  .seuil h1 { font-size:clamp(2.75rem,13vw,4rem); margin-bottom:1.5rem }
+  .seuil .titre { margin-top:.65rem; font-size:.63rem }
+  .seuil .bas { grid-row:3; margin-top:0; padding:1rem 0 }
+  .seuil form button:not(.lien),.seuil .bouton,.seuil .saisie input { min-height:3.12rem; margin-top:.6rem }
+  .seuil .saisie input { margin-top:0 }
+  .seuil label { margin-bottom:.4rem }
+}
+@media(max-height:700px) { .seuil .insigne { display:none } }
+@media(max-height:510px) and (min-width:761px) {
+  .seuil .titre { display:none }
+  .seuil main { width:36% }
+  .seuil form button:not(.lien),.seuil .bouton,.seuil .saisie input { min-height:2.85rem; margin-top:.35rem }
+}
+@media(max-width:375px) {
+  .seuil .titre { letter-spacing:.18em }
+  .seuil .titre::before,.seuil .titre::after { width:1rem; margin:0 .45rem }
+}
+@media(min-width:761px) and (min-aspect-ratio:5/4) {
+  .seuil .bas { margin-left:auto; margin-right:5.7vw; width:min(30%,28rem) }
+}

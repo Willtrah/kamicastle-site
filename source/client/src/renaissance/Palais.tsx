@@ -4,6 +4,7 @@ import { Signe } from './Boussole';
 import type { Visite } from './visite';
 import { GLYPHES } from '../v2/ambiance/RaccourcisDimensions';
 import './palais.css';
+import { CielPrive } from './CielPrive';
 import { playPorteChambreSound, playSouffleNuageSound, playTintementBoiteSound } from '../utils/sound';
 
 const portes = {
@@ -13,6 +14,14 @@ const portes = {
   mur: 'Galerie',
   chambre: 'Chambre',
   pont: 'Tableau de bord',
+};
+const usages = {
+  vigie: 'Parcourir les offres',
+  atelier: 'Dessiner sur la table lumineuse',
+  observatoire: 'Explorer les univers créatifs',
+  mur: 'Découvrir les œuvres',
+  chambre: 'Retrouver le courrier et les lettres',
+  pont: 'Revenir à la veille du jour',
 };
 const titres = {
   nuit: 'Le château des étoiles',
@@ -51,6 +60,9 @@ export function Palais({
   const [repli, setRepli] = useState(false),
     [pret, setPret] = useState(false);
   const [composition, composer] = useState(false);
+  const [ouvert, deployer] = useState(false);
+  const ouvertRef = useRef(ouvert);
+  ouvertRef.current = ouvert;
   const [large, agrandir] = useState(false);
   const [papier, plier] = useState(() => {
     try { return localStorage.getItem('kami-papier-3d') === '1'; } catch { return false; }
@@ -90,6 +102,7 @@ export function Palais({
   }, [immerge]);
   const [survol, surligner] = useState<Seuil | null>(null);
   useEffect(() => { moteur.current?.eclairer(survol); }, [survol]);
+  useEffect(() => { moteur.current?.deployer(ouvert); }, [ouvert]);
   const stop = useRef(pause);
   stop.current = pause;
   const choisir = (id: Seuil) => {
@@ -102,6 +115,7 @@ export function Palais({
     moteur.current.franchir(id);
   };
   useEffect(() => {
+    const chargement = new AbortController();
     let fini = false;
     setVol(null);
     surligner(null);
@@ -114,10 +128,21 @@ export function Palais({
         setPret(false);
       }
     };
+    // Le même canevas gardera ce contexte pour Three.js. Sans WebGL 2,
+    // les cinq portes du décor peint sont utilisables sans charger le moteur.
+    try {
+      if (!ref.current?.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })) {
+        replier();
+        return;
+      }
+    } catch {
+      replier();
+      return;
+    }
     import('./visite')
-      .then(({ installer }) => {
+      .then(async ({ installer }) => {
         if (fini || !ref.current) return;
-        moteur.current = installer(
+        const visite = await installer(
           ref.current,
           monde,
           second,
@@ -137,12 +162,17 @@ export function Palais({
           },
           replier,
           papier,
+          chargement.signal,
         );
+        if (fini) { visite.detruire(); return; }
+        moteur.current = visite;
+        moteur.current.deployer(ouvertRef.current);
         setPret(true);
       })
       .catch(replier);
     return () => {
       fini = true;
+      chargement.abort();
       moteur.current?.detruire();
       moteur.current = null;
     };
@@ -179,6 +209,8 @@ export function Palais({
     <div
       ref={cadre}
       className="pc-palais"
+      data-ouvert={ouvert}
+      data-fusion={!!second}
       data-papier={papier}
       data-immersif={immerge}
       data-traversee={!!vol}
@@ -204,6 +236,20 @@ export function Palais({
         ))}
       </div>
       <div className="pc-horizon" data-etendu={large} data-envol={!!vol} data-pret={pret} data-repli={repli}>
+        {!vol && pret && !repli && (
+          <button type="button" className="pc-deployer" aria-pressed={ouvert}
+            onClick={() => deployer(!ouvert)} title="Séparer ou réunir les cinq tours">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/>
+            </svg>
+            {ouvert ? 'Réunir' : 'Déployer'}
+          </button>
+        )}
+        {survol && !vol && !repli && (
+          <div className="pc-guide" aria-hidden="true">
+            <strong>{portes[survol]}</strong> · {usages[survol]}
+          </div>
+        )}
         <div className="pc-voile" aria-hidden="true" />
         <div className="pc-poussiere" aria-hidden="true">
           {Array.from({ length: monde === 'bureau' ? 0 : 36 }, (_, k) => (
@@ -240,6 +286,7 @@ export function Palais({
             ))}
           </div>
         )}
+        {!vol && <CielPrive />}
         <div className="pc-cartouche">
           <span>{papier && !second ? 'Château de papier' : nom}</span>
           {large && !vol && livre}
@@ -297,6 +344,7 @@ export function Palais({
             data-porte={id}
             data-visible={survol === id}
             aria-label={portes[id]}
+            title={usages[id]}
             onFocus={() => surligner(id)}
             onBlur={() => surligner(null)}
             onPointerEnter={() => surligner(id)}

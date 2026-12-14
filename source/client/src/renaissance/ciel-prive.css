@@ -1,0 +1,44 @@
+.ciel-atelier { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 0 }
+#contenu .ciel-atelier button, #contenu .ciel-reglage button {
+  min-height:44px; padding:.55em 1em; background:#171329; color:#ffe4ad; border:1px solid #d6a762;
+  border-radius:9px; font-size:1rem; cursor:pointer
+}
+#contenu .ciel-reglage :is(.ciel-fixer,[aria-pressed=true]), #contenu .ciel-atelier button:hover {
+  background:#ffe2ae; color:#120c29
+}
+#contenu .ciel-reglage {
+  margin:auto; padding:16px; max-width:min(94vw,480px); max-height:90dvh; overflow:auto;
+  color:#fff1d2; background:#0f0d20; border:1px solid #e5b969; border-radius:15px; text-align:left
+}
+#contenu .ciel-reglage::backdrop { background:#040219b8 }
+#contenu .ciel-reglage h3 { font:2rem 'Instrument Serif',serif; color:#ffdc94; margin:9px 0 0 }
+#contenu .ciel-reglage p { color:inherit; line-height:1.55; margin:8px 0; font-size:1rem }
+#contenu .ciel-reglage > div { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px }
+#contenu .ciel-reglage .ciel-essai {
+  position:relative; margin:0; height:clamp(115px,25vh,245px); border-radius:9px; overflow:hidden;
+  background:linear-gradient(#05032155,transparent),url('/media/seuil.webp') 30% center/cover
+}
+#contenu .pc-horizon .ciel-suspendu,.ciel-essai > .ciel-fil {
+  position:absolute; top:24%; width:clamp(52px,14%,155px); aspect-ratio:1; padding:0;
+  z-index:1; left:4%;
+}
+#contenu .pc-horizon .ciel-suspendu[data-droite=true],.ciel-essai > .ciel-fil[data-droite=true] { left:auto; right:4% }
+#contenu .pc-horizon .ciel-suspendu { background:none; border:none; cursor:pointer; border-radius:50% }
+.ciel-essai > .ciel-fil { width:21%; height:auto; padding:2%; pointer-events:none }
+.ciel-fil {
+  display:block; height:100%; transform-origin:50% -150%; position:relative;
+  border-radius:50%; border:1px solid #ffd178; padding:9%; box-sizing:border-box;
+  background:radial-gradient(ellipse at 42% 38%, #35254b, #0d0b22e8 75%);
+  box-shadow:inset 0 0 0 3px #1e1634,inset 0 0 0 4px #ffcf7266,0 0 18px #ffa34c55
+}
+.ciel-fil::before {
+  content:''; position:absolute; left:50%; bottom:100%; width:1px; height:115%;
+  background:linear-gradient(transparent,#fdd68a)
+}
+.ciel-fil img { display:block; width:100%; height:100%; filter:drop-shadow(0 1px 2px #190934) drop-shadow(0 0 6px #ffa72b) }
+@media(prefers-reduced-motion:no-preference) {
+  [data-pause=false] .ciel-suspendu:not(:hover,:focus) .ciel-fil { animation:ciel-oscille 5s ease-in-out infinite alternate }
+  @keyframes ciel-oscille { from { rotate:-2deg } to { rotate:2deg } }
+  .ciel-essai .ciel-fil { animation:ciel-leve .65s ease-out }
+  @keyframes ciel-leve { from { translate:0 115%; opacity:.2 } }
+}

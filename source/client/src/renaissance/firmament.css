@@ -1,11 +1,12 @@
 /* Une seule ligne d'horizon, du bureau au palais. */
 body:has(#contenu[data-poche=true]:not([data-dimension=bureau])) {
   --nuit: #080715;
-  --aurore: none;
+  --panorama: url('/media/ciel.webp');
+  --aurore:none;
   background: var(--nuit);
 }
-#contenu[data-dimension=glace] { --aurore: hue-rotate(-48deg) saturate(.83) }
-#contenu[data-dimension=sakura] { --aurore: hue-rotate(43deg) saturate(.88) }
+#contenu[data-dimension=glace] { --panorama:url('/media/aurores.webp') }
+#contenu[data-dimension=sakura] { --panorama:url('/media/sakura-ciel.webp') }
 #contenu[data-dimension=nexus] { --aurore: hue-rotate(-19deg) }
 html[data-theme=light] body:has(#contenu[data-poche=true]) { --nuit: #fff8ec }
 #contenu[data-poche=true]:not([data-dimension=bureau])::before {
@@ -16,13 +17,13 @@ html[data-theme=light] body:has(#contenu[data-poche=true]) { --nuit: #fff8ec }
   z-index: -1;
   background: linear-gradient(180deg,#07061455, transparent 30%, #09071b21 53%, #080715 97%),
     linear-gradient(90deg, #080715f7 0%, #080715cc 29%, transparent 64%),
-    url('/media/ciel.webp') 50% 50% / cover;
+    var(--panorama) 50% 50% / cover;
   filter: var(--aurore);
   transition: filter .85s;
 }
 #contenu[data-poche=true]:not([data-dimension=bureau]) { isolation: isolate; background: none }
 html[data-theme=light] #contenu[data-poche=true]::before {
-  background-image: linear-gradient(transparent 46%,#fff8ec 87%),linear-gradient(90deg,#fffbef 12%,#fff8ece8 39%,transparent 65%),url('/media/ciel.webp');
+  background-image: linear-gradient(transparent 46%,#fff8ec 87%),linear-gradient(90deg,#fffbef 12%,#fff8ece8 39%,transparent 65%),var(--panorama);
 }
 html:not([data-theme=light]) .kc-bar {
   background: linear-gradient(110deg,#090818f5,#130e27e8);
@@ -50,7 +51,7 @@ html:not([data-theme=light]) .kc-bar .kc-nav a[aria-current=page] { color:#ffda8
   background-image: linear-gradient(115deg,#ffffff42,transparent 58%,#ae690821);
   border-radius: 9px;
 }
-#contenu .kc-trone .pc-palais { --ciel: url('/media/ciel.webp') }
+#contenu .kc-trone .pc-palais { --ciel: var(--panorama) }
 #contenu .pc-palais[data-immersif=false]:not([data-monde=bureau]) .pc-horizon:not([data-repli=true]) {
   background: none;
   box-shadow: none;
@@ -84,6 +85,16 @@ html:not([data-theme=light]) .kc-bar .kc-nav a[aria-current=page] { color:#ffda8
   color: #341f14; background: #ffdfab; border-color: #fff5cd
 }
 #contenu .pc-palais .kc-portes button { text-shadow: 0 1px 6px var(--nuit) }
+#contenu .pc-palais[data-immersif=false] .kc-portes {
+  position:relative; isolation:isolate;
+}
+#contenu .pc-palais[data-immersif=false] .kc-portes::before {
+  content:""; position:absolute; inset:-6px -9px; z-index:-1; pointer-events:none;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--nuit) 89%,transparent));
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  border-radius:16px;
+}
+#contenu #affiche-du-jour:focus-visible { outline:2px solid #8db4f0; outline-offset:3px }
 #contenu .pc-palais .kc-portes button span { border-radius: 48% 48% 5px 5px; transition: translate .3s, box-shadow .3s }
 #contenu .pc-palais .kc-portes button:is(:hover,:focus-visible,[data-visible=true]) span {
   translate: 0 -4px; box-shadow: 0 0 23px -3px currentColor;
@@ -101,10 +112,10 @@ html:not([data-theme=light]) .kc-bar .kc-nav a[aria-current=page] { color:#ffda8
 }
 @media(max-width:900px){
   #contenu[data-poche=true]:not([data-dimension=bureau])::before {
-    background: linear-gradient(#08071585,transparent 21%,var(--nuit) 56%),url('/media/ciel.webp') 74% top / auto 60svh no-repeat,var(--nuit);
+    background: linear-gradient(#08071585,transparent 21%,var(--nuit) 56%),var(--panorama) 74% top / auto 60svh no-repeat,var(--nuit);
   }
   html[data-theme=light] #contenu[data-poche=true][data-ciel=true]::before {
-    background:linear-gradient(#08071590, transparent 26%,#fff8ec 54%),url('/media/ciel.webp') 74% top / auto 60svh no-repeat,#fff8ec;
+    background:linear-gradient(#08071590, transparent 26%,#fff8ec 54%),var(--panorama) 74% top / auto 60svh no-repeat,#fff8ec;
   }
   #contenu .pc-palais .pc-dimensions { padding:0 }
   #contenu .kc-veille .kc-compteurs { padding:0; border:0 }
@@ -122,7 +133,7 @@ html:not([data-theme=light]) .kc-bar .kc-nav a[aria-current=page] { color:#ffda8
 
 /* Les salles gardent le ciel à la périphérie et un fond calme sous le texte. */
 #contenu[data-poche=true][data-ciel=false]:not([data-dimension=bureau])::before {
-  background-image: linear-gradient(var(--nuit),color-mix(in srgb,var(--nuit) 81%,transparent) 46%,var(--nuit)),url('/media/ciel.webp');
+  background-image: linear-gradient(var(--nuit),color-mix(in srgb,var(--nuit) 81%,transparent) 46%,var(--nuit)),var(--panorama);
   background-size:cover;
 }
 #contenu[data-poche=true] { --salle: 100%; }
@@ -343,4 +354,100 @@ html:not([data-theme=light]) #contenu.shell[data-poche=true] :is(.panel,.filters
     84% { opacity:1; transform:translateX(-130%) scaleX(1) }
     90%,100% { opacity:0; transform:translateX(-340%) scaleX(.1) }
   }
+}
+
+/* La grande entrée. La Vigie reste utilisable pendant l’exploration. */
+#contenu .kc-bienvenue { display: contents }
+#contenu .kc-domaine, #contenu .kc-accroche { display:none }
+#contenu .pc-palais .pc-deployer {
+  position:absolute;
+  top:4px;
+  right:124px;
+  z-index:2;
+  min-height:44px;
+  padding:0 12px;
+  border-radius:30px;
+  color:#fff7e2;
+  font:650 .78rem var(--kc-texte);
+  background:#080718db;
+  border:1px solid #fff3;
+  gap:6px;
+}
+#contenu .pc-palais .pc-deployer svg { width:17px }
+#contenu .pc-palais .pc-deployer[aria-pressed=true] {
+  background:var(--eclat); color:#140d28;
+}
+#contenu .pc-guide {
+  position:absolute; z-index:2; bottom:62px; left:50%; transform:translateX(-50%);
+  color:#ffeece; background:#0b0a1eef; padding:9px 16px;
+  text-align:center; font-size:.92rem; border:1px solid #f8cf8466;
+  width:max-content; max-width:90%; border-radius:10px; pointer-events:none
+}
+#contenu .pc-guide strong { color:var(--eclat) }
+#contenu[data-dimension=glace] .pc-voile, #contenu[data-dimension=sakura] .pc-voile { opacity:.28 }
+#contenu .pc-palais[data-immersif=false] .pc-cartouche { max-width:calc(100% - 255px) }
+#contenu .pc-palais[data-immersif=true] .pc-cartouche { max-width:calc(100% - 245px) }
+@media(min-width:901px){
+  #contenu[data-poche=true][data-ciel=true] { max-width:1580px }
+  #contenu[data-poche=true][data-ciel=true] .kc-trone {
+    grid-template-columns:minmax(345px,35%) minmax(0,1fr);
+    gap:clamp(23px,3vw,54px);
+    padding-block:22px;
+  }
+  #contenu[data-ciel=true] .kc-veille { display:contents }
+  #contenu[data-ciel=true] .kc-bienvenue { display:block; min-width:0; grid-area:1/1; padding-block:30px }
+  #contenu[data-ciel=true] .kc-veille .kc-domaine {
+    display:block; font:400 clamp(4.4rem,7.3vw,7.95rem)/.97 "Instrument Serif",Georgia,serif;
+    letter-spacing:-.02em; text-wrap:balance;
+  }
+  #contenu[data-ciel=true] .kc-domaine em { display:block; color:var(--reflet); font-weight:400 }
+  #contenu[data-ciel=true] .kc-veille .kc-salut { display:none }
+  #contenu[data-ciel=true] .kc-accroche {
+    display:block; font:450 clamp(1.05rem,1.35vw,1.25rem)/1.52 var(--kc-texte);
+    text-wrap:pretty; margin:0 0 24px; max-width:38ch; color:var(--kc-encre)
+  }
+  #contenu .kc-accroche strong { color:var(--reflet) }
+  #contenu[data-ciel=true] .kc-projection {
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns: minmax(240px,1fr) minmax(340px,1.45fr) minmax(188px,.8fr);
+    gap:4px 22px;
+    align-items:center;
+    padding:22px clamp(12px,2vw,34px);
+    margin:0;
+    background:color-mix(in srgb,var(--papier) 91%,transparent);
+    border-block:1px solid color-mix(in srgb, var(--reflet) 38%, transparent);
+  }
+  #contenu .kc-projection .kc-ligne { grid-area:1/1; margin:0 }
+  #contenu .kc-projection .kc-metiers { grid-area:2/1; margin:0; gap:5px }
+  #contenu .kc-projection [aria-live=polite] { grid-area:1/2/3/3; min-width:0 }
+  #contenu .kc-projection .pc-pupitre { grid-area:1/3; min-width:0 }
+  #contenu .kc-projection .kc-releve { grid-area:2/3; margin:0; gap:0 10px }
+  #contenu .kc-projection .kc-releve a { font-size:.82rem }
+  #contenu .pc-palais[data-immersif=false] .pc-horizon { height:clamp(416px,calc(100svh - 333px),775px) }
+  #contenu .pc-palais[data-immersif=false] .pc-dimensions {
+    max-width:665px; border-radius:36px; border:1px solid #f5d49066; padding:4px;
+    background:linear-gradient(95deg,#0e0a1ef5,#100b27bf)
+  }
+  #contenu .pc-palais .pc-dimensions button { border-radius:30px }
+  #contenu .pc-palais .pc-dimensions [aria-pressed=true] {
+    color:#0d0820; background:var(--eclat); box-shadow:0 0 22px -8px var(--eclat)
+  }
+  #contenu .pc-palais[data-immersif=false] .pc-cartouche { top:8px; max-width:calc(100% - 250px) }
+  #contenu .pc-palais[data-immersif=false][data-fusion=false][data-papier=false] .pc-cartouche { display:none }
+  #contenu .pc-palais[data-immersif=false] .kc-portes { margin:5px auto 16px }
+  #contenu .pc-palais[data-immersif=false] .kc-portes button { font:400 1.26rem 'Instrument Serif',serif; letter-spacing:.03em }
+  #contenu .pc-palais[data-immersif=false] .kc-portes button span { width:47px; height:48px }
+}
+@media(max-width:900px) {
+  #contenu .pc-palais .pc-deployer { font-size:.74rem; padding:0 9px; top:auto; bottom:5px; left:6px; right:auto; }
+  #contenu .pc-palais .pc-deployer svg { display:none }
+  #contenu .pc-palais .pc-pilote { width:auto; left:auto; right:6px; transform:none; background:#09091dd9 }
+  #contenu .pc-palais .pc-pilote button { padding:0 7px }
+  #contenu .pc-palais[data-immersif] .pc-cartouche { max-width:calc(100% - 122px) }
+  #contenu .pc-palais .pc-guide { display:none }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #contenu[data-repos=false] .kc-domaine { animation: lever-encre .7s ease-out both }
+  @keyframes lever-encre { from { opacity:.3; translate: 0 12px } to { opacity:1; translate:0 } }
 }

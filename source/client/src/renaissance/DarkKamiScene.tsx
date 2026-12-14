@@ -1126,7 +1126,10 @@ export function DarkKamiScene({
 
               <div className="dk-chips" role="group" aria-label="Interactions rapides avec Dark Kami">
                 {discoursRef.current.pistes?<><button type="button" onClick={()=>envoyer('Compare les deux')}>Comparer</button><button type="button" onClick={()=>envoyer('Et en France ?')}>France</button><button type="button" onClick={()=>envoyer('En télétravail ?')}>À distance</button><button type="button" onClick={()=>envoyer('Les suivantes')}>Suivantes</button><button type="button" onClick={()=>envoyer('Sans filtre')}>Tout voir</button></>:<button type="button" onClick={()=>envoyer('Ya du boulot ?')}>Ya du boulot ?</button>}
-                <button type="button" onClick={() => envoyer('On invente une histoire ?')}>Une histoire</button>
+                {discoursRef.current.recit ? <>
+                  <button type="button" onClick={() => envoyer('À toi !')}>À ton tour</button>
+                  <button type="button" onClick={() => envoyer('Résume notre histoire')}>Notre histoire</button>
+                </> : <button type="button" onClick={() => envoyer('On invente une histoire ?')}>Une histoire</button>}
                 <button type="button" onClick={() => envoyer('Yo ! T’as passé une bonne journée ?')}>Papoter</button>
                 <button type="button" onClick={() => envoyer('Souviens-toi que je préfère le télétravail')}>+ Mémoire</button>
                 <button type="button" onClick={() => envoyer('Emmène-moi dans ma chambre')}>Passage Chambre</button>

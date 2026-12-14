@@ -5,6 +5,35 @@ import { LARGEUR, HAUTEUR, MAX_IMAGES, MAX_TRAITS, MAX_POINTS, STOCKAGE_TABLE, T
 import { EssaiExposition } from './EssaiExposition';
 import { analyserTenueSuivante, creerPlanAtterrissageFictif } from './essai-exposition';
 import './table-lumineuse.css';
+import { CielPrive } from '../renaissance/CielPrive';
+
+// Isolation de la seule image active, gomme comprise, sans les repères ni la pelure.
+function decoupeCeleste(traits: Trait[]) {
+  const page = creerCanvas();
+  const encre = page.getContext('2d')!;
+  dessinerImage(encre, traits);
+  const pixels = encre.getImageData(0,0,LARGEUR,HAUTEUR).data;
+  let x = LARGEUR, y = HAUTEUR, finX = -1, finY = -1;
+  for (let i=3; i<pixels.length; i+=4) if (pixels[i]! > 12) {
+    const col = (i >> 2) % LARGEUR, ligne = Math.floor((i >> 2) / LARGEUR);
+    x = Math.min(x,col); y = Math.min(y,ligne);
+    finX = Math.max(finX,col); finY = Math.max(finY,ligne);
+  }
+  if (finX < 0) return null;
+  const cote = Math.max(finX-x+1,finY-y+1);
+  const copie = document.createElement('canvas');
+  copie.width = copie.height = 320;
+  const ctx = copie.getContext('2d')!;
+  // Renforcer le trait lorsque l'original est réduit à la taille du médaillon.
+  for (const dx of [-1,0,1]) for (const dy of [-1,0,1])
+    ctx.drawImage(page, (x+finX+1-cote)/2, (y+finY+1-cote)/2, cote, cote, 8+dx, 8+dy, 304, 304);
+  ctx.globalCompositeOperation = 'source-in';
+  const or = ctx.createLinearGradient(0,0,80,320);
+  or.addColorStop(0,'#ffb342'); or.addColorStop(.45,'#fffada'); or.addColorStop(1,'#ffcb65');
+  ctx.fillStyle = or;
+  ctx.fillRect(0,0,320,320);
+  return copie.toDataURL('image/png');
+}
 
 type Historique = { avant: Trait[][]; apres: Trait[][] };
 const NUANCIER = [ ['#35304d', 'Encre'], ['#a66cd7', 'Iris'], ['#da678e', 'Sakura'], ['#498caa', 'Lagon'], ['#67957b', 'Sauge'], ['#bc8551', 'Miel'] ] as const;
@@ -305,6 +334,7 @@ export default function TableLumineuse({
           <div className="table-groupe"><button type="button" disabled={bloque || !histoire?.avant.length} onClick={() => annuler()}>↶ Annuler</button><button type="button" disabled={bloque || !histoire?.apres.length} onClick={() => annuler(true)}>↷ Rétablir</button></div>
         </div>
         <div className="table-plan"><span className="table-perforations" aria-hidden="true" /><canvas ref={canvas} width={LARGEUR} height={HAUTEUR} tabIndex={bloque ? -1 : 0} aria-label={`Surface de dessin, image ${index + 1} sur ${images.length}`} aria-describedby="table-aide-clavier" onPointerDown={commencer} onPointerMove={tracer} onPointerUp={e => { if (e.pointerId === pointeur.current) finirTrait(); }} onPointerCancel={finirTrait} onLostPointerCapture={finirTrait} onFocus={() => { focusClavier.current = true; demanderDessin(); }} onBlur={() => { focusClavier.current = false; if (courant.current) finirTrait(); demanderDessin(); }} onKeyDown={clavier} /><div className="table-legende"><span><b>{String(index + 1).padStart(2, '0')}</b> / {String(images.length).padStart(2, '0')}</span><label><input type="checkbox" checked={pelure} onChange={e => setPelure(e.target.checked)} disabled={lecture} /> Pelure d’oignon</label><span className="table-voisines"><i /> Avant <i /> Après</span></div></div>
+        {!bloque && <CielPrive dessiner={() => decoupeCeleste(image.traits)} />}
         <div className="table-transport"><div className="table-groupe"><button type="button" disabled={bloque || index === 0} aria-label="Image précédente" onClick={() => setIndex(n => Math.max(0, n - 1))}>←</button><button className="table-jouer" type="button" disabled={travail !== null || reduit || images.length < 2} aria-pressed={lecture} onClick={() => { if (courant.current) finirTrait(); setLecture(v => !v); }}>{lecture ? 'Ⅱ Pause' : '▷ Lire le film'}</button><button type="button" disabled={bloque || index >= images.length - 1} aria-label="Image suivante" onClick={() => setIndex(n => Math.min(images.length - 1, n + 1))}>→</button></div><button ref={essaiTriggerRef} type="button" className="table-essai-btn" data-testid="table-btn-essayer" disabled={bloque || confirmation !== null || publier || !analyseEssai.possible} title={!analyseEssai.possible ? analyseEssai.message : 'Comparer Original et +1 image au contact sans modifier le dessin'} onClick={() => { if (courant.current) finirTrait(); if (analyseEssai.possible) setEssaiOuvert(true); }}>Essayer +1 image</button><label>Cadence <select aria-label="Cadence de lecture" value={ips} disabled={bloque} onChange={e => { setIps(Number(e.target.value)); setModifie(true); }}><option value={6}>6 images / s</option><option value={12}>12 images / s</option><option value={24}>24 images / s</option></select></label><label><input type="checkbox" checked={boucle} onChange={e => setBoucle(e.target.checked)} disabled={travail !== null} /> En boucle</label><label title="Lecture et export WebM sans doubler les images aux extrémités"><input type="checkbox" checked={retour} disabled={bloque||images.length<2} onChange={e=>setRetour(e.target.checked)}/> Aller-retour</label><span>{longueur} images · {(longueur / ips).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} s</span></div>
         {!analyseEssai.possible && <p className="table-essai-indice">{analyseEssai.message}</p>}
         {reduit && <p className="table-information">Mouvement réduit activé : parcours les images avec les flèches. L’export du film reste disponible.</p>}
