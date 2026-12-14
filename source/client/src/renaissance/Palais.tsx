@@ -128,6 +128,41 @@ export function Palais({
         setPret(false);
       }
     };
+    if (papier) {
+      import('./ancien-papier')
+        .then(async ({ installerAncienPapier }) => {
+          if (fini || !ref.current) return;
+          const visite = await installerAncienPapier(
+            ref.current,
+            () => stop.current || monde === 'bureau',
+            surligner,
+            (id) => {
+              setVol(id);
+              if (id === 'chambre') playPorteChambreSound();
+              else if (id === 'atelier' || id === 'mur') playTintementBoiteSound();
+              else playSouffleNuageSound();
+            },
+            (id) => {
+              if (fini) return;
+              setVol(null);
+              agrandir(false);
+              cible.current(id);
+            },
+            replier,
+            chargement.signal,
+          );
+          if (fini) { visite.detruire(); return; }
+          moteur.current = visite;
+          setPret(true);
+        })
+        .catch(replier);
+      return () => {
+        fini = true;
+        chargement.abort();
+        moteur.current?.detruire();
+        moteur.current = null;
+      };
+    }
     // Le même canevas gardera ce contexte pour Three.js. Sans WebGL 2,
     // les cinq portes du décor peint sont utilisables sans charger le moteur.
     try {
@@ -161,7 +196,7 @@ export function Palais({
             cible.current(id);
           },
           replier,
-          papier,
+          false,
           chargement.signal,
         );
         if (fini) { visite.detruire(); return; }
@@ -236,7 +271,7 @@ export function Palais({
         ))}
       </div>
       <div className="pc-horizon" data-etendu={large} data-envol={!!vol} data-pret={pret} data-repli={repli}>
-        {!vol && pret && !repli && (
+        {!vol && pret && !repli && !papier && (
           <button type="button" className="pc-deployer" aria-pressed={ouvert}
             onClick={() => deployer(!ouvert)} title="Séparer ou réunir les cinq tours">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -267,6 +302,7 @@ export function Palais({
           ))}
         </div>
         <canvas
+          key={papier ? 'papier' : 'palais'}
           ref={ref}
           className="pc-maquette"
           aria-label={
