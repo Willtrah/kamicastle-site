@@ -19,7 +19,10 @@ html[data-theme=light] body:has(#contenu[data-poche=true]) { --nuit: #fff8ec }
     linear-gradient(90deg, #080715f7 0%, #080715cc 29%, transparent 64%),
     var(--panorama) 50% 50% / cover;
   filter: var(--aurore);
-  transition: filter .85s;
+  transition: filter .85s, opacity .5s;
+}
+#contenu[data-poche=true][data-dimension=nexus]::before {
+  opacity: .24;
 }
 #contenu[data-poche=true]:not([data-dimension=bureau]) { isolation: isolate; background: none }
 html[data-theme=light] #contenu[data-poche=true]::before {
