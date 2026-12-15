@@ -232,7 +232,7 @@
 }
 .pc-lumiere {
   background: radial-gradient(closest-side, #fffdf1, var(--eclat));
-  animation: franchir 2.43s both;
+  animation: franchir 1.75s both;
   z-index: 1;
 }
 @keyframes franchir {

@@ -136,7 +136,7 @@ export async function installer(
       }
     }
     angle += (but - angle) * (fixe || doigt !== null ? 1 : 1 - Math.exp(-dt / 115));
-    const tr = vol ? Math.max(0, Math.min(1, (t - t0) / 2430)) : 0;
+    const tr = vol ? Math.max(0, Math.min(1, (t - t0) / 1750)) : 0;
     const az = vol ? ancre * (1 - lisser(tr / 0.36)) : angle;
     relief += ((fixe ? 0 : visee) - relief) * (1 - Math.exp(-dt / 145));
     const plongee = fixe || vol || canvas.closest('[data-immersif=true]') ? 0 : lisser(defilement);
@@ -147,8 +147,8 @@ export async function installer(
     camera.fov = 30;
     for (const [i, p] of modele.portes.entries()) {
       if (p.id === vol) {
-        const u = lisser((tr - 0.045) / 0.605),
-          pivot = lisser((tr - 0.28) / 0.24);
+        const u = lisser((tr - 0.04) / 0.54),
+          pivot = lisser((tr - 0.24) / 0.24);
         const final = p.point.clone();
         final.z += 0.24;
         final.y += 0.04;
@@ -158,28 +158,26 @@ export async function installer(
         attente.lerp(final, approche);
         const vise = p.point.clone();
         vise.z -= 0.61;
-        regard.lerp(vise, lisser(tr / 0.45));
-        camera.fov = 30 + 20 * u;
+        regard.lerp(vise, lisser(tr / 0.42));
+        camera.fov = 30 + 22 * u;
         p.battants.forEach((g, j) => {
           g.rotation.y = (j ? 1 : -1) * pivot * 1.52;
         });
         p.halo.material.opacity = 0.57 + pivot * 0.42;
-        p.halo.scale.setScalar(1.3 + pivot * 2);
-        if (tr > 0.625) {
-          // Raccord dans le plein cadre du portail lumineux. Les deux espaces
-          // utilisent la même caméra et la même couleur de destination.
+        p.halo.scale.setScalar(1.3 + pivot * 2.2);
+        if (tr > 0.58) {
+          // Raccord dans le couloir d'arches illuminées, puis fondu naturel dans la lumière du portail.
           modele.racine.visible = false;
           modele.galerie.visible = true;
-          if (modele.ton.map) modele.ton.color.set('#ffffff');
-          else modele.ton.color.copy(p.lumiere.color);
+          modele.ton.color.copy(p.lumiere.color);
           modele.fin.material.color.copy(p.lumiere.color);
-          const course = (tr - 0.625) / 0.375;
-          const z = 0.55 - course * 12.2;
-          attente.set(Math.sin(course * Math.PI * 2) * 0.17, 1.04 + course * 0.43, z);
-          regard.set(0, 1.6, z - 4);
-          camera.fov = (camera.aspect < 0.82 ? 82 : 65) - 14 * course;
-          modele.fin.material.opacity = modele.ton.map ? 0.13 : 0.9;
-          modele.fin.scale.setScalar(5 + 10 * course ** 4);
+          const course = lisser((tr - 0.58) / 0.42);
+          const z = 0.6 - course * 9.8;
+          attente.set(Math.sin(course * Math.PI) * 0.12, 1.15 + course * 0.48, z);
+          regard.set(0, 1.72, z - 4.5);
+          camera.fov = (camera.aspect < 0.82 ? 78 : 62) - 10 * course;
+          modele.fin.material.opacity = 0.65 + 0.35 * course;
+          modele.fin.scale.setScalar(4.8 + 14 * course ** 3);
         }
       } else {
         const accent = repere === p.id && !vol;

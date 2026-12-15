@@ -72,6 +72,7 @@ export async function installerAncienPapier(
   let phaseDepliage: number | null = null;
   let glisse: { x: number; vueDepart: number; bouge: boolean } | null = null;
   let porteEnCours: Seuil | null = null;
+  let plongee: { id: Seuil; x: number; y: number; debut: number; duree: number } | null = null;
   let timerPorte = 0;
   let timerDeplie = 0;
   let raf = 0;
@@ -104,6 +105,41 @@ export async function installerAncienPapier(
     const dx = (w - dw) / 2;
     const dy = (h - dh) / 2;
     rectImage = { dx, dy, dw, dh };
+
+    if (plongee) {
+      const brut = Math.max(0, Math.min(1, (performance.now() - plongee.debut) / plongee.duree));
+      // Courbe fluide : accélération douce vers le seuil de la porte puis fondu lumineux chaud.
+      const e = brut < 0.5 ? 2 * brut * brut : 1 - Math.pow(-2 * brut + 2, 2) / 2;
+      const zoom = 1 + 2.35 * e;
+      const cibleX = dx + dw * plongee.x;
+      const cibleY = dy + dh * plongee.y;
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-(w / 2 + (cibleX - w / 2) * e), -(h / 2 + (cibleY - h / 2) * e));
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+
+      // Halo doré de lanterne rayonnant depuis la porte choisie.
+      const rayon = Math.max(w, h) * (0.18 + 0.92 * e);
+      const grad = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, rayon);
+      grad.addColorStop(0, `rgba(255, 245, 205, ${0.15 + 0.85 * e * e})`);
+      grad.addColorStop(0.45, `rgba(243, 198, 122, ${0.08 + 0.65 * e * e})`);
+      grad.addColorStop(1, `rgba(16, 12, 25, ${0.1 + 0.55 * e})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (brut < 1) {
+        planifierDessin();
+      } else {
+        const cible = porteEnCours;
+        plongee = null;
+        porteEnCours = null;
+        if (cible) arrivee(cible);
+      }
+      return;
+    }
+
     ctx.drawImage(img, dx, dy, dw, dh);
   };
 
@@ -147,17 +183,24 @@ export async function installerAncienPapier(
     porteEnCours = id;
     depart(id);
     if (reduit || pause()) {
+      plongee = null;
       porteEnCours = null;
       arrivee(id);
       return;
     }
+    vue = 0;
+    const zone = PORTES_ZONES.find((p) => p.id === id) ?? { x: 0.5, y: 0.62 };
+    plongee = { id, x: zone.x, y: zone.y, debut: performance.now(), duree: 760 };
+    planifierDessin();
+    // Garde-fou : garantit l'ouverture même si l'onglet passe en arrière-plan.
     timerPorte = window.setTimeout(() => {
       timerPorte = 0;
-      if (mort) return;
+      if (mort || !porteEnCours) return;
       const cible = porteEnCours;
+      plongee = null;
       porteEnCours = null;
-      if (cible) arrivee(cible);
-    }, 220);
+      arrivee(cible);
+    }, 950);
   };
 
   const ctrl = new AbortController();
