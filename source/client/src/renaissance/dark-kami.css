@@ -1161,3 +1161,31 @@ html[data-theme] .shell .dk-scene-card .dk-voix-tiroir :is(button, select):focus
   color: #fff6e4;
   font-weight: 700;
 }
+
+.dk-statut-moteur {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #e0f2fe;
+}
+
+.dk-statut-moteur--pret {
+  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(52, 211, 153, 0.36);
+  color: #d1fae5;
+}
+
+.dk-statut-moteur--repli {
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.38);
+  color: #fef3c7;
+}
+
+.dk-bulle.is-pending {
+  opacity: 0.78;
+}
+

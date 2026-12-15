@@ -1,0 +1,24 @@
+{
+  "version": "dark-kami-noyau-v1",
+  "sha256": "b126707976e32e1cea691a23680fe326c9412edc5b334b0f1dbad006e7257af5",
+  "bytes": 1473,
+  "chars": 1405,
+  "humeurs": [
+    "repos",
+    "contente",
+    "jauge",
+    "pense",
+    "desolee",
+    "rose",
+    "porte",
+    "vexe",
+    "clin",
+    "dort",
+    "teleporte",
+    "valise",
+    "douce"
+  ],
+  "nb_humeurs": 13,
+  "nb_poses": 20,
+  "generated_at": "2026-12-15T16:05:42.233Z"
+}

@@ -1,0 +1,14 @@
+# Versions épinglées — Distillation & Export ONNX q4f16 Dark Kami (CPU local ou Google Colab T4/L4)
+# Exécution canonique depuis cwd = source/
+torch==2.6.0
+transformers==4.49.0
+peft==0.14.0
+accelerate==1.4.0
+datasets==3.3.2
+onnx==1.17.0
+onnxruntime==1.20.1
+optimum==1.27.0
+onnxscript==0.2.2
+safetensors==0.5.3
+sentencepiece==0.2.0
+protobuf==5.29.3

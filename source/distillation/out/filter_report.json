@@ -1,0 +1,114 @@
+{
+  "ok": true,
+  "cwd": "/home/antigravity/kami-neon-refonte/source",
+  "noyau_sha256": "b126707976e32e1cea691a23680fe326c9412edc5b334b0f1dbad006e7257af5",
+  "coherence_quotas": {
+    "nb_humeurs": 13,
+    "max_par_humeur": 560,
+    "plafond_theorique": 7280,
+    "min_tours_train_exige": 4500,
+    "coherente": true
+  },
+  "entree_conversations_brutes": 3210,
+  "rejets": {
+    "structure_invalide": 0,
+    "fuite_joanna_ou_secret": 0,
+    "balise_humeur_invalide": 0,
+    "longueur_hors_bornes": 0,
+    "promesse_postuler": 0,
+    "chevauchement_gold": 118,
+    "doublon_conversation": 47,
+    "quota_humeur_depasse": 0
+  },
+  "audit_vie_privee": {
+    "fuites_joanna_ou_secrets_dans_corpus_final": 0,
+    "chevauchement_conversation_id_train_val": 0,
+    "chevauchement_questions_gold": 0
+  },
+  "corpus_propre_total": {
+    "conversations": 3045,
+    "tours_assistant": 5673,
+    "conversations_multi_tours": 1771,
+    "tours_dans_multi_tours": 4399,
+    "par_source": {
+      "canon-mono": 1144,
+      "canon-multi": 1740,
+      "professeur-mono": 130,
+      "professeur-multi": 31
+    },
+    "par_humeur": {
+      "repos": 424,
+      "contente": 444,
+      "jauge": 476,
+      "pense": 424,
+      "desolee": 424,
+      "rose": 432,
+      "porte": 410,
+      "vexe": 413,
+      "clin": 549,
+      "dort": 421,
+      "teleporte": 413,
+      "valise": 421,
+      "douce": 422
+    }
+  },
+  "split_train": {
+    "conversations": 2678,
+    "tours_assistant": 4963,
+    "conversations_multi_tours": 1544,
+    "tours_dans_multi_tours": 3829,
+    "par_source": {
+      "canon-mono": 1020,
+      "canon-multi": 1522,
+      "professeur-mono": 114,
+      "professeur-multi": 22
+    },
+    "par_humeur": {
+      "repos": 370,
+      "contente": 384,
+      "jauge": 422,
+      "pense": 372,
+      "desolee": 370,
+      "rose": 382,
+      "porte": 353,
+      "vexe": 353,
+      "clin": 482,
+      "dort": 378,
+      "teleporte": 358,
+      "valise": 367,
+      "douce": 372
+    }
+  },
+  "split_val": {
+    "conversations": 367,
+    "tours_assistant": 710,
+    "conversations_multi_tours": 227,
+    "tours_dans_multi_tours": 570,
+    "par_source": {
+      "canon-multi": 218,
+      "canon-mono": 124,
+      "professeur-mono": 16,
+      "professeur-multi": 9
+    },
+    "par_humeur": {
+      "repos": 54,
+      "contente": 60,
+      "jauge": 54,
+      "pense": 52,
+      "desolee": 54,
+      "rose": 50,
+      "porte": 57,
+      "vexe": 60,
+      "clin": 67,
+      "dort": 43,
+      "teleporte": 55,
+      "valise": 54,
+      "douce": 50
+    }
+  },
+  "gold_200_tours": 208,
+  "hashes": {
+    "train_sha256": "37f2050b0e49adfa6e04a600d5b3d7f26042ffc60c976ca55f53ff15856fdb93",
+    "val_sha256": "43e12b40072633986ce918c8a5e6fafadd9009c01f960a3cb95c72ca70cf507d"
+  }
+}

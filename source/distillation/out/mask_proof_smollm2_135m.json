@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "noyau_sha256": "b126707976e32e1cea691a23680fe326c9412edc5b334b0f1dbad006e7257af5",
+  "train_conversations": 2678,
+  "val_conversations": 367,
+  "tests_masque": [
+    {
+      "cas": "mono",
+      "conversation_id": "cs-repos-00321",
+      "nb_tours_assistant": 1,
+      "total_tokens": 609,
+      "tokens_masques_system_user": 577,
+      "tokens_appris_assistant": 32,
+      "fuite_system": 0,
+      "fuite_user": 0
+    },
+    {
+      "cas": "multi_2",
+      "conversation_id": "cm-repos-00455",
+      "nb_tours_assistant": 2,
+      "total_tokens": 660,
+      "tokens_masques_system_user": 599,
+      "tokens_appris_assistant": 61,
+      "fuite_system": 0,
+      "fuite_user": 0
+    },
+    {
+      "cas": "multi_3",
+      "conversation_id": "cm3-repos-00510",
+      "nb_tours_assistant": 3,
+      "total_tokens": 732,
+      "tokens_masques_system_user": 628,
+      "tokens_appris_assistant": 104,
+      "fuite_system": 0,
+      "fuite_user": 0
+    }
+  ]
+}

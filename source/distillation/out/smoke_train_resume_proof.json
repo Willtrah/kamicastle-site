@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "mode": "smoke-cpu",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "noyau_sha256": "b126707976e32e1cea691a23680fe326c9412edc5b334b0f1dbad006e7257af5",
+  "resumed_from": "distillation/out/models/smoke/checkpoint-2",
+  "global_step": 4,
+  "train_loss": 1.0420445501804352,
+  "duration_s": 39.96,
+  "adapter_dir": "distillation/out/models/smoke/adapter",
+  "last_checkpoint": "distillation/out/models/smoke/checkpoint-4"
+}

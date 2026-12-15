@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "model_id": "dark-kami-q4f16",
+  "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "dtype": "q4f16",
+  "training_mode": "smoke-cpu",
+  "training_steps": 4,
+  "training_loss": 1.7657731771469116,
+  "adapter_sha256": "612853b0f85964369c8be8ff818a940256431f8a26bf83f2a073839847082167",
+  "noyau_version": "dark-kami-noyau-v1",
+  "noyau_sha256": "b126707976e32e1cea691a23680fe326c9412edc5b334b0f1dbad006e7257af5",
+  "onnx_file": "onnx/model_q4f16.onnx",
+  "external_data_file": "onnx/model_q4f16.onnx_data",
+  "use_external_data_format": true,
+  "onnx_bytes": 1263376,
+  "external_data_bytes": 123118848,
+  "tokenizer_config_bytes": 4795268,
+  "total_bytes": 129177492,
+  "total_mib": 123.19,
+  "onnx_sha256": "42ba81e19b54cc057467cc340d7d6745d34e0ba20db493dec25a433abb0e97d3",
+  "external_data_sha256": "2ee7580886705bf7d97661b9fa2decf9aae2ef3455f0555d185d5aaeba71b3ee",
+  "ort_forward_verified": {
+    "ok": true,
+    "logits_shape": [
+      1,
+      5,
+      49152
+    ],
+    "finite": true,
+    "forward_ms_cpu": 35.7,
+    "sample_next_token": ","
+  },
+  "exported_at": "2026-12-15T21:33:51Z",
+  "export_duration_s": 64.56
+}

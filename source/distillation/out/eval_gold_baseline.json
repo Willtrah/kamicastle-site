@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "evaluate_sur": "professeur_deterministe_cerveau_kami",
+  "total_tours_gold": 208,
+  "humeurs_couvertes": 13,
+  "accord_humeur_exacte": 60,
+  "taux_accord_humeur_exacte": 0.2885,
+  "reponses_courtes_valides": 208,
+  "taux_reponses_courtes": 1,
+  "fuites_joanna": 1,
+  "violations_anatomie_canon": 0,
+  "candidatures_automatiques": 0,
+  "detail_par_humeur": {
+    "repos": {
+      "total": 17,
+      "exact": 0
+    },
+    "contente": {
+      "total": 14,
+      "exact": 1
+    },
+    "jauge": {
+      "total": 14,
+      "exact": 8
+    },
+    "pense": {
+      "total": 19,
+      "exact": 5
+    },
+    "desolee": {
+      "total": 14,
+      "exact": 0
+    },
+    "rose": {
+      "total": 17,
+      "exact": 6
+    },
+    "porte": {
+      "total": 17,
+      "exact": 11
+    },
+    "vexe": {
+      "total": 18,
+      "exact": 6
+    },
+    "clin": {
+      "total": 21,
+      "exact": 17
+    },
+    "dort": {
+      "total": 15,
+      "exact": 1
+    },
+    "teleporte": {
+      "total": 13,
+      "exact": 3
+    },
+    "valise": {
+      "total": 14,
+      "exact": 0
+    },
+    "douce": {
+      "total": 15,
+      "exact": 2
+    }
+  }
+}

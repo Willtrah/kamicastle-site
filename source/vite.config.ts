@@ -27,7 +27,9 @@ export default defineConfig({
       name: 'liste-hors-ligne',
       apply: 'build',
       generateBundle(_o, bundle) {
-        const fichiers = Object.keys(bundle).filter(f => /\.(js|css|woff2?|svg|png|webp|jpg)$/.test(f));
+        const fichiers = Object.keys(bundle).filter(
+          f => /\.(js|css|woff2?|svg|png|webp|jpg)$/.test(f) && !/dark-kami-llm-runtime|ort-wasm/.test(f),
+        );
         this.emitFile({ type: 'asset', fileName: 'hors-ligne.json', source: JSON.stringify(['./', './index.html', ...fichiers.map(f => './' + f)]) });
       },
     },
@@ -49,9 +51,19 @@ export default defineConfig({
     // Constellation reste une seconde entrée autonome : l’entrée historique
     // `index.html` et son parcours Kami V3 ne sont ni remplacés ni redirigés.
     rollupOptions: {
-      // Three reste chargé uniquement avec l'igloo. Séparer son moteur évite
-      // un gros bloc mêlant le moteur et la scène, sans relever le seuil d'alerte.
-      output: { manualChunks(id) { if (id.replaceAll('\\', '/').includes('/node_modules/three/')) return 'three-igloo'; } },
+      // Three reste chargé uniquement avec l'igloo ; le moteur ONNX local reste chargé uniquement à la demande de Dark Kami.
+      output: {
+        manualChunks(id) {
+          const norm = id.replaceAll('\\', '/');
+          if (norm.includes('/node_modules/three/')) return 'three-igloo';
+          if (
+            norm.includes('/node_modules/@huggingface/transformers/') ||
+            norm.includes('/node_modules/onnxruntime-')
+          ) {
+            return 'dark-kami-llm-runtime';
+          }
+        },
+      },
       input: {
         index: path.resolve(root, "client", "index.html"),
         historique18: path.resolve(root, "client", "historique-20261018.html"),

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "cwd_canonique": "source",
+  "dossier_distillation": "distillation",
+  "dossier_sortie": "distillation/out",
+  "modele_base": "Qwen/Qwen2.5-0.5B-Instruct",
+  "modele_base_leger_mobile": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "humeurs": [
+    "repos",
+    "contente",
+    "jauge",
+    "pense",
+    "desolee",
+    "rose",
+    "porte",
+    "vexe",
+    "clin",
+    "dort",
+    "teleporte",
+    "valise",
+    "douce"
+  ],
+  "quotas": {
+    "min_par_humeur": 300,
+    "max_par_humeur": 560,
+    "min_tours_train": 4500,
+    "ratio_val": 0.12,
+    "longueur_reponse_min": 10,
+    "longueur_reponse_max": 360
+  },
+  "entrainement": {
+    "epochs": 3,
+    "batch_size_par_gpu": 2,
+    "gradient_accumulation": 8,
+    "learning_rate": 0.0002,
+    "max_seq_len": 768,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "seed": 20261215,
+    "save_steps": 100,
+    "plafond_unites_colab": 20,
+    "taux_cu_heure_t4": 1.96,
+    "taux_cu_heure_l4": 4.82,
+    "tokens_par_seconde_t4_estime": 1800,
+    "tokens_par_seconde_l4_estime": 4500,
+    "marge_securite_cout": 1.5
+  },
+  "export_onnx": {
+    "dtype": "q4f16",
+    "fichier_modele": "onnx/model_q4f16.onnx",
+    "fichier_donnees_externes": "onnx/model_q4f16.onnx_data",
+    "block_size": 32,
+    "is_symmetric": true
+  }
+}

@@ -14,12 +14,19 @@
     "collect": "tsx collector/run.ts",
     "test:e2e": "playwright test",
     "qa:visual": "node scripts/recette-visuelle.mjs",
-    "qa:lighthouse": "node scripts/lighthouse.mjs"
+    "qa:lighthouse": "node scripts/lighthouse.mjs",
+    "distill:noyau": "tsx distillation/noyau-emit.ts",
+    "distill:generate": "tsx --import ./distillation/register-profil-synthetique.mjs distillation/generate.ts",
+    "distill:filter": "tsx distillation/filter.ts",
+    "distill:eval-gold": "tsx --import ./distillation/register-profil-synthetique.mjs distillation/eval_gold.ts",
+    "distill:prepare-wasm": "node -e \"const fs=require('node:fs'),p=require('node:path');const d='client/public/ort-wasm';fs.mkdirSync(d,{recursive:true});for(const f of ['ort-wasm-simd-threaded.jsep.mjs','ort-wasm-simd-threaded.jsep.wasm'])fs.copyFileSync(p.join('node_modules/@huggingface/transformers/dist',f),p.join(d,f));console.log('ort-wasm OK')\"",
+    "distill:bench-mobile": "node distillation/mesurer_mobile.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "three": "0.170.0",

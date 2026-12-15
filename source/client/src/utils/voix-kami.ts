@@ -599,14 +599,43 @@ export function voixLocalesDark(): SpeechSynthesisVoice[] {
   return voixFrancaisesLocales().filter(v => v.localService === true);
 }
 
+/**
+ * Retourne les `voiceURI` français locaux classés par priorité pour Dark Kami
+ * (préférence enregistrée en premier, puis voix masculine neurale/naturelle, puis locales françaises).
+ * Renvoie un tableau vide si le son du château est coupé ou si aucune voix locale n'est disponible.
+ */
+export function urisPreferees(
+  voixDisponibles?: readonly SpeechSynthesisVoice[],
+  prefURI?: string,
+  respecterMuet = true,
+): string[] {
+  if (respecterMuet && !isStudioSoundEnabled()) return [];
+  const source = (voixDisponibles ?? voixLocalesDark()).filter(
+    v => v.localService === true && /^fr\b/i.test(v.lang),
+  );
+  if (source.length === 0) return [];
+  const ordonnees: SpeechSynthesisVoice[] = [];
+  const ajouter = (v?: SpeechSynthesisVoice) => {
+    if (v && !ordonnees.some(x => x.voiceURI === v.voiceURI)) ordonnees.push(v);
+  };
+  const uriChoisie = prefURI ?? lirePreferenceVoixLocale('dark').voixURI;
+  if (uriChoisie) ajouter(source.find(v => v.voiceURI === uriChoisie));
+  ajouter(trouverVoixMasculineNeurale(source));
+  for (const v of source) {
+    if (/\b(r[eé]my|henri|thomas|nicolas|antoine|xavier|aur[eé]lien)\b/i.test(v.name) && !/desktop/i.test(v.name)) {
+      ajouter(v);
+    }
+  }
+  for (const v of source) ajouter(v);
+  return ordonnees.map(v => v.voiceURI);
+}
+
 const INTERPRETATION_DARK: InterpretationLocale = {
   choisir: (catalogue, uri) => {
     const locales = catalogue.filter(v => v.localService === true);
-    const choisie = locales.find(v => v.voiceURI === uri);
-    if (choisie) return choisie;
-    return trouverVoixMasculineNeurale(locales) ??
-      locales.find(v => /\b(r[eé]my|henri|thomas|nicolas|antoine|xavier|aur[eé]lien)\b/i.test(v.name) &&
-        !/desktop/i.test(v.name)) ?? locales[0];
+    const uris = urisPreferees(locales, uri, false);
+    const premiere = uris[0];
+    return premiere ? locales.find(v => v.voiceURI === premiere) : undefined;
   },
   prosodie: prosodieDarkKami,
 };

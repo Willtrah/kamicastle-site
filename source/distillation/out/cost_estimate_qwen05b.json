@@ -1,0 +1,34 @@
+{
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "noyau_sha256": "b126707976e32e1cea691a23680fe326c9412edc5b334b0f1dbad006e7257af5",
+  "train_conversations": 2678,
+  "val_conversations": 367,
+  "train_turns": 4963,
+  "val_turns": 710,
+  "max_seq_len": 768,
+  "total_tokens_train_1_epoch": 1456193,
+  "assistant_tokens_trained_1_epoch": 158223,
+  "masked_system_user_tokens_1_epoch": 1297970,
+  "ratio_masque_system_user": 0.8913,
+  "total_tokens_val": 201203,
+  "assistant_tokens_val": 22940,
+  "epochs": 3,
+  "effective_batch_size": 16,
+  "steps_per_epoch": 168,
+  "total_steps": 504,
+  "tokens_total_entrainement": 4368579,
+  "estimation_colab_t4": {
+    "duree_minutes_avec_marge": 66.7,
+    "unites_colab_estimees": 2.178,
+    "taux_cu_heure": 1.96,
+    "sous_plafond_20_cu": true
+  },
+  "estimation_colab_l4": {
+    "duree_minutes_avec_marge": 30.3,
+    "unites_colab_estimees": 2.432,
+    "taux_cu_heure": 4.82,
+    "sous_plafond_20_cu": true
+  },
+  "plafond_unites_colab": 20.0,
+  "unites_colab_brulees_actuellement": 0
+}

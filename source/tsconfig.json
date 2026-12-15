@@ -24,5 +24,5 @@
       "@collector/*": ["./collector/*"]
     }
   },
-  "include": ["client/src", "shared", "collector", "vite.config.ts", "vitest.config.ts", "yaml-plugin.ts"]
+  "include": ["client/src", "shared", "collector", "distillation", "vite.config.ts", "vitest.config.ts", "yaml-plugin.ts"]
 }

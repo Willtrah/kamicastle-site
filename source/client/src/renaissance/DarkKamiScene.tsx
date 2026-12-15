@@ -6,16 +6,23 @@ import {
   repondreCerveauKami,
   type DiagnosticCvDarkKami,
   type EtatDiscoursKami,
-  type HumeurCerveau,
   type NavigationChateauSuggeree,
 } from '../../../shared/renaissance/cerveau-kami';
 import {
-  ecrireFilPlanetePersistant,
-  lireFilPlanetePersistant,
   lireMemoirePlanetes,
-  viderFilPlanetePersistant,
   type EtatMemoirePlanetes,
 } from '../../../shared/renaissance/memoire-planetes';
+import {
+  convertirHumeurEnPose,
+  type PoseDark,
+} from '../../../shared/renaissance/noyau-dark-kami';
+import {
+  ecrireSession,
+  lireSession,
+  resumer,
+  viderSession,
+  type SessionDarkKami,
+} from '../../../shared/renaissance/session-dark-kami';
 import { lexiqueOffres, type Demande } from '../../../shared/dialogue-planete';
 import type { EmotionKami, RythmeKami } from '../../../shared/parole-kami';
 import type { OffreAnalysee } from '../../../shared/types';
@@ -26,37 +33,22 @@ import {
   libelleRepliParole,
   lirePreferenceVoixLocale,
   parlerReponseDarkKami,
+  urisPreferees,
   voixLocalesDark,
 } from '../utils/voix-kami';
 import { texteDark } from '../../../shared/renaissance/repliques-dark';
 import { CarnetMemoirePlanete } from './CarnetMemoirePlanete';
 import { CassePlanetesJeu } from './CassePlanetesJeu';
+import {
+  etatMoteurDarkKami,
+  genererReponseLocaleDarkKami,
+  type EtatMoteurDark,
+  type TourHistoriqueDark,
+} from './dark-kami-llm';
 import './dark-kami.css';
 import './eclipse.css';
 
 type OngletDark = 'dialogue' | 'crayon' | 'contrechamp' | 'casse-planetes';
-
-type PoseDark =
-  | 'repos'
-  | 'arrive'
-  | 'jauge'
-  | 'baille'
-  | 'ecoute'
-  | 'demi-sourire'
-  | 'clin'
-  | 'fige'
-  | 'lateral'
-  | 'vexe'
-  | 'pudique'
-  | 'rose'
-  | 'retour'
-  | 'toc'
-  | 'garde'
-  | 'porte'
-  | 'dort'
-  | 'douce'
-  | 'teleporte'
-  | 'valise';
 
 interface EtapePose {
   pose: PoseDark;
@@ -77,6 +69,8 @@ interface BulleDark {
   texte: string;
   offresIds?: string[];
   navigation?: NavigationChateauSuggeree;
+  sourceMoteur?: 'onnx-local' | 'repli-deterministe' | 'scene';
+  enCours?: boolean;
 }
 
 interface ResultatDicteeDark { isFinal: boolean; readonly length: number; [i: number]: { transcript: string } | undefined }
@@ -99,20 +93,8 @@ const INTRO_DARK_BULLE: BulleDark = {
   id: 'intro-dk',
   de: 'dark',
   texte: texteDark('arrivee-2'),
+  sourceMoteur: 'scene',
 };
-
-function lireBullesDarkInitiales(): BulleDark[] {
-  const sauv = lireFilPlanetePersistant('dark');
-  if (sauv.length > 0) {
-    return sauv.map(b => ({
-      id: b.id,
-      de: b.de === 'kami' ? 'kami' : b.de === 'toi' ? 'toi' : 'dark',
-      texte: b.texte,
-      ...(b.offresIds ? { offresIds: b.offresIds } : {}),
-    }));
-  }
-  return [INTRO_DARK_BULLE];
-}
 
 const EXEMPLES_CV = [
   'Je me permets de vous écrire car je suis très motivée et passionnée par l’animation.',
@@ -181,33 +163,6 @@ function choregraphiePorte(geste: GestePorte, deuxieme: boolean): ChoregraphieDa
       { pose: 'porte' },
     ],
   };
-}
-
-function convertirHumeurEnPose(h: HumeurCerveau): PoseDark {
-  switch (h) {
-    case 'rose':
-      return 'rose';
-    case 'porte':
-      return 'garde';
-    case 'vexe':
-      return 'vexe';
-    case 'clin':
-      return 'clin';
-    case 'dort':
-      return 'dort';
-    case 'teleporte':
-      return 'teleporte';
-    case 'valise':
-      return 'valise';
-    case 'douce':
-      return 'douce';
-    case 'contente':
-      return 'demi-sourire';
-    case 'jauge':
-      return 'jauge';
-    default:
-      return 'repos';
-  }
 }
 
 /**
@@ -340,26 +295,41 @@ export function DarkKamiScene({
   offres,
   onBasculerPlaneteKami,
   onOuvrirPrisme,
-  onNaviguerChateau, filDark,
+  onNaviguerChateau,
+  filDark,
+  genererLocal = genererReponseLocaleDarkKami,
 }: {
-  filDark?:React.MutableRefObject<EtatDiscoursKami>;
+  filDark?: React.MutableRefObject<EtatDiscoursKami>;
   offres: readonly OffreAnalysee[];
   onBasculerPlaneteKami?: () => void;
   onOuvrirPrisme?: () => void;
   onNaviguerChateau?: (nav: NavigationChateauSuggeree) => void;
+  genererLocal?: typeof genererReponseLocaleDarkKami;
 }) {
+  const sessionInitialeRef = useRef<SessionDarkKami | null>(null);
+  if (sessionInitialeRef.current === null) {
+    sessionInitialeRef.current = lireSession();
+  }
+  const session0 = sessionInitialeRef.current;
+
   const [onglet, setOnglet] = useState<OngletDark>('dialogue');
-  const [pose, setPose] = useState<PoseDark>('jauge');
+  const [pose, setPose] = useState<PoseDark>(() => session0.pose);
   const [chakra, setChakra] = useState(100);
-  const [enFuite, setEnFuite] = useState(false);
-  const [nbCompliments, setNbCompliments] = useState(0);
-  const [nbCoupsPorte, setNbCoupsPorte] = useState(0);
+  const [enFuite, setEnFuite] = useState(() => session0.enFuite);
+  const [nbCompliments, setNbCompliments] = useState(() => session0.nbCompliments);
+  const [nbCoupsPorte, setNbCoupsPorte] = useState(() => session0.nbCoupsPorte);
   const [tiroirPorte, setTiroirPorte] = useState(false);
   const [saisie, setSaisie] = useState('');
   const [viseeCss, setViseeCss] = useState('translate(0px, 0px)');
   const [ecouteMic, setEcouteMic] = useState(false);
   const [memoire, setMemoire] = useState<EtatMemoirePlanetes>(() => lireMemoirePlanetes());
   const [carnetOuvert, setCarnetOuvert] = useState(false);
+
+  // Moteur local ONNX q4f16 (démarrage au 1er message libre sans survol + garde anti-double-envoi)
+  const [etatMoteur, setEtatMoteur] = useState<EtatMoteurDark>(() => etatMoteurDarkKami());
+  const [enGeneration, setEnGeneration] = useState(false);
+  const envoiEnCoursRef = useRef(false);
+  const estMonteRef = useRef(true);
 
   // Voix française locale fidèle (zéro pitch robotisé) + impulsion labiale
   const [enParole, setEnParole] = useState(false);
@@ -370,12 +340,23 @@ export function DarkKamiScene({
   const stopJouteRef = useRef<(() => void) | null>(null);
   const [voixLocales, setVoixLocales] = useState<SpeechSynthesisVoice[]>(() => voixLocalesDark());
   const [prefVoix, setPrefVoix] = useState(() => lirePreferenceVoixLocale('dark'));
+  const urisVoixPreferees = useMemo(() => new Set(urisPreferees(voixLocales)), [voixLocales]);
   const emotionCouranteRef = useRef<EmotionKami>('douce');
   const dicteeRef = useRef<DicteeDark | null>(null);
   const timerBoucheRef = useRef<number | undefined>(undefined);
   const MicroDark = useMemo(dicteeDarkDisponible, []);
 
-  const [bulles, setBulles] = useState<BulleDark[]>(lireBullesDarkInitiales);
+  const [bulles, setBulles] = useState<BulleDark[]>(() =>
+    session0.bulles.length > 0
+      ? session0.bulles.map(b => ({
+          id: b.id,
+          de: b.de,
+          texte: b.texte,
+          ...(b.offresIds ? { offresIds: b.offresIds } : {}),
+          ...(b.sourceMoteur ? { sourceMoteur: b.sourceMoteur } : {}),
+        }))
+      : [INTRO_DARK_BULLE],
+  );
 
   // Crayon Impitoyable (Coach CV avec surlignage inline)
   const [texteCv, setTexteCv] = useState<string>(EXEMPLES_CV[0]);
@@ -388,11 +369,14 @@ export function DarkKamiScene({
 
   const timersPoseRef = useRef<number[]>([]);
   const demandeRef = useRef<Demande | null>(null);
-  const filLocal = useRef<EtatDiscoursKami>(etatDiscoursInitial());
-  const discoursRef=filDark??filLocal;
+  const filLocal = useRef<EtatDiscoursKami>(session0.discours);
+  if (filDark && filDark.current.nbTours === 0 && session0.discours.nbTours > 0) {
+    filDark.current = session0.discours;
+  }
+  const discoursRef = filDark ?? filLocal;
   const memoireRef = useRef<EtatMemoirePlanetes>(memoire);
   memoireRef.current = memoire;
-  const tourRef = useRef(0);
+  const tourRef = useRef(session0.discours.nbTours);
   const filListRef = useRef<HTMLOListElement | null>(null);
   const lexique = useMemo(() => lexiqueOffres(offres), [offres]);
   const offresParId = useMemo(() => new Map(offres.map(o => [o.id, o])), [offres]);
@@ -402,27 +386,53 @@ export function DarkKamiScene({
     timersPoseRef.current = [];
   }, []);
 
-  useEffect(() => () => {
-    viderTimersPose();
-    window.clearTimeout(timerBoucheRef.current);
-    dicteeRef.current?.abort();
-    stopJouteRef.current?.();
-    arreterVoixKami();
+  useEffect(() => {
+    estMonteRef.current = true;
+    return () => {
+      estMonteRef.current = false;
+      viderTimersPose();
+      window.clearTimeout(timerBoucheRef.current);
+      dicteeRef.current?.abort();
+      stopJouteRef.current?.();
+      arreterVoixKami();
+    };
   }, [viderTimersPose]);
 
+  // Coupe immédiatement toute voix ou joute dès que le château passe en muet
   useEffect(() => {
-    const aSauver = bulles.filter(b => b.id !== 'intro-dk');
-    ecrireFilPlanetePersistant(
-      'dark',
-      aSauver.map(b => ({
+    const surSon = () => {
+      if (!isStudioSoundEnabled()) {
+        stopJouteRef.current?.();
+        stopJouteRef.current = null;
+        setJouteEnCours(false);
+        arreterVoixKami();
+        setEnParole(false);
+      }
+    };
+    window.addEventListener('kami-studio-sound-change', surSon);
+    return () => window.removeEventListener('kami-studio-sound-change', surSon);
+  }, []);
+
+  useEffect(() => {
+    const aSauver = bulles.filter(b => b.id !== 'intro-dk' && !b.enCours);
+    ecrireSession({
+      version: 1,
+      bulles: aSauver.map(b => ({
         id: b.id,
         de: b.de,
         texte: b.texte,
-        heure: '',
         ...(b.offresIds ? { offresIds: b.offresIds } : {}),
+        ...(b.sourceMoteur ? { sourceMoteur: b.sourceMoteur } : {}),
       })),
-    );
-  }, [bulles]);
+      discours: discoursRef.current,
+      pose,
+      nbCompliments,
+      nbCoupsPorte,
+      enFuite,
+      resume: resumer(aSauver),
+      misAJourLe: null,
+    });
+  }, [bulles, pose, nbCompliments, nbCoupsPorte, enFuite, discoursRef]);
 
   useEffect(() => {
     const syncMem = () => setMemoire(lireMemoirePlanetes());
@@ -458,6 +468,8 @@ export function DarkKamiScene({
   const lireDerniereRepliqueDark = useCallback(
     (texte: string, emotionExplicite?: EmotionKami, forcerLecture = false) => {
       if (!isStudioSoundEnabled()) {
+        arreterVoixKami();
+        setEnParole(false);
         setStatutVoix('Le son du château est coupé. Tu peux le réactiver dans Ambiance.');
         return;
       }
@@ -497,8 +509,10 @@ export function DarkKamiScene({
         typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
       const idBulle = `${idBullePrefix}-${Date.now()}-${Math.random()}`;
 
-      if (prefVoix.autoParole !== false) lireDerniereRepliqueDark(chore.texteFinal, undefined, true);
-      setBulles(prev => [...prev.slice(-38), { id: idBulle, de: 'dark', texte: chore.texteFinal }]);
+      if (prefVoix.autoParole !== false && isStudioSoundEnabled()) {
+        lireDerniereRepliqueDark(chore.texteFinal, undefined, true);
+      }
+      setBulles(prev => [...prev.slice(-38), { id: idBulle, de: 'dark', texte: chore.texteFinal, sourceMoteur: 'scene' }]);
       if (reduit) {
         setPose(chore.immobile);
         return;
@@ -522,6 +536,11 @@ export function DarkKamiScene({
       setEnParole(false);
       return;
     }
+    if (!isStudioSoundEnabled()) {
+      arreterVoixKami();
+      setStatutVoix('Le son du château est coupé. Tu peux le réactiver dans Ambiance.');
+      return;
+    }
     setOnglet('dialogue');
     viderTimersPose();
     setJouteEnCours(true);
@@ -535,6 +554,7 @@ export function DarkKamiScene({
             id: `joute-${Date.now()}-${info.etape}`,
             de: info.locuteur,
             texte: info.texte,
+            sourceMoteur: 'scene',
           },
         ]);
       },
@@ -568,116 +588,250 @@ export function DarkKamiScene({
     timerBoucheRef.current = window.setTimeout(() => setBoucheSilence(false), 950);
   };
 
-  const envoyer = (texteBrut: string) => {
+  const envoyer = async (texteBrut: string) => {
     const t = texteBrut.trim();
-    if (!t) return;
+    if (!t || envoiEnCoursRef.current) return;
+
+    // Garde anti-double-envoi synchrone : empêche tout envoi concurrent ou double-tap mobile
+    envoiEnCoursRef.current = true;
+    setEnGeneration(true);
     setSaisie('');
     setStatutVoix('');
     viderTimersPose();
     if (enFuite) setEnFuite(false);
 
-    const historiqueReponses = bulles.filter(b => b.de === 'dark').map(b => b.texte);
-    const historiqueEchanges: Array<{ question: string; reponse: string; offresIds?: readonly string[] }> = [];
-    bulles.forEach((b, idx) => {
-      const prec = bulles[idx - 1];
-      if (b.de === 'dark' && prec?.de === 'toi') {
-        historiqueEchanges.push({ question: prec.texte, reponse: b.texte, offresIds: b.offresIds });
-      }
-    });
-
-    const rep = repondreCerveauKami(t, {
-      offres,
-      persona: 'dark',
-      tour: tourRef.current++,
-      historiqueReponses,
-      historiqueEchanges,
-      demandePrecedente: demandeRef.current,
-      discoursPrecedent: discoursRef.current,
-      memoire: memoireRef.current,
-      persisterMemoire: true,
-      lexique,
-    });
-    discoursRef.current = rep.discours;
-    emotionCouranteRef.current = rep.emotionVisage;
-    if (rep.memoireMaj) setMemoire(rep.memoireMaj);
-    if (rep.demande !== null) demandeRef.current = rep.demande;
-    else if (rep.discours.enPauseBoulot) demandeRef.current = null;
-
-    if (rep.humeur === 'teleporte') {
-      setChakra(c => Math.max(0, c - 28));
-    }
-
-    if (rep.humeur === 'porte') {
-      setTiroirPorte(true);
-    }
-
-    // Chorégraphie évolutive sur les compliments (1er → déni thermique, 2e → phénomène astronomique, 3e → valise !)
-    if (rep.humeur === 'rose') {
-      const prochain = nbCompliments + 1;
-      setNbCompliments(prochain);
-      if (prochain >= REPLIQUES_FUITE_TRIGGER) {
-        setEnFuite(true);
-        setNbCompliments(0);
-        setPose('valise');
-        if (prefVoix.autoParole !== false) {
-          lireDerniereRepliqueDark(texteDark('fuite-valise'), 'surprise', true);
+    try {
+      const bullesValides = bulles.filter(b => b.id !== 'intro-dk' && !b.enCours);
+      const historiqueReponses = bullesValides.filter(b => b.de === 'dark').map(b => b.texte);
+      const historiqueEchanges: Array<{ question: string; reponse: string; offresIds?: readonly string[] }> = [];
+      bullesValides.forEach((b, idx) => {
+        const prec = bullesValides[idx - 1];
+        if (b.de === 'dark' && prec?.de === 'toi') {
+          historiqueEchanges.push({ question: prec.texte, reponse: b.texte, offresIds: b.offresIds });
         }
-        setBulles(prev => [
-          ...prev.slice(-38),
-          { id: `u-${Date.now()}`, de: 'toi', texte: t },
-          {
-            id: `d-fuite-${Date.now()}`,
-            de: 'dark',
-            texte: texteDark('fuite-valise'),
-          },
-        ]);
+      });
+
+      const rep = repondreCerveauKami(t, {
+        offres,
+        persona: 'dark',
+        tour: tourRef.current++,
+        historiqueReponses,
+        historiqueEchanges,
+        demandePrecedente: demandeRef.current,
+        discoursPrecedent: discoursRef.current,
+        memoire: memoireRef.current,
+        persisterMemoire: true,
+        lexique,
+      });
+      discoursRef.current = rep.discours;
+      emotionCouranteRef.current = rep.emotionVisage;
+      if (rep.memoireMaj) setMemoire(rep.memoireMaj);
+      if (rep.demande !== null) demandeRef.current = rep.demande;
+      else if (rep.discours.enPauseBoulot) demandeRef.current = null;
+
+      if (rep.humeur === 'teleporte') {
+        setChakra(c => Math.max(0, c - 28));
+      }
+      if (rep.humeur === 'porte') {
+        setTiroirPorte(true);
+      }
+      if (rep.action === 'ouvrir-prisme' && onOuvrirPrisme) {
+        onOuvrirPrisme();
+      }
+      if (rep.coachCv) {
+        setDiagCv(rep.coachCv);
+      }
+
+      const idQuestion = `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+      // Chorégraphie évolutive sur les compliments (1er → déni thermique, 2e → phénomène astronomique, 3e → valise !)
+      if (rep.humeur === 'rose') {
+        const prochain = nbCompliments + 1;
+        setNbCompliments(prochain);
+        if (prochain >= REPLIQUES_FUITE_TRIGGER) {
+          setEnFuite(true);
+          setNbCompliments(0);
+          setPose('valise');
+          if (prefVoix.autoParole !== false && isStudioSoundEnabled()) {
+            lireDerniereRepliqueDark(texteDark('fuite-valise'), 'surprise', true);
+          }
+          setBulles(prev => [
+            ...prev.slice(-38),
+            { id: idQuestion, de: 'toi', texte: t },
+            {
+              id: `d-fuite-${Date.now()}`,
+              de: 'dark',
+              texte: texteDark('fuite-valise'),
+              sourceMoteur: 'scene',
+            },
+          ]);
+          return;
+        }
+        setBulles(prev => [...prev.slice(-38), { id: idQuestion, de: 'toi', texte: t }]);
+        jouerChoregraphie(choregraphieCompliment(prochain >= 2), 'dk-rose');
+        if (rep.cameo) {
+          timersPoseRef.current.push(window.setTimeout(() => {
+            setBulles(prev => [
+              ...prev.slice(-39),
+              { id: `c-${Date.now()}`, de: 'kami', texte: rep.cameo!.texte, sourceMoteur: 'scene' },
+            ]);
+          }, 1700));
+        }
         return;
       }
-      setBulles(prev => [...prev.slice(-38), { id: `u-${Date.now()}`, de: 'toi', texte: t }]);
-      jouerChoregraphie(choregraphieCompliment(prochain >= 2), 'dk-rose');
-      if (rep.cameo) {
-        timersPoseRef.current.push(window.setTimeout(() => {
-          setBulles(prev => [
-            ...prev.slice(-39),
-            { id: `c-${Date.now()}`, de: 'kami', texte: rep.cameo!.texte },
-          ]);
-        }, 1700));
-      }
-      return;
-    }
 
-    setPose(convertirHumeurEnPose(rep.humeur));
-    pulserParoleSilencieuse();
-    if (prefVoix.autoParole !== false) {
-      lireDerniereRepliqueDark(rep.texteOral, rep.emotionVisage, true);
-    }
-    setBulles(prev => {
-      const next: BulleDark[] = [
-        ...prev,
-        { id: `u-${Date.now()}-${Math.random()}`, de: 'toi', texte: t },
-        {
-          id: `d-${Date.now()}-${Math.random()}`,
-          de: 'dark',
-          texte: rep.texte,
-          offresIds: rep.offresIds.slice(0, 3),
-          ...(rep.navigationChateau ? { navigation: rep.navigationChateau } : {}),
+      // Les actions ancrées (offres réelles, mémoire, navigation château, CV, Porte, valise) restent déterministes
+      // afin de ne jamais inventer d'offre ni casser la chorégraphie canonique.
+      const estActionAncree =
+        rep.offresIds.length > 0 ||
+        Boolean(rep.memoireMaj) ||
+        Boolean(rep.navigationChateau) ||
+        Boolean(rep.coachCv) ||
+        Boolean(rep.action) ||
+        rep.humeur === 'porte' ||
+        rep.humeur === 'valise';
+
+      if (estActionAncree) {
+        setPose(convertirHumeurEnPose(rep.humeur));
+        pulserParoleSilencieuse();
+        if (prefVoix.autoParole !== false && isStudioSoundEnabled()) {
+          lireDerniereRepliqueDark(rep.texteOral, rep.emotionVisage, true);
+        }
+        setEtatMoteur(prev => ({
+          ...prev,
+          statut: prev.modeleCharge ? 'pret' : 'repli',
+          raison:
+            rep.offresIds.length > 0
+              ? 'Réponse ancrée sur le catalogue vérifié local (aucune offre inventée).'
+              : 'Réponse ancrée sur les règles locales du château (Porte / CV / navigation).',
+        }));
+        setBulles(prev => {
+          const next: BulleDark[] = [
+            ...prev,
+            { id: idQuestion, de: 'toi', texte: t },
+            {
+              id: `d-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              de: 'dark',
+              texte: rep.texte,
+              offresIds: rep.offresIds.slice(0, 3),
+              sourceMoteur: 'repli-deterministe',
+              ...(rep.navigationChateau ? { navigation: rep.navigationChateau } : {}),
+            },
+          ];
+          if (rep.cameo) {
+            next.push({
+              id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              de: rep.cameo.de === 'kami' ? 'kami' : 'dark',
+              texte: rep.cameo.texte,
+              sourceMoteur: 'scene',
+            });
+          }
+          return next.slice(-40);
+        });
+        return;
+      }
+
+      // Conversation libre : démarrage mobile-first dès le 1er message, sans survol requis.
+      // La question utilisateur est ajoutée UNE SEULE FOIS ; seule la bulle Dark Kami est mise à jour.
+      const idReponse = `d-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setBulles(prev => [
+        ...prev.slice(-38),
+        { id: idQuestion, de: 'toi', texte: t },
+        { id: idReponse, de: 'dark', texte: 'Dark Kami prépare sa réponse locale…', enCours: true },
+      ]);
+
+      const historiqueLlm: TourHistoriqueDark[] = bullesValides
+        .filter(b => b.de === 'toi' || b.de === 'dark')
+        .slice(-6)
+        .map(b => ({
+          role: b.de === 'toi' ? 'user' : 'assistant',
+          content: b.texte,
+        }));
+
+      const contexteMemoire = memoireRef.current.souvenirs
+        .slice(-4)
+        .map(s => s.libelle)
+        .join(' ; ');
+
+      const resultatLocal = await genererLocal({
+        question: t,
+        historique: historiqueLlm,
+        resumeSession: resumer(bullesValides),
+        contexteMemoire,
+        onStatut: etat => {
+          if (estMonteRef.current) setEtatMoteur(etat);
         },
-      ];
-      if (rep.cameo) {
-        next.push({
-          id: `c-${Date.now()}-${Math.random()}`,
-          de: rep.cameo.de === 'kami' ? 'kami' : 'dark',
-          texte: rep.cameo.texte,
+        onToken: textePartiel => {
+          if (!estMonteRef.current) return;
+          const nettoye = textePartiel.replace(/^\[humeur:[a-z]+\]\s*/i, '').trim();
+          if (nettoye.length > 0) {
+            setBulles(prev =>
+              prev.map(b => (b.id === idReponse ? { ...b, texte: nettoye } : b)),
+            );
+          }
+        },
+      });
+
+      if (!estMonteRef.current) return;
+
+      if (resultatLocal.ok) {
+        setPose(convertirHumeurEnPose(resultatLocal.humeur));
+        pulserParoleSilencieuse();
+        if (prefVoix.autoParole !== false && isStudioSoundEnabled()) {
+          lireDerniereRepliqueDark(resultatLocal.texte, rep.emotionVisage, true);
+        }
+        setBulles(prev =>
+          prev.map(b =>
+            b.id === idReponse
+              ? {
+                  id: idReponse,
+                  de: 'dark',
+                  texte: resultatLocal.texte,
+                  sourceMoteur: 'onnx-local',
+                }
+              : b,
+          ),
+        );
+      } else {
+        // Secours JAMAIS silencieux : le statut visible indique exactement la cause du repli.
+        setEtatMoteur(prev => ({
+          ...prev,
+          statut: 'repli',
+          modeleCharge: resultatLocal.modeleCharge,
+          raison: resultatLocal.raison,
+          ...(resultatLocal.premierMotMs !== undefined ? { dernierPremierMotMs: resultatLocal.premierMotMs } : {}),
+          ...(resultatLocal.dureeTotaleMs !== undefined ? { derniereDureeMs: resultatLocal.dureeTotaleMs } : {}),
+        }));
+        setPose(convertirHumeurEnPose(rep.humeur));
+        pulserParoleSilencieuse();
+        if (prefVoix.autoParole !== false && isStudioSoundEnabled()) {
+          lireDerniereRepliqueDark(rep.texteOral, rep.emotionVisage, true);
+        }
+        setBulles(prev => {
+          const next = prev.map(b =>
+            b.id === idReponse
+              ? {
+                  id: idReponse,
+                  de: 'dark' as const,
+                  texte: rep.texte,
+                  sourceMoteur: 'repli-deterministe' as const,
+                }
+              : b,
+          );
+          if (rep.cameo) {
+            next.push({
+              id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              de: rep.cameo.de === 'kami' ? 'kami' : 'dark',
+              texte: rep.cameo.texte,
+              sourceMoteur: 'scene',
+            });
+          }
+          return next.slice(-40);
         });
       }
-      return next.slice(-40);
-    });
-
-    if (rep.action === 'ouvrir-prisme' && onOuvrirPrisme) {
-      onOuvrirPrisme();
-    }
-    if (rep.coachCv) {
-      setDiagCv(rep.coachCv);
+    } finally {
+      envoiEnCoursRef.current = false;
+      if (estMonteRef.current) setEnGeneration(false);
     }
   };
 
@@ -687,10 +841,13 @@ export function DarkKamiScene({
     arreterVoixKami();
     setEnParole(false);
     setStatutVoix('');
-    viderFilPlanetePersistant('dark');
+    viderSession();
     discoursRef.current = etatDiscoursInitial();
     demandeRef.current = null;
     tourRef.current = 0;
+    setNbCompliments(0);
+    setNbCoupsPorte(0);
+    setEnFuite(false);
     setPose('jauge');
     setBulles([INTRO_DARK_BULLE]);
   };
@@ -724,7 +881,7 @@ export function DarkKamiScene({
       r.onend = () => {
         setEcouteMic(false);
         dicteeRef.current = null;
-        if (final.trim()) envoyer(final);
+        if (final.trim()) void envoyer(final);
       };
       dicteeRef.current = r;
       r.start();
@@ -736,14 +893,16 @@ export function DarkKamiScene({
 
   const surSubmit = (e: FormEvent) => {
     e.preventDefault();
-    envoyer(saisie);
+    void envoyer(saisie);
   };
 
-  const direEnScene = (texte: string, pose: PoseDark) => {
+  const direEnScene = (texte: string, nouvellePose: PoseDark) => {
     viderTimersPose();
-    setPose(pose);
-    setBulles(prev => [...prev.slice(-38), { id: `scene-${Date.now()}`, de: 'dark', texte }]);
-    if (prefVoix.autoParole !== false) lireDerniereRepliqueDark(texte, undefined, true);
+    setPose(nouvellePose);
+    setBulles(prev => [...prev.slice(-38), { id: `scene-${Date.now()}`, de: 'dark', texte, sourceMoteur: 'scene' }]);
+    if (prefVoix.autoParole !== false && isStudioSoundEnabled()) {
+      lireDerniereRepliqueDark(texte, undefined, true);
+    }
   };
 
   const taquinerPlanete = () => {
@@ -754,7 +913,7 @@ export function DarkKamiScene({
       return;
     }
     if (pose === 'dort') {
-      envoyer('Tu dors ?');
+      void envoyer('Tu dors ?');
     } else {
       setOnglet('dialogue');
       jouerChoregraphie(CHOREGRAPHIE_ARRIVEE, 'dk-contact');
@@ -918,7 +1077,9 @@ export function DarkKamiScene({
             >
               <option value="">Dark Kami · voix studio</option>
               {voixLocales.map(v => (
-                <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {urisVoixPreferees.has(v.voiceURI) ? `★ ${v.name}` : v.name}
+                </option>
               ))}
             </select>
           </div>
@@ -950,7 +1111,9 @@ export function DarkKamiScene({
                 onClick={() => {
                   const extrait = texteDark(cle);
                   lireDerniereRepliqueDark(extrait, undefined, true);
-                  setStatutVoix(`« ${extrait} »`);
+                  if (isStudioSoundEnabled()) {
+                    setStatutVoix(`« ${extrait} »`);
+                  }
                 }}
               >{titre}</button>
             ))}
@@ -1077,9 +1240,31 @@ export function DarkKamiScene({
 
           {onglet === 'dialogue' && (
             <div className="dk-dialogue-zone">
+              <p
+                className={`dk-statut-moteur dk-statut-moteur--${etatMoteur.statut}`}
+                data-moteur-dark={etatMoteur.statut}
+                data-modele-charge={etatMoteur.modeleCharge ? 'oui' : 'non'}
+                role="status"
+              >
+                <strong>
+                  {etatMoteur.statut === 'pret'
+                    ? 'Modèle local ONNX q4f16'
+                    : etatMoteur.statut === 'chargement'
+                      ? 'Chargement local'
+                      : etatMoteur.statut === 'repli'
+                        ? 'Repli déterministe'
+                        : 'Moteur local prêt'}
+                </strong>
+                <span> · {etatMoteur.raison}</span>
+              </p>
+
               <ol ref={filListRef} className="dk-fil" aria-live="polite">
                 {bulles.slice(-24).map(b => (
-                  <li key={b.id} className={`dk-bulle dk-bulle--${b.de}`}>
+                  <li
+                    key={b.id}
+                    className={`dk-bulle dk-bulle--${b.de}${b.enCours ? ' is-pending' : ''}`}
+                    data-source-moteur={b.sourceMoteur ?? undefined}
+                  >
                     <span className="dk-auteur">
                       {b.de === 'toi' ? 'Toi' : b.de === 'kami' ? '✿ Planète Kami (caméo)' : '◈ Dark Kami'}
                     </span>
@@ -1125,17 +1310,17 @@ export function DarkKamiScene({
               </ol>
 
               <div className="dk-chips" role="group" aria-label="Interactions rapides avec Dark Kami">
-                {discoursRef.current.pistes?<><button type="button" onClick={()=>envoyer('Compare les deux')}>Comparer</button><button type="button" onClick={()=>envoyer('Et en France ?')}>France</button><button type="button" onClick={()=>envoyer('En télétravail ?')}>À distance</button><button type="button" onClick={()=>envoyer('Les suivantes')}>Suivantes</button><button type="button" onClick={()=>envoyer('Sans filtre')}>Tout voir</button></>:<button type="button" onClick={()=>envoyer('Ya du boulot ?')}>Ya du boulot ?</button>}
+                {discoursRef.current.pistes?<><button type="button" disabled={enGeneration} onClick={()=>void envoyer('Compare les deux')}>Comparer</button><button type="button" disabled={enGeneration} onClick={()=>void envoyer('Et en France ?')}>France</button><button type="button" disabled={enGeneration} onClick={()=>void envoyer('En télétravail ?')}>À distance</button><button type="button" disabled={enGeneration} onClick={()=>void envoyer('Les suivantes')}>Suivantes</button><button type="button" disabled={enGeneration} onClick={()=>void envoyer('Sans filtre')}>Tout voir</button></>:<button type="button" disabled={enGeneration} onClick={()=>void envoyer('Ya du boulot ?')}>Ya du boulot ?</button>}
                 {discoursRef.current.recit ? <>
-                  <button type="button" onClick={() => envoyer('À toi !')}>À ton tour</button>
-                  <button type="button" onClick={() => envoyer('Résume notre histoire')}>Notre histoire</button>
-                </> : <button type="button" onClick={() => envoyer('On invente une histoire ?')}>Une histoire</button>}
-                <button type="button" onClick={() => envoyer('Yo ! T’as passé une bonne journée ?')}>Papoter</button>
-                <button type="button" onClick={() => envoyer('Souviens-toi que je préfère le télétravail')}>+ Mémoire</button>
-                <button type="button" onClick={() => envoyer('Emmène-moi dans ma chambre')}>Passage Chambre</button>
-                <button type="button" onClick={() => envoyer('T’es adorable Dark Kami')}>Le taquiner</button>
-                <button type="button" onClick={() => agirSurPorte('frapper')}>Toc toc Porte</button>
-                <button type="button" onClick={() => envoyer('Quelles sont mes 3 meilleures offres ?')}>Top 3 offres</button>
+                  <button type="button" disabled={enGeneration} onClick={() => void envoyer('À toi !')}>À ton tour</button>
+                  <button type="button" disabled={enGeneration} onClick={() => void envoyer('Résume notre histoire')}>Notre histoire</button>
+                </> : <button type="button" disabled={enGeneration} onClick={() => void envoyer('On invente une histoire ?')}>Une histoire</button>}
+                <button type="button" disabled={enGeneration} onClick={() => void envoyer('Yo ! T’as passé une bonne journée ?')}>Papoter</button>
+                <button type="button" disabled={enGeneration} onClick={() => void envoyer('Souviens-toi que je préfère le télétravail')}>+ Mémoire</button>
+                <button type="button" disabled={enGeneration} onClick={() => void envoyer('Emmène-moi dans ma chambre')}>Passage Chambre</button>
+                <button type="button" disabled={enGeneration} onClick={() => void envoyer('T’es adorable Dark Kami')}>Le taquiner</button>
+                <button type="button" disabled={enGeneration} onClick={() => agirSurPorte('frapper')}>Toc toc Porte</button>
+                <button type="button" disabled={enGeneration} onClick={() => void envoyer('Quelles sont mes 3 meilleures offres ?')}>Top 3 offres</button>
               </div>
 
               <form className="dk-form" onSubmit={surSubmit}>
@@ -1144,6 +1329,7 @@ export function DarkKamiScene({
                     type="button"
                     className={`dk-mic-btn${ecouteMic ? ' is-listening' : ''}`}
                     onClick={basculerDicteeDark}
+                    disabled={enGeneration}
                     aria-label={ecouteMic ? 'Arrêter la dictée vocale' : 'Parler au micro à Dark Kami'}
                     title={ecouteMic ? 'Arrêter la dictée' : 'Parler à Dark Kami'}
                   >
@@ -1156,9 +1342,11 @@ export function DarkKamiScene({
                   type="text"
                   value={saisie}
                   onChange={e => setSaisie(e.target.value)}
-                  placeholder={ecouteMic ? 'Je t’écoute… parle maintenant' : 'Parle à Dark Kami…'}
+                  placeholder={ecouteMic ? 'Je t’écoute… parle maintenant' : enGeneration ? 'Dark Kami répond…' : 'Parle à Dark Kami…'}
                 />
-                <button type="submit" disabled={!saisie.trim()}>Envoyer</button>
+                <button type="submit" disabled={!saisie.trim() || enGeneration}>
+                  {enGeneration ? 'Envoi…' : 'Envoyer'}
+                </button>
               </form>
             </div>
           )}

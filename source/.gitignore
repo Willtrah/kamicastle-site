@@ -14,3 +14,17 @@ test-results/
 playwright-report/
 
 .vercel
+
+# Poids et checkpoints locaux de distillation Dark Kami (jamais committés dans Git)
+distillation/out/models/
+distillation/out/raw_corpus.jsonl
+client/public/modeles/
+client/public/ort-wasm/
+*.onnx
+*.onnx_data
+*.safetensors
+*.bin
+__pycache__/
+*.pyc
+
+

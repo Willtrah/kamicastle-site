@@ -135,6 +135,8 @@ export interface ContexteCerveau {
   memoire?: EtatMemoirePlanetes | null;
   persisterMemoire?: boolean;
   lexique?: ReadonlySet<string>;
+  /** Réservé aux bancs d'essai et à la distillation hors-ligne sur catalogue `origine: 'exemple'`. Jamais activé en production. */
+  autoriserExemples?: boolean;
 }
 
 export interface SegmentMarqueCv {
@@ -277,9 +279,9 @@ function detaillerOffreSuivi(o: OffreAnalysee, estDark: boolean): string {
   return `Sur ${studio} (« ${titre} », ${lieu}), tu es à ${o.analyse.score} % de correspondance (${contrat}, ${tt}${spes ? ` · ${spes}` : ''}).${salTxt} Tu peux cliquer sur sa fiche pour lire tous les détails !`;
 }
 
-function trierMeilleures(offres: readonly OffreAnalysee[]): OffreAnalysee[] {
+function trierMeilleures(offres: readonly OffreAnalysee[], autoriserExemples = false): OffreAnalysee[] {
   return offres
-    .filter(o => o.origine !== 'exemple')
+    .filter(o => autoriserExemples || o.origine !== 'exemple')
     .slice()
     .sort((a, b) => b.analyse.score - a.analyse.score || b.dateCollecte.localeCompare(a.dateCollecte));
 }
@@ -467,7 +469,7 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
   const jouer = (...cles: CleVoixDarkKami[]) => choisirVariante(cles.map(texteDark), tour, historiqueReponses);
   const estDark = persona === 'dark';
   const total = offres.length;
-  const meilleures = trierMeilleures(offres);
+  const meilleures = trierMeilleures(offres, ctx.autoriserExemples === true);
   const top1 = meilleures[0] ?? null;
   const top2 = meilleures[1] ?? null;
   const nbFrance = offres.filter(estOffreEnFrance).length;
@@ -1304,7 +1306,7 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
   // ── 5. Salaires publiés en direct ─────────────────────────────────────────────────────────
   if (/\b(salaire|salaires|paie|paye|remuneration|combien|argent|euro|euros|tarif|tjm|brut|net)\b/.test(n)) {
     const chiffrees = offres
-      .filter(o => o.origine !== 'exemple')
+      .filter(o => ctx.autoriserExemples === true || o.origine !== 'exemple')
       .flatMap(o => {
         const s = salaireDeOffre(o);
         return s ? [{ o, s }] : [];
@@ -1412,9 +1414,10 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
 
   // ── 9. Moteur structuré de recherche d'offres (`dialogue-planete.ts`) + Mémoire Carnet ───
   const lex = ctx.lexique ?? lexiqueOffres(offres);
+  const sansVocatifPlanete = question.replace(/\b(?:dark|plan[eè]te)\s+kami\b/gi, ' ').replace(/\s+/g, ' ').trim();
   const textePourMoteur = forceMemoireExplicite
-    ? question.replace(/\b(?:avec|selon|d['’]apr[eè]s|en utilisant)\s+(?:mes pr[eé]f[eé]rences|mon carnet|ta m[eé]moire|mes souvenirs)\b/gi, '').trim() || 'pour mon profil'
-    : question;
+    ? sansVocatifPlanete.replace(/\b(?:avec|selon|d['’]apr[eè]s|en utilisant)\s+(?:mes pr[eé]f[eé]rences|mon carnet|ta m[eé]moire|mes souvenirs)\b/gi, '').trim() || 'pour mon profil'
+    : sansVocatifPlanete;
   const dBrute = comprendre(textePourMoteur, discBase.enPauseBoulot ? null : demandePrecedente, lex);
 
   // Garde-fou crucial : un mot libre hors emploi (« j'adore les chats », « parlons de peinture ») ne doit PAS lancer une recherche d'offres !
@@ -1593,7 +1596,7 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
   }
 
   // ── 11. Recherche texte libre floue sur le vrai catalogue (uniquement si indice emploi) ──
-  const flou = rechercheTexteLibre(offres, question);
+  const flou = aIndiceEmploi ? rechercheTexteLibre(offres, question) : [];
   if (flou.length > 0) {
     const premier = flou[0]!;
     const rech = construireRechercheSynth(question, flou, total, false);
