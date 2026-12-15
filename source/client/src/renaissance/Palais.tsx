@@ -5,6 +5,7 @@ import type { Visite } from './visite';
 import { GLYPHES } from '../v2/ambiance/RaccourcisDimensions';
 import './palais.css';
 import { CielPrive } from './CielPrive';
+import { NexusReacteurHz } from './NexusReacteurHz';
 import { playPorteChambreSound, playSouffleNuageSound, playTintementBoiteSound } from '../utils/sound';
 
 const portes = {
@@ -447,7 +448,12 @@ export function Palais({
           )}
         </div>
       )}
-      {monde === 'nexus' && children}
+      {monde === 'nexus' && (
+        <>
+          {children}
+          <NexusReacteurHz />
+        </>
+      )}
     </div>
   );
 }

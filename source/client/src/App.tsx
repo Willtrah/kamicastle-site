@@ -682,8 +682,8 @@ export default function App() {
     {/* Ciel nocturne & table lumineuse procédurale Neon (parallaxe, halo ambre, astrolabe Chladni, ondes optiques) */}
     <AtelierLumiereCanvas ambiance={ambianceV2} dark={dark} pause={decorPause||portailOuvert}/>
     </>}
-    {/* Le vivant de chaque dimension (dont Nexus, flash d'ouverture et effets de Fusion Hz) reste actif même sur le Palais. */}
-    {(!panorama||nexus||darkKami||fusionGlobal>0)&&<CouchesVivantes ambiance={ambianceV2} pause={decorPause} suspendu={portailOuvert} dark={dark} gel={freezing} ouvertureNexus={nexusActivating}
+    {/* Le vivant de chaque dimension (Étoiles, Glace, Sakura, Nexus, flash d'ouverture et effets de Fusion Hz) reste actif sur le Palais (sauf mode Bureau). */}
+    {!enBureau&&<CouchesVivantes ambiance={ambianceV2} pause={decorPause} suspendu={portailOuvert} dark={dark} gel={freezing} ouvertureNexus={nexusActivating}
       etiquettes={[...toutes].sort((a,b)=>b.dateCollecte.localeCompare(a.dateCollecte)).slice(0,6).map(o=>o.entreprise.replace(/\s*\(fictif\)/gi,''))}/>}
     {/* Au téléphone, le bouton Pause vit dans les réglages du portail : quand le décor est en pause, on le dit
         et on propose de reprendre en un geste (sinon le site semble figé sans raison visible). */}

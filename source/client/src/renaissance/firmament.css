@@ -22,7 +22,13 @@ html[data-theme=light] body:has(#contenu[data-poche=true]) { --nuit: #fff8ec }
   transition: filter .85s, opacity .5s;
 }
 #contenu[data-poche=true][data-dimension=nexus]::before {
-  opacity: .24;
+  opacity: .22;
+}
+#contenu[data-poche=true][data-dimension=glace]::before {
+  opacity: .68;
+}
+#contenu[data-poche=true][data-dimension=sakura]::before {
+  opacity: .74;
 }
 #contenu[data-poche=true]:not([data-dimension=bureau]) { isolation: isolate; background: none }
 html[data-theme=light] #contenu[data-poche=true]::before {
