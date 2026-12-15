@@ -1,0 +1,163 @@
+/* Réacteur de Fusion Nexus Hz — verre sombre énergétique, lisible et tactile (44 px min) */
+.nx-reacteur {
+  --nx-accent: #ff4b72;
+  --nx-lueur: rgba(255, 75, 114, 0.34);
+  margin: 10px auto 4px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 42%, transparent);
+  background: linear-gradient(145deg, rgba(14, 10, 34, 0.88), rgba(22, 12, 46, 0.82));
+  box-shadow:
+    0 12px 32px rgba(4, 3, 14, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 28px -10px var(--nx-lueur);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  max-width: 720px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nx-reacteur[data-teinte='bleu'] {
+  --nx-accent: #4cf4ff;
+  --nx-lueur: rgba(76, 244, 255, 0.36);
+}
+
+.nx-reacteur[data-niveau='singularite'],
+.nx-reacteur[data-niveau='eternite'],
+.nx-reacteur[data-niveau='transcendance'] {
+  border-color: color-mix(in srgb, var(--nx-accent) 78%, #fff);
+  box-shadow:
+    0 14px 38px rgba(4, 3, 14, 0.55),
+    0 0 38px -6px var(--nx-lueur),
+    inset 0 0 18px -6px var(--nx-lueur);
+}
+
+.nx-reacteur-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nx-reacteur-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nx-reacteur-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nx-accent);
+}
+
+.nx-reacteur-rang {
+  font-size: 1rem;
+  font-weight: 650;
+  color: #fff6e8;
+}
+
+.nx-reacteur-hz {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  text-shadow: 0 0 16px var(--nx-lueur);
+}
+
+.nx-reacteur-hz span {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.nx-reacteur-hz small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--nx-accent);
+}
+
+.nx-reacteur-jauge {
+  height: 7px;
+  margin: 10px 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.nx-reacteur-barre {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--nx-accent), #ffe29f);
+  box-shadow: 0 0 14px var(--nx-lueur);
+  transition: width 0.18s ease-out;
+}
+
+.nx-reacteur-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.nx-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8f4ff;
+  font: 650 0.84rem var(--kc-texte, system-ui, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.nx-btn:hover,
+.nx-btn:focus-visible {
+  background: color-mix(in srgb, var(--nx-accent) 24%, rgba(255, 255, 255, 0.08));
+  border-color: var(--nx-accent);
+}
+
+.nx-btn:active {
+  transform: scale(0.97);
+}
+
+.nx-btn-coeur {
+  background: linear-gradient(135deg, var(--nx-accent), color-mix(in srgb, var(--nx-accent) 55%, #2b1055));
+  border-color: color-mix(in srgb, var(--nx-accent) 85%, #fff);
+  color: #ffffff;
+  font-weight: 750;
+  box-shadow: 0 0 20px -6px var(--nx-lueur);
+}
+
+.nx-reacteur[data-charge='true'] .nx-btn-coeur {
+  box-shadow: 0 0 28px 0 var(--nx-lueur);
+}
+
+.nx-btn-sing {
+  border-color: rgba(255, 215, 130, 0.45);
+  color: #ffe6ae;
+}
+
+.nx-btn-zero {
+  flex: 0 1 auto;
+  border-color: rgba(255, 255, 255, 0.15);
+  color: rgba(240, 235, 255, 0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-reacteur,
+  .nx-reacteur-barre,
+  .nx-btn {
+    transition: none;
+  }
+}

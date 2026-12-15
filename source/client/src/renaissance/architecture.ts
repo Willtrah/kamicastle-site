@@ -635,6 +635,13 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
     forme(new T.OctahedronGeometry(0.15), 0, 3.09, z, '#fff7dd', 0, 0, 1.25);
     halo(0, 3.09, z, metal, 0.82, 0.62);
   }
+  // Poussières dorées suspendues dans le couloir pour donner un vrai relief cinétique à la traversée.
+  for (let m = 0; m < 28; m++) {
+    const mz = -0.6 - (m / 28) * 10.6;
+    const mx = Math.sin(m * 2.39996) * (0.45 + (m % 3) * 0.42);
+    const my = 0.55 + ((m * 0.618) % 1) * 2.55;
+    halo(mx, my, mz, m % 2 === 0 ? '#fff5cd' : metal, 0.22 + (m % 3) * 0.08, 0.72);
+  }
   const fin = halo(0, 1.38, -11.8, '#fff5cd', 5, 0.9);
   finir();
   galerie.visible = false;

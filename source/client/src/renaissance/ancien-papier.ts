@@ -129,6 +129,21 @@ export async function installerAncienPapier(
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
+      // Étincelles dorées de lanterne fuyant vers les bords pendant la plongée.
+      ctx.save();
+      for (let s = 0; s < 18; s++) {
+        const ang = (s / 18) * Math.PI * 2 + e * 0.45;
+        const dist = (0.06 + (s % 4) * 0.04 + e * (0.38 + (s % 3) * 0.16)) * Math.min(w, h);
+        const sx = w / 2 + Math.cos(ang) * dist;
+        const sy = h / 2 + Math.sin(ang) * dist;
+        const sr = 1.6 + (s % 3) * 1.1 + e * 1.4;
+        ctx.fillStyle = `rgba(255, 240, 190, ${Math.max(0, (1 - e * 0.7) * 0.85)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
       if (brut < 1) {
         planifierDessin();
       } else {
