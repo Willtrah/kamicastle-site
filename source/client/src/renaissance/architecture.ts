@@ -599,34 +599,19 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
     metal = teintes[monde][4]!;
   const ton = new T.MeshBasicMaterial({ color: '#fffdf0' });
   const vitrail = new T.Mesh(arceau(2.4, 3.8), ton);
-  // Déplier les UV de l'arche dans le panneau correspondant de la fresque.
-  const uv = vitrail.geometry.getAttribute('uv');
-  const sommets = vitrail.geometry.getAttribute('position');
   let fresque: T.Texture | undefined;
   let ferme = false;
-  function apercevoir(id: Seuil) {
-    const salle = id === 'vigie' ? 0 : id === 'atelier' ? 1 : id === 'mur' ? 2 : -1;
-    const porte = id === 'chambre';
-    const url = salle >= 0 ? 'salles' : porte ? 'seuil' : 'nexus';
-    const centre = porte ? 0.29 : 0.7;
-    const largeur = salle >= 0 ? 0.21 : 0.355;
-    for (let i=0; i<uv.count; i++) {
-      const v = sommets.getY(i) / 3.8;
-      uv.setXY(i, centre + sommets.getX(i) / 2.4 * largeur, salle >= 0 ? (2-salle+v)/3 : v);
-    }
-    uv.needsUpdate = true;
-    fresque?.dispose();
+  function apercevoir(_id: Seuil) {
+    // Portail lumineux 3D pur (sans image WebP pixelisée au fond du couloir) :
+    // la couleur de destination est appliquée directement dans visite.ts.
     ton.map = null;
     ton.needsUpdate = true;
-    fresque = new T.TextureLoader().load(import.meta.env.BASE_URL + 'media/' + url + '.webp', image => {
-      if (ferme || image !== fresque) { image.dispose(); return; }
-      image.colorSpace = T.SRGBColorSpace;
-      ton.map = image;
-      ton.needsUpdate = true;
-    });
   }
   vitrail.position.set(0, 0, -12);
   galerie.add(vitrail);
+  // Anneaux dorés concentriques autour du portail lumineux pour une profondeur 3D nette.
+  forme(new T.TorusGeometry(1.18, 0.045, 8, 32), 0, 1.85, -11.55, metal, 0, 0, 0.85);
+  forme(new T.TorusGeometry(0.82, 0.032, 8, 28), 0, 1.85, -11.72, '#fff5cd', 0, 0, 1.2);
   boite(0, -0.045, -5, 6, 0.086, 17, plafond);
   boite(0, 0.01, -5, 1.58, 0.025, 17, teintes[monde][3]!);
   boite(0, 4.35, -5, 6, 0.12, 17, plafond);
