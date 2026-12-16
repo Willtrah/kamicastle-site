@@ -1,0 +1,64 @@
+{
+  "benchmark": "comparatif_classifieurs_semantiques_locaux_0_cu",
+  "total_exemples_inedits": 27,
+  "hors_ligne_strict": true,
+  "resultats": [
+    {
+      "methode": "TF-IDF mots + n-grammes char (pur TS)",
+      "licence": "MIT (code local)",
+      "taille_disque_mo": 0.05,
+      "hors_ligne": true,
+      "chargement_chaud_ms": 1,
+      "latence_moyenne_ms": 1.29,
+      "exactitude": "27/27",
+      "taux_pct": 100,
+      "erreurs": []
+    },
+    {
+      "methode": "Xenova/paraphrase-multilingual-MiniLM-L12-v2 (ONNX q8)",
+      "licence": "Apache-2.0",
+      "taille_disque_mo": 129.1,
+      "hors_ligne": true,
+      "chargement_chaud_ms": 1477,
+      "latence_moyenne_ms": 15.9,
+      "exactitude_max_voisin": "23/27 (85.2 %)",
+      "exactitude": "22/27",
+      "taux_pct": 81.5,
+      "erreurs": [
+        "\"Reste près de moi sans un mot le temps que je dessine.\" -> quotidien_ou_travail (attendu demande_silence)",
+        "\"Tu peux reparler.\" -> acces_porte_interdite (attendu levee_silence)",
+        "\"Efface aussi ça.\" -> cloture_ou_resolution (attendu memoire_effacer)",
+        "\"Voilà, la brume respire enfin.\" -> quotidien_ou_travail (attendu cloture_ou_resolution)",
+        "\"Le fond de ma forêt paraît plat.\" -> demande_silence (attendu difficulte_creative)"
+      ]
+    },
+    {
+      "methode": "Xenova/multilingual-e5-small (ONNX q8)",
+      "licence": "MIT",
+      "taille_disque_mo": 129.1,
+      "hors_ligne": true,
+      "chargement_chaud_ms": 1338,
+      "latence_moyenne_ms": 6.8,
+      "exactitude_max_voisin": "26/27 (96.3 %)",
+      "exactitude": "26/27",
+      "taux_pct": 96.3,
+      "erreurs": [
+        "\"Je range mes crayons.\" -> demande_evaluation (attendu quotidien_ou_travail)"
+      ]
+    }
+  ],
+  "methodes_ecartees_a_priori": [
+    {
+      "methode": "Xenova/mDeBERTa-v3-base-mnli-xnli (NLI zero-shot)",
+      "licence": "MIT",
+      "taille_disque_mo": 280,
+      "raison_ecart": "Trop lourd (~280 Mo) et N passes par message (1-3 s/tour sur téléphone)."
+    },
+    {
+      "methode": "Model2Vec / potion-multilingual-128M (embeddings statiques)",
+      "licence": "MIT",
+      "taille_disque_mo": 130,
+      "raison_ecart": "Taille similaire (~130 Mo) mais sac de mots statique sans attention sur la négation ni les clauses."
+    }
+  ]
+}

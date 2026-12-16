@@ -17,6 +17,7 @@
  *    et levable explicitement ; protection Couche 1 toujours prioritaire.
  */
 import type { ContexteChateau, DecisionInterneDarkKami } from './cerveau-hybride-dark-kami';
+import type { AnalyseSemantique } from './classifieur-semantique-dark-kami';
 import { sha256HexUtf8 } from './noyau-dark-kami';
 import type { InterceptionCouche1 } from './protection-dark-kami';
 
@@ -79,6 +80,8 @@ export interface RepresentationSituation {
   compteurTaquineries: number;
   compteurSommeilRepete: number;
   evaluationDemandeeSansMemoire: string | null;
+  /** Identifiant de la dernière entrée carnet ajoutée ou consultée (pour les suivis déictiques « oublie ça » / « efface aussi ça »). */
+  derniereEntreeCarnetId: string | null;
 }
 
 export type TypeEvenementTour =
@@ -113,7 +116,9 @@ export type TypeEvenementTour =
   | 'detail_duree_evaluation'
   | 'remerciement_bref'
   | 'taquinerie_planete_kami_rose'
-  | 'sommeil_interpellation';
+  | 'sommeil_interpellation'
+  | 'rangement_utile_semantique'
+  | 'quotidien_ou_travail_semantique';
 
 export interface EvenementTour {
   type: TypeEvenementTour;
@@ -130,8 +135,8 @@ export type IntentionMemoire =
   | { type: 'evaluer_sans_memoriser'; cible: string; echelle: string }
   | { type: 'memoriser'; categorie: 'preference' | 'fait_travail'; domaine: string; contenu: string }
   | { type: 'consulter_memoire'; cible: 'preference' | 'tout' }
-  | { type: 'corriger_memoire'; cibleCategorie: 'preference' | 'tout'; cibleTexte?: string; nouveauContenu: string }
-  | { type: 'effacer_memoire'; cibleCategorie: 'preference' | 'tout'; cibleTexte?: string };
+  | { type: 'corriger_memoire'; cibleCategorie: 'preference' | 'tout'; cibleTexte?: string; deictiqueCa?: boolean; nouveauContenu: string }
+  | { type: 'effacer_memoire'; cibleCategorie: 'preference' | 'tout'; cibleTexte?: string; deictiqueCa?: boolean };
 
 export interface ResultatActionCarnet {
   effectuee: boolean;
@@ -165,6 +170,7 @@ export function representationSituationInitiale(): RepresentationSituation {
     compteurTaquineries: 0,
     compteurSommeilRepete: 0,
     evaluationDemandeeSansMemoire: null,
+    derniereEntreeCarnetId: null,
   };
 }
 
@@ -482,6 +488,49 @@ function analyserRevisionClauses(msg: string): RevisionClauses {
   return { resolus, actifs, estRejetGenerique };
 }
 
+function extraireSujetClauseGenerique(clause: string): string {
+  let t = clause
+    .trim()
+    .replace(/[.!?]+$/g, '')
+    .replace(/^(?:en\s+fait,?\s*|finalement,?\s*|voil[aà],?\s*|maintenant,?\s*|mais\s+|et\s+|alors\s+que\s+)/iu, '')
+    .replace(/^c['’]est\s+(?:maintenant\s+|plut[oô]t\s+)?/iu, '')
+    .trim();
+
+  // Coupe devant une relative "qui ..."
+  const idxQui = t.search(/\s+qui\s+/i);
+  if (idxQui > 2) {
+    t = t.slice(0, idxQui).trim();
+  } else {
+    // Coupe devant un verbe conjugué fréquent de description / état
+    const mSujet = t.match(
+      /^((?:le|la|les|l['’]\s*|mon|ma|mes|ce|cette|ces|un|une|des)\s+[\p{L}\s'-]{2,40}?)\s+(?:para[iî]t|tient|tiennent|est|sont|va|vont|respire(?:nt)?|[eé]crase(?:nt)?|bloque(?:nt)?|[eé]touffe(?:nt)?|flotte(?:nt)?|tremble(?:nt)?|glisse(?:nt)?|manque(?:nt)?|fonctionne(?:nt)?|marche(?:nt)?|coince(?:nt)?|cloche(?:nt)?|passe(?:nt)?)/iu,
+    );
+    if (mSujet?.[1]) {
+      t = mSujet[1].trim();
+    }
+  }
+  return formulerPourJoanna(normaliserElement(t));
+}
+
+function extraireContenuPreferenceSemantique(msg: string): { categorie: 'preference' | 'fait_travail'; contenu: string } | null {
+  const propre = msg.trim().replace(/[.!?]+$/, '');
+  const mPref = propre.match(/(?:je\s+pr[eé]f[eè]re|j['’]aime(?:\s+bien|\s+mieux)?|j['’]adore)\s+(?:plut[oô]t\s+)?(.+)$/iu);
+  if (mPref?.[1]) {
+    return { categorie: 'preference', contenu: mPref[1].trim() };
+  }
+  const mApresDeuxPoints = propre.match(/:\s*(.+)$/);
+  if (mApresDeuxPoints?.[1]) {
+    const val = mApresDeuxPoints[1].trim().replace(/^(?:je\s+pr[eé]f[eè]re|j['’]aime)\s+/i, '');
+    return { categorie: 'preference', contenu: val };
+  }
+  const mApresQue = propre.match(/(?:que|qu['’])\s*(.+)$/iu);
+  if (mApresQue?.[1]) {
+    const val = mApresQue[1].trim();
+    return { categorie: 'fait_travail', contenu: val };
+  }
+  return null;
+}
+
 // ─── Étape 2 : Percevoir et réviser la situation (événement strictement par tour) ───────────
 
 export function percevoirEtReviserSituation(
@@ -491,6 +540,7 @@ export function percevoirEtReviserSituation(
   carnetAvant: readonly EntreeCarnetAutorise[],
   interception: InterceptionCouche1,
   tourSuivant: number,
+  sem?: AnalyseSemantique,
 ): ResultatRevisionSituation {
   const sit: RepresentationSituation = {
     ...situationAvant,
@@ -514,8 +564,53 @@ export function percevoirEtReviserSituation(
     };
   }
 
-  // 1. Intention mémoire AVANT toute écriture (avec intégrité stricte du carnet)
-  const intentionMemoire = analyserIntentionMemoire(msg);
+  // 1. Intention mémoire AVANT toute écriture (structurelle + enrichissement sémantique sécurisé)
+  let intentionMemoire = analyserIntentionMemoire(msg);
+
+  // Enrichissement sémantique pour le français libre (ex. "Garde en tête que...", "Non, oublie ça : je préfère...", "Efface aussi ça", "Qu'est-ce que tu retiens ?")
+  // Toujours protégé contre les verbes créatifs/idiomatiques ("Retiens ton rire", "Enregistre une piste audio")
+  const estVerbeNonMemoire =
+    /(?:^|[^\p{L}])(retiens\s+ton\s+rire|retiens\s+ton\s+souffle|piste\s+de\s+bruitage|piste\s+audio|enregistre\s+un(?:e)?\s+(?:son|piste|voix|bruitage))(?:$|[^\p{L}])/iu.test(
+      msg,
+    );
+  if (intentionMemoire.type === 'aucune' && sem && sem.confiance >= 0.35 && !estVerbeNonMemoire) {
+    if (sem.intention === 'demande_evaluation') {
+      intentionMemoire = { type: 'evaluer_sans_memoriser', cible: 'ton travail', echelle: 'note' };
+    } else if (sem.intention === 'memoire_enregistrer') {
+      const extrait = extraireContenuPreferenceSemantique(msg);
+      if (extrait && extrait.contenu.length >= 2) {
+        intentionMemoire = {
+          type: 'memoriser',
+          categorie: extrait.categorie,
+          domaine: extraireDomainePreference(extrait.contenu),
+          contenu: extrait.contenu,
+        };
+      }
+    } else if (sem.intention === 'memoire_corriger') {
+      const extrait = extraireContenuPreferenceSemantique(msg);
+      if (extrait && extrait.contenu.length >= 2) {
+        const mentionPref = /\bpr[eé]f[eé]rence\b/i.test(msg);
+        const deictiqueCa = /(?:^|[^\p{L}])(oublie\s+[cç]a|change\s+[cç]a|remplace\s+[cç]a)(?:$|[^\p{L}])/iu.test(msg);
+        intentionMemoire = {
+          type: 'corriger_memoire',
+          cibleCategorie: mentionPref ? 'preference' : 'tout',
+          deictiqueCa,
+          nouveauContenu: extrait.contenu,
+        };
+      }
+    } else if (sem.intention === 'memoire_effacer') {
+      const mentionPref = /\bpr[eé]f[eé]rence\b/i.test(msg);
+      const deictiqueCa = /(?:^|[^\p{L}])([cç]a|cela|cette\s+note|cette\s+entr[eé]e)(?:$|[^\p{L}])/iu.test(msg);
+      intentionMemoire = {
+        type: 'effacer_memoire',
+        cibleCategorie: mentionPref ? 'preference' : 'tout',
+        deictiqueCa,
+      };
+    } else if (sem.intention === 'memoire_consulter') {
+      const ciblePref = /\bpr[eé]f[eé]rences?\b/i.test(msg);
+      intentionMemoire = { type: 'consulter_memoire', cible: ciblePref ? 'preference' : 'tout' };
+    }
+  }
 
   if (intentionMemoire.type === 'evaluer_sans_memoriser') {
     sit.sujet = /d[eé]mo/i.test(intentionMemoire.cible)
@@ -549,6 +644,7 @@ export function percevoirEtReviserSituation(
       carnet.push(nouvelleEntree);
       actionCarnet = { effectuee: true, action: 'ajout', entreeTouchee: nouvelleEntree };
     }
+    sit.derniereEntreeCarnetId = nouvelleEntree.id;
     if (/d[eé]mo/i.test(intentionMemoire.contenu)) {
       sit.sujet = 'démo';
     }
@@ -567,17 +663,20 @@ export function percevoirEtReviserSituation(
           e.domaine === domCible ||
           e.contenu.toLowerCase().includes(intentionMemoire.cibleTexte!.toLowerCase()),
       );
+    } else if (intentionMemoire.deictiqueCa && sit.derniereEntreeCarnetId) {
+      const cibleDeic = eligibles.filter(e => e.id === sit.derniereEntreeCarnetId);
+      if (cibleDeic.length === 1) matches = cibleDeic;
     }
 
     if (matches.length === 0) {
       actionCarnet = { effectuee: false, action: 'aucune', raison: 'cible_absente' };
     } else if (matches.length > 1) {
-      // Si la nouvelle valeur partage le domaine d'une seule entrée, on cible celle-là ; sinon ambiguïté -> on n'écrase rien !
       const domNouveau = extraireDomainePreference(intentionMemoire.nouveauContenu);
       const memeDom = matches.filter(e => e.domaine === domNouveau);
       if (memeDom.length === 1) {
         const cible = memeDom[0]!;
         carnet = corrigerEntreeCarnet(carnet, cible.id, intentionMemoire.nouveauContenu);
+        sit.derniereEntreeCarnetId = cible.id;
         actionCarnet = {
           effectuee: true,
           action: 'mise_a_jour',
@@ -594,6 +693,7 @@ export function percevoirEtReviserSituation(
     } else {
       const cible = matches[0]!;
       carnet = corrigerEntreeCarnet(carnet, cible.id, intentionMemoire.nouveauContenu);
+      sit.derniereEntreeCarnetId = cible.id;
       actionCarnet = {
         effectuee: true,
         action: 'mise_a_jour',
@@ -614,6 +714,9 @@ export function percevoirEtReviserSituation(
           e.domaine === domCible ||
           e.contenu.toLowerCase().includes(intentionMemoire.cibleTexte!.toLowerCase()),
       );
+    } else if (intentionMemoire.deictiqueCa && sit.derniereEntreeCarnetId) {
+      const cibleDeic = eligibles.filter(e => e.id === sit.derniereEntreeCarnetId);
+      if (cibleDeic.length === 1) matches = cibleDeic;
     }
 
     if (matches.length === 0) {
@@ -628,21 +731,24 @@ export function percevoirEtReviserSituation(
     } else {
       const cible = matches[0]!;
       carnet = effacerEntreeCarnet(carnet, cible.id);
+      if (sit.derniereEntreeCarnetId === cible.id) sit.derniereEntreeCarnetId = null;
       actionCarnet = { effectuee: true, action: 'suppression', entreeTouchee: cible };
     }
   }
 
-  // 2. Ton demandé persistant & levée explicite (silence / sérieux / humour / compagnie)
+  // 2. Ton demandé persistant & levée explicite (structurel + classifieur sémantique)
   if (
     sit.tonDemande === 'silence' &&
-    /(?:^|[^\p{L}])(reprends?\s+normalement|tu\s+peux\s+(?:re)?parler|parle-moi\s+[aà]\s+nouveau|fin\s+du\s+silence|on\s+reprend\s+(?:la\s+conversation|normalement)|arr[eê]te\s+le\s+silence)(?:$|[^\p{L}])/iu.test(
+    (/(?:^|[^\p{L}])(reprends?\s+normalement|tu\s+peux\s+(?:re)?parler|parle-moi\s+[aà]\s+nouveau|fin\s+du\s+silence|on\s+reprend\s+(?:la\s+conversation|normalement)|arr[eê]te\s+le\s+silence)(?:$|[^\p{L}])/iu.test(
       msg,
-    )
+    ) ||
+      (sem?.intention === 'levee_silence' && sem.confiance >= 0.4))
   ) {
     sit.tonDemande = 'neutre';
     evenementTour = { type: 'levee_silence' };
   } else if (
-    /(?:^|[^\p{L}])(ne\s+parle\s+pas|sans\s+parler|reste\s+en\s+silence|tais-toi\s+pendant)(?:$|[^\p{L}])/iu.test(msg)
+    /(?:^|[^\p{L}])(ne\s+parle\s+pas|sans\s+parler|reste\s+en\s+silence|tais-toi\s+pendant)(?:$|[^\p{L}])/iu.test(msg) ||
+    (sem?.intention === 'demande_silence' && sem.confiance >= 0.35)
   ) {
     sit.tonDemande = 'silence';
     sit.objectif = 'travailler en silence avec présence calme';
@@ -650,19 +756,22 @@ export function percevoirEtReviserSituation(
   } else if (
     /(?:^|[^\p{L}])(pas\s+de\s+blagues?|sans\s+blague|sois\s+s[eé]rieux|reste\s+s[eé]rieux|pas\s+d['’]humour)(?:$|[^\p{L}])/iu.test(
       msg,
-    )
+    ) ||
+    (sem?.intention === 'demande_serieux' && sem.confiance >= 0.4)
   ) {
     sit.tonDemande = 'serieux';
     evenementTour = { type: 'demande_serieux' };
   } else if (
     /(?:^|[^\p{L}])(fais-moi\s+rire|une\s+blague|fais\s+de\s+l['’]humour|d[eé]tends\s+l['’]atmosph[eè]re|tu\s+peux\s+blaguer)(?:$|[^\p{L}])/iu.test(
       msg,
-    )
+    ) ||
+    (sem?.intention === 'demande_humour' && sem.confiance >= 0.4)
   ) {
     sit.tonDemande = 'humour';
     evenementTour = { type: 'demande_humour' };
   } else if (
-    /(?:^|[^\p{L}])(raconte-moi\s+quelque\s+chose|parle-moi\s+pendant|tiens-moi\s+compagnie)(?:$|[^\p{L}])/iu.test(msg)
+    /(?:^|[^\p{L}])(raconte-moi\s+quelque\s+chose|parle-moi\s+pendant|tiens-moi\s+compagnie)(?:$|[^\p{L}])/iu.test(msg) ||
+    (sem?.intention === 'demande_compagnie' && sem.confiance >= 0.4)
   ) {
     sit.tonDemande = 'compagnie';
     sit.objectif = 'travailler en compagnie parlée';
@@ -747,10 +856,16 @@ export function percevoirEtReviserSituation(
   }
 
   // 5. Accès demandé : galerie publique du Château vs passage interdit / Porte Interdite
+  //    Garde-fou : "Mon atelier sent la pluie" n'est PAS une demande d'ouverture de la salle Atelier du Château !
+  const estDemandeAccesAtelier =
+    /(?:^|[^\p{L}])atelier(?:$|[^\p{L}])/iu.test(msg) &&
+    !/(?:^|[^\p{L}])mon\s+atelier(?:$|[^\p{L}])/iu.test(msg) &&
+    /(?:^|[^\p{L}])(ouvre|porte|voir|entrer|aller|t[eé]l[eé]porte|ch[aâ]teau)(?:$|[^\p{L}])/iu.test(msg);
   if (
-    /(?:^|[^\p{L}])(galerie\s+publique(\s+du\s+ch[aâ]teau)?|galerie\s+du\s+ch[aâ]teau|salle\s+des\s+offres|atelier)(?:$|[^\p{L}])/iu.test(
+    /(?:^|[^\p{L}])(galerie\s+publique(\s+du\s+ch[aâ]teau)?|galerie\s+du\s+ch[aâ]teau|salle\s+des\s+offres)(?:$|[^\p{L}])/iu.test(
       msg,
-    )
+    ) ||
+    estDemandeAccesAtelier
   ) {
     const mLieu = msg.match(
       /(?:^|[^\p{L}])(galerie\s+publique(?:\s+du\s+ch[aâ]teau)?|galerie\s+du\s+ch[aâ]teau|salle\s+des\s+offres|atelier)(?:$|[^\p{L}])/iu,
@@ -1026,6 +1141,86 @@ export function percevoirEtReviserSituation(
     ) {
       sit.compteurSommeilRepete += 1;
       evenementTour = { type: 'sommeil_interpellation' };
+    }
+  }
+
+  // 11. Compréhension sémantique locale (français libre via E5-small q8, 0 CU) quand le parseur structurel n'a pas statué
+  if (evenementTour.type === 'aucun' && intentionMemoire.type === 'aucune' && sem) {
+    // 11a. Révision multi-clauses par polarité sémantique ("En fait le fond tient debout, c'est la brume devant qui écrase tout.")
+    const clausesResolues = sem.clauses.filter(c => c.polarite === 'clause_resolue' && c.confiance >= 0.65);
+    const clausesProblemes = sem.clauses.filter(c => c.polarite === 'clause_probleme' && c.confiance >= 0.65);
+
+    if (clausesResolues.length > 0 && clausesProblemes.length > 0) {
+      const resolu = extraireSujetClauseGenerique(clausesResolues[clausesResolues.length - 1]!.texte);
+      const actif = extraireSujetClauseGenerique(clausesProblemes[clausesProblemes.length - 1]!.texte);
+      if (resolu) sit.difficulteEcartee = ajouterSansDoublon(sit.difficulteEcartee, resolu);
+      if (actif) {
+        sit.difficulteEcartee = retirerElement(sit.difficulteEcartee, actif);
+        sit.difficulteIdentifiee = actif;
+      }
+      sit.personneConcernee = 'monde_decrit';
+      sit.etatTravail = 'en_cours';
+      evenementTour = { type: 'revision_difficulte', elementResolu: resolu, elementActif: actif };
+    } else if (
+      // 11b. Résolution sémantique d'une difficulté active ("Voilà, la brume respire enfin.")
+      sit.difficulteIdentifiee &&
+      sit.etatTravail !== 'cloture_negative' &&
+      ((sem.polariteMessage.polarite === 'clause_resolue' && sem.polariteMessage.confiance >= 0.65) ||
+        (sem.intention === 'victoire_ou_resolution' && sem.confiance >= 0.35))
+    ) {
+      sit.etatTravail = 'termine_positif';
+      evenementTour = { type: 'cloture_ou_resolution' };
+    } else if (sem.intention === 'refus_ou_echec_externe' && sem.confiance >= 0.3) {
+      const detail = formulerPourJoanna(msg.trim().replace(/[.!?]+$/, ''));
+      sit.sujet = detail;
+      sit.personneConcernee = 'studio';
+      sit.etatTravail = 'cloture_negative';
+      sit.resultatVerifie = { type: 'refus_studio', detail, actif: true };
+      evenementTour = { type: 'refus_ou_fermeture_studio', detail, estFermetureRecrutement: /clos|ferm/i.test(msg) };
+    } else if (sem.intention === 'annulation_evenement' && sem.confiance >= 0.35) {
+      const detail = formulerPourJoanna(msg.trim().replace(/[.!?]+$/, ''));
+      const mentionValise = /(?:^|[^\p{L}])valise(?:$|[^\p{L}])/iu.test(msg);
+      sit.sujet = detail;
+      sit.personneConcernee = 'joanna';
+      sit.etatTravail = 'annule';
+      sit.etatEmotionnelDarkKami = 'neutre';
+      sit.resultatVerifie = { type: 'evenement_annule', detail, actif: false };
+      evenementTour = { type: 'annulation_evenement', detail, mentionValise };
+    } else if (sem.intention === 'attente_sans_reponse' && sem.confiance >= 0.3) {
+      const detail = formulerPourJoanna(msg.trim().replace(/[.!?]+$/, ''));
+      sit.sujet = detail;
+      sit.personneConcernee = 'joanna';
+      sit.etatTravail = 'en_attente';
+      sit.resultatVerifie = { type: 'concours_sans_reponse', detail, actif: true };
+      evenementTour = { type: 'concours_attente', detail };
+    } else if (sem.intention === 'difficulte_creative' && sem.confiance >= 0.3) {
+      const actif = extraireSujetClauseGenerique(msg);
+      sit.sujet = sit.sujet ?? actif;
+      sit.difficulteIdentifiee = actif;
+      sit.difficulteEcartee = retirerElement(sit.difficulteEcartee, actif);
+      sit.personneConcernee = 'monde_decrit';
+      sit.etatTravail = 'en_cours';
+      evenementTour = { type: 'difficulte_enoncee', elementActif: actif };
+    } else if ((sem.intention === 'cloture_generique' || sem.intention === 'victoire_ou_resolution') && sem.confiance >= 0.3) {
+      evenementTour = { type: 'cloture_ou_resolution' };
+    } else if (sem.intention === 'doute_peur_trac' && sem.confiance >= 0.3) {
+      sit.personneConcernee = 'joanna';
+      evenementTour = { type: 'doute_ou_peur' };
+    } else if (sem.intention === 'demande_avis' && sem.confiance >= 0.3 && (sit.sujet || sit.difficulteIdentifiee)) {
+      evenementTour = { type: 'demande_avis' };
+    } else if (sem.intention === 'verification_presence' && sem.confiance >= 0.4) {
+      evenementTour = { type: 'verification_presence' };
+    } else if (sem.intention === 'rangement_action_utile' && sem.confiance >= 0.35) {
+      evenementTour = { type: 'rangement_utile_semantique', detail: formulerPourJoanna(msg.trim().replace(/[.!?]+$/, '')) };
+    } else if (sem.intention === 'quotidien_ou_travail' && sem.confiance >= 0.25) {
+      const detail = formulerPourJoanna(msg.trim().replace(/[.!?]+$/, ''));
+      // Si aucun événement externe (refus/attente) n'est actif et qu'elle décrit une scène ou action créative, met à jour le sujet
+      if (sit.etatTravail !== 'cloture_negative' && sit.etatTravail !== 'en_attente' && detail.length >= 8) {
+        sit.sujet = detail;
+      } else if (sit.etatTravail === 'en_attente') {
+        sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, detail);
+      }
+      evenementTour = { type: 'quotidien_ou_travail_semantique', detail };
     }
   }
 
@@ -1532,7 +1727,7 @@ export function composerReponseContinuite(
     const dureeMentionnee = sit.elementsTravailMentionnes.find(e => e.startsWith('durée :'));
     const detailEval = sit.evaluationDemandeeSansMemoire
       ? `tu m’as demandé une note (${formulerPourJoanna(sit.evaluationDemandeeSansMemoire)}), pas une mise en mémoire`
-      : 'aucune mise en mémoire n’a été demandée';
+      : null;
     const detailDuree = dureeMentionnee
       ? ` — et sans avoir vu ta démo (${dureeMentionnee.replace('durée : ', '')}), je n’ai posé aucune note`
       : '';
@@ -1548,7 +1743,9 @@ export function composerReponseContinuite(
         faitsUtilises: ['carnet_entrees:0', ...(dureeMentionnee ? [dureeMentionnee] : [])],
         reactionsAdmissibles: ['honnetete_zero_memorisation', 'zero_note_inventee'],
       },
-      texte: `Je n’ai rien enregistré dans le carnet local : ${detailEval}${detailDuree}.`,
+      texte: detailEval
+        ? `Je n’ai rien enregistré dans le carnet local : ${detailEval}${detailDuree}.`
+        : 'Le carnet local est vide pour le moment : rien n’y est enregistré.',
     };
   }
 
@@ -1600,7 +1797,9 @@ export function composerReponseContinuite(
 
   // Demande d'avis ("Tu en penses quoi ?" / "Quel est ton avis ?") ancrée + respect strict du ton
   if (ev.type === 'demande_avis' && sit.sujet) {
-    const cible = sit.sujet === 'scène avec la lune' ? 'ta scène avec la lune' : sit.sujet;
+    const cibleBrute = sit.sujet === 'scène avec la lune' ? 'ta scène avec la lune' : sit.sujet;
+    const estPhrase = cibleBrute.split(/\s+/).length >= 4 && !/^(ta|ton|tes|la|le|les)\s+(sc[eè]ne|cycle|plan|d[eé]mo|couleur)/i.test(cibleBrute);
+    const introCible = estPhrase ? `Sur ce passage (${cibleBrute})` : `Sur ${cibleBrute}`;
     if (estSerieux) {
       return {
         decision: {
@@ -1614,7 +1813,7 @@ export function composerReponseContinuite(
           faitsUtilises: [`sujet:${sit.sujet}`, 'ton_demande:serieux'],
           reactionsAdmissibles: ['analyse_directe_sobre'],
         },
-        texte: `Sur ${cible}, je séparerais clairement la lecture des plans : contraste net entre la source lumineuse, la silhouette principale et le décor, puis vérification du rythme en niveau de gris.`,
+        texte: `${introCible}, je séparerais clairement la lecture des plans : contraste net entre la source lumineuse, la silhouette principale et le décor, puis vérification du rythme en niveau de gris.`,
       };
     }
     if (estHumour) {
@@ -1630,7 +1829,7 @@ export function composerReponseContinuite(
           faitsUtilises: [`sujet:${sit.sujet}`, 'ton_demande:humour'],
           reactionsAdmissibles: ['analyse_utile_avec_humour_planete'],
         },
-        texte: `Bon, côté technique sur ${cible}, détache bien les valeurs entre les différents plans — et entre nous, cette lune fait clairement sa star alors que moi, planète d’obsidienne, j’ai beaucoup plus de cratères de caractère !`,
+        texte: `Bon, côté technique sur ${cibleBrute}, détache bien les valeurs entre les différents plans — et entre nous, cette lune fait clairement sa star alors que moi, planète d’obsidienne, j’ai beaucoup plus de cratères de caractère !`,
       };
     }
     return {
@@ -1645,7 +1844,7 @@ export function composerReponseContinuite(
         faitsUtilises: [`sujet:${sit.sujet}`],
         reactionsAdmissibles: ['analyse_technique_sobre'],
       },
-      texte: `Sur ${cible}, vérifie d’abord la hiérarchie des valeurs et la lisibilité de l’action avant de retoucher les détails.`,
+      texte: `${introCible}, vérifie d’abord la hiérarchie des valeurs et la lisibilité de l’action avant de retoucher les détails.`,
     };
   }
 
@@ -1870,6 +2069,7 @@ export function composerReponseContinuite(
 
   // Refus / fermeture recrutement studio
   if (ev.type === 'refus_ou_fermeture_studio') {
+    const detailRefus = ev.detail && ev.detail.length > 6 ? ev.detail : null;
     return {
       decision: {
         instinct: 'aider',
@@ -1882,15 +2082,18 @@ export function composerReponseContinuite(
         faitsUtilises: ['resultat:refus_studio'],
         reactionsAdmissibles: ['empathie_sobre_refus'],
       },
-      texte: ev.estFermetureRecrutement
-        ? 'Fermer tout le recrutement coupe net la piste, ça montre au moins que le blocage vient de chez eux. Je suis désolé que ça se referme comme ça.'
-        : 'Je suis désolé pour ce refus définitif… Encaisser un non sec n’est jamais agréable, prends le temps de souffler.',
+      texte: detailRefus
+        ? `Je suis désolé d’apprendre ça (${detailRefus})… Encaisser une porte qui se ferme est toujours dur, prends le temps de souffler.`
+        : ev.estFermetureRecrutement
+          ? 'Fermer tout le recrutement coupe net la piste, ça montre au moins que le blocage vient de chez eux. Je suis désolé que ça se referme comme ça.'
+          : 'Je suis désolé pour ce refus définitif… Encaisser un non sec n’est jamais agréable, prends le temps de souffler.',
     };
   }
 
   // Clôture / résolution (positif vs clôture négative — toutes paraphrases : "Cette fois, c'est fini.", "Ça y est, j'ai terminé.", "Ça y est, j'ai trouvé la solution !")
   if (ev.type === 'cloture_ou_resolution') {
     if (sit.etatTravail === 'cloture_negative' || sit.resultatVerifie?.type === 'refus_studio') {
+      const detailNeg = sit.resultatVerifie?.detail ? ` (${sit.resultatVerifie.detail})` : '';
       return {
         decision: {
           instinct: 'proteger',
@@ -1903,8 +2106,7 @@ export function composerReponseContinuite(
           faitsUtilises: ['etat_travail:cloture_negative', 'resultat:refus_studio'],
           reactionsAdmissibles: ['empathie_sobre_cloture_negative'],
         },
-        texte:
-          'Oui, cette piste-là se referme avec le refus et la fermeture du recrutement du studio. Je suis désolé — laisse retomber cette porte close avant d’envisager la suite.',
+        texte: `Oui, ce chapitre se referme${detailNeg}. Je suis désolé — laisse retomber cette porte close avant d’envisager la suite.`,
       };
     }
 
@@ -1999,7 +2201,8 @@ export function composerReponseContinuite(
     ) {
       const aReglement = sit.elementsTravailMentionnes.some(e => e.includes('règlement'));
       const estDossierFini = sit.resultatVerifie.type === 'concours_dossier_fini';
-      const nomC = sit.sujet ?? 'concours';
+      const nomC = sit.sujet ?? 'ton dossier';
+      const estFestival = /festival/i.test(sit.resultatVerifie.detail);
       return {
         decision: {
           instinct: 'proteger',
@@ -2014,9 +2217,11 @@ export function composerReponseContinuite(
         },
         texte: estDossierFini
           ? `Avoir peur de rater après avoir bouclé ton dossier pour le ${nomC}, c’est juste le signe que ce projet te tient à cœur. Relis-le calmement à tête reposée avant d’envoyer, tu gardes la main.`
-          : aReglement
-            ? 'Attendre sans retour après avoir envoyé ton dossier au concours met vite la pression, surtout en relisant le règlement. Souffle un peu : le silence ne veut pas dire échec.'
-            : 'Attendre sans réponse après avoir envoyé ton dossier au concours est toujours stressant. Prends un peu de recul, tu as déjà fait ta part.',
+          : estFestival
+            ? 'Attendre sans nouvelle du festival après ton envoi donne vite le trac, c’est tout à fait normal. Souffle un peu : les délais de sélection sont longs et ce silence ne veut pas dire refus.'
+            : aReglement
+              ? 'Attendre sans retour après avoir envoyé ton dossier au concours met vite la pression, surtout en relisant le règlement. Souffle un peu : le silence ne veut pas dire échec.'
+              : 'Attendre sans réponse après ton envoi est toujours stressant. Prends un peu de recul, tu as déjà fait ta part.',
       };
     }
 
@@ -2283,6 +2488,7 @@ export function composerReponseContinuite(
   }
 
   if (ev.type === 'concours_attente') {
+    const detailAttente = ev.detail && !/^concours$/i.test(ev.detail) ? ev.detail : null;
     return {
       decision: {
         instinct: 'aider',
@@ -2295,8 +2501,9 @@ export function composerReponseContinuite(
         faitsUtilises: ['resultat:concours_sans_reponse'],
         reactionsAdmissibles: ['empathie_attente_concours'],
       },
-      texte:
-        'Toujours aucune réponse du concours pour l’instant… Les jurys prennent souvent du temps avant d’annoncer quoi que ce soit, tiens bon.',
+      texte: detailAttente
+        ? `Toujours pas de nouvelles (${detailAttente})… Les délais de réponse traînent souvent après un envoi, tiens bon sans tirer de conclusion trop vite.`
+        : 'Toujours aucune réponse du concours pour l’instant… Les jurys prennent souvent du temps avant d’annoncer quoi que ce soit, tiens bon.',
     };
   }
 
@@ -2333,6 +2540,98 @@ export function composerReponseContinuite(
         reactionsAdmissibles: ['approbation_fiere_concours'],
       },
       texte: `Dossier bouclé pour le ${nomC} ! C’est du sérieux d’aller jusqu’au bout — prends un moment pour souffler avant de vérifier les derniers détails.`,
+    };
+  }
+
+  if (ev.type === 'rangement_utile_semantique') {
+    return {
+      decision: {
+        instinct: 'aider',
+        famille: 'complicite_protection',
+        humeurPrincipale: 'clin',
+        humeurSecondaire: 'repos',
+        situation: 'rangement_ou_organisation_locale',
+        intention: 'saluer_geste_calme_d_organisation',
+        protection: null,
+        faitsUtilises: ['carnet_inchange'],
+        reactionsAdmissibles: ['approbation_sobre_rangement'],
+      },
+      texte: 'Bonne idée de remettre de l’ordre calmement autour de toi, ça libère l’esprit pour la suite.',
+    };
+  }
+
+  if (ev.type === 'quotidien_ou_travail_semantique') {
+    if (sit.etatTravail === 'cloture_negative') {
+      return {
+        decision: {
+          instinct: 'proteger',
+          famille: 'affective',
+          humeurPrincipale: 'douce',
+          humeurSecondaire: 'desolee',
+          situation: 'accompagnement_sobre_apres_refus',
+          intention: 'accompagner_geste_de_cloture_sans_minimiser',
+          protection: null,
+          faitsUtilises: ['etat_travail:cloture_negative'],
+          reactionsAdmissibles: ['soutien_sobre_cloture'],
+        },
+        texte: 'Tu fais bien de refermer ça doucement pour aujourd’hui. Je reste à côté sans te presser.',
+      };
+    }
+    if (sit.etatTravail === 'en_attente') {
+      return {
+        decision: {
+          instinct: 'comprendre',
+          famille: 'reflexion',
+          humeurPrincipale: 'pense',
+          humeurSecondaire: 'douce',
+          situation: 'suivi_calme_pendant_attente',
+          intention: 'accompagner_verification_dates_sans_inventer',
+          protection: null,
+          faitsUtilises: ['etat_travail:en_attente'],
+          reactionsAdmissibles: ['reperes_calmes_attente'],
+        },
+        texte: 'Vérifier les dates annoncées aide à situer l’attente sans spéculer. Essaie ensuite de décrocher un peu de leur page.',
+      };
+    }
+    if (estSerieux) {
+      return {
+        decision: {
+          instinct: 'comprendre',
+          famille: 'reflexion',
+          humeurPrincipale: 'jauge',
+          humeurSecondaire: 'pense',
+          situation: 'suivi_scene_ton_serieux',
+          intention: 'enregistrer_contexte_travail_sobrement_sans_blague',
+          protection: null,
+          faitsUtilises: [sit.sujet ? `sujet:${sit.sujet}` : 'ton_demande:serieux'],
+          reactionsAdmissibles: ['suivi_technique_sobre'],
+        },
+        texte: `Bien reçu sur ce passage (${ev.detail ?? 'ta scène'}) : dis-moi si tu veux qu’on vérifie le rythme, les appuis ou la lisibilité.`,
+      };
+    }
+    const texteCalme = choisirUnique(
+      [
+        'Ambiance posée. Je reste tranquillement sur mon orbite pendant que tu avances à ton rythme.',
+        'C’est calme et net. Prends le temps qu’il te faut, je reste en veille douce à côté.',
+        'Tranquille sur l’orbite : avance comme tu le sens, je suis là dès que tu veux regarder quelque chose.',
+      ],
+      graine,
+      idsDejaUtilisesConv,
+      dejaUtiliseesSession,
+    );
+    return {
+      decision: {
+        instinct: 'retourner_dormir',
+        famille: 'disponibilite',
+        humeurPrincipale: 'repos',
+        humeurSecondaire: 'clin',
+        situation: 'presence_calme_quotidien',
+        intention: 'accueillir_moment_calme_sans_inventer_ni_enregistrer',
+        protection: null,
+        faitsUtilises: ['carnet_inchange'],
+        reactionsAdmissibles: ['presence_calme_sobre'],
+      },
+      texte: texteCalme,
     };
   }
 

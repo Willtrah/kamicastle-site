@@ -24,6 +24,12 @@
 import type { HumeurCerveau } from './cerveau-kami';
 import { convertirHumeurEnPose, type PoseDark } from './noyau-dark-kami';
 import {
+  analyserMessageSemantique,
+  libererClassifieurSemantique,
+  type AnalyseSemantique,
+  type OptionsClassifieurSemantique,
+} from './classifieur-semantique-dark-kami';
+import {
   composerReponseContinuite,
   corrigerEntreeCarnet,
   effacerEntreeCarnet,
@@ -45,12 +51,16 @@ import {
 } from './protection-dark-kami';
 
 export {
+  analyserMessageSemantique,
   corrigerEntreeCarnet,
   effacerEntreeCarnet,
+  libererClassifieurSemantique,
   representationSituationInitiale,
   viderCarnetAutorise,
+  type AnalyseSemantique,
   type EntreeCarnetAutorise,
   type EvenementTour,
+  type OptionsClassifieurSemantique,
   type RepresentationSituation,
   type ResultatActionCarnet,
 };
@@ -164,6 +174,8 @@ export interface OptionsCerveauHybride {
   graine?: number;
   /** Ensemble optionnel des textes déjà produits dans la session pour éviter toute répétition exacte. */
   formulationsDejaUtilisees?: Set<string>;
+  /** Analyse sémantique optionnelle fournie par le classifieur local E5-small q8 (0 CU). */
+  analyseSemantique?: AnalyseSemantique;
 }
 
 // ─── Parseur utilitaire du préfixe `[Contexte château : ...]` ───────────────────────────────
@@ -1253,6 +1265,7 @@ export function repondreCerveauHybrideDarkKami(
     carnetAvant,
     interception,
     etatAvant.nbTours + 1,
+    options.analyseSemantique,
   );
 
   // COUCHE 2 : Protection -> Continuité situationnelle / Ton persistant / Carnet -> Routage général Astra
@@ -1349,4 +1362,29 @@ export function repondreCerveauHybrideDarkKami(
     verifCouche3: verif,
     reserveBeta: true,
   };
+}
+
+/**
+ * Point d'entrée asynchrone complet (Voie 2 hybride, 0 CU, 100 % hors-ligne) :
+ * 1. Couche 1 protection déterministe avant tout encodage (aucun secret brut n'est encodé)
+ * 2. Classifieur sémantique local `Xenova/multilingual-e5-small` q8 (~7 ms CPU)
+ * 3. Cerveau hybride (continuité, carnet intègre, ton transversal, Couche 3)
+ */
+export async function repondreCerveauHybrideSemantiqueAsync(
+  promptUtilisateur: string,
+  options: OptionsCerveauHybride & { optionsClassifieur?: OptionsClassifieurSemantique } = {},
+): Promise<ReponseCerveauHybride & { analyseSemantique: AnalyseSemantique | null }> {
+  const { messageUtilisateur } = extraireContexteChateauDepuisPrompt(promptUtilisateur);
+  const preCheck = intercepterProtectionAvantMoteur(messageUtilisateur);
+
+  let analyseSemantique: AnalyseSemantique | null = null;
+  if (!preCheck.declenchee) {
+    analyseSemantique = await analyserMessageSemantique(preCheck.messageAssaini, options.optionsClassifieur);
+  }
+
+  const rep = repondreCerveauHybrideDarkKami(promptUtilisateur, {
+    ...options,
+    analyseSemantique: analyseSemantique ?? undefined,
+  });
+  return { ...rep, analyseSemantique };
 }
