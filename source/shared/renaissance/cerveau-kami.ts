@@ -303,24 +303,58 @@ function construireRechercheSynth(
   };
 }
 
+export interface OptionsAnalyseCvDarkKami {
+  /** Force une formulation neutre sans aucun titre de production personnel (distillation / bancs synthétiques). */
+  neutre?: boolean;
+}
+
 /**
  * Crayon Impitoyable de Dark Kami (issu du canon Black Flag PR #100) :
  * détecte clichés, tournures passives et phrases trop longues dans un extrait de CV ou lettre,
- * surligne les passages faibles, puis livre une réécriture studio concrète ancrée sur le profil réel de Joanna.
+ * surligne les passages faibles, puis livre une réécriture studio concrète ancrée sur le `profil` injecté
+ * (ou 100 % neutre lorsque `neutre: true`, sans aucune mention codée en dur).
  */
-export function analyserPhraseCvDarkKami(phraseBrute: string): DiagnosticCvDarkKami {
+export function analyserPhraseCvDarkKami(
+  phraseBrute: string,
+  opts?: OptionsAnalyseCvDarkKami,
+): DiagnosticCvDarkKami {
   const p = phraseBrute.trim();
   const n = norm(p);
   const conseils: string[] = [];
+  const estNeutre = opts?.neutre === true;
+
+  const prodsCutOut = estNeutre
+    ? []
+    : profil.specialites.cut_out_2d.productions.map(x => x.titre).slice(0, 2);
+  const prodsLayout = estNeutre
+    ? []
+    : profil.specialites.layout_posing.productions.map(x => x.titre).slice(0, 2);
+  const prodsMapping = estNeutre
+    ? []
+    : profil.specialites.video_mapping.productions.map(x => x.titre).slice(0, 2);
+
+  const toutesProds = [...prodsCutOut, ...prodsLayout, ...prodsMapping]
+    .map(norm)
+    .filter(s => s.length >= 3);
 
   const aCliche = /\b(motivee?|dynamique|passionnee?|serieuse?|polyvalente?|rigoureuse?|autonome)\b/.test(n);
   const aPassif = /\b(je suis a la recherche|je me permets|je vous ecris|je souhaiterais|dans l'attente|veuillez agreer)\b/.test(n);
   const aTropLong = p.length > 170;
   const aVerbeFort = /\b(anime|pose|realise|livre|rig|decoupe|compose|concois|cadre|synchronise)\b/.test(n);
-  const aPreuve = /\b(wakfu|tyler cross|bestiale|ewilan|harmony|tvpaint|mapping|layout|cut-?out|24\s*ips)\b/.test(n);
+  const aPreuve =
+    /\b(harmony|tvpaint|mapping|layout|cut-?out|24\s*ips|madmapper|resolume|blender)\b/.test(n) ||
+    toutesProds.some(titre => n.includes(titre));
+
+  const exempleProdsCutOut = prodsCutOut.length ? ` (${prodsCutOut.join(', ')})` : '';
+  const exempleProdsLayout = prodsLayout.length ? ` (${prodsLayout.join(', ')})` : '';
+  const exempleProdsMapping = prodsMapping.length ? ` (${prodsMapping.join(', ')})` : '';
 
   if (aCliche) {
-    conseils.push('Remplace les adjectifs génériques (« motivée », « passionnée ») par une production réelle (Wakfu, Tyler Cross, Bestiale) ou un logiciel (Harmony, TVPaint).');
+    conseils.push(
+      prodsCutOut.length
+        ? `Remplace les adjectifs génériques (« motivée », « passionnée ») par une production réelle (${prodsCutOut.join(', ')}) ou un logiciel (Harmony, TVPaint).`
+        : 'Remplace les adjectifs génériques (« motivée », « passionnée ») par un projet concret de ta bande démo ou un logiciel (Harmony, TVPaint).',
+    );
   }
   if (aPassif) {
     conseils.push('Supprime la formule d’attente (« je me permets », « je suis à la recherche ») : attaque par ton métier et ce que tu livres au studio dès la première ligne.');
@@ -341,7 +375,9 @@ export function analyserPhraseCvDarkKami(phraseBrute: string): DiagnosticCvDarkK
   } else if (aCliche) {
     critique = 'Trop d’adjectifs creux que tout le monde écrit. Montre ce que tu sais tenir en production au lieu de te décrire.';
   } else if (aPassif) {
-    critique = 'Tournure trop timide. Tu as animé sur Wakfu et Bestiale : ne demande pas la permission d’exister dans ta propre lettre.';
+    critique = prodsCutOut.length
+      ? `Tournure trop timide. Tu as animé sur ${prodsCutOut.join(' et ')} : ne demande pas la permission d’exister dans ta propre lettre.`
+      : 'Tournure trop timide. Attaque par ce que tu livres en production au lieu de demander la permission d’exister dans ta propre lettre.';
   } else if (aTropLong) {
     critique = 'Phrase trop longue : on perd le rythme avant le point final. En animation comme à l’écrit, la clarté de la silhouette gagne toujours.';
   } else if (!aPreuve) {
@@ -352,11 +388,11 @@ export function analyserPhraseCvDarkKami(phraseBrute: string): DiagnosticCvDarkK
 
   let proposition: string;
   if (/\b(mapping|projection|scene|madmapper|live)\b/.test(n)) {
-    proposition = 'Animatrice 2D et technicienne vidéo mapping (Tiny Cabaret, Krokis), je conçois des boucles 2D rythmées et lisibles prêtes pour la projection scénique.';
+    proposition = `Animatrice 2D et technicienne vidéo mapping${exempleProdsMapping}, je conçois des boucles 2D rythmées et lisibles prêtes pour la projection scénique.`;
   } else if (/\b(layout|posing|storyboard|cadre|camera)\b/.test(n)) {
-    proposition = 'Animatrice 2D et layout poser (Bestiale, Tyler Cross), je construis des poses clés lisibles, un cadrage net et des intentions d’acting immédiatement exploitables en équipe.';
+    proposition = `Animatrice 2D et layout poser${exempleProdsLayout}, je construis des poses clés lisibles, un cadrage net et des intentions d’acting immédiatement exploitables en équipe.`;
   } else {
-    proposition = 'Animatrice cut-out 2D sur Toon Boom Harmony (Wakfu, La Quête d’Ewilan), je produis un acting propre, des silhouettes nettes et une cadence fiable en série.';
+    proposition = `Animatrice cut-out 2D sur Toon Boom Harmony${exempleProdsCutOut}, je produis un acting propre, des silhouettes nettes et une cadence fiable en série.`;
   }
 
   return {
@@ -1264,7 +1300,7 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
   const guillemets = question.match(/[«"]([^»"]{12,260})[»"]/);
   if (guillemets || /\b(corrige|relis|ameliore|critique|reecris)\b.*\b(phrase|cv|lettre|texte|mail|pitch)\b/.test(n)) {
     const extrait = guillemets?.[1] ?? question.replace(/^(corrige|relis|ameliore|critique|reecris)\s*(ma phrase|mon cv|ma lettre|ce texte)?\s*:?\s*/i, '');
-    const diag = analyserPhraseCvDarkKami(extrait || question);
+    const diag = analyserPhraseCvDarkKami(extrait || question, { neutre: ctx.autoriserExemples === true });
     const intro = estDark
       ? `${diag.critique} Proposition plus nette : « ${diag.proposition} »`
       : `Bonne base ! Voici une version plus directe pour un studio : « ${diag.proposition} » — ${diag.conseils[0] ?? 'garde une phrase courte et concrète.'}`;

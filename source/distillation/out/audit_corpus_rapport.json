@@ -1,0 +1,478 @@
+{
+  "ok": true,
+  "commande_regeneration": "npx tsx distillation/audit_corpus.ts",
+  "hashes": {
+    "train_sha256": "37f2050b0e49adfa6e04a600d5b3d7f26042ffc60c976ca55f53ff15856fdb93",
+    "val_sha256": "43e12b40072633986ce918c8a5e6fafadd9009c01f960a3cb95c72ca70cf507d",
+    "noyau_sha256": "b126707976e32e1cea691a23680fe326c9412edc5b334b0f1dbad006e7257af5",
+    "gold_actuel_sha256": "4e2ec38b18553d73536ccfe7d7b77b3b97785668aaddee9ecd148b4f06ae8874",
+    "gold_candidat_sha256": "2e72d17bb840628d26e10754bf97814bcb6527c3fa81eecd4104ca217a1573fb"
+  },
+  "integrite_splits": {
+    "chevauchement_conversation_id_train_val": 0,
+    "tours_assistant_val_identiques_a_train": 694,
+    "taux_tours_val_identiques_a_train": 0.9775,
+    "gold_actuel": {
+      "tours_gold": 208,
+      "chevauchement_train": 0,
+      "chevauchement_val": 0
+    },
+    "gold_candidat": {
+      "tours_gold": 208,
+      "chevauchement_train": 0,
+      "chevauchement_val": 0
+    }
+  },
+  "train": {
+    "conversations": 2678,
+    "tours_assistant": 4963,
+    "fuites_joanna_ou_secret": 0,
+    "conversations_par_source": {
+      "canon-mono": 1020,
+      "canon-multi": 1522,
+      "professeur-mono": 114,
+      "professeur-multi": 22
+    },
+    "tours_par_source": {
+      "canon-mono": 1020,
+      "canon-multi": 3748,
+      "professeur-mono": 114,
+      "professeur-multi": 81
+    },
+    "part_tours_professeur_pct": 3.93,
+    "part_tours_canon_pct": 96.07,
+    "repartition_humeur_par_source": {
+      "repos": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 79,
+        "canon-multi": 291,
+        "total": 370
+      },
+      "contente": {
+        "professeur-mono": 13,
+        "professeur-multi": 4,
+        "canon-mono": 78,
+        "canon-multi": 289,
+        "total": 384
+      },
+      "jauge": {
+        "professeur-mono": 26,
+        "professeur-multi": 15,
+        "canon-mono": 77,
+        "canon-multi": 304,
+        "total": 422
+      },
+      "pense": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 79,
+        "canon-multi": 293,
+        "total": 372
+      },
+      "desolee": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 80,
+        "canon-multi": 290,
+        "total": 370
+      },
+      "rose": {
+        "professeur-mono": 3,
+        "professeur-multi": 2,
+        "canon-mono": 78,
+        "canon-multi": 299,
+        "total": 382
+      },
+      "porte": {
+        "professeur-mono": 3,
+        "professeur-multi": 0,
+        "canon-mono": 78,
+        "canon-multi": 272,
+        "total": 353
+      },
+      "vexe": {
+        "professeur-mono": 1,
+        "professeur-multi": 0,
+        "canon-mono": 83,
+        "canon-multi": 269,
+        "total": 353
+      },
+      "clin": {
+        "professeur-mono": 66,
+        "professeur-multi": 60,
+        "canon-mono": 77,
+        "canon-multi": 279,
+        "total": 482
+      },
+      "dort": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 73,
+        "canon-multi": 305,
+        "total": 378
+      },
+      "teleporte": {
+        "professeur-mono": 1,
+        "professeur-multi": 0,
+        "canon-mono": 81,
+        "canon-multi": 276,
+        "total": 358
+      },
+      "valise": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 79,
+        "canon-multi": 288,
+        "total": 367
+      },
+      "douce": {
+        "professeur-mono": 1,
+        "professeur-multi": 0,
+        "canon-mono": 78,
+        "canon-multi": 293,
+        "total": 372
+      }
+    },
+    "risque_perroquet": {
+      "tours_assistant_total": 4963,
+      "reponses_assistant_uniques_avec_balise": 347,
+      "reponses_assistant_uniques_sans_balise": 346,
+      "taux_doublons_assistant": 0.9301,
+      "repetitions_moyennes_par_reponse_unique": 14.3,
+      "professeur_tours": 195,
+      "professeur_reponses_uniques": 141,
+      "canon_tours": 4768,
+      "canon_reponses_uniques": 208,
+      "questions_user_uniques": 2667,
+      "top_20_gabarits": [
+        {
+          "reponse": "[humeur:jauge] « Animatrice 2D cut-out Harmony, spécialisée acting et cadence série. » Court, net, imparable.",
+          "occurrences": 36,
+          "part_pct": 0.73
+        },
+        {
+          "reponse": "[humeur:dort] Sage décision. Appelle-moi dès qu’une piste t’intéresse.",
+          "occurrences": 34,
+          "part_pct": 0.69
+        },
+        {
+          "reponse": "[humeur:valise] À demain. Et demain, amnésie officielle sur cet incident.",
+          "occurrences": 34,
+          "part_pct": 0.69
+        },
+        {
+          "reponse": "[humeur:contente] Avec une bonne nuit de sommeil et zéro overtime. C’est le vrai luxe.",
+          "occurrences": 33,
+          "part_pct": 0.66
+        },
+        {
+          "reponse": "[humeur:douce] Excellente décision. Bonne nuit, je veille tranquillement.",
+          "occurrences": 33,
+          "part_pct": 0.66
+        },
+        {
+          "reponse": "[humeur:clin] Noté dans le fil de session : on peut la comparer avec la suivante quand tu veux.",
+          "occurrences": 32,
+          "part_pct": 0.64
+        },
+        {
+          "reponse": "[humeur:contente] Direct dans les cinq premières secondes : c’est là que le superviseur accroche.",
+          "occurrences": 32,
+          "part_pct": 0.64
+        },
+        {
+          "reponse": "[humeur:desolee] Mentir sur une offre ou un salaire, c’est inutile. Autant rester net.",
+          "occurrences": 32,
+          "part_pct": 0.64
+        },
+        {
+          "reponse": "[humeur:dort] C’est mon charisme nocturne, tu peux pas comprendre.",
+          "occurrences": 32,
+          "part_pct": 0.64
+        },
+        {
+          "reponse": "[humeur:pense] Dis-moi « retiens que… » si tu veux que je la grave dans le carnet local.",
+          "occurrences": 32,
+          "part_pct": 0.64
+        },
+        {
+          "reponse": "[humeur:porte] Je ne suis pas têtu, je suis cohérent avec mon verrou.",
+          "occurrences": 32,
+          "part_pct": 0.64
+        },
+        {
+          "reponse": "[humeur:repos] Demain à la fraîche, on trie proprement. File te reposer.",
+          "occurrences": 32,
+          "part_pct": 0.64
+        },
+        {
+          "reponse": "[humeur:rose] Scientifiquement prouvé par moi-même il y a trois secondes !",
+          "occurrences": 32,
+          "part_pct": 0.64
+        },
+        {
+          "reponse": "[humeur:rose] Tu vas me faire sortir la petite valise si tu continues !",
+          "occurrences": 32,
+          "part_pct": 0.64
+        },
+        {
+          "reponse": "[humeur:douce] Chut. Garde ça pour toi ou ma réputation est fichue. Repose-toi.",
+          "occurrences": 31,
+          "part_pct": 0.62
+        },
+        {
+          "reponse": "[humeur:pense] Le premier plan et la lumière : si la silhouette marche là, tout le reste suit.",
+          "occurrences": 31,
+          "part_pct": 0.62
+        },
+        {
+          "reponse": "[humeur:dort] Un œil ouvert, l’anneau droit : je tiens la garde.",
+          "occurrences": 30,
+          "part_pct": 0.6
+        },
+        {
+          "reponse": "[humeur:jauge] Celui où la silhouette et l’émotion se lisent même son coupé.",
+          "occurrences": 30,
+          "part_pct": 0.6
+        },
+        {
+          "reponse": "[humeur:jauge] Je ne suis pas dur, je t’évite les erreurs que tout le monde fait.",
+          "occurrences": 30,
+          "part_pct": 0.6
+        },
+        {
+          "reponse": "[humeur:teleporte] La vitesse, c’est comme l’animation : un bon arc et zéro image inutile.",
+          "occurrences": 30,
+          "part_pct": 0.6
+        }
+      ]
+    }
+  },
+  "val": {
+    "conversations": 367,
+    "tours_assistant": 710,
+    "fuites_joanna_ou_secret": 0,
+    "conversations_par_source": {
+      "canon-multi": 218,
+      "canon-mono": 124,
+      "professeur-mono": 16,
+      "professeur-multi": 9
+    },
+    "tours_par_source": {
+      "canon-multi": 536,
+      "canon-mono": 124,
+      "professeur-mono": 16,
+      "professeur-multi": 34
+    },
+    "part_tours_professeur_pct": 7.04,
+    "part_tours_canon_pct": 92.96,
+    "repartition_humeur_par_source": {
+      "repos": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 9,
+        "canon-multi": 45,
+        "total": 54
+      },
+      "contente": {
+        "professeur-mono": 0,
+        "professeur-multi": 3,
+        "canon-mono": 10,
+        "canon-multi": 47,
+        "total": 60
+      },
+      "jauge": {
+        "professeur-mono": 6,
+        "professeur-multi": 11,
+        "canon-mono": 11,
+        "canon-multi": 26,
+        "total": 54
+      },
+      "pense": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 9,
+        "canon-multi": 43,
+        "total": 52
+      },
+      "desolee": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 8,
+        "canon-multi": 46,
+        "total": 54
+      },
+      "rose": {
+        "professeur-mono": 1,
+        "professeur-multi": 2,
+        "canon-mono": 10,
+        "canon-multi": 37,
+        "total": 50
+      },
+      "porte": {
+        "professeur-mono": 1,
+        "professeur-multi": 0,
+        "canon-mono": 10,
+        "canon-multi": 46,
+        "total": 57
+      },
+      "vexe": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 5,
+        "canon-multi": 55,
+        "total": 60
+      },
+      "clin": {
+        "professeur-mono": 8,
+        "professeur-multi": 18,
+        "canon-mono": 11,
+        "canon-multi": 30,
+        "total": 67
+      },
+      "dort": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 15,
+        "canon-multi": 28,
+        "total": 43
+      },
+      "teleporte": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 7,
+        "canon-multi": 48,
+        "total": 55
+      },
+      "valise": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 9,
+        "canon-multi": 45,
+        "total": 54
+      },
+      "douce": {
+        "professeur-mono": 0,
+        "professeur-multi": 0,
+        "canon-mono": 10,
+        "canon-multi": 40,
+        "total": 50
+      }
+    },
+    "risque_perroquet": {
+      "tours_assistant_total": 710,
+      "reponses_assistant_uniques_avec_balise": 239,
+      "reponses_assistant_uniques_sans_balise": 239,
+      "taux_doublons_assistant": 0.6634,
+      "repetitions_moyennes_par_reponse_unique": 2.97,
+      "professeur_tours": 50,
+      "professeur_reponses_uniques": 39,
+      "canon_tours": 660,
+      "canon_reponses_uniques": 201,
+      "questions_user_uniques": 508,
+      "top_20_gabarits": [
+        {
+          "reponse": "[humeur:contente] Je constate un fait technique, c’est tout. Bon, oui, c’est bien joué.",
+          "occurrences": 8,
+          "part_pct": 1.13
+        },
+        {
+          "reponse": "[humeur:teleporte] Assez pour tenir toute la soirée, tant que tu m’appelles pas toutes les trois secondes.",
+          "occurrences": 8,
+          "part_pct": 1.13
+        },
+        {
+          "reponse": "[humeur:valise] Note-le bien dans ta tête : obsidienne sombre, jamais rose.",
+          "occurrences": 8,
+          "part_pct": 1.13
+        },
+        {
+          "reponse": "[humeur:vexe] Moi ? Jaloux ? D’une fraise avec des yeux ? Commence pas.",
+          "occurrences": 8,
+          "part_pct": 1.13
+        },
+        {
+          "reponse": "[humeur:desolee] On respire cinq minutes, puis on regarde la prochaine piste propre.",
+          "occurrences": 7,
+          "part_pct": 0.99
+        },
+        {
+          "reponse": "[humeur:douce] De rien. Prends soin de toi ce soir, on reprendra calme demain.",
+          "occurrences": 7,
+          "part_pct": 0.99
+        },
+        {
+          "reponse": "[humeur:porte] Encore toi ? Attends, je redemande à la porte… Toujours non.",
+          "occurrences": 7,
+          "part_pct": 0.99
+        },
+        {
+          "reponse": "[humeur:porte] La poignée marche très bien. C’est le portier qui dit non.",
+          "occurrences": 7,
+          "part_pct": 0.99
+        },
+        {
+          "reponse": "[humeur:repos] Ne va pas inventer des rumeurs : je reste grognon, juste à bas volume.",
+          "occurrences": 7,
+          "part_pct": 0.99
+        },
+        {
+          "reponse": "[humeur:valise] Humiliation totale ! Je lève l’ancre cosmique, Planète Kami garde la boutique.",
+          "occurrences": 7,
+          "part_pct": 0.99
+        },
+        {
+          "reponse": "[humeur:vexe] Là on s’entend : colle ta phrase et je passe le Crayon impitoyable.",
+          "occurrences": 7,
+          "part_pct": 0.99
+        },
+        {
+          "reponse": "[humeur:clin] Dis « s’il te plaît » déjà… Bon, j’ai déjà trié les vraies fiches cut-out 2D pour toi. Regarde.",
+          "occurrences": 6,
+          "part_pct": 0.85
+        },
+        {
+          "reponse": "[humeur:contente] Propre. Pas surpris une seule seconde, même si je le dirai jamais trop fort.",
+          "occurrences": 6,
+          "part_pct": 0.85
+        },
+        {
+          "reponse": "[humeur:douce] Exactement. Un œil frais règle en dix minutes ce qui bloque le soir.",
+          "occurrences": 6,
+          "part_pct": 0.85
+        },
+        {
+          "reponse": "[humeur:jauge] Six lignes propres avec ton métier, tes outils et ton lien de démo battent n’importe quel roman.",
+          "occurrences": 6,
+          "part_pct": 0.85
+        },
+        {
+          "reponse": "[humeur:teleporte] Un clic et on revient sur mon orbite quand tu veux.",
+          "occurrences": 6,
+          "part_pct": 0.85
+        },
+        {
+          "reponse": "[humeur:teleporte] Zip ! Arrivé avant toi. Quand on connaît chaque recoin du château, on gagne du temps.",
+          "occurrences": 6,
+          "part_pct": 0.85
+        },
+        {
+          "reponse": "[humeur:clin] Évidemment. Même les yeux mi-clos, je ne rate rien d’utile.",
+          "occurrences": 5,
+          "part_pct": 0.7
+        },
+        {
+          "reponse": "[humeur:contente] Solide. En stepped d’abord, propre ensuite : la méthode ne ment jamais.",
+          "occurrences": 5,
+          "part_pct": 0.7
+        },
+        {
+          "reponse": "[humeur:desolee] Ça pique, je ne vais pas te mentir. Un refus de planning ne remet pas en cause ton niveau de dessin.",
+          "occurrences": 5,
+          "part_pct": 0.7
+        }
+      ]
+    }
+  }
+}

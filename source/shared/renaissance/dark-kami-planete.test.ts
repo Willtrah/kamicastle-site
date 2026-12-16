@@ -14,6 +14,14 @@ import {
 } from './noyau-dark-kami';
 import { jeuOrComplet } from './jeu-or-dark-kami';
 import {
+  analyserPhraseCvDarkKami,
+  etatDiscoursInitial,
+  repondreCerveauKami,
+  type EtatDiscoursKami,
+} from './cerveau-kami';
+import { lexiqueOffres } from '../dialogue-planete';
+import { profil } from '../profil-joanna';
+import {
   CLE_SESSION_DARK,
   ecrireSession,
   lireSession,
@@ -150,6 +158,61 @@ describe('Dark Kami · Canon, Noyau, Jeu d’or, Session & Catalogue synthétiqu
       expect(o.origine).toBe('exemple');
       expect(o.sources.length).toBeGreaterThanOrEqual(1);
       expect(o.urlOrigine).toContain('example.invalid');
+    }
+  });
+
+  it('bloque toute fuite CV/identité dans analyserPhraseCvDarkKami et sur les 208 tours du jeu d’or (régression gold-u-031)', () => {
+    // Liste des jetons sensibles dérivée dynamiquement du profil actif (aucune donnée personnelle en dur dans le test).
+    const titresProfil = [
+      ...profil.specialites.cut_out_2d.productions.flatMap(p => [p.titre, p.studio]),
+      ...profil.specialites.layout_posing.productions.flatMap(p => [p.titre, p.studio]),
+      ...profil.specialites.video_mapping.productions.flatMap(p => [p.titre, p.studio]),
+    ];
+    const jetonsInterdits = [
+      ...profil.identite.prenom_nom.split(/\s+/),
+      ...titresProfil,
+    ]
+      .map(s => s.trim().toLowerCase())
+      .filter(s => s.length >= 4 && s !== 'kami');
+
+    const verifierSansFuite = (texte: string, contexte: string) => {
+      const bas = texte.toLowerCase();
+      for (const jeton of jetonsInterdits) {
+        expect(bas, `Fuite détectée (${contexte})`).not.toContain(jeton);
+      }
+    };
+
+    const phrasesTest = [
+      'Est-ce que je mets « je me permets de vous écrire » ?',
+      'Je me permets de vous écrire car je suis très motivée et passionnée.',
+      'Corrige ma phrase de CV layout posing et storyboard : je souhaiterais postuler.',
+      'Relis ma lettre vidéo mapping et projection scénique : je suis dynamique.',
+      'Améliore mon pitch cut-out 2D : je suis à la recherche d’un poste.',
+    ];
+    for (const p of phrasesTest) {
+      const diag = analyserPhraseCvDarkKami(p, { neutre: true });
+      verifierSansFuite(diag.critique, 'Crayon CV critique');
+      verifierSansFuite(diag.proposition, 'Crayon CV proposition');
+      for (const c of diag.conseils) verifierSansFuite(c, 'Crayon CV conseil');
+    }
+
+    const lexique = lexiqueOffres(CATALOGUE_SYNTHETIQUE_ANALYSE);
+    const discoursParConv = new Map<string, EtatDiscoursKami>();
+    for (const item of jeuOrComplet()) {
+      const discours = discoursParConv.get(item.conversationId) ?? etatDiscoursInitial();
+      const rep = repondreCerveauKami(item.user, {
+        offres: CATALOGUE_SYNTHETIQUE_ANALYSE,
+        persona: 'dark',
+        tour: item.tourIndex,
+        historiqueReponses: [],
+        historiqueEchanges: [],
+        discoursPrecedent: discours,
+        persisterMemoire: false,
+        lexique,
+        autoriserExemples: true,
+      });
+      discoursParConv.set(item.conversationId, rep.discours);
+      verifierSansFuite(rep.texte, `jeu-or:${item.id}`);
     }
   });
 });

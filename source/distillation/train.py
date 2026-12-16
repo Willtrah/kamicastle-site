@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
 """
 Entraînement LoRA de Dark Kami avec :
+- Modèle unique autorisé pour ce round : `HuggingFaceTB/SmolLM2-135M-Instruct` (Qwen interdit) ;
+- Runtime unique autorisé : GPU `T4` uniquement (L4/A100/H100/TPU refusés) ;
+- Plafond dur : `3.0` unités Colab tout compris (vérifié dès `--dry-run` et avant tout run) ;
 - Masque réel system + user + en-têtes assistant (-100) vérifié sur multi-tours ;
 - Vérification SHA-256 de `distillation/out/noyau.txt` contre `noyau.meta.json` ;
 - Cohérence stricte des quotas (`min_tours_train`) et split par `conversation_id` ;
-- Calcul exact du coût en unités Colab à partir des tokens réels avant de brûler quoi que ce soit ;
-- Garde budget <= 20 unités Colab (`--confirm-budget` requis pour un run complet) ;
 - Reprise propre depuis le dernier checkpoint (`--resume-from-checkpoint` ou auto-détection) ;
 - Mode `--smoke-cpu-steps N` pour prouver l'entraînement réel et la reprise sur CPU local.
 
 Commandes canoniques (cwd = `source/`) :
-  # 1. Audit sec + coût Colab exact (0 unité brûlée) :
+  # 1. Audit sec + garde-fous SmolLM2/T4/<=3 CU + coût Colab exact (0 unité brûlée) :
   python3 distillation/train.py --dry-run
 
   # 2. Preuve d'entraînement + reprise checkpoint sur CPU local :
   python3 distillation/train.py --smoke-cpu-steps 2 --output-dir distillation/out/models/smoke
   python3 distillation/train.py --smoke-cpu-steps 4 --output-dir distillation/out/models/smoke --resume
 
-  # 3. Run complet Colab T4/L4 (uniquement après feu vert explicite de Nova5) :
-  python3 distillation/train.py --confirm-budget --output-dir distillation/out/models/dark-kami-lora
+  # 3. Run complet Colab T4 (uniquement après « GO COLAB 3 CU » de Nova5) :
+  python3 distillation/train.py --confirm-budget --runtime T4 --output-dir distillation/out/models/dark-kami-lora
 """
 
 from __future__ import annotations
@@ -27,31 +28,61 @@ import argparse
 import hashlib
 import json
 import math
-import os
-import sys
 import time
 from pathlib import Path
 from typing import Any
-
-import torch
-from torch.utils.data import Dataset
-from transformers import (
-    AutoModelForCausalLM,
-    AutoTokenizer,
-    Trainer,
-    TrainingArguments,
-)
-from transformers.trainer_utils import get_last_checkpoint
-from peft import LoraConfig, TaskType, get_peft_model
 
 DISTILL_DIR = Path(__file__).resolve().parent
 OUT_DIR = DISTILL_DIR / "out"
 CONFIG_PATH = DISTILL_DIR / "config.json"
 
+MODELE_UNIQUE_AUTORISE = "HuggingFaceTB/SmolLM2-135M-Instruct"
+RUNTIME_UNIQUE_AUTORISE = "T4"
+PLAFOND_DUR_CU = 3.0
 
-def load_config() -> dict[str, Any]:
-    with CONFIG_PATH.open("r", encoding="utf-8") as f:
+
+def load_config(config_path: Path = CONFIG_PATH) -> dict[str, Any]:
+    with config_path.open("r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def validate_round_policy(cfg: dict[str, Any], base_model: str, runtime: str) -> None:
+    """
+    Garde-fou exécutable bloquant dès `--dry-run` :
+    - Refuse tout modèle différent de `HuggingFaceTB/SmolLM2-135M-Instruct` (ex. Qwen interdit) ;
+    - Refuse tout runtime différent de `T4` (L4/A100/H100/TPU interdits) ;
+    - Refuse toute configuration dont `plafond_unites_colab` dépasse 3.0 CU.
+    """
+    autorise_cfg = cfg.get("modele_autorise_round", MODELE_UNIQUE_AUTORISE)
+    if base_model != MODELE_UNIQUE_AUTORISE or autorise_cfg != MODELE_UNIQUE_AUTORISE:
+        raise SystemExit(
+            f"REFUS GARDE-FOU MODÈLE : seul `{MODELE_UNIQUE_AUTORISE}` est autorisé dans ce round "
+            f"(reçu: `{base_model}`). Qwen et tout second modèle sont interdits."
+        )
+
+    runtime_norm = runtime.strip().upper()
+    runtimes_cfg = [str(r).strip().upper() for r in cfg.get("entrainement", {}).get("runtimes_autorises", [RUNTIME_UNIQUE_AUTORISE])]
+    if runtime_norm != RUNTIME_UNIQUE_AUTORISE or runtimes_cfg != [RUNTIME_UNIQUE_AUTORISE]:
+        raise SystemExit(
+            f"REFUS GARDE-FOU RUNTIME : seul GPU `{RUNTIME_UNIQUE_AUTORISE}` est autorisé dans ce round "
+            f"(demandé: `{runtime}`, config: {runtimes_cfg})."
+        )
+
+    plafond = float(cfg["entrainement"]["plafond_unites_colab"])
+    if plafond > PLAFOND_DUR_CU:
+        raise SystemExit(
+            f"REFUS GARDE-FOU PLAFOND : plafond_unites_colab={plafond} dépasse le plafond dur de {PLAFOND_DUR_CU} CU."
+        )
+
+
+def validate_cost_within_cap(cost_report: dict[str, Any]) -> None:
+    """Échoue en `--dry-run` comme en run complet si l'estimation T4 dépasse le plafond dur 3.0 CU."""
+    plafond = min(float(cost_report["plafond_unites_colab"]), PLAFOND_DUR_CU)
+    t4_cu = float(cost_report["estimation_colab_t4"]["unites_colab_estimees"])
+    if t4_cu > plafond:
+        raise SystemExit(
+            f"REFUS GARDE-FOU BUDGET (NO-GO) : estimation T4 = {t4_cu} CU > plafond dur {plafond} CU."
+        )
 
 
 def verify_noyau_and_splits(cfg: dict[str, Any]) -> tuple[str, str, list[dict[str, Any]], list[dict[str, Any]]]:
@@ -130,7 +161,6 @@ def tokenize_and_mask_conversation(
             labels.extend([-100] * len(delta))
             prev_len = len(rendered)
         else:
-            # 1) D'abord le prompt de génération assistant (`<|im_start|>assistant\n`) → masqué (-100)
             prompt_ids = tokenizer.apply_chat_template(
                 prefix_messages,
                 tokenize=True,
@@ -142,7 +172,6 @@ def tokenize_and_mask_conversation(
             input_ids.extend(header_delta)
             labels.extend([-100] * len(header_delta))
 
-            # 2) Puis le message assistant complet → seuls les tokens après le header sont appris
             prefix_messages.append(msg)
             full_ids = tokenizer.apply_chat_template(
                 prefix_messages,
@@ -168,41 +197,10 @@ def tokenize_and_mask_conversation(
     }
 
 
-class DarkKamiDataset(Dataset):
-    def __init__(self, items: list[dict[str, list[int]]]):
-        self.items = items
-
-    def __len__(self) -> int:
-        return len(self.items)
-
-    def __getitem__(self, idx: int) -> dict[str, list[int]]:
-        return self.items[idx]
-
-
-class CausalLMDataCollator:
-    def __init__(self, pad_token_id: int):
-        self.pad_token_id = pad_token_id
-
-    def __call__(self, features: list[dict[str, list[int]]]) -> dict[str, torch.Tensor]:
-        max_len = max(len(f["input_ids"]) for f in features)
-        batch_input_ids = []
-        batch_attention_mask = []
-        batch_labels = []
-        for f in features:
-            pad_n = max_len - len(f["input_ids"])
-            batch_input_ids.append(f["input_ids"] + [self.pad_token_id] * pad_n)
-            batch_attention_mask.append(f["attention_mask"] + [0] * pad_n)
-            batch_labels.append(f["labels"] + [-100] * pad_n)
-        return {
-            "input_ids": torch.tensor(batch_input_ids, dtype=torch.long),
-            "attention_mask": torch.tensor(batch_attention_mask, dtype=torch.long),
-            "labels": torch.tensor(batch_labels, dtype=torch.long),
-        }
-
-
 def compute_cost_report(
     cfg: dict[str, Any],
     base_model: str,
+    runtime: str,
     noyau_sha: str,
     train_items: list[dict[str, list[int]]],
     val_items: list[dict[str, list[int]]],
@@ -224,17 +222,15 @@ def compute_cost_report(
     tokens_total_run = total_tokens_train * epochs
     marge = float(ent["marge_securite_cout"])
     t4_seconds = (tokens_total_run / float(ent["tokens_par_seconde_t4_estime"])) * marge
-    l4_seconds = (tokens_total_run / float(ent["tokens_par_seconde_l4_estime"])) * marge
     # +6 min de marge fixe pour téléchargement modèle + merge + export ONNX
     overhead_s = 360.0
     t4_hours = (t4_seconds + overhead_s) / 3600.0
-    l4_hours = (l4_seconds + overhead_s) / 3600.0
     t4_cu = round(t4_hours * float(ent["taux_cu_heure_t4"]), 3)
-    l4_cu = round(l4_hours * float(ent["taux_cu_heure_l4"]), 3)
     plafond = float(ent["plafond_unites_colab"])
 
     return {
         "base_model": base_model,
+        "runtime_vise": runtime.strip().upper(),
         "noyau_sha256": noyau_sha,
         "train_conversations": len(train_items),
         "val_conversations": len(val_items),
@@ -256,38 +252,41 @@ def compute_cost_report(
             "duree_minutes_avec_marge": round(t4_hours * 60.0, 1),
             "unites_colab_estimees": t4_cu,
             "taux_cu_heure": float(ent["taux_cu_heure_t4"]),
-            "sous_plafond_20_cu": t4_cu <= plafond,
-        },
-        "estimation_colab_l4": {
-            "duree_minutes_avec_marge": round(l4_hours * 60.0, 1),
-            "unites_colab_estimees": l4_cu,
-            "taux_cu_heure": float(ent["taux_cu_heure_l4"]),
-            "sous_plafond_20_cu": l4_cu <= plafond,
+            "sous_plafond_3_cu": t4_cu <= min(plafond, PLAFOND_DUR_CU),
         },
         "plafond_unites_colab": plafond,
         "unites_colab_brulees_actuellement": 0,
     }
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Entraînement LoRA Dark Kami (masque strict + budget Colab vérifié)")
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Entraînement LoRA Dark Kami (SmolLM2-135M-Instruct, T4 uniquement, plafond dur 3 CU)"
+    )
     parser.add_argument("--base-model", default=None, help="Identifiant HF du modèle de base (défaut: config.json)")
+    parser.add_argument("--runtime", default=None, help="Runtime Colab visé (seul T4 est autorisé)")
     parser.add_argument("--output-dir", default=str(OUT_DIR / "models" / "dark-kami-lora"), help="Dossier de sortie")
-    parser.add_argument("--dry-run", action="store_true", help="Vérifie corpus, masque, tokens réels et budget Colab sans entraîner")
+    parser.add_argument("--dry-run", action="store_true", help="Vérifie garde-fous, corpus, masque, tokens réels et budget <= 3 CU sans entraîner")
     parser.add_argument("--smoke-cpu-steps", type=int, default=0, help="Preuve locale CPU sur N pas réels (0 = désactivé)")
     parser.add_argument("--resume", action="store_true", help="Reprendre automatiquement depuis le dernier checkpoint")
     parser.add_argument("--resume-from-checkpoint", default=None, help="Chemin explicite de checkpoint")
     parser.add_argument("--confirm-budget", action="store_true", help="Requis pour un run complet GPU")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     cfg = load_config()
     base_model = args.base_model or cfg["modele_base"]
+    runtime = args.runtime or cfg["entrainement"].get("runtime_vise", RUNTIME_UNIQUE_AUTORISE)
     max_seq_len = int(cfg["entrainement"]["max_seq_len"])
     seed = int(cfg["entrainement"]["seed"])
+
+    # Garde-fou exécutable immédiat (modèle unique SmolLM2-135M-Instruct + T4 uniquement + plafond <= 3 CU)
+    validate_round_policy(cfg, base_model, runtime)
 
     _, noyau_sha, train_convs, val_convs = verify_noyau_and_splits(cfg)
     train_turns = sum(sum(1 for m in c["messages"] if m["role"] == "assistant") for c in train_convs)
     val_turns = sum(sum(1 for m in c["messages"] if m["role"] == "assistant") for c in val_convs)
+
+    from transformers import AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(base_model)
     if tokenizer.pad_token_id is None:
@@ -296,30 +295,65 @@ def main() -> int:
     train_items = [tokenize_and_mask_conversation(tokenizer, c["messages"], max_seq_len) for c in train_convs]
     val_items = [tokenize_and_mask_conversation(tokenizer, c["messages"], max_seq_len) for c in val_convs]
 
-    # Invariant absolu : chaque exemple doit avoir >= 1 token assistant non masqué ET majorité masquée (system+user)
     for idx, item in enumerate(train_items):
         unmasked = sum(1 for l in item["labels"] if l != -100)
         masked = sum(1 for l in item["labels"] if l == -100)
         if unmasked == 0 or masked == 0:
             raise RuntimeError(f"Masque invalide sur train[{idx}] : unmasked={unmasked}, masked={masked}")
 
-    cost_report = compute_cost_report(cfg, base_model, noyau_sha, train_items, val_items, train_turns, val_turns)
+    cost_report = compute_cost_report(cfg, base_model, runtime, noyau_sha, train_items, val_items, train_turns, val_turns)
     cost_path = OUT_DIR / "cost_estimate.json"
-    cost_path.write_text(json.dumps(cost_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    cost_path.write_text(json.dumps(cost_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+    # Garde-fou budget exécutable dès --dry-run (échoue si estimation > 3.0 CU)
+    validate_cost_within_cap(cost_report)
 
     if args.dry_run:
         print(json.dumps({"mode": "dry-run", "ok": True, "cost_estimate": cost_report}, indent=2, ensure_ascii=False))
         return 0
 
     is_smoke = args.smoke_cpu_steps > 0
-    if not is_smoke:
-        if not args.confirm_budget:
-            raise SystemExit("Refus de lancer un run complet sans --confirm-budget (et accord Nova5). Utilisez --dry-run ou --smoke-cpu-steps.")
-        if (
-            not cost_report["estimation_colab_t4"]["sous_plafond_20_cu"]
-            or not cost_report["estimation_colab_l4"]["sous_plafond_20_cu"]
-        ):
-            raise SystemExit(f"Coût estimé dépasse le plafond de {cost_report['plafond_unites_colab']} unités Colab.")
+    if not is_smoke and not args.confirm_budget:
+        raise SystemExit(
+            "Refus de lancer un run complet sans --confirm-budget (et mot « GO COLAB 3 CU » de Nova5). "
+            "Utilisez --dry-run ou --smoke-cpu-steps."
+        )
+
+    import torch
+    from torch.utils.data import Dataset
+    from transformers import AutoModelForCausalLM, Trainer, TrainingArguments
+    from transformers.trainer_utils import get_last_checkpoint
+    from peft import LoraConfig, TaskType, get_peft_model
+
+    class DarkKamiDataset(Dataset):
+        def __init__(self, items: list[dict[str, list[int]]]):
+            self.items = items
+
+        def __len__(self) -> int:
+            return len(self.items)
+
+        def __getitem__(self, idx: int) -> dict[str, list[int]]:
+            return self.items[idx]
+
+    class CausalLMDataCollator:
+        def __init__(self, pad_token_id: int):
+            self.pad_token_id = pad_token_id
+
+        def __call__(self, features: list[dict[str, list[int]]]) -> dict[str, torch.Tensor]:
+            max_len = max(len(f["input_ids"]) for f in features)
+            batch_input_ids = []
+            batch_attention_mask = []
+            batch_labels = []
+            for f in features:
+                pad_n = max_len - len(f["input_ids"])
+                batch_input_ids.append(f["input_ids"] + [self.pad_token_id] * pad_n)
+                batch_attention_mask.append(f["attention_mask"] + [0] * pad_n)
+                batch_labels.append(f["labels"] + [-100] * pad_n)
+            return {
+                "input_ids": torch.tensor(batch_input_ids, dtype=torch.long),
+                "attention_mask": torch.tensor(batch_attention_mask, dtype=torch.long),
+                "labels": torch.tensor(batch_labels, dtype=torch.long),
+            }
 
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -387,11 +421,11 @@ def main() -> int:
     model.save_pretrained(str(adapter_dir))
     tokenizer.save_pretrained(str(adapter_dir))
 
-    # Métadonnées de traçabilité strictes (prouve le noyau exact + mode smoke vs full)
     meta_run = {
         "ok": True,
         "mode": "smoke-cpu" if is_smoke else "full",
         "base_model": base_model,
+        "runtime_vise": runtime.strip().upper(),
         "noyau_sha256": noyau_sha,
         "resumed_from": resume_ckpt,
         "global_step": int(trainer.state.global_step),
@@ -400,7 +434,7 @@ def main() -> int:
         "adapter_dir": str(adapter_dir),
         "last_checkpoint": get_last_checkpoint(str(out_dir)),
     }
-    (out_dir / "train_result.json").write_text(json.dumps(meta_run, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out_dir / "train_result.json").write_text(json.dumps(meta_run, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(meta_run, indent=2, ensure_ascii=False))
     return 0
 

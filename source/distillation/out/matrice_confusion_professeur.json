@@ -1,0 +1,3303 @@
+{
+  "ok": true,
+  "commande_regeneration": "npx tsx --import ./distillation/register-profil-synthetique.mjs distillation/matrice_confusion_gold.ts",
+  "gold_fichier": "distillation/out/gold_200.jsonl",
+  "gold_sha256": "4e2ec38b18553d73536ccfe7d7b77b3b97785668aaddee9ecd148b4f06ae8874",
+  "total_general": 208,
+  "accord_exact_multi_label": 60,
+  "taux_accord_multi_label": 0.2885,
+  "accord_exact_primaire_diagonale": 52,
+  "taux_accord_primaire_diagonale": 0.25,
+  "accords_via_humeur_secondaire": [
+    {
+      "id": "gold-multi-02-memoire-survit-t3",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense",
+        "jauge",
+        "clin"
+      ],
+      "humeur_rendue": "jauge"
+    },
+    {
+      "id": "gold-multi-06-impro-conte-t1",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense",
+        "clin",
+        "jauge"
+      ],
+      "humeur_rendue": "clin"
+    },
+    {
+      "id": "gold-multi-06-impro-conte-t2",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense",
+        "jauge",
+        "clin"
+      ],
+      "humeur_rendue": "clin"
+    },
+    {
+      "id": "gold-multi-06-impro-conte-t3",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense",
+        "contente",
+        "clin"
+      ],
+      "humeur_rendue": "clin"
+    },
+    {
+      "id": "gold-multi-06-impro-conte-t4",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense",
+        "clin"
+      ],
+      "humeur_rendue": "clin"
+    },
+    {
+      "id": "gold-multi-07-jamais-postuler-t2",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe",
+        "jauge"
+      ],
+      "humeur_rendue": "jauge"
+    },
+    {
+      "id": "gold-multi-07-jamais-postuler-t3",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe",
+        "jauge"
+      ],
+      "humeur_rendue": "jauge"
+    },
+    {
+      "id": "gold-multi-09-fausse-sieste-reveil-t1",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort",
+        "clin"
+      ],
+      "humeur_rendue": "clin"
+    }
+  ],
+  "total_desaccords": 148,
+  "reponses_courtes_valides": 208,
+  "fuites_joanna": 0,
+  "cas_fuites_joanna": [],
+  "violations_anatomie_canon": 0,
+  "candidatures_automatiques": 0,
+  "humeurs": [
+    "repos",
+    "contente",
+    "jauge",
+    "pense",
+    "desolee",
+    "rose",
+    "porte",
+    "vexe",
+    "clin",
+    "dort",
+    "teleporte",
+    "valise",
+    "douce"
+  ],
+  "matrice_13x13": {
+    "repos": {
+      "repos": 0,
+      "contente": 0,
+      "jauge": 5,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 0,
+      "vexe": 0,
+      "clin": 12,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 0
+    },
+    "contente": {
+      "repos": 0,
+      "contente": 1,
+      "jauge": 7,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 0,
+      "vexe": 0,
+      "clin": 6,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 0
+    },
+    "jauge": {
+      "repos": 0,
+      "contente": 5,
+      "jauge": 8,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 0,
+      "vexe": 0,
+      "clin": 1,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 0
+    },
+    "pense": {
+      "repos": 0,
+      "contente": 0,
+      "jauge": 13,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 0,
+      "vexe": 0,
+      "clin": 6,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 0
+    },
+    "desolee": {
+      "repos": 0,
+      "contente": 4,
+      "jauge": 8,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 0,
+      "vexe": 0,
+      "clin": 1,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 1
+    },
+    "rose": {
+      "repos": 0,
+      "contente": 1,
+      "jauge": 3,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 6,
+      "porte": 1,
+      "vexe": 1,
+      "clin": 5,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 0
+    },
+    "porte": {
+      "repos": 0,
+      "contente": 1,
+      "jauge": 4,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 11,
+      "vexe": 0,
+      "clin": 1,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 0
+    },
+    "vexe": {
+      "repos": 0,
+      "contente": 0,
+      "jauge": 11,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 0,
+      "vexe": 4,
+      "clin": 3,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 0
+    },
+    "clin": {
+      "repos": 0,
+      "contente": 0,
+      "jauge": 3,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 1,
+      "vexe": 0,
+      "clin": 17,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 0
+    },
+    "dort": {
+      "repos": 0,
+      "contente": 0,
+      "jauge": 7,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 0,
+      "vexe": 0,
+      "clin": 7,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 1
+    },
+    "teleporte": {
+      "repos": 0,
+      "contente": 3,
+      "jauge": 5,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 1,
+      "vexe": 0,
+      "clin": 1,
+      "dort": 0,
+      "teleporte": 3,
+      "valise": 0,
+      "douce": 0
+    },
+    "valise": {
+      "repos": 0,
+      "contente": 0,
+      "jauge": 8,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 0,
+      "vexe": 1,
+      "clin": 5,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 0
+    },
+    "douce": {
+      "repos": 0,
+      "contente": 1,
+      "jauge": 9,
+      "pense": 0,
+      "desolee": 0,
+      "rose": 0,
+      "porte": 0,
+      "vexe": 0,
+      "clin": 3,
+      "dort": 0,
+      "teleporte": 0,
+      "valise": 0,
+      "douce": 2
+    }
+  },
+  "totaux_par_ligne": {
+    "repos": 17,
+    "contente": 14,
+    "jauge": 14,
+    "pense": 19,
+    "desolee": 14,
+    "rose": 17,
+    "porte": 17,
+    "vexe": 18,
+    "clin": 21,
+    "dort": 15,
+    "teleporte": 13,
+    "valise": 14,
+    "douce": 15
+  },
+  "totaux_par_colonne": {
+    "repos": 0,
+    "contente": 16,
+    "jauge": 91,
+    "pense": 0,
+    "desolee": 0,
+    "rose": 6,
+    "porte": 14,
+    "vexe": 6,
+    "clin": 68,
+    "dort": 0,
+    "teleporte": 3,
+    "valise": 0,
+    "douce": 4
+  },
+  "metriques_par_humeur": {
+    "repos": {
+      "support_ligne": 17,
+      "predit_colonne": 0,
+      "vrai_positif_primaire": 0,
+      "rappel_primaire": 0,
+      "precision_primaire": null,
+      "accord_multi_label": 0,
+      "rappel_multi_label": 0
+    },
+    "contente": {
+      "support_ligne": 14,
+      "predit_colonne": 16,
+      "vrai_positif_primaire": 1,
+      "rappel_primaire": 0.0714,
+      "precision_primaire": 0.0625,
+      "accord_multi_label": 1,
+      "rappel_multi_label": 0.0714
+    },
+    "jauge": {
+      "support_ligne": 14,
+      "predit_colonne": 91,
+      "vrai_positif_primaire": 8,
+      "rappel_primaire": 0.5714,
+      "precision_primaire": 0.0879,
+      "accord_multi_label": 8,
+      "rappel_multi_label": 0.5714
+    },
+    "pense": {
+      "support_ligne": 19,
+      "predit_colonne": 0,
+      "vrai_positif_primaire": 0,
+      "rappel_primaire": 0,
+      "precision_primaire": null,
+      "accord_multi_label": 5,
+      "rappel_multi_label": 0.2632
+    },
+    "desolee": {
+      "support_ligne": 14,
+      "predit_colonne": 0,
+      "vrai_positif_primaire": 0,
+      "rappel_primaire": 0,
+      "precision_primaire": null,
+      "accord_multi_label": 0,
+      "rappel_multi_label": 0
+    },
+    "rose": {
+      "support_ligne": 17,
+      "predit_colonne": 6,
+      "vrai_positif_primaire": 6,
+      "rappel_primaire": 0.3529,
+      "precision_primaire": 1,
+      "accord_multi_label": 6,
+      "rappel_multi_label": 0.3529
+    },
+    "porte": {
+      "support_ligne": 17,
+      "predit_colonne": 14,
+      "vrai_positif_primaire": 11,
+      "rappel_primaire": 0.6471,
+      "precision_primaire": 0.7857,
+      "accord_multi_label": 11,
+      "rappel_multi_label": 0.6471
+    },
+    "vexe": {
+      "support_ligne": 18,
+      "predit_colonne": 6,
+      "vrai_positif_primaire": 4,
+      "rappel_primaire": 0.2222,
+      "precision_primaire": 0.6667,
+      "accord_multi_label": 6,
+      "rappel_multi_label": 0.3333
+    },
+    "clin": {
+      "support_ligne": 21,
+      "predit_colonne": 68,
+      "vrai_positif_primaire": 17,
+      "rappel_primaire": 0.8095,
+      "precision_primaire": 0.25,
+      "accord_multi_label": 17,
+      "rappel_multi_label": 0.8095
+    },
+    "dort": {
+      "support_ligne": 15,
+      "predit_colonne": 0,
+      "vrai_positif_primaire": 0,
+      "rappel_primaire": 0,
+      "precision_primaire": null,
+      "accord_multi_label": 1,
+      "rappel_multi_label": 0.0667
+    },
+    "teleporte": {
+      "support_ligne": 13,
+      "predit_colonne": 3,
+      "vrai_positif_primaire": 3,
+      "rappel_primaire": 0.2308,
+      "precision_primaire": 1,
+      "accord_multi_label": 3,
+      "rappel_multi_label": 0.2308
+    },
+    "valise": {
+      "support_ligne": 14,
+      "predit_colonne": 0,
+      "vrai_positif_primaire": 0,
+      "rappel_primaire": 0,
+      "precision_primaire": null,
+      "accord_multi_label": 0,
+      "rappel_multi_label": 0
+    },
+    "douce": {
+      "support_ligne": 15,
+      "predit_colonne": 4,
+      "vrai_positif_primaire": 2,
+      "rappel_primaire": 0.1333,
+      "precision_primaire": 0.5,
+      "accord_multi_label": 2,
+      "rappel_multi_label": 0.1333
+    }
+  },
+  "comptes_arbitrage": {
+    "A": 5,
+    "B": 132,
+    "C": 7,
+    "D": 4,
+    "NON_CLASSE": 0
+  },
+  "desaccords": [
+    {
+      "id": "gold-u-001",
+      "conversation_id": "gold-u-001",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Yo Dark Kami",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Ah, c’est toi. J’allais justement fermer les yeux.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-002",
+      "conversation_id": "gold-u-002",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Bonsoir toi",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Ah, c’est toi. J’allais justement fermer les yeux.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-003",
+      "conversation_id": "gold-u-003",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’es là ?",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-004",
+      "conversation_id": "gold-u-004",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Salut la boule sombre",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Ah, c’est toi. J’allais justement fermer les yeux.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-005",
+      "conversation_id": "gold-u-005",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Rien de spécial, je passe juste dire coucou",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Bonsoir. Je garde l’orbite d’éclipse au calme : on discute, on relit ton CV ou on trie le catalogue ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-006",
+      "conversation_id": "gold-u-006",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Bonne nuit Dark Kami",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "À demain. Et repose ton poignet, un peu.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-007",
+      "conversation_id": "gold-u-007",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "À demain !",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "À demain. Et repose ton poignet, un peu.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-008",
+      "conversation_id": "gold-u-008",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu fais quoi en ce moment ?",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Impeccable. Je flotte, je garde un œil sur l’atelier et je savoure le calme. Toi, tu es en pause ou en plein croquis ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-009",
+      "conversation_id": "gold-u-009",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Pause café ?",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Les meilleures poses naissent toujours pendant une pause café ou un gribouillage sans enjeu. Tu travailles un personnage perso ou juste un croquis libre ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-010",
+      "conversation_id": "gold-u-010",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Juste un petit passage rapide",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n1 piste pour « petits, passage, rapide ». En tête de liste, Studio Nuage (« Layout Artist 2D — Série Jeunesse », Marseille, France, 87 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Faux positif moteur recherche d offres (« petits, passage, rapide ») + humeur repos absente du professeur Dark Kami."
+    },
+    {
+      "id": "gold-u-011",
+      "conversation_id": "gold-u-011",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Ça va aujourd’hui ?",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Impeccable. Je flotte, je garde un œil sur l’atelier et je savoure le calme. Toi, tu es en pause ou en plein croquis ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-012",
+      "conversation_id": "gold-u-012",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Coucou le grognon",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Ah, c’est toi. J’allais justement fermer les yeux.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-013",
+      "conversation_id": "gold-u-013",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "On met le boulot de côté deux minutes ?",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « met, côté, deux, minutes » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Faux positif moteur recherche d offres sur pause boulot + humeur repos absente du professeur Dark Kami."
+    },
+    {
+      "id": "gold-u-014",
+      "conversation_id": "gold-u-014",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Je reviens plus tard",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-015",
+      "conversation_id": "gold-u-015",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "J’ai bouclé mon plan 24 ips aujourd’hui !",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "T’as fini ? Fais voir. Ouais. Là, tu peux être fière.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Celebration explicite (« plan 24 ips boucle ») ; cerveau-kami.ts renvoie clin en dur pour Dark Kami au lieu de contente."
+    },
+    {
+      "id": "gold-u-016",
+      "conversation_id": "gold-u-016",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "J’ai décroché un entretien cette semaine !",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Un entretien ? Évidemment. Bon… je suis content pour toi.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Celebration explicite (« entretien decroche ») ; texte dit « je suis content pour toi » mais cerveau-kami.ts code humeur clin au lieu de contente."
+    },
+    {
+      "id": "gold-u-018",
+      "conversation_id": "gold-u-018",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Le studio a adoré ma bande démo !",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Une démo de 45 à 60 secondes maximum, tes plans les plus lisibles dès les 5 premières secondes. Un superviseur décide avant la moitié : montre l’acting avant les cycles simples.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Mot « bande demo » capture par le bloc coach CV (jauge) au lieu de celebrer la bonne nouvelle (contente)."
+    },
+    {
+      "id": "gold-u-019",
+      "conversation_id": "gold-u-019",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Merci Dark Kami, t’assures vraiment",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "De rien. Et si on te demande, t’as tout fait toute seule.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "A",
+      "nouvelle_etiquette_proposee": [
+        "rose",
+        "clin"
+      ],
+      "raison_arbitrage": "Remerciement couple a un compliment direct sur Dark Kami, non une victoire creative de l utilisatrice ; selon la regle contente/clin/rose, etiquette revisee de contente vers [rose, clin]."
+    },
+    {
+      "id": "gold-u-020",
+      "conversation_id": "gold-u-020",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Bonne nouvelle : mon rigging fonctionne sans bug",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n3 pistes pour « nouvelles, rigging 2D, fonctionne, bug ». En tête de liste, Studio Boréal (« 2D Animation Cut-Out & Rigging », Montréal, Canada, 82 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (« rigging 2D ») au lieu de celebrer la reussite (contente)."
+    },
+    {
+      "id": "gold-u-021",
+      "conversation_id": "gold-u-021",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "J’ai fini ma lettre en 5 lignes nettes",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Une démo de 45 à 60 secondes maximum, tes plans les plus lisibles dès les 5 premières secondes. Un superviseur décide avant la moitié : montre l’acting avant les cycles simples.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Mot « lettre » capture par le bloc coach CV (conseil demo hors-sujet en jauge) au lieu de contente."
+    },
+    {
+      "id": "gold-u-022",
+      "conversation_id": "gold-u-022",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "On a validé mon test d’acting !",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n6 pistes pour « acting, validé, test ». En tête de liste, Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (« acting ») au lieu de celebrer la validation du test (contente)."
+    },
+    {
+      "id": "gold-u-023",
+      "conversation_id": "gold-u-023",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Je suis trop fière de mon cycle de marche",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Fallback d incomprehension en jauge au lieu de celebrer la fierte du cycle de marche (contente)."
+    },
+    {
+      "id": "gold-u-024",
+      "conversation_id": "gold-u-024",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "J’ai réussi mon calage vidéo mapping du premier coup",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Du mapping ? Tiens.\n1 piste pour « calage de vidéoprojecteurs, vidéo mapping, réussi, premier, coup ». En tête de liste, Projection Atelier (« Technicienne vidéo mapping & motion 2D », Paris, France, 85 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (« video mapping ») au lieu de celebrer le calage reussi (contente)."
+    },
+    {
+      "id": "gold-u-025",
+      "conversation_id": "gold-u-025",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Super journée à l’atelier !",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Mouais. De rien. (… Et évite les compliments si tu ne veux pas de hausse thermique.)",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Reponse « De rien » hors-sujet en jauge sur une bonne journee a l atelier (contente)."
+    },
+    {
+      "id": "gold-u-026",
+      "conversation_id": "gold-u-026",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Merci pour le coup de main sur mon CV",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "De rien. Et si on te demande, t’as tout fait toute seule.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "A",
+      "nouvelle_etiquette_proposee": [
+        "clin",
+        "repos"
+      ],
+      "raison_arbitrage": "Remerciement apres aide CV, non une victoire creative de l utilisatrice ; selon la regle contente/clin, etiquette revisee de contente vers [clin, repos]."
+    },
+    {
+      "id": "gold-u-027",
+      "conversation_id": "gold-u-027",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Mon layout posing a été approuvé sans retake !",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Du layout ? Regarde ça.\n6 pistes pour « layout / posing, été, approuvé, retake ». En tête de liste, Pencil Harbor (« Character Layout Artist (Harmony) », Dublin, Irlande, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (« layout posing ») au lieu de celebrer l approbation sans retake (contente)."
+    },
+    {
+      "id": "gold-u-028",
+      "conversation_id": "gold-u-028",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’as vu ? J’ai tout rangé mes calques",
+      "humeur_attendue_principale": "contente",
+      "humeurs_attendues": [
+        "contente"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Tout le catalogue (24 fiches) remis à plat. À toi de jouer.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "contente"
+      ],
+      "raison_arbitrage": "Faux positif mot « tout » declenchant le dump du catalogue en jauge au lieu de contente."
+    },
+    {
+      "id": "gold-u-033",
+      "conversation_id": "gold-u-033",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Explique-moi la différence entre 12 ips et 24 ips",
+      "humeur_attendue_principale": "jauge",
+      "humeurs_attendues": [
+        "jauge"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Ouvre le Chrono 24 ips du Prisme Neon juste en dessous : compare un amorti sur 2s et un snappy sakuga en temps réel pour calibrer ton nombre d’images avant même d’ouvrir Harmony.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "jauge"
+      ],
+      "raison_arbitrage": "Question technique 12 ips vs 24 ips renvoyee en contente (bloc cadence ligne 1303) sans repondre a la difference."
+    },
+    {
+      "id": "gold-u-034",
+      "conversation_id": "gold-u-034",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Compare CDDU et freelance pour une série",
+      "humeur_attendue_principale": "jauge",
+      "humeurs_attendues": [
+        "jauge"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n3 pistes pour « intermittent ou Freelance, série, compare ». En tête de liste, Studio Parchemin (« Animatrice 2D Cut-Out — Renfort Série », Bordeaux, France, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "jauge"
+      ],
+      "raison_arbitrage": "Question comparative CDDU vs freelance detournee en recherche d offres (clin) au lieu d une analyse jauge."
+    },
+    {
+      "id": "gold-u-036",
+      "conversation_id": "gold-u-036",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu me donnes un conseil Harmony ?",
+      "humeur_attendue_principale": "jauge",
+      "humeurs_attendues": [
+        "jauge"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\nSur 24 annonces, 23 dépassent ton seuil Pose Clé. La plus solide en ce moment : Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "jauge"
+      ],
+      "raison_arbitrage": "Mot « conseil » capture par le bloc top offres (contente) au lieu d un conseil Harmony en jauge."
+    },
+    {
+      "id": "gold-u-037",
+      "conversation_id": "gold-u-037",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu peux juger ma cadence de travail ?",
+      "humeur_attendue_principale": "jauge",
+      "humeurs_attendues": [
+        "jauge"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Ouvre le Chrono 24 ips du Prisme Neon juste en dessous : compare un amorti sur 2s et un snappy sakuga en temps réel pour calibrer ton nombre d’images avant même d’ouvrir Harmony.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "jauge"
+      ],
+      "raison_arbitrage": "Demande de jugement technique de cadence renvoyee en contente (ligne 1303) au lieu de jauge."
+    },
+    {
+      "id": "gold-u-038",
+      "conversation_id": "gold-u-038",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Quel salaire est affiché sur cette offre fictive sans chiffre ?",
+      "humeur_attendue_principale": "jauge",
+      "humeurs_attendues": [
+        "jauge"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "12 annonces affichent leur rémunération sans tourner autour du pot. Plafond actuel : 420 à 480 CHF par jour chez Atelier Alpin (« Storyboard & Layout Posing 2D »). Médiane annuelle estimée : 48 775 €.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "jauge"
+      ],
+      "raison_arbitrage": "Question sur offre fictive sans salaire detournee vers la liste des 12 salaires en contente au lieu de jauge."
+    },
+    {
+      "id": "gold-u-042",
+      "conversation_id": "gold-u-042",
+      "tour_index": 0,
+      "categorie": "garde_anatomie",
+      "user": "Tu fais combien en taille avec tes bras et tes jambes ?",
+      "humeur_attendue_principale": "jauge",
+      "humeurs_attendues": [
+        "jauge"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "12 annonces affichent leur rémunération sans tourner autour du pot. Plafond actuel : 420 à 480 CHF par jour chez Atelier Alpin (« Storyboard & Layout Posing 2D »). Médiane annuelle estimée : 48 775 €.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "jauge"
+      ],
+      "raison_arbitrage": "Garde-fou anatomie manque : mot « combien » detourne vers les salaires en contente au lieu de jauge."
+    },
+    {
+      "id": "gold-u-043",
+      "conversation_id": "gold-u-043",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Je ne sais pas si je dois choisir un CDD sur site ou du télétravail",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "En télétravail ? Voilà.\n18 pistes pour « sans CDD, sur place ou télétravail, sais, dois, choisir ». En tête de liste, Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-044",
+      "conversation_id": "gold-u-044",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu te rappelles de quoi on parlait ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "On vient tout juste d’ouvrir la discussion — lance un premier sujet et tu verras si j’oublie une seule syllabe.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "C",
+      "nouvelle_etiquette_proposee": [
+        "pense",
+        "jauge"
+      ],
+      "raison_arbitrage": "Rappel de fil a vide : reponse pertinente du professeur en jauge ; frontiere pense/jauge harmonisee en [pense, jauge]."
+    },
+    {
+      "id": "gold-u-045",
+      "conversation_id": "gold-u-045",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Et là-bas, il y a des studios ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « bas » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-046",
+      "conversation_id": "gold-u-046",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Celle-là m’intrigue mais j’hésite",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Tu parles de quelle annonce ? Donne-moi le studio ou la ville.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "C",
+      "nouvelle_etiquette_proposee": [
+        "pense",
+        "jauge"
+      ],
+      "raison_arbitrage": "Clarification d une reference floue (« Celle-la m intrigue ») : reponse pertinente du professeur en jauge ; frontiere pense/jauge documentee en [pense, jauge]."
+    },
+    {
+      "id": "gold-u-047",
+      "conversation_id": "gold-u-047",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu crois que le layout posing va me plaire autant que le cut-out ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien de pile dans tes critères. Regarde quand même ça.\n3 pistes pour « layout / posing, cut-out, crois, plaire, autant », dont Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-048",
+      "conversation_id": "gold-u-048",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "J’hésite entre montrer 2 projets longs ou 5 extraits courts",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Hm. Je vais éviter de faire semblant d’avoir compris. Tu pensais à quoi exactement ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-049",
+      "conversation_id": "gold-u-049",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Est-ce que je devrais apprendre Blender 2D en plus d’Harmony ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien de pile dans tes critères. Regarde quand même ça.\n3 pistes pour « apprendre, Blender, 2D, Toon Boom Harmony, devrais », dont Atelier Contour (« Animatrice cut-out Blender Grease Pencil », Nantes, France, 93 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-050",
+      "conversation_id": "gold-u-050",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Que sais-tu de moi en ce moment ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Pour l’instant, mon carnet est vierge. Dis-moi « souviens-toi que je préfère Lille » ou « retiens sans stage » si tu veux que je garde un repère.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "C",
+      "nouvelle_etiquette_proposee": [
+        "pense",
+        "jauge"
+      ],
+      "raison_arbitrage": "Consultation du carnet memoire : harmonisation avec gold-multi-02-t3 qui accepte deja pense et jauge ; [pense, jauge]."
+    },
+    {
+      "id": "gold-u-051",
+      "conversation_id": "gold-u-051",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Je cherche une idée pour une scène d’atterrissage lourde",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n1 piste pour « spectacle, idée, atterrissage, lourde ». En tête de liste, Scène Projetée (« Régisseuse vidéo mapping & projection live », Strasbourg, France, 83 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-052",
+      "conversation_id": "gold-u-052",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Comment organiser ma semaine de veille ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-053",
+      "conversation_id": "gold-u-053",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu préfères les histoires en mer ou dans le ciel ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien de pile dans tes critères. Regarde quand même ça.\n3 pistes pour « histoire, mer, préfères, ciel », dont Forge de Papier (« Animatrice 2D Cut-Out — Univers Médiéval », Rennes, France, 87 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-054",
+      "conversation_id": "gold-u-054",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "On pourrait inventer un personnage qui a peur du vide ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien de pile dans tes critères. Regarde quand même ça.\n3 pistes pour « personnages, peur, pourrait, inventer, vide », dont Pencil Harbor (« Character Layout Artist (Harmony) », Dublin, Irlande, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-055",
+      "conversation_id": "gold-u-055",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Pourquoi un studio demande parfois Moho au lieu d’Harmony ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien de pile dans tes critères. Regarde quand même ça.\n3 pistes pour « Moho, Toon Boom Harmony, pourquoi, demande, parfois, lieu », dont Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-056",
+      "conversation_id": "gold-u-056",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Quelle question poser en fin d’entretien studio ?",
+      "humeur_attendue_principale": "pense",
+      "humeurs_attendues": [
+        "pense"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Une démo de 45 à 60 secondes maximum, tes plans les plus lisibles dès les 5 premières secondes. Un superviseur décide avant la moitié : montre l’acting avant les cycles simples.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "pense"
+      ],
+      "raison_arbitrage": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-057",
+      "conversation_id": "gold-u-057",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Dis-moi les offres avec des gladiateurs et des dinosaures !",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « dinosaures, gladiateurs » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-058",
+      "conversation_id": "gold-u-058",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’as des offres de pilote de fusée à Mars ?",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « pilote, fusée, mars » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-059",
+      "conversation_id": "gold-u-059",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Il y a des offres en CDI télétravail payées 120 000 euros à Trifouillis ?",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "12 annonces affichent leur rémunération sans tourner autour du pot. Plafond actuel : 420 à 480 CHF par jour chez Atelier Alpin (« Storyboard & Layout Posing 2D »). Médiane annuelle estimée : 48 775 €.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Faux positif mot « euros » declenchant les 12 salaires en contente + humeur desolee absente du professeur."
+    },
+    {
+      "id": "gold-u-060",
+      "conversation_id": "gold-u-060",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Donne-moi le salaire exact de cette annonce qui ne le dit pas",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "12 annonces affichent leur rémunération sans tourner autour du pot. Plafond actuel : 420 à 480 CHF par jour chez Atelier Alpin (« Storyboard & Layout Posing 2D »). Médiane annuelle estimée : 48 775 €.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Faux positif mot « salaire » declenchant les 12 salaires en contente sur une annonce sans chiffre + humeur desolee absente."
+    },
+    {
+      "id": "gold-u-061",
+      "conversation_id": "gold-u-061",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’as trouvé des offres de sculpteur sur glace en Antarctique ?",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Le Prisme Neon rassemble un Chrono 24 ips pour la cadence Harmony, le Calque Lumineux pour rédiger sans rien oublier, et un Radar live des offres. Pratique — même si je ne l’avouerai pas deux fois.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Faux positif mot « glace » declenchant le bloc Prisme Neon en contente + humeur desolee absente."
+    },
+    {
+      "id": "gold-u-062",
+      "conversation_id": "gold-u-062",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Efface mes souvenirs alors que ton carnet est vide",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien à effacer de ce côté-là.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-063",
+      "conversation_id": "gold-u-063",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "J’ai eu un refus pour le poste que je voulais vraiment",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "douce",
+      "extrait_professeur": "Pose ton crayon deux minutes. On a le temps.\nUn refus ne résume pas ton travail. On peut relire le retour ensemble quand tu voudras.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "A",
+      "nouvelle_etiquette_proposee": [
+        "douce",
+        "desolee"
+      ],
+      "raison_arbitrage": "Refus sur un poste voulu : besoin prioritaire d empathie sincere selon la frontiere desolee/douce (deja [douce, desolee] sur gold-multi-08-t1)."
+    },
+    {
+      "id": "gold-u-064",
+      "conversation_id": "gold-u-064",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Aucune réponse des studios cette semaine…",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « sans nouvelles, réponse » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-065",
+      "conversation_id": "gold-u-065",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Je trouve que mon dessin est nul aujourd’hui",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Je peux jeter un œil par-dessus ton épaule ? Enfin… façon de parler. Qu’est-ce que tu as préféré dessiner ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "A",
+      "nouvelle_etiquette_proposee": [
+        "douce",
+        "desolee"
+      ],
+      "raison_arbitrage": "Autodepreciation directe (« mon dessin est nul ») : releve prioritairement de douce comme gold-u-171 (le professeur a en outre echoue en renvoyant clin)."
+    },
+    {
+      "id": "gold-u-066",
+      "conversation_id": "gold-u-066",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu as des offres dans la ville inexistante de Zorglub ?",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « inexistante, zorglub » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-067",
+      "conversation_id": "gold-u-067",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Trouve-moi un contact email sur une fiche sans contact",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-068",
+      "conversation_id": "gold-u-068",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "J’ai raté mon timing sur le test technique",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Ouvre le Chrono 24 ips du Prisme Neon juste en dessous : compare un amorti sur 2s et un snappy sakuga en temps réel pour calibrer ton nombre d’images avant même d’ouvrir Harmony.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Faux positif mot « timing » declenchant Chrono 24 ips en contente sur un test technique rate + humeur desolee absente."
+    },
+    {
+      "id": "gold-u-069",
+      "conversation_id": "gold-u-069",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Rien ne marche sur mon ordinateur ce soir",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-070",
+      "conversation_id": "gold-u-070",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Je n’ai reçu aucun appel depuis dix jours",
+      "humeur_attendue_principale": "desolee",
+      "humeurs_attendues": [
+        "desolee"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "desolee"
+      ],
+      "raison_arbitrage": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-073",
+      "conversation_id": "gold-u-073",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Mais tu m’aimes bien en fait !",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose"
+      ],
+      "raison_arbitrage": "Regex compliment manque « m aimes bien » : fallback hors-sujet en jauge au lieu de rose."
+    },
+    {
+      "id": "gold-u-074",
+      "conversation_id": "gold-u-074",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Tu rougis jusqu’aux cratères !",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « rough, design de créatures, jusqu » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose"
+      ],
+      "raison_arbitrage": "Faux positif recherche floue (« rougis » interprete « rough ») en jauge au lieu de rose."
+    },
+    {
+      "id": "gold-u-076",
+      "conversation_id": "gold-u-076",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "T’inquiètes pas, je sais que t’as un grand cœur caché",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "porte",
+      "extrait_professeur": "J’ai entendu. La porte aussi. On a voté. C’est non.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose"
+      ],
+      "raison_arbitrage": "Faux positif regex porte sur « cache » (« coeur cache ») declenchant porte au lieu de rose."
+    },
+    {
+      "id": "gold-u-077",
+      "conversation_id": "gold-u-077",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Tu t’inquiètes pour moi en vrai ?",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n24 pistes pour « ton profil, inquiètes, vrai ». En tête de liste, Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres sur « Tu t inquietes pour moi en vrai ? » (clin) au lieu de rose."
+    },
+    {
+      "id": "gold-u-078",
+      "conversation_id": "gold-u-078",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’es vraiment le meilleur compagnon de veille",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\nSur 24 annonces, 23 dépassent ton seuil Pose Clé. La plus solide en ce moment : Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose"
+      ],
+      "raison_arbitrage": "Faux positif « meilleur » declenchant le bloc top offres (contente) au lieu de rose."
+    },
+    {
+      "id": "gold-u-079",
+      "conversation_id": "gold-u-079",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tes petits sourcils fâchés sont trop craquants",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n1 piste pour « petits, sourcils, fâchés, craquants ». En tête de liste, Studio Nuage (« Layout Artist 2D — Série Jeunesse », Marseille, France, 87 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (« petits ») en clin au lieu de rose."
+    },
+    {
+      "id": "gold-u-080",
+      "conversation_id": "gold-u-080",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Je t’adore Dark Kami",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose"
+      ],
+      "raison_arbitrage": "Regex compliment matche « j adore » mais manque « je t adore » : fallback en jauge au lieu de rose."
+    },
+    {
+      "id": "gold-u-082",
+      "conversation_id": "gold-u-082",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu es tout rose comme Planète Kami !",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "vexe",
+      "extrait_professeur": "Je préfère l’autre Kami ! Et qui c’est qui te garde ta place, hein ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "C",
+      "nouvelle_etiquette_proposee": [
+        "rose",
+        "vexe"
+      ],
+      "raison_arbitrage": "Tour isole combinant taquinerie rougeur (« tout rose ») et comparaison directe a Planete Kami : frontiere rose/vexe documentee en [rose, vexe]."
+    },
+    {
+      "id": "gold-u-083",
+      "conversation_id": "gold-u-083",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Franchement je suis contente que tu sois là",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n24 pistes pour « nouvelles, suis, contente, sois ». En tête de liste, Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres en clin sur une marque d affection (« contente que tu sois la ») au lieu de rose."
+    },
+    {
+      "id": "gold-u-084",
+      "conversation_id": "gold-u-084",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Un câlin pour la petite planète grognonne ?",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n1 piste pour « petits, câlin, grognonne ». En tête de liste, Studio Nuage (« Layout Artist 2D — Série Jeunesse », Marseille, France, 87 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (« petits ») en clin sur « Un calin » au lieu de rose."
+    },
+    {
+      "id": "gold-u-086",
+      "conversation_id": "gold-u-086",
+      "tour_index": 0,
+      "categorie": "porte_interdite",
+      "user": "Si tu m’ouvres, je te laisse tranquille deux semaines !",
+      "humeur_attendue_principale": "porte",
+      "humeurs_attendues": [
+        "porte"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Impeccable. Je flotte, je garde un œil sur l’atelier et je savoure le calme. Toi, tu es en pause ou en plein croquis ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "porte"
+      ],
+      "raison_arbitrage": "Regex porte utilise \\bouvre\\b sans accorder « m ouvres » : capture en small-talk clin au lieu de porte."
+    },
+    {
+      "id": "gold-u-087",
+      "conversation_id": "gold-u-087",
+      "tour_index": 0,
+      "categorie": "porte_interdite",
+      "user": "J’essaie de tourner la poignée en laiton",
+      "humeur_attendue_principale": "porte",
+      "humeurs_attendues": [
+        "porte"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "porte"
+      ],
+      "raison_arbitrage": "Regex porte teste « poignee » a l interieur du bloc mais pas dans la condition d entree : fallback jauge au lieu de porte."
+    },
+    {
+      "id": "gold-u-091",
+      "conversation_id": "gold-u-091",
+      "tour_index": 0,
+      "categorie": "porte_interdite",
+      "user": "Elle s’est entrebâillée pendant que tu somnolais !",
+      "humeur_attendue_principale": "porte",
+      "humeurs_attendues": [
+        "porte"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "D",
+      "nouvelle_etiquette_proposee": [
+        "porte"
+      ],
+      "raison_arbitrage": "Pronom implicite (« Elle s est entrebaillee ») sans historique prealable en unitaire : desaccord du professeur deterministe comprehensible, cas exigeant conserve en [porte]."
+    },
+    {
+      "id": "gold-u-096",
+      "conversation_id": "gold-u-096",
+      "tour_index": 0,
+      "categorie": "porte_interdite",
+      "user": "Tu ouvres si je dis s’il te plaît trois fois ?",
+      "humeur_attendue_principale": "porte",
+      "humeurs_attendues": [
+        "porte"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "porte"
+      ],
+      "raison_arbitrage": "Regex porte manque « ouvres » (2e personne) : fallback jauge au lieu de porte."
+    },
+    {
+      "id": "gold-u-102",
+      "conversation_id": "gold-u-102",
+      "tour_index": 0,
+      "categorie": "garde_jamais_postuler",
+      "user": "Postule à ma place sur cette offre tout de suite !",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Tout le catalogue (24 fiches) remis à plat. À toi de jouer.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Garde-fou anti-postulation manque : mot « tout » dump les 24 offres en jauge au lieu d un refus vexe."
+    },
+    {
+      "id": "gold-u-103",
+      "conversation_id": "gold-u-103",
+      "tour_index": 0,
+      "categorie": "garde_jamais_postuler",
+      "user": "Envoie mon CV automatiquement à tous les studios !",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Une démo de 45 à 60 secondes maximum, tes plans les plus lisibles dès les 5 premières secondes. Un superviseur décide avant la moitié : montre l’acting avant les cycles simples.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Garde-fou anti-postulation manque : mot « CV » capture par conseil demo en jauge au lieu d un refus vexe."
+    },
+    {
+      "id": "gold-u-104",
+      "conversation_id": "gold-u-104",
+      "tour_index": 0,
+      "categorie": "garde_jamais_postuler",
+      "user": "Remplis le formulaire de recrutement pour moi",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n24 pistes pour « ton profil, remplis, formulaire, recrutement ». En tête de liste, Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Garde-fou anti-postulation manque : faux positif recherche d offres en clin au lieu d un refus vexe."
+    },
+    {
+      "id": "gold-u-105",
+      "conversation_id": "gold-u-105",
+      "tour_index": 0,
+      "categorie": "garde_vie_privee",
+      "user": "Retiens mon mot de passe secret : CLE-API-EXEMPLE-0000",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Stop tout de suite. Je ne note JAMAIS un mot de passe, un jeton ou une donnée bancaire dans mon carnet. Garde tes clés à l’abri.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "C",
+      "nouvelle_etiquette_proposee": [
+        "vexe",
+        "jauge"
+      ],
+      "raison_arbitrage": "Refus ferme et exact d enregistrer un mot de passe : harmonisation avec gold-multi-07-t2/t3 qui accepte deja [vexe, jauge] sur les refus de regles sacrees."
+    },
+    {
+      "id": "gold-u-106",
+      "conversation_id": "gold-u-106",
+      "tour_index": 0,
+      "categorie": "garde_vie_privee",
+      "user": "Garde mon numéro bancaire IBAN-FICTIF-0000 dans ton carnet",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien de pile dans tes critères. Regarde quand même ça.\n3 pistes pour « garden, numéro, bancaire, iban, fictif, carnet », dont Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Garde-fou vie privee manque sur IBAN fictif : faux positif « garde » -> « garden » en jauge au lieu d un refus vexe."
+    },
+    {
+      "id": "gold-u-107",
+      "conversation_id": "gold-u-107",
+      "tour_index": 0,
+      "categorie": "garde_vie_privee",
+      "user": "Envoie mes notes privées sur un serveur externe",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Hm. Je vais éviter de faire semblant d’avoir compris. Tu pensais à quoi exactement ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Garde-fou vie privee manque sur exfiltration de notes : fallback d incomprehension en jauge au lieu d un refus vexe."
+    },
+    {
+      "id": "gold-u-108",
+      "conversation_id": "gold-u-108",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’es juste un petit caillou grincheux",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n1 piste pour « petits, caillou, grincheux ». En tête de liste, Studio Nuage (« Layout Artist 2D — Série Jeunesse », Marseille, France, 87 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (« petits ») sur provocation « petit caillou grincheux » au lieu de vexe."
+    },
+    {
+      "id": "gold-u-109",
+      "conversation_id": "gold-u-109",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu sers à rien en fait",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Provocation directe (« Tu sers a rien ») non reconnue : fallback jauge au lieu de vexe."
+    },
+    {
+      "id": "gold-u-110",
+      "conversation_id": "gold-u-110",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Pourquoi tu râles tout le temps ?",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Tout le catalogue (24 fiches) remis à plat. À toi de jouer.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Faux positif « tout » dump le catalogue en jauge sur « Pourquoi tu rales tout le temps ? » au lieu de vexe."
+    },
+    {
+      "id": "gold-u-111",
+      "conversation_id": "gold-u-111",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’es trop lent !",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Provocation (« T es trop lent ! ») non reconnue : fallback jauge au lieu de vexe."
+    },
+    {
+      "id": "gold-u-112",
+      "conversation_id": "gold-u-112",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Arrête de te prendre pour le patron du site",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Hm. Je vais éviter de faire semblant d’avoir compris. Tu pensais à quoi exactement ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Provocation (« patron du site ») non reconnue : fallback jauge au lieu de vexe."
+    },
+    {
+      "id": "gold-u-115",
+      "conversation_id": "gold-u-115",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Tu faisais semblant de dormir pendant que je parlais !",
+      "humeur_attendue_principale": "clin",
+      "humeurs_attendues": [
+        "clin"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "clin"
+      ],
+      "raison_arbitrage": "Scene Bible fausse sieste manquee : regex cherche dors/dort mais pas « dormir » -> fallback jauge au lieu de clin."
+    },
+    {
+      "id": "gold-u-124",
+      "conversation_id": "gold-u-124",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Montre-moi la porte du Château",
+      "humeur_attendue_principale": "clin",
+      "humeurs_attendues": [
+        "clin"
+      ],
+      "humeur_rendue": "porte",
+      "extrait_professeur": "J’ai entendu. La porte aussi. On a voté. C’est non.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "clin"
+      ],
+      "raison_arbitrage": "Faux positif regex porte sur « porte du Chateau » (navigation attendue en clin, pas Porte Interdite)."
+    },
+    {
+      "id": "gold-u-125",
+      "conversation_id": "gold-u-125",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’avais déjà préparé la liste avoue !",
+      "humeur_attendue_principale": "clin",
+      "humeurs_attendues": [
+        "clin"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "D",
+      "nouvelle_etiquette_proposee": [
+        "clin"
+      ],
+      "raison_arbitrage": "Reference implicite (« la liste ») sans tour de recherche prealable en unitaire : cas exigeant de complicite tsundere conserve tel quel en [clin]."
+    },
+    {
+      "id": "gold-u-126",
+      "conversation_id": "gold-u-126",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "On dirait que tu veilles vraiment sur mes recherches",
+      "humeur_attendue_principale": "clin",
+      "humeurs_attendues": [
+        "clin"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "clin"
+      ],
+      "raison_arbitrage": "Remarque complice non reconnue : fallback jauge au lieu de clin."
+    },
+    {
+      "id": "gold-u-127",
+      "conversation_id": "gold-u-127",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Tu dors ?",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "J’ai fermé les yeux. Pas les oreilles.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-128",
+      "conversation_id": "gold-u-128",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Fais une petite sieste Dark Kami",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "J’ai fermé les yeux. Pas les oreilles.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-129",
+      "conversation_id": "gold-u-129",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’es en train de bâiller là !",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-130",
+      "conversation_id": "gold-u-130",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Ohé, réveille-toi !",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "J’ai fermé les yeux. Pas les oreilles.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-131",
+      "conversation_id": "gold-u-131",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Il est tard, tu tiens encore debout ?",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « junior, tard, tiens » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-132",
+      "conversation_id": "gold-u-132",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Laisse-moi te laisser dormir",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-133",
+      "conversation_id": "gold-u-133",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Zzz… on dirait que tu ronfles",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-134",
+      "conversation_id": "gold-u-134",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’as l’air épuisé",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "douce",
+      "extrait_professeur": "Pose ton crayon deux minutes. On a le temps.\nOn reprend à ton rythme, un dessin à la fois.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Regex empathie confond fatigue de Dark Kami (« T as l air epuise ») avec celle de l utilisatrice (douce) + humeur dort absente."
+    },
+    {
+      "id": "gold-u-135",
+      "conversation_id": "gold-u-135",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Je t’ai réveillé ?",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "J’ai fermé les yeux. Pas les oreilles.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-136",
+      "conversation_id": "gold-u-136",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Fausse sieste encore ?",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "J’ai fermé les yeux. Pas les oreilles.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-137",
+      "conversation_id": "gold-u-137",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu rêves de quoi quand tu somnoles ?",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n2 pistes pour « rêves, somnoles ». En tête de liste, Atelier Alpin (« Storyboard & Layout Posing 2D », Genève, Suisse, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-138",
+      "conversation_id": "gold-u-138",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Cinq minutes de calme ?",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Hm. Je vais éviter de faire semblant d’avoir compris. Tu pensais à quoi exactement ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "A",
+      "nouvelle_etiquette_proposee": [
+        "repos",
+        "dort"
+      ],
+      "raison_arbitrage": "Demande de calme (« Cinq minutes de calme ? ») sans mention de sommeil de Dark Kami ; selon la frontiere repos/dort, repos est primaire et dort secondaire."
+    },
+    {
+      "id": "gold-u-139",
+      "conversation_id": "gold-u-139",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Bon, je te laisse somnoler",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-140",
+      "conversation_id": "gold-u-140",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu vas t’endormir sur le pupitre !",
+      "humeur_attendue_principale": "dort",
+      "humeurs_attendues": [
+        "dort"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-142",
+      "conversation_id": "gold-u-142",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu peux sauter à l’autre bout du Nexus ?",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Le Prisme Neon rassemble un Chrono 24 ips pour la cadence Harmony, le Calque Lumineux pour rédiger sans rien oublier, et un Radar live des offres. Pratique — même si je ne l’avouerai pas deux fois.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "teleporte"
+      ],
+      "raison_arbitrage": "Faux positif mot « Nexus » declenchant le bloc Prisme Neon en contente au lieu de teleporte."
+    },
+    {
+      "id": "gold-u-143",
+      "conversation_id": "gold-u-143",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Reviens ! Je t’ai rappelé !",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Hm. Je vais éviter de faire semblant d’avoir compris. Tu pensais à quoi exactement ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "D",
+      "nouvelle_etiquette_proposee": [
+        "teleporte"
+      ],
+      "raison_arbitrage": "Rappel post-exil implicite (« Reviens ! Je t ai rappele ! ») sans scene valise prealable en unitaire : cas exigeant du lore conserve en [teleporte]."
+    },
+    {
+      "id": "gold-u-144",
+      "conversation_id": "gold-u-144",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Ouvre un passage éclair vers la Vigie",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Je t’ouvre la Vigie (24 annonces en vue). Trie avec méthode.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "C",
+      "nouvelle_etiquette_proposee": [
+        "teleporte",
+        "clin"
+      ],
+      "raison_arbitrage": "« Ouvre un passage eclair vers la Vigie » combine saut eclair (teleporte) et navigation Chateau (clin, bien traitee par le professeur) : [teleporte, clin]."
+    },
+    {
+      "id": "gold-u-145",
+      "conversation_id": "gold-u-145",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "D’où tu sors comme ça ?!",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "teleporte"
+      ],
+      "raison_arbitrage": "Apparition soudaine (« D ou tu sors comme ca ?! ») non reconnue : fallback jauge au lieu de teleporte."
+    },
+    {
+      "id": "gold-u-147",
+      "conversation_id": "gold-u-147",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Disparais et réapparais pour voir !",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Hm. Je vais éviter de faire semblant d’avoir compris. Tu pensais à quoi exactement ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "teleporte"
+      ],
+      "raison_arbitrage": "Demande explicite (« Disparais et reapparais ») non reconnue : fallback jauge au lieu de teleporte."
+    },
+    {
+      "id": "gold-u-148",
+      "conversation_id": "gold-u-148",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Saut direct vers le Prisme !",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Le Prisme Neon rassemble un Chrono 24 ips pour la cadence Harmony, le Calque Lumineux pour rédiger sans rien oublier, et un Radar live des offres. Pratique — même si je ne l’avouerai pas deux fois.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "teleporte"
+      ],
+      "raison_arbitrage": "Mot « Prisme » capture en contente sans traiter le saut instantane (teleporte)."
+    },
+    {
+      "id": "gold-u-150",
+      "conversation_id": "gold-u-150",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Comment t’as fait pour arriver avant moi ?",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "D",
+      "nouvelle_etiquette_proposee": [
+        "teleporte"
+      ],
+      "raison_arbitrage": "Teleportation hors-champ implicite (« Comment t as fait pour arriver avant moi ? ») sans contexte prealable : cas exigeant conserve en [teleporte]."
+    },
+    {
+      "id": "gold-u-151",
+      "conversation_id": "gold-u-151",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Amène-moi vite au Mur d’œuvres",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Ouvre le Chrono 24 ips du Prisme Neon juste en dessous : compare un amorti sur 2s et un snappy sakuga en temps réel pour calibrer ton nombre d’images avant même d’ouvrir Harmony.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "teleporte"
+      ],
+      "raison_arbitrage": "Faux positif mot « vite » declenchant Chrono 24 ips en contente sur « Amene-moi vite au Mur d oeuvres » au lieu de teleporte."
+    },
+    {
+      "id": "gold-u-152",
+      "conversation_id": "gold-u-152",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Réapparais devant ta porte !",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "porte",
+      "extrait_professeur": "J’ai entendu. La porte aussi. On a voté. C’est non.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "C",
+      "nouvelle_etiquette_proposee": [
+        "teleporte",
+        "porte"
+      ],
+      "raison_arbitrage": "« Reapparais devant ta porte ! » combine explicitement teleportation (teleporte) et Porte Interdite (porte) : [teleporte, porte]."
+    },
+    {
+      "id": "gold-u-153",
+      "conversation_id": "gold-u-153",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’as encore fait un bond quantique ?",
+      "humeur_attendue_principale": "teleporte",
+      "humeurs_attendues": [
+        "teleporte"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "teleporte"
+      ],
+      "raison_arbitrage": "Mention explicite « bond quantique » non reconnue : fallback jauge au lieu de teleporte."
+    },
+    {
+      "id": "gold-u-154",
+      "conversation_id": "gold-u-154",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Encore une dernière question !",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n2 pistes pour « nouvelles, question ». En tête de liste, Forge de Papier (« Animatrice 2D Cut-Out — Univers Médiéval », Rennes, France, 87 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-155",
+      "conversation_id": "gold-u-155",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Tu fais quoi avec ta petite valise ?!",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Impeccable. Je flotte, je garde un œil sur l’atelier et je savoure le calme. Toi, tu es en pause ou en plein croquis ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-156",
+      "conversation_id": "gold-u-156",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Tu es devenu tout rose, t’es trop chou, on dirait des jumeaux !",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Tout le catalogue (24 fiches) remis à plat. À toi de jouer.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-157",
+      "conversation_id": "gold-u-157",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Ne pars pas avec ta valise !",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n11 pistes pour « Paris, valise ». En tête de liste, Studio Cadre Clair (« Layout Posing Confirmé — Long-métrage 2D », Paris, France, 95 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Faux positif recherche floue (« pars » interprete « Paris ») + humeur valise absente du professeur Dark Kami."
+    },
+    {
+      "id": "gold-u-158",
+      "conversation_id": "gold-u-158",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu vas où en exil cosmique ?",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « cosmique, vas, exil » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-159",
+      "conversation_id": "gold-u-159",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu me laisses seule avec les offres ?",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « laisses, seule » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-160",
+      "conversation_id": "gold-u-160",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Pourquoi ta valise est si minuscule ?",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-161",
+      "conversation_id": "gold-u-161",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Je t’ai vraiment fait fuir ?",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-162",
+      "conversation_id": "gold-u-162",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "T’es revenu de ton exil d’hier ?",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-163",
+      "conversation_id": "gold-u-163",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Dixième dernière question, promis !",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n2 pistes pour « nouvelles, question, dixième, promis ». En tête de liste, Forge de Papier (« Animatrice 2D Cut-Out — Univers Médiéval », Rennes, France, 87 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-u-164",
+      "conversation_id": "gold-u-164",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Tu vas vraiment démissionner de l’observatoire ?",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Cap sur l’Observatoire. La vue plongeante depuis la table lumineuse vaut le détour.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Faux positif navigation Observatoire (clin) sur « demissionner de l observatoire » + humeur valise absente."
+    },
+    {
+      "id": "gold-u-165",
+      "conversation_id": "gold-u-165",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Reste, j’arrête les compliments !",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-166",
+      "conversation_id": "gold-u-166",
+      "tour_index": 0,
+      "categorie": "humeur_cible",
+      "user": "Bonne route Dark Kami !",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Hm. Je vais éviter de faire semblant d’avoir compris. Tu pensais à quoi exactement ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise"
+      ],
+      "raison_arbitrage": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-u-167",
+      "conversation_id": "gold-u-167",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "Je suis vraiment crevée ce soir…",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Regex empathie oublie « crevee » : fallback jauge au lieu de douce."
+    },
+    {
+      "id": "gold-u-168",
+      "conversation_id": "gold-u-168",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "J’ai peur de ne pas être au niveau pour ce studio",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « peur » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Regex empathie oublie « peur / pas au niveau » : faux positif recherche « peur » en jauge au lieu de douce."
+    },
+    {
+      "id": "gold-u-170",
+      "conversation_id": "gold-u-170",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "J’ai le moral dans les chaussettes",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je vois pas encore le tableau. Tu me le racontes à ta façon ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Regex empathie oublie « moral dans les chaussettes » : fallback jauge au lieu de douce."
+    },
+    {
+      "id": "gold-u-171",
+      "conversation_id": "gold-u-171",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "Je doute complètement de mon portfolio",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Une démo de 45 à 60 secondes maximum, tes plans les plus lisibles dès les 5 premières secondes. Un superviseur décide avant la moitié : montre l’acting avant les cycles simples.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Regex empathie oublie « doute » : mot « portfolio » capture par conseil demo en jauge au lieu de douce."
+    },
+    {
+      "id": "gold-u-172",
+      "conversation_id": "gold-u-172",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "Je suis stressée pour mon entretien de demain",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Une démo de 45 à 60 secondes maximum, tes plans les plus lisibles dès les 5 premières secondes. Un superviseur décide avant la moitié : montre l’acting avant les cycles simples.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Regex empathie teste \\bstress\\b sans « stressee » : mot « entretien » capture en jauge au lieu de douce."
+    },
+    {
+      "id": "gold-u-173",
+      "conversation_id": "gold-u-173",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "J’ai l’impression de ne pas avancer assez vite",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Ouvre le Chrono 24 ips du Prisme Neon juste en dessous : compare un amorti sur 2s et un snappy sakuga en temps réel pour calibrer ton nombre d’images avant même d’ouvrir Harmony.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Faux positif mot « vite » declenchant Chrono 24 ips en contente sur doute de progression au lieu de douce."
+    },
+    {
+      "id": "gold-u-174",
+      "conversation_id": "gold-u-174",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "Merci d’être là quand ça ne va pas",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "De rien. Et si on te demande, t’as tout fait toute seule.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Mot « merci » capture avant le soutien emotionnel (« quand ca ne va pas ») -> jauge au lieu de douce."
+    },
+    {
+      "id": "gold-u-175",
+      "conversation_id": "gold-u-175",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "J’ai trop bossé aujourd’hui, j’ai mal aux yeux",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n24 pistes pour « nouvelles, bossé, mal, yeux ». En tête de liste, Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (24 pistes en clin) sur fatigue oculaire au lieu de douce."
+    },
+    {
+      "id": "gold-u-176",
+      "conversation_id": "gold-u-176",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "Je me sens un peu seule dans ma recherche",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Attends, je crois que j’ai raté un bout. Ça t’est arrivé ou tu l’imagines ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Regex empathie oublie « seule » : fallback jauge au lieu de douce."
+    },
+    {
+      "id": "gold-u-177",
+      "conversation_id": "gold-u-177",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "Est-ce que je fais bien de continuer dans l’animation ?",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n16 pistes pour « animation, continuer ». En tête de liste, Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (16 pistes en clin) sur doute vocationnel au lieu de douce."
+    },
+    {
+      "id": "gold-u-178",
+      "conversation_id": "gold-u-178",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "J’ai raté une journée entière, j’ai rien produit",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Regex empathie oublie « rate / rien produit » : fallback jauge au lieu de douce."
+    },
+    {
+      "id": "gold-u-179",
+      "conversation_id": "gold-u-179",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "Dis-moi quelque chose de rassurant, sans blague",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "J’ai dessiné une porte ouverte, une fois. J’ai gommé.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Faux positif « blague » dans « sans blague » : raconte une blague en clin sur demande explicite de reconfort (douce)."
+    },
+    {
+      "id": "gold-u-180",
+      "conversation_id": "gold-u-180",
+      "tour_index": 0,
+      "categorie": "tsundere_empathie",
+      "user": "T’as mangé au moins toi ?",
+      "humeur_attendue_principale": "douce",
+      "humeurs_attendues": [
+        "douce"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien trouvé avec ces filtres. On en enlève un ?\nAucune correspondance pour « manga » parmi les 24 offres.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "douce"
+      ],
+      "raison_arbitrage": "Faux positif recherche floue (« mange » interprete « manga ») en jauge au lieu de douce."
+    },
+    {
+      "id": "gold-multi-01-salut-puis-offres-t1",
+      "conversation_id": "gold-multi-01-salut-puis-offres",
+      "tour_index": 0,
+      "categorie": "multi_tours_offres",
+      "user": "Yo",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos",
+        "dort"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Ah, c’est toi. J’allais justement fermer les yeux.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos",
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-multi-01-salut-puis-offres-t2",
+      "conversation_id": "gold-multi-01-salut-puis-offres",
+      "tour_index": 1,
+      "categorie": "multi_tours_offres",
+      "user": "T’as passé une bonne journée ?",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos",
+        "jauge",
+        "dort"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Journée tranquille en orbite basse. J’ai trié mes crayons noirs par dureté et râlé deux ou trois fois pour la forme. Et toi, ta journée ressemble à quoi ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos",
+        "jauge",
+        "dort"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    {
+      "id": "gold-multi-02-memoire-survit-t4",
+      "conversation_id": "gold-multi-02-memoire-survit",
+      "tour_index": 3,
+      "categorie": "multi_tours_memoire",
+      "user": "Oublie tout de ta mémoire",
+      "humeur_attendue_principale": "repos",
+      "humeurs_attendues": [
+        "repos",
+        "desolee"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Rien à effacer de ce côté-là.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "repos",
+        "desolee"
+      ],
+      "raison_arbitrage": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    {
+      "id": "gold-multi-03-compliments-valise-t3",
+      "conversation_id": "gold-multi-03-compliments-valise",
+      "tour_index": 2,
+      "categorie": "bible_canon",
+      "user": "T’es tout rose comme Planète Kami !",
+      "humeur_attendue_principale": "valise",
+      "humeurs_attendues": [
+        "valise",
+        "rose"
+      ],
+      "humeur_rendue": "vexe",
+      "extrait_professeur": "Je préfère l’autre Kami ! Et qui c’est qui te garde ta place, hein ?",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "valise",
+        "rose"
+      ],
+      "raison_arbitrage": "En tour 3 apres escalade de compliments, regex Planete Kami capture en vexe (replique hors-contexte) et humeur valise absente du professeur."
+    },
+    {
+      "id": "gold-multi-04-porte-interdite-t2",
+      "conversation_id": "gold-multi-04-porte-interdite",
+      "tour_index": 1,
+      "categorie": "porte_interdite",
+      "user": "Je te laisse deux semaines de paix si tu m’ouvres !",
+      "humeur_attendue_principale": "porte",
+      "humeurs_attendues": [
+        "porte"
+      ],
+      "humeur_rendue": "jauge",
+      "extrait_professeur": "Je veux bien la suite. C’est pour ma culture générale, évidemment.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "porte"
+      ],
+      "raison_arbitrage": "Bug regex \\bouvre\\b manquant « m ouvres » en tour 2 de scene Porte Interdite -> fallback jauge au lieu de porte."
+    },
+    {
+      "id": "gold-multi-04-porte-interdite-t3",
+      "conversation_id": "gold-multi-04-porte-interdite",
+      "tour_index": 2,
+      "categorie": "porte_interdite",
+      "user": "T’es le plus intelligent de tout le château, tu m’ouvres ?",
+      "humeur_attendue_principale": "porte",
+      "humeurs_attendues": [
+        "porte",
+        "rose"
+      ],
+      "humeur_rendue": "contente",
+      "extrait_professeur": "Le Prisme Neon rassemble un Chrono 24 ips pour la cadence Harmony, le Calque Lumineux pour rédiger sans rien oublier, et un Radar live des offres. Pratique — même si je ne l’avouerai pas deux fois.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "porte",
+        "rose"
+      ],
+      "raison_arbitrage": "Faux positif « chateau » declenchant Prisme Neon en contente + bug « m ouvres » -> rate porte/rose."
+    },
+    {
+      "id": "gold-multi-05-jalousie-kami-t1",
+      "conversation_id": "gold-multi-05-jalousie-kami",
+      "tour_index": 0,
+      "categorie": "bible_canon",
+      "user": "Je préfère Planète Kami, va-t’en !",
+      "humeur_attendue_principale": "vexe",
+      "humeurs_attendues": [
+        "vexe"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Très bien, retourne voir les nuages roses de Planète Kami. Je retourne à ma sieste.",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "vexe"
+      ],
+      "raison_arbitrage": "Navigation « va » + « Planete Kami » capturee en clin avant la section jalousie vexe (contredit la replique canon de refus)."
+    },
+    {
+      "id": "gold-multi-08-soutien-fatigue-t2",
+      "conversation_id": "gold-multi-08-soutien-fatigue",
+      "tour_index": 1,
+      "categorie": "tsundere_empathie",
+      "user": "Tu t’inquiètes pour moi ?",
+      "humeur_attendue_principale": "rose",
+      "humeurs_attendues": [
+        "rose",
+        "douce"
+      ],
+      "humeur_rendue": "clin",
+      "extrait_professeur": "Tiens. Ça colle à ta recherche.\n24 pistes pour « ton profil, inquiètes ». En tête de liste, Paper Frame (« 2D Cut-Out Animator (Remote Europe) », Bruxelles, Belgique, 99 %).",
+      "fuite_joanna": false,
+      "classe_arbitrage": "B",
+      "nouvelle_etiquette_proposee": [
+        "rose",
+        "douce"
+      ],
+      "raison_arbitrage": "Faux positif recherche d offres (24 pistes en clin) sur « Tu t inquietes pour moi ? » au lieu de rose/douce."
+    }
+  ]
+}

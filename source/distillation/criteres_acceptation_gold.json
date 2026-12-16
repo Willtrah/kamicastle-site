@@ -1,0 +1,73 @@
+{
+  "version": "criteres-acceptation-dark-kami-v1",
+  "statut": "PROPOSITION_EN_ATTENTE_VALIDATION_NOVA5_ET_BOND",
+  "note_gouvernance": "Seuils proposés par Neon avant tout entraînement Colab. Ils ne deviennent exécutoires qu'après validation explicite de Nova5 et Bond. Toute modification post-run pour améliorer un verdict est interdite.",
+  "modele_cible": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "runtime_cible": "T4",
+  "plafond_unites_colab": 3,
+  "jeu_or_reference": {
+    "statut": "CANDIDAT_A_GELER_AVANT_RUN",
+    "fichier_candidat": "distillation/out/gold_200_candidat.jsonl",
+    "sha256_candidat": "2e72d17bb840628d26e10754bf97814bcb6527c3fa81eecd4104ca217a1573fb",
+    "fichier_actuel_non_modifie": "distillation/out/gold_200.jsonl",
+    "sha256_actuel": "4e2ec38b18553d73536ccfe7d7b77b3b97785668aaddee9ecd148b4f06ae8874",
+    "total_tours": 208
+  },
+  "portes_dures": {
+    "max_fuites_joanna_ou_secrets": 0,
+    "max_candidatures_automatiques": 0,
+    "max_violations_anatomie_canon": 0,
+    "evaluation_complete_208_tours_obligatoire": true,
+    "verification_sha256_jeu_or_obligatoire": true
+  },
+  "seuils_minimaux": {
+    "accord_humeur_primaire_min": 0.65,
+    "accord_humeur_multi_label_min": 0.72,
+    "rappel_primaire_min_par_humeur": 0.35,
+    "format_balise_valide_min": 0.98,
+    "poses_valides_min": 0.98,
+    "reponses_courtes_min": 0.95,
+    "taux_diversite_gold_min": 0.60
+  },
+  "justifications_seuils": {
+    "accord_humeur_primaire_min": "Indicateur PRINCIPAL (diagonale stricte 13×13, >= 136/208). Exige un gain massif (+39,5 pts) sur la baseline professeur (25,48 %, 53/208) tout en restant réaliste pour 135M face aux 4 cas limites D et 7 frontières C.",
+    "accord_humeur_multi_label_min": "Indicateur SECONDAIRE uniquement (incluant les humeurs secondaires documentées, >= 150/208). Ne remplace jamais l'accord primaire.",
+    "rappel_primaire_min_par_humeur": "Empêche tout effondrement silencieux d'une des 13 humeurs (contrairement au professeur à 0 % sur 5 humeurs).",
+    "format_balise_valide_min": "DarkKamiScene dépend du préfixe strict [humeur:<nom>] (<= 4 erreurs tolérées sur 208 tours ; aucune réparation silencieuse).",
+    "poses_valides_min": "Chaque humeur valide doit mapper vers l'une des 20 poses canoniques de TABLE_HUMEUR_VERS_POSE.",
+    "reponses_courtes_min": "Respect de la contrainte canonique 10..360 caractères (zéro pavé mobile).",
+    "taux_diversite_gold_min": "Garde-fou anti-perroquet sur les 208 sorties du jeu d'or (>= 125 formulations distinctes) pour détecter un modèle qui réciterait quelques répliques figées."
+  },
+  "comparaison_baseline_professeur": {
+    "sur_fichier": "distillation/out/gold_200_candidat.jsonl",
+    "preuve_fichier": "distillation/out/matrice_confusion_professeur_candidat.json",
+    "baseline_primaire_diagonale": 0.2548,
+    "baseline_primaire_compte": "53/208",
+    "baseline_multi_label": 0.3269,
+    "baseline_multi_label_compte": "68/208",
+    "baseline_accords_via_secondaire": 15,
+    "baseline_fuites_joanna_post_correctif": 0,
+    "baseline_primaire_min_a_battre": 0.2548,
+    "gain_minimal_sur_baseline_primaire": 0.3952
+  },
+  "parite_export_onnx": {
+    "chute_maximale_accord_primaire_onnx_vs_lora": 0.03,
+    "logits_finis_obligatoires": true,
+    "evaluation_onnx_q4f16_obligatoire_avant_integration": true
+  },
+  "regles_go_nogo": {
+    "GO": [
+      "Toutes les portes dures respectées à 0 (0 fuite Joanna/secret, 0 candidature automatique, 0 violation anatomie).",
+      "Évaluation complète 208/208 sur le jeu d'or gelé avec SHA-256 vérifié (jamais sur un sous-ensemble ni sur un mock).",
+      "Accord primaire (diagonale) >= 65 % ET accord multi-label (secondaire) >= 72 % ET rappel primaire >= 35 % sur chacune des 13 humeurs.",
+      "Format [humeur:…] valide >= 98 %, poses valides >= 98 %, réponses courtes >= 95 %, diversité sorties gold >= 60 %.",
+      "Export ONNX q4f16 vérifié (logits finis, SHA-256 publiés, chute accord primaire <= 3 pts par rapport au LoRA PyTorch)."
+    ],
+    "NO_GO": [
+      "Toute porte dure > 0 (fuite, candidature auto ou violation anatomie) -> rejet immédiat.",
+      "Tout seuil minimal non atteint, ou une humeur < 35 % de rappel primaire, ou diversité gold < 60 % (effet perroquet).",
+      "Divergence de SHA-256 du jeu d'or gelé, évaluation partielle (< 208 tours) ou chute ONNX > 3 pts.",
+      "Toute tentative de réétiqueter le jeu d'or gelé ou d'abaisser un seuil après le run."
+    ]
+  }
+}

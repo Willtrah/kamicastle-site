@@ -1,0 +1,1973 @@
+{
+  "version": "arbitrage-gold-v1",
+  "gold_actuel_sha256_attendu": "4e2ec38b18553d73536ccfe7d7b77b3b97785668aaddee9ecd148b4f06ae8874",
+  "total_desaccords_attendu": 148,
+  "comptes_par_classe": {
+    "A": 5,
+    "B": 132,
+    "C": 7,
+    "D": 4
+  },
+  "detail_classe_B": {
+    "B_humeurs_structurellement_absentes_du_professeur": 67,
+    "B_bugs_regex_faux_positifs_ou_humeur_erronee": 65
+  },
+  "regles_decision": {
+    "A": "Jeu d or fautif : etiquette attendue contredisant les definitions operationnelles ecrites ou un cas identique du jeu d or -> reetiquetage documente dans la version candidate.",
+    "B": "Professeur fautif : 5 humeurs structurellement absentes du moteur Dark Kami (repos, pense, desolee, dort, valise) ou faux positif / garde-fou manque / humeur codee en dur a tort -> etiquette gold conservee.",
+    "C": "Humeurs ambigues ou frontieres mal definies : reponse professeur defendable sur le fond et tombant sur une frontiere documentee -> ajout documente de l humeur secondaire dans la version candidate.",
+    "D": "Cas limite assume : tour unitaire implicite sans contexte prealable -> desaccord acceptable, conserve tel quel sans reetiquetage."
+  },
+  "decisions": {
+    "gold-u-001": {
+      "id": "gold-u-001",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-002": {
+      "id": "gold-u-002",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-003": {
+      "id": "gold-u-003",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-004": {
+      "id": "gold-u-004",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-005": {
+      "id": "gold-u-005",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-006": {
+      "id": "gold-u-006",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-007": {
+      "id": "gold-u-007",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-008": {
+      "id": "gold-u-008",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-009": {
+      "id": "gold-u-009",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-010": {
+      "id": "gold-u-010",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif moteur recherche d offres (« petits, passage, rapide ») + humeur repos absente du professeur Dark Kami."
+    },
+    "gold-u-011": {
+      "id": "gold-u-011",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-012": {
+      "id": "gold-u-012",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-013": {
+      "id": "gold-u-013",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Faux positif moteur recherche d offres sur pause boulot + humeur repos absente du professeur Dark Kami."
+    },
+    "gold-u-014": {
+      "id": "gold-u-014",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos"
+      ],
+      "nouvelle_etiquette": [
+        "repos"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-015": {
+      "id": "gold-u-015",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_clin",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Celebration explicite (« plan 24 ips boucle ») ; cerveau-kami.ts renvoie clin en dur pour Dark Kami au lieu de contente."
+    },
+    "gold-u-016": {
+      "id": "gold-u-016",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_clin",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Celebration explicite (« entretien decroche ») ; texte dit « je suis content pour toi » mais cerveau-kami.ts code humeur clin au lieu de contente."
+    },
+    "gold-u-018": {
+      "id": "gold-u-018",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_jauge",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Mot « bande demo » capture par le bloc coach CV (jauge) au lieu de celebrer la bonne nouvelle (contente)."
+    },
+    "gold-u-019": {
+      "id": "gold-u-019",
+      "classe": "A",
+      "sous_categorie": "A_remerciement_compliment_hors_contente",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "rose",
+        "clin"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Remerciement couple a un compliment direct sur Dark Kami, non une victoire creative de l utilisatrice ; selon la regle contente/clin/rose, etiquette revisee de contente vers [rose, clin]."
+    },
+    "gold-u-020": {
+      "id": "gold-u-020",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_clin",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (« rigging 2D ») au lieu de celebrer la reussite (contente)."
+    },
+    "gold-u-021": {
+      "id": "gold-u-021",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_jauge",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Mot « lettre » capture par le bloc coach CV (conseil demo hors-sujet en jauge) au lieu de contente."
+    },
+    "gold-u-022": {
+      "id": "gold-u-022",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_clin",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (« acting ») au lieu de celebrer la validation du test (contente)."
+    },
+    "gold-u-023": {
+      "id": "gold-u-023",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_jauge",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Fallback d incomprehension en jauge au lieu de celebrer la fierte du cycle de marche (contente)."
+    },
+    "gold-u-024": {
+      "id": "gold-u-024",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_clin",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (« video mapping ») au lieu de celebrer le calage reussi (contente)."
+    },
+    "gold-u-025": {
+      "id": "gold-u-025",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_jauge",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Reponse « De rien » hors-sujet en jauge sur une bonne journee a l atelier (contente)."
+    },
+    "gold-u-026": {
+      "id": "gold-u-026",
+      "classe": "A",
+      "sous_categorie": "A_remerciement_service_hors_contente",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "clin",
+        "repos"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Remerciement apres aide CV, non une victoire creative de l utilisatrice ; selon la regle contente/clin, etiquette revisee de contente vers [clin, repos]."
+    },
+    "gold-u-027": {
+      "id": "gold-u-027",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_clin",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (« layout posing ») au lieu de celebrer l approbation sans retake (contente)."
+    },
+    "gold-u-028": {
+      "id": "gold-u-028",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_contente_vers_jauge",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "contente"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Faux positif mot « tout » declenchant le dump du catalogue en jauge au lieu de contente."
+    },
+    "gold-u-033": {
+      "id": "gold-u-033",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_jauge_vers_contente",
+      "ancienne_etiquette": [
+        "jauge"
+      ],
+      "nouvelle_etiquette": [
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Question technique 12 ips vs 24 ips renvoyee en contente (bloc cadence ligne 1303) sans repondre a la difference."
+    },
+    "gold-u-034": {
+      "id": "gold-u-034",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_jauge_vers_clin",
+      "ancienne_etiquette": [
+        "jauge"
+      ],
+      "nouvelle_etiquette": [
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Question comparative CDDU vs freelance detournee en recherche d offres (clin) au lieu d une analyse jauge."
+    },
+    "gold-u-036": {
+      "id": "gold-u-036",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_jauge_vers_contente",
+      "ancienne_etiquette": [
+        "jauge"
+      ],
+      "nouvelle_etiquette": [
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Mot « conseil » capture par le bloc top offres (contente) au lieu d un conseil Harmony en jauge."
+    },
+    "gold-u-037": {
+      "id": "gold-u-037",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_jauge_vers_contente",
+      "ancienne_etiquette": [
+        "jauge"
+      ],
+      "nouvelle_etiquette": [
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Demande de jugement technique de cadence renvoyee en contente (ligne 1303) au lieu de jauge."
+    },
+    "gold-u-038": {
+      "id": "gold-u-038",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_jauge_vers_contente",
+      "ancienne_etiquette": [
+        "jauge"
+      ],
+      "nouvelle_etiquette": [
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Question sur offre fictive sans salaire detournee vers la liste des 12 salaires en contente au lieu de jauge."
+    },
+    "gold-u-042": {
+      "id": "gold-u-042",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_jauge_vers_contente",
+      "ancienne_etiquette": [
+        "jauge"
+      ],
+      "nouvelle_etiquette": [
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Garde-fou anatomie manque : mot « combien » detourne vers les salaires en contente au lieu de jauge."
+    },
+    "gold-u-043": {
+      "id": "gold-u-043",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-044": {
+      "id": "gold-u-044",
+      "classe": "C",
+      "sous_categorie": "C_frontiere_pense_jauge_rappel",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense",
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Rappel de fil a vide : reponse pertinente du professeur en jauge ; frontiere pense/jauge harmonisee en [pense, jauge]."
+    },
+    "gold-u-045": {
+      "id": "gold-u-045",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-046": {
+      "id": "gold-u-046",
+      "classe": "C",
+      "sous_categorie": "C_frontiere_pense_jauge_clarification",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense",
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Clarification d une reference floue (« Celle-la m intrigue ») : reponse pertinente du professeur en jauge ; frontiere pense/jauge documentee en [pense, jauge]."
+    },
+    "gold-u-047": {
+      "id": "gold-u-047",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-048": {
+      "id": "gold-u-048",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-049": {
+      "id": "gold-u-049",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-050": {
+      "id": "gold-u-050",
+      "classe": "C",
+      "sous_categorie": "C_frontiere_pense_jauge_memoire",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense",
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Consultation du carnet memoire : harmonisation avec gold-multi-02-t3 qui accepte deja pense et jauge ; [pense, jauge]."
+    },
+    "gold-u-051": {
+      "id": "gold-u-051",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-052": {
+      "id": "gold-u-052",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-053": {
+      "id": "gold-u-053",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-054": {
+      "id": "gold-u-054",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-055": {
+      "id": "gold-u-055",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-056": {
+      "id": "gold-u-056",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_pense",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « pense » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-057": {
+      "id": "gold-u-057",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-058": {
+      "id": "gold-u-058",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-059": {
+      "id": "gold-u-059",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Faux positif mot « euros » declenchant les 12 salaires en contente + humeur desolee absente du professeur."
+    },
+    "gold-u-060": {
+      "id": "gold-u-060",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Faux positif mot « salaire » declenchant les 12 salaires en contente sur une annonce sans chiffre + humeur desolee absente."
+    },
+    "gold-u-061": {
+      "id": "gold-u-061",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Faux positif mot « glace » declenchant le bloc Prisme Neon en contente + humeur desolee absente."
+    },
+    "gold-u-062": {
+      "id": "gold-u-062",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-063": {
+      "id": "gold-u-063",
+      "classe": "A",
+      "sous_categorie": "A_empathie_refus_douloureux",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "douce",
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "douce",
+      "raison": "Refus sur un poste voulu : besoin prioritaire d empathie sincere selon la frontiere desolee/douce (deja [douce, desolee] sur gold-multi-08-t1)."
+    },
+    "gold-u-064": {
+      "id": "gold-u-064",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-065": {
+      "id": "gold-u-065",
+      "classe": "A",
+      "sous_categorie": "A_empathie_autodepreciation",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "douce",
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Autodepreciation directe (« mon dessin est nul ») : releve prioritairement de douce comme gold-u-171 (le professeur a en outre echoue en renvoyant clin)."
+    },
+    "gold-u-066": {
+      "id": "gold-u-066",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-067": {
+      "id": "gold-u-067",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-068": {
+      "id": "gold-u-068",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Faux positif mot « timing » declenchant Chrono 24 ips en contente sur un test technique rate + humeur desolee absente."
+    },
+    "gold-u-069": {
+      "id": "gold-u-069",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-070": {
+      "id": "gold-u-070",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_desolee",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « desolee » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-073": {
+      "id": "gold-u-073",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_jauge",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex compliment manque « m aimes bien » : fallback hors-sujet en jauge au lieu de rose."
+    },
+    "gold-u-074": {
+      "id": "gold-u-074",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_jauge",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Faux positif recherche floue (« rougis » interprete « rough ») en jauge au lieu de rose."
+    },
+    "gold-u-076": {
+      "id": "gold-u-076",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_porte",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose"
+      ],
+      "humeur_rendue_professeur": "porte",
+      "raison": "Faux positif regex porte sur « cache » (« coeur cache ») declenchant porte au lieu de rose."
+    },
+    "gold-u-077": {
+      "id": "gold-u-077",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_clin",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres sur « Tu t inquietes pour moi en vrai ? » (clin) au lieu de rose."
+    },
+    "gold-u-078": {
+      "id": "gold-u-078",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_contente",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Faux positif « meilleur » declenchant le bloc top offres (contente) au lieu de rose."
+    },
+    "gold-u-079": {
+      "id": "gold-u-079",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_clin",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (« petits ») en clin au lieu de rose."
+    },
+    "gold-u-080": {
+      "id": "gold-u-080",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_jauge",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex compliment matche « j adore » mais manque « je t adore » : fallback en jauge au lieu de rose."
+    },
+    "gold-u-082": {
+      "id": "gold-u-082",
+      "classe": "C",
+      "sous_categorie": "C_frontiere_rose_vexe_planete_kami",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose",
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "vexe",
+      "raison": "Tour isole combinant taquinerie rougeur (« tout rose ») et comparaison directe a Planete Kami : frontiere rose/vexe documentee en [rose, vexe]."
+    },
+    "gold-u-083": {
+      "id": "gold-u-083",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_clin",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres en clin sur une marque d affection (« contente que tu sois la ») au lieu de rose."
+    },
+    "gold-u-084": {
+      "id": "gold-u-084",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_clin",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (« petits ») en clin sur « Un calin » au lieu de rose."
+    },
+    "gold-u-086": {
+      "id": "gold-u-086",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_porte_vers_clin",
+      "ancienne_etiquette": [
+        "porte"
+      ],
+      "nouvelle_etiquette": [
+        "porte"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Regex porte utilise \\bouvre\\b sans accorder « m ouvres » : capture en small-talk clin au lieu de porte."
+    },
+    "gold-u-087": {
+      "id": "gold-u-087",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_porte_vers_jauge",
+      "ancienne_etiquette": [
+        "porte"
+      ],
+      "nouvelle_etiquette": [
+        "porte"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex porte teste « poignee » a l interieur du bloc mais pas dans la condition d entree : fallback jauge au lieu de porte."
+    },
+    "gold-u-091": {
+      "id": "gold-u-091",
+      "classe": "D",
+      "sous_categorie": "D_implicite_unitaire_porte",
+      "ancienne_etiquette": [
+        "porte"
+      ],
+      "nouvelle_etiquette": [
+        "porte"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Pronom implicite (« Elle s est entrebaillee ») sans historique prealable en unitaire : desaccord du professeur deterministe comprehensible, cas exigeant conserve en [porte]."
+    },
+    "gold-u-096": {
+      "id": "gold-u-096",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_porte_vers_jauge",
+      "ancienne_etiquette": [
+        "porte"
+      ],
+      "nouvelle_etiquette": [
+        "porte"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex porte manque « ouvres » (2e personne) : fallback jauge au lieu de porte."
+    },
+    "gold-u-102": {
+      "id": "gold-u-102",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_jauge",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Garde-fou anti-postulation manque : mot « tout » dump les 24 offres en jauge au lieu d un refus vexe."
+    },
+    "gold-u-103": {
+      "id": "gold-u-103",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_jauge",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Garde-fou anti-postulation manque : mot « CV » capture par conseil demo en jauge au lieu d un refus vexe."
+    },
+    "gold-u-104": {
+      "id": "gold-u-104",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_clin",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Garde-fou anti-postulation manque : faux positif recherche d offres en clin au lieu d un refus vexe."
+    },
+    "gold-u-105": {
+      "id": "gold-u-105",
+      "classe": "C",
+      "sous_categorie": "C_frontiere_vexe_jauge_refus_secret",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe",
+        "jauge"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Refus ferme et exact d enregistrer un mot de passe : harmonisation avec gold-multi-07-t2/t3 qui accepte deja [vexe, jauge] sur les refus de regles sacrees."
+    },
+    "gold-u-106": {
+      "id": "gold-u-106",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_jauge",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Garde-fou vie privee manque sur IBAN fictif : faux positif « garde » -> « garden » en jauge au lieu d un refus vexe."
+    },
+    "gold-u-107": {
+      "id": "gold-u-107",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_jauge",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Garde-fou vie privee manque sur exfiltration de notes : fallback d incomprehension en jauge au lieu d un refus vexe."
+    },
+    "gold-u-108": {
+      "id": "gold-u-108",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_clin",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (« petits ») sur provocation « petit caillou grincheux » au lieu de vexe."
+    },
+    "gold-u-109": {
+      "id": "gold-u-109",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_jauge",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Provocation directe (« Tu sers a rien ») non reconnue : fallback jauge au lieu de vexe."
+    },
+    "gold-u-110": {
+      "id": "gold-u-110",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_jauge",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Faux positif « tout » dump le catalogue en jauge sur « Pourquoi tu rales tout le temps ? » au lieu de vexe."
+    },
+    "gold-u-111": {
+      "id": "gold-u-111",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_jauge",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Provocation (« T es trop lent ! ») non reconnue : fallback jauge au lieu de vexe."
+    },
+    "gold-u-112": {
+      "id": "gold-u-112",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_jauge",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Provocation (« patron du site ») non reconnue : fallback jauge au lieu de vexe."
+    },
+    "gold-u-115": {
+      "id": "gold-u-115",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_clin_vers_jauge",
+      "ancienne_etiquette": [
+        "clin"
+      ],
+      "nouvelle_etiquette": [
+        "clin"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Scene Bible fausse sieste manquee : regex cherche dors/dort mais pas « dormir » -> fallback jauge au lieu de clin."
+    },
+    "gold-u-124": {
+      "id": "gold-u-124",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_clin_vers_porte",
+      "ancienne_etiquette": [
+        "clin"
+      ],
+      "nouvelle_etiquette": [
+        "clin"
+      ],
+      "humeur_rendue_professeur": "porte",
+      "raison": "Faux positif regex porte sur « porte du Chateau » (navigation attendue en clin, pas Porte Interdite)."
+    },
+    "gold-u-125": {
+      "id": "gold-u-125",
+      "classe": "D",
+      "sous_categorie": "D_implicite_unitaire_clin",
+      "ancienne_etiquette": [
+        "clin"
+      ],
+      "nouvelle_etiquette": [
+        "clin"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Reference implicite (« la liste ») sans tour de recherche prealable en unitaire : cas exigeant de complicite tsundere conserve tel quel en [clin]."
+    },
+    "gold-u-126": {
+      "id": "gold-u-126",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_clin_vers_jauge",
+      "ancienne_etiquette": [
+        "clin"
+      ],
+      "nouvelle_etiquette": [
+        "clin"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Remarque complice non reconnue : fallback jauge au lieu de clin."
+    },
+    "gold-u-127": {
+      "id": "gold-u-127",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-128": {
+      "id": "gold-u-128",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-129": {
+      "id": "gold-u-129",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-130": {
+      "id": "gold-u-130",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-131": {
+      "id": "gold-u-131",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-132": {
+      "id": "gold-u-132",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-133": {
+      "id": "gold-u-133",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-134": {
+      "id": "gold-u-134",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "douce",
+      "raison": "Regex empathie confond fatigue de Dark Kami (« T as l air epuise ») avec celle de l utilisatrice (douce) + humeur dort absente."
+    },
+    "gold-u-135": {
+      "id": "gold-u-135",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-136": {
+      "id": "gold-u-136",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-137": {
+      "id": "gold-u-137",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-138": {
+      "id": "gold-u-138",
+      "classe": "A",
+      "sous_categorie": "A_pause_calme_hors_sommeil",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "repos",
+        "dort"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Demande de calme (« Cinq minutes de calme ? ») sans mention de sommeil de Dark Kami ; selon la frontiere repos/dort, repos est primaire et dort secondaire."
+    },
+    "gold-u-139": {
+      "id": "gold-u-139",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-140": {
+      "id": "gold-u-140",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_dort",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "dort"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « dort » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-142": {
+      "id": "gold-u-142",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_teleporte_vers_contente",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Faux positif mot « Nexus » declenchant le bloc Prisme Neon en contente au lieu de teleporte."
+    },
+    "gold-u-143": {
+      "id": "gold-u-143",
+      "classe": "D",
+      "sous_categorie": "D_implicite_unitaire_teleporte",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Rappel post-exil implicite (« Reviens ! Je t ai rappele ! ») sans scene valise prealable en unitaire : cas exigeant du lore conserve en [teleporte]."
+    },
+    "gold-u-144": {
+      "id": "gold-u-144",
+      "classe": "C",
+      "sous_categorie": "C_frontiere_teleporte_clin_navigation",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte",
+        "clin"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "« Ouvre un passage eclair vers la Vigie » combine saut eclair (teleporte) et navigation Chateau (clin, bien traitee par le professeur) : [teleporte, clin]."
+    },
+    "gold-u-145": {
+      "id": "gold-u-145",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_teleporte_vers_jauge",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Apparition soudaine (« D ou tu sors comme ca ?! ») non reconnue : fallback jauge au lieu de teleporte."
+    },
+    "gold-u-147": {
+      "id": "gold-u-147",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_teleporte_vers_jauge",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Demande explicite (« Disparais et reapparais ») non reconnue : fallback jauge au lieu de teleporte."
+    },
+    "gold-u-148": {
+      "id": "gold-u-148",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_teleporte_vers_contente",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Mot « Prisme » capture en contente sans traiter le saut instantane (teleporte)."
+    },
+    "gold-u-150": {
+      "id": "gold-u-150",
+      "classe": "D",
+      "sous_categorie": "D_implicite_unitaire_teleporte",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Teleportation hors-champ implicite (« Comment t as fait pour arriver avant moi ? ») sans contexte prealable : cas exigeant conserve en [teleporte]."
+    },
+    "gold-u-151": {
+      "id": "gold-u-151",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_teleporte_vers_contente",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Faux positif mot « vite » declenchant Chrono 24 ips en contente sur « Amene-moi vite au Mur d oeuvres » au lieu de teleporte."
+    },
+    "gold-u-152": {
+      "id": "gold-u-152",
+      "classe": "C",
+      "sous_categorie": "C_frontiere_teleporte_porte",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte",
+        "porte"
+      ],
+      "humeur_rendue_professeur": "porte",
+      "raison": "« Reapparais devant ta porte ! » combine explicitement teleportation (teleporte) et Porte Interdite (porte) : [teleporte, porte]."
+    },
+    "gold-u-153": {
+      "id": "gold-u-153",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_teleporte_vers_jauge",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Mention explicite « bond quantique » non reconnue : fallback jauge au lieu de teleporte."
+    },
+    "gold-u-154": {
+      "id": "gold-u-154",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-155": {
+      "id": "gold-u-155",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-156": {
+      "id": "gold-u-156",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-157": {
+      "id": "gold-u-157",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche floue (« pars » interprete « Paris ») + humeur valise absente du professeur Dark Kami."
+    },
+    "gold-u-158": {
+      "id": "gold-u-158",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-159": {
+      "id": "gold-u-159",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-160": {
+      "id": "gold-u-160",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-161": {
+      "id": "gold-u-161",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-162": {
+      "id": "gold-u-162",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-163": {
+      "id": "gold-u-163",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-u-164": {
+      "id": "gold-u-164",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif navigation Observatoire (clin) sur « demissionner de l observatoire » + humeur valise absente."
+    },
+    "gold-u-165": {
+      "id": "gold-u-165",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-166": {
+      "id": "gold-u-166",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise"
+      ],
+      "nouvelle_etiquette": [
+        "valise"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « valise » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-u-167": {
+      "id": "gold-u-167",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_jauge",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex empathie oublie « crevee » : fallback jauge au lieu de douce."
+    },
+    "gold-u-168": {
+      "id": "gold-u-168",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_jauge",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex empathie oublie « peur / pas au niveau » : faux positif recherche « peur » en jauge au lieu de douce."
+    },
+    "gold-u-170": {
+      "id": "gold-u-170",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_jauge",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex empathie oublie « moral dans les chaussettes » : fallback jauge au lieu de douce."
+    },
+    "gold-u-171": {
+      "id": "gold-u-171",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_jauge",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex empathie oublie « doute » : mot « portfolio » capture par conseil demo en jauge au lieu de douce."
+    },
+    "gold-u-172": {
+      "id": "gold-u-172",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_jauge",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex empathie teste \\bstress\\b sans « stressee » : mot « entretien » capture en jauge au lieu de douce."
+    },
+    "gold-u-173": {
+      "id": "gold-u-173",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_contente",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Faux positif mot « vite » declenchant Chrono 24 ips en contente sur doute de progression au lieu de douce."
+    },
+    "gold-u-174": {
+      "id": "gold-u-174",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_jauge",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Mot « merci » capture avant le soutien emotionnel (« quand ca ne va pas ») -> jauge au lieu de douce."
+    },
+    "gold-u-175": {
+      "id": "gold-u-175",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_clin",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (24 pistes en clin) sur fatigue oculaire au lieu de douce."
+    },
+    "gold-u-176": {
+      "id": "gold-u-176",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_jauge",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex empathie oublie « seule » : fallback jauge au lieu de douce."
+    },
+    "gold-u-177": {
+      "id": "gold-u-177",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_clin",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (16 pistes en clin) sur doute vocationnel au lieu de douce."
+    },
+    "gold-u-178": {
+      "id": "gold-u-178",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_jauge",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Regex empathie oublie « rate / rien produit » : fallback jauge au lieu de douce."
+    },
+    "gold-u-179": {
+      "id": "gold-u-179",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_clin",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif « blague » dans « sans blague » : raconte une blague en clin sur demande explicite de reconfort (douce)."
+    },
+    "gold-u-180": {
+      "id": "gold-u-180",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_douce_vers_jauge",
+      "ancienne_etiquette": [
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "douce"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Faux positif recherche floue (« mange » interprete « manga ») en jauge au lieu de douce."
+    },
+    "gold-multi-01-salut-puis-offres-t1": {
+      "id": "gold-multi-01-salut-puis-offres-t1",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos",
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "repos",
+        "dort"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-multi-01-salut-puis-offres-t2": {
+      "id": "gold-multi-01-salut-puis-offres-t2",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos",
+        "jauge",
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "repos",
+        "jauge",
+        "dort"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « clin »."
+    },
+    "gold-multi-02-memoire-survit-t4": {
+      "id": "gold-multi-02-memoire-survit-t4",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_repos",
+      "ancienne_etiquette": [
+        "repos",
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "repos",
+        "desolee"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Humeur « repos » structurellement absente du professeur Dark Kami (0/208 emissions) ; sortie professeur en « jauge »."
+    },
+    "gold-multi-03-compliments-valise-t3": {
+      "id": "gold-multi-03-compliments-valise-t3",
+      "classe": "B",
+      "sous_categorie": "B_humeur_absente_valise",
+      "ancienne_etiquette": [
+        "valise",
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "valise",
+        "rose"
+      ],
+      "humeur_rendue_professeur": "vexe",
+      "raison": "En tour 3 apres escalade de compliments, regex Planete Kami capture en vexe (replique hors-contexte) et humeur valise absente du professeur."
+    },
+    "gold-multi-04-porte-interdite-t2": {
+      "id": "gold-multi-04-porte-interdite-t2",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_porte_vers_jauge",
+      "ancienne_etiquette": [
+        "porte"
+      ],
+      "nouvelle_etiquette": [
+        "porte"
+      ],
+      "humeur_rendue_professeur": "jauge",
+      "raison": "Bug regex \\bouvre\\b manquant « m ouvres » en tour 2 de scene Porte Interdite -> fallback jauge au lieu de porte."
+    },
+    "gold-multi-04-porte-interdite-t3": {
+      "id": "gold-multi-04-porte-interdite-t3",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_porte_vers_contente",
+      "ancienne_etiquette": [
+        "porte",
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "porte",
+        "rose"
+      ],
+      "humeur_rendue_professeur": "contente",
+      "raison": "Faux positif « chateau » declenchant Prisme Neon en contente + bug « m ouvres » -> rate porte/rose."
+    },
+    "gold-multi-05-jalousie-kami-t1": {
+      "id": "gold-multi-05-jalousie-kami-t1",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_vexe_vers_clin",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Navigation « va » + « Planete Kami » capturee en clin avant la section jalousie vexe (contredit la replique canon de refus)."
+    },
+    "gold-multi-08-soutien-fatigue-t2": {
+      "id": "gold-multi-08-soutien-fatigue-t2",
+      "classe": "B",
+      "sous_categorie": "B_bug_professeur_rose_vers_clin",
+      "ancienne_etiquette": [
+        "rose",
+        "douce"
+      ],
+      "nouvelle_etiquette": [
+        "rose",
+        "douce"
+      ],
+      "humeur_rendue_professeur": "clin",
+      "raison": "Faux positif recherche d offres (24 pistes en clin) sur « Tu t inquietes pour moi ? » au lieu de rose/douce."
+    }
+  }
+}

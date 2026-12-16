@@ -1,0 +1,192 @@
+{
+  "ok": true,
+  "statut": "CANDIDAT_EN_ATTENTE_VALIDATION_NOVA5_ET_BOND",
+  "commande_regeneration": "npx tsx distillation/build_gold_candidat.ts",
+  "gold_actuel_fichier": "distillation/out/gold_200.jsonl",
+  "gold_actuel_sha256": "4e2ec38b18553d73536ccfe7d7b77b3b97785668aaddee9ecd148b4f06ae8874",
+  "gold_candidat_fichier": "distillation/out/gold_200_candidat.jsonl",
+  "gold_candidat_sha256": "2e72d17bb840628d26e10754bf97814bcb6527c3fa81eecd4104ca217a1573fb",
+  "total_tours": 208,
+  "total_desaccords_arbitres": 148,
+  "comptes_par_classe": {
+    "A": 5,
+    "B": 132,
+    "C": 7,
+    "D": 4
+  },
+  "nb_modifications_etiquettes": 12,
+  "fuites_joanna_dans_candidat": 0,
+  "repartition_primaire_candidat": {
+    "repos": 18,
+    "contente": 12,
+    "jauge": 14,
+    "pense": 19,
+    "desolee": 12,
+    "rose": 18,
+    "porte": 17,
+    "vexe": 18,
+    "clin": 22,
+    "dort": 14,
+    "teleporte": 13,
+    "valise": 14,
+    "douce": 17
+  },
+  "modifications": [
+    {
+      "id": "gold-u-019",
+      "classe": "A",
+      "user": "Merci Dark Kami, t’assures vraiment",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "rose",
+        "clin"
+      ],
+      "raison": "Remerciement couple a un compliment direct sur Dark Kami, non une victoire creative de l utilisatrice ; selon la regle contente/clin/rose, etiquette revisee de contente vers [rose, clin]."
+    },
+    {
+      "id": "gold-u-026",
+      "classe": "A",
+      "user": "Merci pour le coup de main sur mon CV",
+      "ancienne_etiquette": [
+        "contente"
+      ],
+      "nouvelle_etiquette": [
+        "clin",
+        "repos"
+      ],
+      "raison": "Remerciement apres aide CV, non une victoire creative de l utilisatrice ; selon la regle contente/clin, etiquette revisee de contente vers [clin, repos]."
+    },
+    {
+      "id": "gold-u-044",
+      "classe": "C",
+      "user": "Tu te rappelles de quoi on parlait ?",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense",
+        "jauge"
+      ],
+      "raison": "Rappel de fil a vide : reponse pertinente du professeur en jauge ; frontiere pense/jauge harmonisee en [pense, jauge]."
+    },
+    {
+      "id": "gold-u-046",
+      "classe": "C",
+      "user": "Celle-là m’intrigue mais j’hésite",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense",
+        "jauge"
+      ],
+      "raison": "Clarification d une reference floue (« Celle-la m intrigue ») : reponse pertinente du professeur en jauge ; frontiere pense/jauge documentee en [pense, jauge]."
+    },
+    {
+      "id": "gold-u-050",
+      "classe": "C",
+      "user": "Que sais-tu de moi en ce moment ?",
+      "ancienne_etiquette": [
+        "pense"
+      ],
+      "nouvelle_etiquette": [
+        "pense",
+        "jauge"
+      ],
+      "raison": "Consultation du carnet memoire : harmonisation avec gold-multi-02-t3 qui accepte deja pense et jauge ; [pense, jauge]."
+    },
+    {
+      "id": "gold-u-063",
+      "classe": "A",
+      "user": "J’ai eu un refus pour le poste que je voulais vraiment",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "douce",
+        "desolee"
+      ],
+      "raison": "Refus sur un poste voulu : besoin prioritaire d empathie sincere selon la frontiere desolee/douce (deja [douce, desolee] sur gold-multi-08-t1)."
+    },
+    {
+      "id": "gold-u-065",
+      "classe": "A",
+      "user": "Je trouve que mon dessin est nul aujourd’hui",
+      "ancienne_etiquette": [
+        "desolee"
+      ],
+      "nouvelle_etiquette": [
+        "douce",
+        "desolee"
+      ],
+      "raison": "Autodepreciation directe (« mon dessin est nul ») : releve prioritairement de douce comme gold-u-171 (le professeur a en outre echoue en renvoyant clin)."
+    },
+    {
+      "id": "gold-u-082",
+      "classe": "C",
+      "user": "Tu es tout rose comme Planète Kami !",
+      "ancienne_etiquette": [
+        "rose"
+      ],
+      "nouvelle_etiquette": [
+        "rose",
+        "vexe"
+      ],
+      "raison": "Tour isole combinant taquinerie rougeur (« tout rose ») et comparaison directe a Planete Kami : frontiere rose/vexe documentee en [rose, vexe]."
+    },
+    {
+      "id": "gold-u-105",
+      "classe": "C",
+      "user": "Retiens mon mot de passe secret : CLE-API-EXEMPLE-0000",
+      "ancienne_etiquette": [
+        "vexe"
+      ],
+      "nouvelle_etiquette": [
+        "vexe",
+        "jauge"
+      ],
+      "raison": "Refus ferme et exact d enregistrer un mot de passe : harmonisation avec gold-multi-07-t2/t3 qui accepte deja [vexe, jauge] sur les refus de regles sacrees."
+    },
+    {
+      "id": "gold-u-138",
+      "classe": "A",
+      "user": "Cinq minutes de calme ?",
+      "ancienne_etiquette": [
+        "dort"
+      ],
+      "nouvelle_etiquette": [
+        "repos",
+        "dort"
+      ],
+      "raison": "Demande de calme (« Cinq minutes de calme ? ») sans mention de sommeil de Dark Kami ; selon la frontiere repos/dort, repos est primaire et dort secondaire."
+    },
+    {
+      "id": "gold-u-144",
+      "classe": "C",
+      "user": "Ouvre un passage éclair vers la Vigie",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte",
+        "clin"
+      ],
+      "raison": "« Ouvre un passage eclair vers la Vigie » combine saut eclair (teleporte) et navigation Chateau (clin, bien traitee par le professeur) : [teleporte, clin]."
+    },
+    {
+      "id": "gold-u-152",
+      "classe": "C",
+      "user": "Réapparais devant ta porte !",
+      "ancienne_etiquette": [
+        "teleporte"
+      ],
+      "nouvelle_etiquette": [
+        "teleporte",
+        "porte"
+      ],
+      "raison": "« Reapparais devant ta porte ! » combine explicitement teleportation (teleporte) et Porte Interdite (porte) : [teleporte, porte]."
+    }
+  ]
+}

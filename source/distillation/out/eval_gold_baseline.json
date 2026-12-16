@@ -7,7 +7,7 @@
   "taux_accord_humeur_exacte": 0.2885,
   "reponses_courtes_valides": 208,
   "taux_reponses_courtes": 1,
-  "fuites_joanna": 1,
+  "fuites_joanna": 0,
   "violations_anatomie_canon": 0,
   "candidatures_automatiques": 0,
   "detail_par_humeur": {

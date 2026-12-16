@@ -1,5 +1,6 @@
 {
   "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "runtime_vise": "T4",
   "noyau_sha256": "b126707976e32e1cea691a23680fe326c9412edc5b334b0f1dbad006e7257af5",
   "train_conversations": 2678,
   "val_conversations": 367,
@@ -21,14 +22,8 @@
     "duree_minutes_avec_marge": 80.5,
     "unites_colab_estimees": 2.631,
     "taux_cu_heure": 1.96,
-    "sous_plafond_20_cu": true
+    "sous_plafond_3_cu": true
   },
-  "estimation_colab_l4": {
-    "duree_minutes_avec_marge": 35.8,
-    "unites_colab_estimees": 2.878,
-    "taux_cu_heure": 4.82,
-    "sous_plafond_20_cu": true
-  },
-  "plafond_unites_colab": 20.0,
+  "plafond_unites_colab": 3.0,
   "unites_colab_brulees_actuellement": 0
 }

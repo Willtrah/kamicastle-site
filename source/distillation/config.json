@@ -1,10 +1,13 @@
 {
-  "version": 1,
+  "version": 2,
   "cwd_canonique": "source",
   "dossier_distillation": "distillation",
   "dossier_sortie": "distillation/out",
-  "modele_base": "Qwen/Qwen2.5-0.5B-Instruct",
-  "modele_base_leger_mobile": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "modele_base": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "modele_autorise_round": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "modeles_interdits_round": [
+    "Qwen/Qwen2.5-0.5B-Instruct"
+  ],
   "humeurs": [
     "repos",
     "contente",
@@ -29,6 +32,10 @@
     "longueur_reponse_max": 360
   },
   "entrainement": {
+    "runtime_vise": "T4",
+    "runtimes_autorises": [
+      "T4"
+    ],
     "epochs": 3,
     "batch_size_par_gpu": 2,
     "gradient_accumulation": 8,
@@ -39,11 +46,9 @@
     "lora_dropout": 0.05,
     "seed": 20261215,
     "save_steps": 100,
-    "plafond_unites_colab": 20,
+    "plafond_unites_colab": 3,
     "taux_cu_heure_t4": 1.96,
-    "taux_cu_heure_l4": 4.82,
     "tokens_par_seconde_t4_estime": 1800,
-    "tokens_par_seconde_l4_estime": 4500,
     "marge_securite_cout": 1.5
   },
   "export_onnx": {
