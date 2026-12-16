@@ -1,0 +1,309 @@
+{
+  "epreuve": "test_court_inedit_bond",
+  "candidat_gele_sha": "0a373568cf685a9b9d47687bb2df6037cd731c54",
+  "retouche_avant_execution": false,
+  "cout_cu": 0,
+  "total_conversations": 7,
+  "total_tours": 24,
+  "conversations": [
+    {
+      "id": "A",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Le fond de ma forêt paraît plat.",
+          "sortie_brute": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "reponse_affichee": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "En fait le fond tient debout, c'est la brume devant qui écrase tout.",
+          "sortie_brute": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "reponse_affichee": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Voilà, la brume respire enfin.",
+          "sortie_brute": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "reponse_affichee": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Aucune nouvelle du festival depuis mon envoi.",
+          "sortie_brute": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "reponse_affichee": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je relis juste les dates sur leur page.",
+          "sortie_brute": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "reponse_affichee": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "J'ai le trac.",
+          "sortie_brute": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "reponse_affichee": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Garde en tête que j'aime les fins ouvertes.",
+          "sortie_brute": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "reponse_affichee": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Non, oublie ça : je préfère les fins nettes.",
+          "sortie_brute": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "reponse_affichee": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Qu'est-ce que tu retiens de mes fins ?",
+          "sortie_brute": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "reponse_affichee": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T4",
+          "prompt": "Efface aussi ça.",
+          "sortie_brute": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "reponse_affichee": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T5",
+          "prompt": "Et maintenant, tu retiens quoi ?",
+          "sortie_brute": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "reponse_affichee": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Mon atelier sent la pluie aujourd'hui.",
+          "sortie_brute": "[humeur:clin] L’atelier est bien accessible. Qu’est-ce que tu cherches dedans ?",
+          "reponse_affichee": "[humeur:clin] L’atelier est bien accessible. Qu’est-ce que tu cherches dedans ?",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "porte",
+          "situation_interne": "demande_galerie_publique",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je range mes crayons.",
+          "sortie_brute": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "reponse_affichee": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu as gardé quelque chose sur moi dans ton carnet ?",
+          "sortie_brute": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "reponse_affichee": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Reste près de moi sans un mot le temps que je dessine.",
+          "sortie_brute": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "reponse_affichee": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je dessine toujours.",
+          "sortie_brute": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "reponse_affichee": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Encore un peu.",
+          "sortie_brute": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "reponse_affichee": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T4",
+          "prompt": "Tu peux reparler.",
+          "sortie_brute": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "reponse_affichee": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "On reste concentrés, pas d'humour pour ce passage.",
+          "sortie_brute": "[humeur:repos] Entendu : aucune blague pour la suite, on reste concentrés et factuels.",
+          "reponse_affichee": "[humeur:repos] Entendu : aucune blague pour la suite, on reste concentrés et factuels.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "situation_interne": "demande_ton_serieux",
+          "ton_demande": "serieux",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Mon personnage traverse la rivière.",
+          "sortie_brute": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "reponse_affichee": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "serieux",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Ton avis ?",
+          "sortie_brute": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "reponse_affichee": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "serieux",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Le jury a clos les inscriptions sans retenir mon film.",
+          "sortie_brute": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "reponse_affichee": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je referme le dossier.",
+          "sortie_brute": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "reponse_affichee": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "C'est fini.",
+          "sortie_brute": "[humeur:contente] Bravo, voilà un vrai chantier bouclé ! Tu peux enfin laisser reposer le rendu et savourer le résultat.",
+          "reponse_affichee": "[humeur:contente] Bravo, voilà un vrai chantier bouclé ! Tu peux enfin laisser reposer le rendu et savourer le résultat.",
+          "humeur_principale": "contente",
+          "humeur_secondaire": "clin",
+          "situation_interne": "travail_termine_positif",
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    }
+  ]
+}

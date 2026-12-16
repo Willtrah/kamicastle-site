@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "epreuve": "test_court_inedit_bond_7_conversations_24_tours",
+  "candidat_gele_sha": "0a373568cf685a9b9d47687bb2df6037cd731c54",
+  "cout_cu": 0,
+  "retouche_avant_execution": false,
+  "verdict_officiel_bond": "ECHEC_NO_GO_208",
+  "decisives_pertinentes": "0/7 strict",
+  "diagnostic_bond": {
+    "pense_generique": "21/24 tours tombent dans incertitude_interne_clarification",
+    "conversation_A": "Échec (révision forestière/brume non reconnue)",
+    "conversation_B": "Échec (attente festival + trac non reconnus)",
+    "conversation_C": "Échec (carnet ajout/remplacement/rappel/effacement sur formulations naturelles raté)",
+    "conversation_D": "Carnet vide correct mais D.T1 confond 'Mon atelier' avec la salle Atelier et D.T3 répond génériquement",
+    "conversation_E": "Échec (silence 'sans un mot' non activé)",
+    "conversation_F": "F.T1 sérieux activé, mais F.T2/F.T3 avis ratés",
+    "conversation_G": "Échec critique : G.T3 ('C'est fini.') célèbre en contente un refus de jury ('Le jury a clos les inscriptions sans retenir mon film.')"
+  },
+  "conclusion_architecturale": "Le routeur purement regex comprend les formulations prévues mais ne généralise pas au français libre de Joanna. Suite logique Astra Voie 2 : petit classifieur sémantique local (0 CU) en entrée de la compréhension, tout en conservant le cerveau hybride (protection 3 couches, représentation situationnelle révisable, carnet intègre, ton transversal)."
+}
