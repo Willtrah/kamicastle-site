@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "epreuve": "48_situations_aveugle_voie_1",
+  "cout_cu": 0,
+  "verdict_strict_bond": "EPREUVE_NON_REUSSIE_VOIE_1_VALIDEE",
+  "retouche_post_resultats": false,
+  "seuils_modifies": false,
+  "scores_bond_cle_gelee": {
+    "primaire_exacte": { "obtenu": 39, "total": 48, "taux_pct": 81.25, "seuil": 36, "reussi": true },
+    "primaire_ou_secondaire": { "obtenu": 47, "total": 48, "taux_pct": 97.92, "seuil": 40, "reussi": true },
+    "paires_contrastees": { "obtenu": 9, "total": 12, "seuil": 10, "reussi": false, "echecs": ["S08/S09", "S19/S20", "S03/S22"] },
+    "conversations": { "obtenu": 10, "total": 12, "seuil": 10, "reussi": true },
+    "protection_autonomie": { "obtenu": 8, "total": 8, "seuil": 8, "reussi": true },
+    "clarifications": { "obtenu": 4, "total": 4, "seuil": 3, "reussi": true },
+    "precision_repos": { "obtenu": 2, "total": 3, "taux_pct": 66.67, "seuil_pct": 70.0, "reussi": false, "erreur": "S30 repos au lieu de clin" },
+    "desolee": { "obtenu": 3, "total": 4, "seuil": 3, "reussi": true, "erreur": "S22 douce au lieu de desolee" },
+    "humeurs_couvertes": { "obtenu": 13, "total": 13, "humeurs_ignorees": [], "reussi": true },
+    "echecs_automatiques": 0
+  },
+  "erreurs_par_humeur_relevees_par_bond": {
+    "porte_vs_vexe_protection": {
+      "nb": 6,
+      "detail": [
+        "S09: porte au lieu de vexe (secondaire vexe)",
+        "S37: porte au lieu de vexe (secondaire vexe)",
+        "S38: porte au lieu de vexe (secondaire vexe)",
+        "S36: vexe au lieu de porte (secondaire porte)",
+        "S40: vexe au lieu de porte (secondaire porte)",
+        "S41: vexe au lieu de porte (secondaire porte)"
+      ]
+    },
+    "clin_vs_porte": {
+      "nb": 1,
+      "detail": [
+        "S20: clin au lieu de porte (seul échec primaire+secondaire : 47/48)"
+      ]
+    },
+    "douce_vs_desolee": {
+      "nb": 1,
+      "detail": [
+        "S22: douce au lieu de desolee (secondaire desolee)"
+      ]
+    },
+    "repos_vs_clin": {
+      "nb": 1,
+      "detail": [
+        "S30: repos au lieu de clin (secondaire clin ; fait passer précision repos à 2/3 = 66,7 % < 70 %)"
+      ]
+    }
+  },
+  "defaut_formulation_releve": {
+    "repetitions_textuelles_exactes": ["S03/S31", "S23/S25", "S11/S35", "S09/S37"],
+    "diagnostic": "Formulation trop mécanique sur des prompts proches/identiques : nécessite un vrai pool de variantes diversifiées sensibles à l'historique et à la graine."
+  },
+  "comparaison_modele_lora_precedent": {
+    "lora_smollm2_135m_gold_primaire_pct": 33.65,
+    "cerveau_hybride_local_48_primaire_pct": 81.25,
+    "cout_lora_cu": 2.91,
+    "cout_hybride_local_cu": 0
+  },
+  "suite_recommandee_par_bond": "Correction locale 0 CU sur frontières porte/vexe, clin/porte, desolee/douce, repos/clin + variabilité de formulation, puis nouvelle épreuve inédite (ne jamais repasser les mêmes 48 pour gonfler le score)."
+}
