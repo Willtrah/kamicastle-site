@@ -26,7 +26,6 @@ import {
   libelleRepliParole,
   lirePreferenceVoixLocale,
   parlerReponseDarkKami,
-  voixLocalesDark,
 } from '../utils/voix-kami';
 import { texteDark } from '../../../shared/renaissance/repliques-dark';
 import { CarnetMemoirePlanete } from './CarnetMemoirePlanete';
@@ -366,7 +365,6 @@ export function DarkKamiScene({
   const [boucheSilence, setBoucheSilence] = useState(false);
   const [statutVoix, setStatutVoix] = useState('');
   const [reglagesVoixOuverts, setReglagesVoixOuverts] = useState(false);
-  const [voixLocales, setVoixLocales] = useState<SpeechSynthesisVoice[]>(() => voixLocalesDark());
   const [prefVoix, setPrefVoix] = useState(() => lirePreferenceVoixLocale('dark'));
   const emotionCouranteRef = useRef<EmotionKami>('douce');
   const dicteeRef = useRef<DicteeDark | null>(null);
@@ -431,13 +429,6 @@ export function DarkKamiScene({
     };
   }, []);
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const maj = () => setVoixLocales(voixLocalesDark());
-    maj();
-    window.speechSynthesis.addEventListener('voiceschanged', maj);
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', maj);
-  }, []);
 
   useEffect(() => {
     const el = filListRef.current;
@@ -467,7 +458,6 @@ export function DarkKamiScene({
       const emo = emotionExplicite ?? (pose === 'rose' ? 'timide' : pose === 'douce' ? 'rassurante' : emotionCouranteRef.current);
       parlerReponseDarkKami(texte, {
         emotion: emo,
-        voixURI: prefVoix.voixURI,
         rythme: prefVoix.rythme,
         onExtrait: () => setStatutVoix('Réplique enregistrée. Les détails sont à l’écran.'),
         onEtat: ev => {
@@ -482,7 +472,7 @@ export function DarkKamiScene({
         },
       });
     },
-    [enParole, pose, prefVoix.rythme, prefVoix.voixURI],
+    [enParole, pose, prefVoix.rythme],
   );
 
   const jouerChoregraphie = useCallback(
@@ -837,7 +827,7 @@ export function DarkKamiScene({
             className="dk-mini-btn"
             aria-expanded={reglagesVoixOuverts}
             onClick={() => setReglagesVoixOuverts(o => !o)}
-            title="Choisir la voix française locale et le débit de Dark Kami"
+            title="Régler le débit de Dark Kami"
             aria-label="Réglages voix Dark Kami"
           >
             ⚙
@@ -868,21 +858,7 @@ export function DarkKamiScene({
       {reglagesVoixOuverts && (
         <div className="dk-voix-tiroir" role="region" aria-label="Réglages vocaux de Dark Kami">
           <div className="dk-voix-ligne">
-            <label htmlFor="dk-voix-select">Voix</label>
-            <select
-              id="dk-voix-select"
-              value={prefVoix.voixURI}
-              onChange={e => {
-                const next = { ...prefVoix, voixURI: e.target.value };
-                setPrefVoix(next);
-                ecrirePreferenceVoixLocale('dark', next);
-              }}
-            >
-              <option value="">Dark Kami · voix studio</option>
-              {voixLocales.map(v => (
-                <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>
-              ))}
-            </select>
+            <span>Voix de Dark Kami</span>
           </div>
           <div className="dk-voix-ligne">
             <span>Débit</span>
@@ -918,8 +894,7 @@ export function DarkKamiScene({
             ))}
           </div>
           <span className="dk-voix-aucune">
-            Les répliques enregistrées ont leur propre voix. Pour les réponses libres, Dark Kami utilise une voix française de cet appareil.
-            {!voixLocales.length && ' Aucune voix française locale détectée.'}
+            Les détails personnalisés restent à l’écran.
           </span>
         </div>
       )}

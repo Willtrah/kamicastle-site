@@ -4,7 +4,7 @@ import { Reacteur } from './Reacteur';
 import { Joute } from './Joute';
 import { Portraits } from './Portraits';
 import { inscrire, useMasse } from './naissance';
-import { voixChoix, voixFusion, etatVoix } from './voixJoute';
+import { voixChoix, voixFusion } from './voixJoute';
 import { useAura } from '../aura';
 import { playPlaneteBulleSound } from '../../utils/sound';
 import type { Monde } from '../dimensions';
@@ -51,10 +51,6 @@ export default function Selection({
     [nee, naitre] = useState(false);
   const [voyage, traverser] = useState(false);
   const calme = () => pause || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Chrome peut publier ses voix locales après le premier appel.
-  useEffect(() => {
-    if (son) etatVoix(true);
-  }, [son]);
   useLayoutEffect(() => {
     const d = ref.current!;
     d.showModal();

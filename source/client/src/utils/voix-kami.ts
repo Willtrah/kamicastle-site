@@ -2,13 +2,8 @@ import { FICHIERS_VOIX_DARK, priseDark, texteDark, type CleVoixDarkKami } from '
 export { FICHIERS_VOIX_DARK, type CleVoixDarkKami };
 import {
   normaliserRythmeKami,
-  pauseEntreSegments,
-  preparerParoleKami,
-  prosodieDarkKami,
-  prosodieKami,
   type EmotionKami,
   type RythmeKami,
-  type SegmentKami,
 } from '../../../shared/parole-kami';
 import { isStudioSoundEnabled } from './sound';
 
@@ -139,6 +134,7 @@ export type CleVoixKami =
   | 'planete-teletravail'
   | 'planete-recentes'
   | 'planete-tout'
+  | 'planete-reponse'
   | 'planete-aucun'
   | 'planete-site'
   | 'planete-ile-posecle'
@@ -152,7 +148,7 @@ export type CleVoixKami =
 const fichiersDarkSet = new Set<string>(FICHIERS_VOIX_DARK);
 
 /** Choisit automatiquement le fichier vocal neural kawaii le plus adapté au texte ou à l'intention */
-export function choisirCleVoixKami(texte: string, defaut: CleVoixKami = 'planete-trouve-exact'): CleVoixKami {
+export function choisirCleVoixKami(texte: string, defaut: CleVoixKami = 'planete-reponse'): CleVoixKami {
   const q = texte
     .toLowerCase()
     .normalize('NFD')
@@ -205,17 +201,10 @@ export function choisirCleVoixDarkKami(texte: string): CleVoixDarkKami | undefin
   return fichiersDarkSet.has(texte) ? texte as CleVoixDarkKami : priseDark(texte)?.cle;
 }
 
-/** Arrête toute voix en cours (neurale MP3 ou synthèse navigateur) */
+/** Arrête la prise en cours */
 export function arreterVoixKami() {
   arretCourant?.();
   arretCarillon?.();
-  try {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-  } catch {
-    /* silencieux */
-  }
 }
 
 /**
@@ -227,8 +216,8 @@ export function arreterVoixKamiSi(cleOuTexte: CleVoixKami | string) {
   if (fichier && arretCourant && fichierCourant === fichier) arreterVoixKami();
 }
 
-function jouerFichierAudioNeural(
-  dossier: 'kami-voix' | 'dark-voix',
+export function jouerFichierAudioNeural(
+  dossier: 'kami-voix' | 'dark-voix' | 'nexus',
   fichier: string,
   options?: {
     carillon?: 'kami' | 'dark' | false;
@@ -289,7 +278,7 @@ function jouerFichierAudioNeural(
   document.addEventListener('visibilitychange', surVisibilite);
   try {
     // Les mêmes noms existaient avec d’autres paroles dans le cache du château.
-    const version = dossier === 'dark-voix' ? '?v=dk-20261213' : '';
+    const version = dossier === 'dark-voix' ? '?v=dk-151' : '';
     const src = `${import.meta.env.BASE_URL}audio/${dossier}/${fichier}.mp3${version}`;
     audio = new Audio(src);
     audio.preload = 'auto';
@@ -328,6 +317,7 @@ export function parlerVoixKami(
     return () => {};
   }
   return jouerFichierAudioNeural('kami-voix', fichier, {
+    vitesse: vitesseVoix('kami'),
     carillon: options?.carillon === true ? 'kami' : false,
     onDebut: options?.onDebut,
     onFin: options?.onFin,
@@ -445,7 +435,7 @@ export const FICHIERS_VOIX_KAMI = [
   'filtre_cutout', 'filtre_layout', 'filtre_lille', 'filtre_mapping', 'filtre_tout',
   'mode_clair', 'mode_glace', 'mode_sombre', 'nexus_bleu', 'nexus_rouge', 'palette_argent',
   'palette_aurore', 'palette_braise', 'palette_elfique', 'palette_nuit', 'palette_sakura',
-  'pantin-bravo', 'planete-aucun', 'planete-bonjour', 'planete-chatouille', 'planete-cutout',
+  'pantin-bravo', 'planete-reponse', 'planete-aucun', 'planete-bonjour', 'planete-chatouille', 'planete-cutout',
   'planete-france', 'planete-ile-posecle', 'planete-ile-visite', 'planete-layout',
   'planete-mapping', 'planete-profil', 'planete-recentes', 'planete-site',
   'planete-teletravail', 'planete-tout', 'planete-trouve-exact', 'planete-trouve-proche',
@@ -481,47 +471,9 @@ export interface EvenementParoleKami {
   raison?: RepliParoleKami;
 }
 
-function scoreQualiteVoix(v: SpeechSynthesisVoice): number {
-  let s = 0;
-  if (/natural|neural|online/i.test(v.name)) s += 100;
-  if (/remy|henri|vivienne|denise|eloise/i.test(v.name)) s += 60;
-  if (/google/i.test(v.name)) s += 45;
-  if (/thomas|amelie|audrey|aurelie/i.test(v.name)) s += 25;
-  if (/hortense|paul|hedda|desktop/i.test(v.name)) s -= 40;
-  if (v.default) s += 5;
-  return s;
-}
-
-/**
- * Retourne toutes les voix françaises disponibles en classant EN TÊTE les voix Neurales / Natural
- * (Microsoft Remy/Henri/Denise Online Natural, Google français, Apple) avant les anciennes voix SAPI5 Desktop.
- */
-export function voixFrancaisesLocales(): SpeechSynthesisVoice[] {
-  try {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
-    return window.speechSynthesis
-      .getVoices()
-      .filter(v => /^fr(?:[-_]|$)/i.test(v.lang))
-      .sort((a, b) => scoreQualiteVoix(b) - scoreQualiteVoix(a) || a.name.localeCompare(b.name, 'fr'));
-  } catch {
-    return [];
-  }
-}
-
-/** Vérifie s'il existe une vraie voix masculine neurale (non-SAPI5 robotique) dans le navigateur */
-export function trouverVoixMasculineNeurale(
-  catalogue: readonly SpeechSynthesisVoice[],
-  uri?: string,
-): SpeechSynthesisVoice | undefined {
-  if (uri) {
-    const exacte = catalogue.find(v => v.voiceURI === uri);
-    if (exacte) return exacte;
-  }
-  return catalogue.find(
-    v =>
-      /natural|neural/i.test(v.name) &&
-      /remy|henri|yves|antoine|thierry|gerard|fabrice|jean/i.test(v.name),
-  );
+export function vitesseVoix(camp: 'kami' | 'dark') {
+  const { rythme } = lirePreferenceVoixLocale(camp);
+  return rythme === 'pose' ? 0.92 : rythme === 'vivant' ? 1.07 : 1;
 }
 
 export interface ReglagesParoleLocale {
@@ -547,7 +499,7 @@ export function lirePreferenceVoixLocale(persona: 'kami' | 'dark' = 'kami'): Pre
     if (!brut) return { voixURI: '', rythme: 'naturel', autoParole: true };
     const j = JSON.parse(brut) as { voixURI?: unknown; rythme?: unknown; autoParole?: unknown };
     return {
-      voixURI: typeof j.voixURI === 'string' ? j.voixURI : '',
+      voixURI: '',
       rythme: normaliserRythmeKami(j.rythme),
       autoParole: j.autoParole !== false,
     };
@@ -561,7 +513,6 @@ export function ecrirePreferenceVoixLocale(persona: 'kami' | 'dark', pref: Prefe
     localStorage.setItem(
       persona === 'dark' ? CLE_PREF_DARK : CLE_PREF_KAMI,
       JSON.stringify({
-        voixURI: pref.voixURI,
         rythme: normaliserRythmeKami(pref.rythme),
         autoParole: pref.autoParole !== false,
       }),
@@ -571,85 +522,23 @@ export function ecrirePreferenceVoixLocale(persona: 'kami' | 'dark', pref: Prefe
   }
 }
 
-export interface InterpretationLocale {
-  choisir: (catalogue: readonly SpeechSynthesisVoice[], uri?: string) => SpeechSynthesisVoice | undefined;
-  prosodie: (emotion: EmotionKami, rythme?: RythmeKami) => { rate: number; pitch: number };
-}
-
-const INTERPRETATION_PLANETE: InterpretationLocale = {
-  choisir: (catalogue, uri) => {
-    if (uri) {
-      const exacte = catalogue.find(v => v.voiceURI === uri);
-      if (exacte) return exacte;
-    }
-    const neuraleFemme = catalogue.find(
-      v => /natural|neural|google/i.test(v.name) && !/remy|henri|yves|antoine|paul|thomas/i.test(v.name),
-    );
-    if (neuraleFemme) return neuraleFemme;
-    const douce = catalogue.find(v =>
-      /eloise|vivienne|denise|amelie|audrey|aurelie|julie|marie|lea|chloe|celeste|brigitte|female|femme/i.test(v.name),
-    );
-    return douce ?? catalogue[0];
-  },
-  prosodie: prosodieKami,
-};
-
-// Les réponses libres peuvent contenir une note du carnet. Uniquement les voix sur l’appareil.
-export function voixLocalesDark(): SpeechSynthesisVoice[] {
-  return voixFrancaisesLocales().filter(v => v.localService === true);
-}
-
-const INTERPRETATION_DARK: InterpretationLocale = {
-  choisir: (catalogue, uri) => {
-    const locales = catalogue.filter(v => v.localService === true);
-    const choisie = locales.find(v => v.voiceURI === uri);
-    if (choisie) return choisie;
-    return trouverVoixMasculineNeurale(locales) ??
-      locales.find(v => /\b(r[eé]my|henri|thomas|nicolas|antoine|xavier|aur[eé]lien)\b/i.test(v.name) &&
-        !/desktop/i.test(v.name)) ?? locales[0];
-  },
-  prosodie: prosodieDarkKami,
-};
-
-/**
- * Lecture vocale de Planète Kami : privilégie les voix neurales du navigateur ou sa vraie voix MP3 `EloiseNeural`.
- */
 export function parlerReponseKami(texte: string, options: ReglagesParoleLocale = {}): () => void {
-  const pref = lirePreferenceVoixLocale('kami');
-  const disponibles = voixFrancaisesLocales();
-  const aVoixNeurale = disponibles.some(v => /natural|neural|google/i.test(v.name));
-  if (!pref.voixURI && !options.voixURI && !aVoixNeurale) {
-    const emotion = options.emotion ?? 'douce';
-    return parlerVoixKami(choisirCleVoixKami(texte), {
-      onDebut: () => options.onEtat?.({ etat: 'parle', emotion, index: 0 }),
-      onFin: () => options.onEtat?.({ etat: 'termine', emotion, index: texte.length }),
-    });
-  }
-  return parlerTexteLocal(
-    texte,
-    {
-      ...options,
-      voixURI: options.voixURI ?? pref.voixURI,
-      rythme: options.rythme ?? pref.rythme,
-    },
-    INTERPRETATION_PLANETE,
-  );
+  const emotion = options.emotion ?? 'douce';
+  return parlerVoixKami(choisirCleVoixKami(texte), {
+    onDebut: () => options.onEtat?.({ etat: 'parle', emotion, index: 0 }),
+    onFin: () => options.onEtat?.({ etat: 'termine', emotion, index: texte.length }),
+  });
 }
 
-/**
- * Lecture fidèle ou réplique enregistrée avec les détails visibles à l'écran.
- * Un mot isolé dans une offre ou dans le carnet ne peut pas déclencher un autre dialogue.
- */
 export function parlerReponseDarkKami(texte: string, options: ReglagesParoleLocale = {}): () => void {
   const pref = lirePreferenceVoixLocale('dark');
-  const voixURI = options.voixURI ?? pref.voixURI;
   const rythme = options.rythme ?? pref.rythme;
   const emotion = options.emotion ?? 'douce';
   const prise = priseDark(texte);
-  const locales = voixLocalesDark();
-  // Pour une réponse variable, lire aussi la suite si l'appareil sait la prononcer.
-  if (!prise || (prise.partielle && locales.length > 0) || (voixURI && locales.some(v => v.voiceURI === voixURI))) {
-    return parlerTexteLocal(texte, { ...options, voixURI, rythme }, INTERPRETATION_DARK);
+  if (!prise) {
+    arreterVoixKami();
+    options.onEtat?.({ etat: 'texte', emotion, index: 0, raison: 'sans-voix' });
+    return () => {};
   }
   return parlerVoixDarkKami(prise.cle, {
     rythme,
@@ -662,177 +551,10 @@ export function parlerReponseDarkKami(texte: string, options: ReglagesParoleLoca
   });
 }
 
-export function parlerTexteLocal(
-  texte: string,
-  options: ReglagesParoleLocale,
-  interpretation: InterpretationLocale,
-): () => void {
-  arreterVoixKami();
-  const emotion = options.emotion ?? 'douce';
-  const segments = preparerParoleKami(texte, emotion);
-  let termine = false;
-  let synth: SpeechSynthesis | null = null;
-  let enonce: SpeechSynthesisUtterance | null = null;
-  let segment: SegmentKami | undefined;
-  let position = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let voix: SpeechSynthesisVoice | undefined;
-  let verificationVoix: ReturnType<typeof setInterval> | undefined;
-
-  const notifier = (etat: EtatParoleKami, raison?: RepliParoleKami, index = segment?.debut ?? 0) =>
-    options.onEtat?.({ etat, emotion: segment?.emotion ?? emotion, index, ...(raison ? { raison } : {}) });
-
-  const nettoyerEnonce = () => {
-    if (enonce) {
-      enonce.onstart = enonce.onend = enonce.onerror = enonce.onboundary = enonce.onpause = enonce.onresume = null;
-    }
-  };
-
-  const finir = (etat: 'termine' | 'texte' = 'termine', raison?: RepliParoleKami) => {
-    if (termine) return;
-    termine = true;
-    clearTimeout(timer);
-    clearInterval(verificationVoix);
-    synth?.removeEventListener('voiceschanged', choisir);
-    if (typeof window !== 'undefined') window.removeEventListener('kami-studio-sound-change', surSon);
-    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', surVisibilite);
-    nettoyerEnonce();
-    if (arretCourant === arreter) {
-      arretCourant = null;
-      fichierCourant = null;
-      try {
-        if (enonce) synth?.cancel();
-      } catch {
-        /* moteur indisponible */
-      }
-    }
-    enonce = null;
-    notifier(etat, raison);
-  };
-
-  const arreter = () => finir();
-  const autorise = () => typeof document !== 'undefined' && !document.hidden && isStudioSoundEnabled();
-  const surSon = () => {
-    if (!autorise()) finir();
-  };
-  const surVisibilite = () => {
-    if (!autorise()) finir();
-  };
-  const surveiller = (ms: number) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => finir('texte', 'delai'), ms);
-  };
-
-  const suivant = () => {
-    if (termine || arretCourant !== arreter) return;
-    if (!autorise()) {
-      finir();
-      return;
-    }
-    segment = segments[position++];
-    if (!segment) {
-      finir();
-      return;
-    }
-    try {
-      const u = new SpeechSynthesisUtterance(segment.texte);
-      enonce = u;
-      u.voice = voix!;
-      u.lang = voix!.lang;
-      u.volume = 1;
-      Object.assign(u, interpretation.prosodie(segment.emotion, options.rythme));
-      const actuel = () => !termine && arretCourant === arreter && enonce === u;
-      let enLecture = false;
-      const lecture = () => {
-        if (!actuel()) return;
-        if (!autorise()) {
-          finir();
-          return;
-        }
-        enLecture = true;
-        surveiller(Math.max(12000, (u.text.length * 180) / Math.max(0.5, u.rate)));
-        notifier('parle');
-      };
-      u.onstart = lecture;
-      u.onresume = lecture;
-      u.onpause = () => {
-        if (actuel()) {
-          enLecture = false;
-          surveiller(60000);
-          notifier('pause');
-        }
-      };
-      u.onboundary = e => {
-        if (actuel() && enLecture && autorise()) {
-          notifier('parle', undefined, segment!.debut + Math.max(0, Math.min(u.text.length, e.charIndex)));
-        }
-      };
-      u.onend = () => {
-        if (!actuel()) return;
-        clearTimeout(timer);
-        nettoyerEnonce();
-        enonce = null;
-        if (position >= segments.length) {
-          finir();
-          return;
-        }
-        notifier('attente');
-        const silence = pauseEntreSegments(segment!, options.rythme);
-        if (silence) timer = setTimeout(suivant, silence);
-        else suivant();
-      };
-      u.onerror = e => {
-        if (actuel()) finir('texte', e.error === 'not-allowed' ? 'bloquee' : 'erreur');
-      };
-      surveiller(6000);
-      synth!.speak(u);
-      if (synth!.paused) synth!.resume();
-    } catch {
-      finir('texte', 'erreur');
-    }
-  };
-
-  const choisir = () => {
-    if (termine || enonce) return;
-    const disponibles = voixFrancaisesLocales();
-    const proposee = interpretation.choisir(disponibles, options.voixURI);
-    voix = disponibles.find(v => v === proposee);
-    if (!voix) return;
-    clearTimeout(timer);
-    clearInterval(verificationVoix);
-    synth?.removeEventListener('voiceschanged', choisir);
-    suivant();
-  };
-
-  if (!autorise() || !segments.length) {
-    finir();
-    return arreter;
-  }
-  if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-    finir('texte', 'indisponible');
-    return arreter;
-  }
-  arretCourant = arreter;
-  fichierCourant = null;
-  try {
-    synth = window.speechSynthesis;
-    window.addEventListener('kami-studio-sound-change', surSon);
-    document.addEventListener('visibilitychange', surVisibilite);
-    synth.addEventListener('voiceschanged', choisir);
-    notifier('attente');
-    timer = setTimeout(() => finir('texte', 'sans-voix'), 1200);
-    verificationVoix = setInterval(choisir, 250);
-    choisir();
-  } catch {
-    finir('texte', 'indisponible');
-  }
-  return arreter;
-}
-
 export function libelleRepliParole(raison?: RepliParoleKami): string {
   switch (raison) {
     case 'sans-voix':
-      return 'Aucune voix compatible sur cet appareil. La réponse reste à l’écran.';
+      return 'Cette réponse est disponible à l’écrit.';
     case 'bloquee':
       return 'Lecture vocale bloquée par le navigateur : touche à nouveau « Voix ».';
     case 'indisponible':

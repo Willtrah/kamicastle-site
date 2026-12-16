@@ -5,7 +5,6 @@ import {
   arreterVoixKami,
   jouerJouteKamiDark,
   choisirCleVoixDarkKami,
-  voixLocalesDark,
   arreterVoixKamiSi,
   fichierVoixKami,
   FICHIERS_VOIX_DARK,
@@ -166,7 +165,7 @@ it('ne confie jamais une réponse libre de Dark à une voix distante, même mém
   });
   vi.stubGlobal('speechSynthesis', moteur);
   vi.stubGlobal('SpeechSynthesisUtterance', class {});
-  expect(voixLocalesDark()).toEqual([]);
+
   const onEtat = vi.fn();
   parlerReponseDarkKami('Une note dans le carnet.', { voixURI: 'externe', onEtat });
   vi.advanceTimersByTime(1300);
@@ -174,15 +173,10 @@ it('ne confie jamais une réponse libre de Dark à une voix distante, même mém
   expect(onEtat).toHaveBeenLastCalledWith(expect.objectContaining({ etat: 'texte', raison: 'sans-voix' }));
 });
 
-it('respecte la voix locale choisie et conserve le chiffre exact dans une réponse libre', () => {
-  const voix = { voiceURI: 'ici', name: 'Thomas', lang: 'fr-FR', localService: true };
-  const moteur = Object.assign(new EventTarget(), {
-    getVoices: () => [voix], speak: vi.fn(), cancel: vi.fn(),
-  });
-  vi.stubGlobal('speechSynthesis', moteur);
-  vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
-  parlerReponseDarkKami('Il reste 7 fiches.', { voixURI: 'ici' });
-  expect(moteur.speak).toHaveBeenCalledWith(expect.objectContaining({ text: 'Il reste 7 fiches.', voice: voix }));
+it('ignore une ancienne voix système même pour les chiffres', () => {
+  const onEtat = vi.fn();
+  parlerReponseDarkKami('Il reste 7 fiches.', { voixURI: 'ici', onEtat });
+  expect(onEtat).toHaveBeenCalledWith(expect.objectContaining({ etat: 'texte' }));
   expect(Lecteur.instances).toHaveLength(0);
 });
 
@@ -198,14 +192,7 @@ it('annule une joute pendant le silence entre deux tours si le son est coupé', 
   expect(onFin).toHaveBeenCalledOnce();
 });
 
-it('lit les détails variables avec une voix française locale même après un changement d’appareil', () => {
-  const voix = { voiceURI: 'locale', name: 'Français', lang: 'fr-FR', localService: true };
-  const moteur = Object.assign(new EventTarget(), {
-    getVoices: () => [voix], speak: vi.fn(), cancel: vi.fn(),
-  });
-  vi.stubGlobal('speechSynthesis', moteur);
-  vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+it('garde la prise de Dark après un changement d’appareil', () => {
   parlerReponseDarkKami(avecDetailsDark('trouve-proche', 'Une piste à Lille.'), { voixURI: 'ancienne' });
-  expect(moteur.speak).toHaveBeenCalledWith(expect.objectContaining({ voice: voix }));
-  expect(Lecteur.instances).toHaveLength(0);
+  expect(Lecteur.instances[0]!.src).toContain('dark-voix/trouve-proche.mp3');
 });
