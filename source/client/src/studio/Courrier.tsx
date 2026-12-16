@@ -51,10 +51,10 @@ const ERREURS: Record<string, string> = {
   patience: 'Trop de tentatives. Patiente quelques minutes.',
   boite_patience: 'Cinq tentatives de connexion ont déjà été effectuées. Patiente quinze minutes.',
   boite_confirmation: 'Confirme la connexion et saisis le mot de passe de la boîte Joanna.',
-  boite_ia_consentement: 'Coche l’autorisation avant de confier les emails sélectionnés à Super Kami.',
+  boite_ia_consentement: 'Coche l’autorisation avant de confier les emails sélectionnés à Kami.',
   boite_ia_question: 'Écris une question (1 200 caractères maximum).',
-  boite_ia_selection: 'Sélectionne entre 1 et 8 emails à confier à Super Kami.',
-  boite_ia_non_configuree: 'Active d’abord la clé Anthropic dans le tiroir « La clé » pour interroger Super Kami sur tes emails.',
+  boite_ia_selection: 'Sélectionne entre 1 et 8 emails à confier à Kami.',
+  boite_ia_non_configuree: 'Active d’abord la clé Anthropic dans le tiroir « La clé » pour interroger Kami sur tes emails.',
   boite_ia_quota: 'Le quota de questions courrier (6 par heure, 20 par jour) est atteint. Réessaie plus tard.',
   boite_ia_indisponible: 'Le raisonnement avancé ne répond pas pour le moment. Réessaie dans un instant.',
   boite_ia_reponse: 'La réponse reçue était incomplète. Réessaie avec moins d’emails sélectionnés.',
@@ -280,7 +280,7 @@ export default function Courrier() {
       <header className="courrier-entree">
         <div className="courrier-embleme" aria-hidden="true"><span>✉</span><i /></div>
         <div>
-          <p className="courrier-kicker">Super Kami · Correspondance privée</p>
+          <p className="courrier-kicker">Kami · Correspondance privée</p>
           <h2>Mon courrier</h2>
           <p>joanna@kamicastle.art</p>
         </div>
@@ -289,7 +289,7 @@ export default function Courrier() {
       <div className="courrier-kami">
         <SuperKamiAvatar evolue actif={occupe} compact />
         <div className="courrier-kami-bulle">
-          <strong>Bilan de Super Kami</strong>
+          <strong>Bilan de Kami</strong>
           <p>{paroleKami}</p>
           {aujourdHui !== null && total !== null && (
             <div className="courrier-compteurs" aria-label="Compteurs du courrier">
@@ -340,10 +340,10 @@ export default function Courrier() {
           </div>
 
           {messages.length > 0 && (
-            <section className="courrier-ia" aria-label="Poser une question à Super Kami sur mes emails">
+            <section className="courrier-ia" aria-label="Poser une question à Kami sur mes emails">
               <div className="courrier-ia-entete">
                 <div>
-                  <h3>Poser une question à Super Kami</h3>
+                  <h3>Poser une question à Kami</h3>
                   <p>
                     Choisis jusqu’à {MAX_SELECTION} emails dans la liste ({selectionIds.length}/{MAX_SELECTION} sélectionné{selectionIds.length > 1 ? 's' : ''}), puis pose ta question.
                   </p>
@@ -412,12 +412,12 @@ export default function Courrier() {
                   className="btn primary"
                   disabled={occupe || !question.trim() || selectionIds.length === 0}
                 >
-                  {occupe ? 'Super Kami lit tes mails…' : 'Demander à Super Kami'}
+                  {occupe ? 'Kami lit tes mails…' : 'Demander à Kami'}
                 </button>
               </form>
 
               {reponseIa && (
-                <div className="courrier-ia-reponse" role="region" aria-label="Réponse de Super Kami">
+                <div className="courrier-ia-reponse" role="region" aria-label="Réponse de Kami">
                   <p className="courrier-ia-texte">{reponseIa.reponse}</p>
                   {reponseIa.partiel && (
                     <p className="courrier-note">
@@ -445,13 +445,13 @@ export default function Courrier() {
                 const coche = selectionIds.includes(m.id);
                 return (
                   <div key={m.id} className={`courrier-item${message?.id === m.id ? ' est-ouvert' : ''}`}>
-                    <label className="courrier-case" title="Sélectionner cet email pour une question à Super Kami">
+                    <label className="courrier-case" title="Sélectionner cet email pour une question à Kami">
                       <input
                         type="checkbox"
                         checked={coche}
                         disabled={occupe || (!coche && selectionIds.length >= MAX_SELECTION)}
                         onChange={() => basculerSelection(m.id)}
-                        aria-label={`Inclure « ${m.sujet || 'Sans objet'} » dans la sélection Super Kami`}
+                        aria-label={`Inclure « ${m.sujet || 'Sans objet'} » dans la sélection Kami`}
                       />
                     </label>
                     <button

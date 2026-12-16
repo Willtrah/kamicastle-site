@@ -1,6 +1,6 @@
 /**
  * Le Nexus du site : un seul état partagé par toutes les pages (le site, le studio) et tous les onglets ouverts.
- * Il est allumé ou éteint, avec une intensité (la « fusion ») que l'hologramme pilote sans aucune limite supérieure.
+ * Il est allumé ou éteint, avec une intensité visuelle indépendante de la simulation du plasma.
  * Allumer le Nexus depuis l'hologramme allume le vrai : le fond plein écran, le portail, les couleurs de nuit, partout.
  * Sa teinte (rouge par défaut, ou le bleu d'origine) est un réglage du site, choisi dans la chambre ;
  * chaque visiteur peut la changer pour lui depuis l'hologramme (gardée dans son navigateur).
@@ -10,30 +10,13 @@ export const CLE_FUSION = 'kami-nexus-fusion-v1';
 const EVENEMENT = 'kami-nexus';
 export const FUSION_DEFAUT = 87;
 
-export type NiveauFusion = 'normal' | 'surcharge' | 'critique' | 'breche' | 'singularite' | 'eternite' | 'transcendance';
-
-export function niveauFusion(f: number): NiveauFusion {
-  return f >= 4999 ? 'transcendance' : f >= 1999 ? 'eternite' : f >= 999 ? 'singularite' : f >= 500 ? 'breche' : f >= 200 ? 'critique' : f >= 125 ? 'surcharge' : 'normal';
+/** API historique des couleurs. Aucune charge physique n'est conservée ici. */
+export function intensite(f: number): number {
+  return Number.isFinite(f) ? Math.min(100, Math.max(0, f)) : FUSION_DEFAUT;
 }
 
-/** Ce que l'hologramme affiche de l'intensité, en casse de phrase (sans plafond). */
 export function nomFusion(f: number): string {
-  if (f <= 0) return 'Zéro absolu (0 Hz)';
-  return f >= 1_000_000_000 ? 'Big Bang absolu'
-    : f >= 10_000_000 ? 'Effondrement multiversel'
-    : f >= 1_000_000 ? 'Supernova infinie'
-    : f >= 100_000 ? 'Hyper-singularité'
-    : f >= 9999 ? 'Terminal oméga'
-    : f >= 4999 ? 'Transcendance'
-    : f >= 1999 ? 'Éternité noire'
-    : f >= 999 ? 'Singularité'
-    : f >= 777 ? 'Rupture dimensionnelle'
-    : f >= 500 ? 'Brèche quantique'
-    : f >= 333 ? 'Surcharge critique'
-    : f >= 200 ? 'Instable'
-    : f >= 125 ? 'Surcharge'
-    : f >= 60 ? 'Vif'
-    : 'Calme';
+  return intensite(f) === 0 ? 'Repos' : intensite(f) >= 60 ? 'Vif' : 'Doux';
 }
 
 export function lireNexus(): boolean {
@@ -44,17 +27,14 @@ export function lireFusion(): number {
   try {
     const brut = localStorage.getItem(CLE_FUSION);
     const n = brut === null ? NaN : Number(brut);
-    return Number.isFinite(n) && n >= 0 ? n : FUSION_DEFAUT;
+    return intensite(n);
   } catch { return FUSION_DEFAUT; }
 }
 
 /** Le fond plein écran (NexusCanvas) et les effets CSS lisent ces valeurs. */
 export function appliquerFusion(f: number): void {
   const d = document.documentElement;
-  d.style.setProperty('--nexus-fusion', String(Math.round(f)));
-  const overdrive = f > 1000 ? Math.min(12, Math.log10(f / 1000) * 2.2) : 0;
-  d.style.setProperty('--nexus-overdrive', overdrive.toFixed(3));
-  d.dataset.fusionLevel = niveauFusion(f);
+  d.style.setProperty('--nexus-fusion', String(Math.round(intensite(f))));
 }
 
 export function ecrireNexus(actif: boolean): void {
@@ -63,7 +43,7 @@ export function ecrireNexus(actif: boolean): void {
 }
 
 export function ecrireFusion(f: number, garder = true): void {
-  const sain = Math.max(0, f);
+  const sain = intensite(f);
   appliquerFusion(sain);
   if (garder) {
     try { localStorage.setItem(CLE_FUSION, String(Math.round(sain))); } catch { /* intensité en mémoire */ }
@@ -71,7 +51,7 @@ export function ecrireFusion(f: number, garder = true): void {
   }
 }
 
-/** Remet instantanément la fusion et le compteur de Hz à 0 en un clic. */
+/** Ramène le décor à son intensité minimale. */
 export function reinitialiserFusionZero(): void {
   ecrireFusion(0, true);
 }

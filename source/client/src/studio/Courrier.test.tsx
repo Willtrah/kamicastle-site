@@ -14,7 +14,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('charge automatiquement le bilan Super Kami à l’ouverture et permet d’interroger la sélection avec accord explicite', async () => {
+it('charge automatiquement le bilan Kami à l’ouverture et permet d’interroger la sélection avec accord explicite', async () => {
   const transport = vi.fn().mockImplementation(async (url: string) => {
     if (url.includes('a=boite_bilan')) {
       return {
@@ -70,7 +70,7 @@ it('charge automatiquement le bilan Super Kami à l’ouverture et permet d’in
   });
   expect(screen.getByText('Notice technique')).toBeTruthy();
 
-  const boutonDemander = screen.getByRole('button', { name: 'Demander à Super Kami' }) as HTMLButtonElement;
+  const boutonDemander = screen.getByRole('button', { name: 'Demander à Kami' }) as HTMLButtonElement;
   expect(boutonDemander.disabled).toBe(true);
 
   fireEvent.click(screen.getByRole('button', { name: 'Y a-t-il une réponse d’entreprise ou un entretien ?' }));

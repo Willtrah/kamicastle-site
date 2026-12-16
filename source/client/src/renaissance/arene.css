@@ -1,0 +1,403 @@
+/* L'arène garde le même contraste, y compris si le château est en mode clair. */
+.shell .pc-pupitre dialog.ka-duel {
+  --nuit: #0b0e22;
+  --bord: #3b4163;
+  --or: #ffe0a2;
+  --ivoire: #fff8ed;
+  color-scheme: dark;
+  color: var(--ivoire);
+  background: var(--nuit);
+  font: 500 1rem/1.26 var(--kc-texte, system-ui);
+  width: min(820px, 97vw);
+  max-width: 97vw;
+  max-height: 96dvh;
+  border: 1px solid #8a8191;
+  padding: 0;
+  overflow: auto;
+  border-radius: 20px;
+  box-shadow:
+    0 12px 95px #030309cc,
+    0 0 0 4px #ffc87613;
+}
+.ka-duel [data-camp='0'] {
+  --camp: #8efaff;
+  --bleu: #1b5677;
+}
+.ka-duel [data-camp='1'] {
+  --camp: #ffb9cf;
+  --bleu: #702957;
+}
+.ka-duel .pc-duo {
+  display: contents;
+}
+.shell .ka-duel .ka-match {
+  position: relative;
+  isolation: isolate;
+  padding: 0 clamp(10px, 2.1vw, 22px) 12px;
+}
+.shell .ka-duel header {
+  top: 0;
+  gap: 4px;
+  background: var(--nuit);
+  padding: 7px 0;
+  z-index: 4;
+}
+.shell .pc-pupitre .ka-duel header h2 {
+  font:
+    italic clamp(1.45rem, 5vw, 2.2rem) / 1 'Instrument Serif',
+    serif;
+  color: var(--ivoire);
+}
+.shell .pc-pupitre .ka-duel button {
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 12px;
+  font: 700 0.94rem/1.15 var(--kc-texte, system-ui);
+  color: var(--ivoire);
+  border: 1px solid #59607f;
+  background: #141a36;
+  border-radius: 10px;
+}
+.shell .pc-pupitre .ka-duel header button[aria-label] {
+  font-size: 1.55rem;
+  padding: 0;
+  order: 3;
+}
+.shell .pc-pupitre .ka-duel button.ka-action {
+  margin-left: auto;
+  margin-right: 4px;
+  background: linear-gradient(125deg, #fff1ce, #ffc575);
+  color: #291a21;
+  border-color: #ffdc95;
+}
+.shell .pc-pupitre .ka-duel button:disabled {
+  opacity: 0.67;
+  cursor: default;
+}
+.shell .ka-duel :is(button, a, summary):focus-visible,
+.ka-duel .ka-choix:focus-within {
+  outline: 3px solid #88cfff;
+  outline-offset: 2px;
+}
+.ka-duel .ka-tribunes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ka-duel .ka-tribunes section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: visible;
+  text-align: center;
+  font: inherit;
+  min-width: 0;
+  border: 1px solid var(--bleu);
+  border-radius: 16px;
+  padding: 4px 6px 6px;
+  background:
+    linear-gradient(178deg, transparent 0%, #111326cc 53%, #12152a 100%),
+    radial-gradient(ellipse at 50% 30%, var(--bleu), transparent 72%),
+    repeating-conic-gradient(from 25deg at 50% 31%, #fff0 0deg 7deg, #fff1 7deg 11deg), #11152c;
+}
+.ka-duel .ka-tribunes section[data-aura='true'] {
+  border-color: #8effdf;
+  box-shadow:
+    0 0 16px #71ffdc60,
+    inset 0 0 15px #71ffdc43;
+}
+.ka-duel .ka-tribunes section[data-aura='true']::before {
+  content: '✧';
+  position: absolute;
+  top: 4px;
+  left: 9px;
+  color: #8effdf;
+  font-size: 1.3rem;
+}
+.ka-duel .ka-tribunes section div {
+  border: 0;
+  padding: 0;
+}
+.ka-duel .ka-tribunes .ka-blason {
+  width: clamp(72px, 13vw, 106px);
+  display: block;
+  margin: 1px auto 3px;
+  color: var(--camp);
+  filter: drop-shadow(0 0 10px var(--bleu));
+}
+.ka-duel .ka-tribunes section b {
+  display: block;
+  color: var(--camp);
+  font-size: clamp(0.96rem, 3vw, 1.3rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.shell .ka-duel .ka-tribunes section a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 2px 0;
+  padding: 4px;
+  color: var(--ivoire);
+  font: 550 0.94rem/1.17 var(--kc-texte, system-ui);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: #c3b9ca80;
+  text-underline-offset: 3px;
+}
+.ka-duel .ka-tribunes section .ka-choix {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: #080d20bd;
+  border: 1px solid var(--bleu);
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: var(--camp);
+}
+.ka-duel .ka-choix select {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+  color: #fff;
+  background: #101528;
+}
+.ka-duel .ka-vs {
+  position: absolute;
+  top: clamp(5px, 1vw, 22px);
+  left: 50%;
+  transform: translateX(-50%) rotate(-9deg);
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 10vw, 82px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    #461e36 20%,
+    #16132e 84%,
+    #d89f51 87%,
+    #fff09f 89%,
+    transparent 93%
+  );
+  font:
+    italic 900 clamp(1.65rem, 5vw, 2.8rem) / 1 Georgia,
+    serif;
+  letter-spacing: -0.08em;
+  color: var(--or);
+  text-shadow:
+    0 3px #4e2531,
+    0 0 12px #fff3ac80;
+  filter: drop-shadow(0 0 8px #000);
+  pointer-events: none;
+}
+.ka-duel .ka-vs::after {
+  content: '';
+  position: absolute;
+  inset: -12% 39%;
+  z-index: -1;
+  background: #ffd687;
+  transform: rotate(38deg);
+  clip-path: polygon(65% 0, 100% 0, 55% 48%, 91% 48%, 0 100%, 28% 56%, 0 56%);
+  opacity: 0.3;
+}
+.ka-duel .ka-bandeau {
+  position: sticky;
+  top: 58px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 16% minmax(0, 1fr) 16%;
+  align-items: center;
+  padding: 4px 0;
+  margin-top: 5px;
+  background: var(--nuit);
+  text-align: center;
+  font:
+    italic clamp(1.35rem, 4vw, 2rem) / 1 'Instrument Serif',
+    serif;
+  color: var(--or);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ka-duel .ka-bandeau strong {
+  font: 700 clamp(1.55rem, 4vw, 2.2rem) / 1.07 var(--kc-texte, system-ui);
+  color: var(--camp);
+}
+.ka-duel .ka-manches {
+  padding: 0;
+  margin: 0 0 8px;
+  list-style: none;
+}
+.ka-duel .ka-manches li {
+  padding: 2px 0 5px;
+}
+.ka-duel .ka-entete {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  color: #e7deaf;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.ka-entete b {
+  grid-column: 2;
+  grid-row: 1;
+}
+.ka-duel .ka-jauge[data-egal='true'] {
+  color: #b4bdd0;
+  font-weight: 550;
+}
+.ka-duel .ka-jauge {
+  color: var(--camp);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 800;
+  position: relative;
+}
+.ka-duel .ka-jauge::before {
+  content: '';
+  display: block;
+  flex: 1;
+  height: 4px;
+  background: #3a405f;
+  border-radius: 4px;
+}
+.ka-duel .ka-jauge[data-point='true']::before {
+  background: var(--camp);
+  box-shadow: 0 0 8px var(--camp);
+  transform-origin: right;
+}
+.ka-duel .ka-jauge[data-camp='1'] {
+  flex-direction: row-reverse;
+}
+.ka-duel .ka-jauge[data-camp='1']::before {
+  transform-origin: left;
+}
+.ka-duel .ka-valeurs,
+.ka-duel .ka-decision {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: center;
+  gap: 8px;
+}
+.ka-duel .ka-valeurs > span {
+  padding: 4px;
+  border-radius: 6px;
+  background: linear-gradient(105deg, #18254470, transparent);
+  color: #eff3ff;
+  font-size: 0.96rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.24;
+}
+.ka-duel .ka-valeurs > span[data-camp='1'] {
+  background: linear-gradient(-105deg, #34203980, transparent);
+}
+.ka-duel .ka-manches li:first-child .ka-valeurs span[data-camp] {
+  color: var(--camp);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.ka-duel li[data-jouee='true']:has([data-camp='0'][data-point='true']) .ka-valeurs [data-camp='0'],
+.ka-duel li[data-jouee='true']:has([data-camp='1'][data-point='true']) .ka-valeurs [data-camp='1'] {
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--bleu) 80%, transparent),
+    transparent
+  );
+  color: var(--camp);
+}
+.shell .pc-pupitre .ka-duel .ka-decision button[aria-pressed='true'] {
+  color: #a0ffe9;
+  background: #112e37;
+  border-color: #74ffce;
+}
+.shell .pc-pupitre .ka-duel p,
+.ka-duel details {
+  font-size: 0.89rem;
+  color: #d5dcf2;
+  margin: 7px auto;
+  text-align: center;
+  text-wrap: pretty;
+}
+.ka-duel details summary {
+  min-height: 44px;
+  padding: 12px 0;
+  cursor: pointer;
+  color: var(--or);
+}
+.ka-duel details ol {
+  padding-left: 22px;
+  text-align: left;
+}
+.ka-duel details li {
+  margin: 6px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ka-duel [data-fixe='false'] .ka-jauge[data-point='true']::before {
+    animation: ka-gain 0.4s ease-out both;
+  }
+  .ka-duel [data-fixe='false'] [data-victoire='true'] .ka-blason {
+    animation: ka-sacre 0.6s ease-out both;
+  }
+  .ka-duel [data-fixe='false'] .ka-vs {
+    animation: ka-impact 0.36s ease-out both;
+  }
+}
+@keyframes ka-gain {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ka-sacre {
+  40% {
+    transform: translateY(-3px) scale(1.13);
+    filter: drop-shadow(0 0 16px #8effdf);
+  }
+}
+@keyframes ka-impact {
+  from {
+    transform: translateX(-50%) scale(1.7) rotate(15deg);
+    opacity: 0;
+  }
+}
+@media (max-width: 550px) {
+  .shell .ka-duel .ka-match {
+    padding-inline: 7px;
+  }
+  .shell .pc-pupitre .ka-duel button {
+    font-size: 0.85rem;
+    padding: 5px 8px;
+  }
+  .ka-duel .ka-valeurs > span,
+  .shell .ka-duel .ka-tribunes section a {
+    font-size: 0.89rem;
+  }
+  .ka-duel .ka-entete {
+    font-size: 0.79rem;
+  }
+  .ka-duel .ka-tribunes section .ka-choix {
+    font-size: 0.81rem;
+  }
+}
+@media (max-height: 500px) {
+  .ka-duel .ka-bandeau {
+    position: static;
+  }
+}

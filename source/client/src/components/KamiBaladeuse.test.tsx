@@ -38,9 +38,9 @@ it('ouvre au clic clavier et affiche zéro sans inventer 70 offres', () => {
   expect(r.getByRole('dialog')).toBeTruthy();
   expect(r.container.querySelector('.kami-code-banner')?.textContent).toContain('0 offres');
 });
-it('demande la clé pour évoluer et rejoint le tiroir courrier exact', () => {
+it('demande la clé pour changer de lunettes et rejoint le tiroir courrier exact', () => {
   const r = render(<KamiBaladeuse {...props} />);
-  fireEvent.click(r.getByRole('button', {name:'Basculer le look Super Kami'}));
+  fireEvent.click(r.getByRole('button', {name:'Basculer le look Kami solaire'}));
   expect(prive.ouvrir).toHaveBeenLastCalledWith('assistante');
   expect(r.container.querySelector('.is-super-kami')).toBeNull();
   fireEvent.click(r.getByRole('button', {name:/Parler avec Kami/}), {detail:0});
@@ -48,7 +48,7 @@ it('demande la clé pour évoluer et rejoint le tiroir courrier exact', () => {
   fireEvent.click(r.getByRole('button', {name:'Envoyer'}));
   expect(prive.ouvrir).toHaveBeenLastCalledWith('courrier');
 });
-it('retire le look privé au verrouillage et agit sur la vraie fusion du Nexus', () => {
+it('retire le look privé au verrouillage et agit sur la lumière du décor', () => {
   prive.admin = true; const r = render(<KamiBaladeuse {...props} />);
   expect(r.container.querySelector('.is-super-kami')).not.toBeNull();
   prive.admin = false; r.rerender(<KamiBaladeuse {...props} />);

@@ -1,3 +1,4 @@
+import {Aura,useAura} from './aura';
 import {Pupitre} from './Pupitre';
 import { useMemo, useRef, useState, type Ref } from 'react';
 import { LIBELLE_CONTRAT, type OffreAnalysee, type Specialite, type Statut } from '../../../shared/types';
@@ -72,6 +73,13 @@ export function VeilleDePoche({
   const [position, setPosition] = useState(0);
   const [recherche, setRecherche] = useState('');
   const debut = useRef<{ x: number; y: number } | null>(null);
+  const auras=useAura();
+  const couronnee=useMemo(()=>{
+    const ids=[...auras].reverse();
+    if(!ids.length)return;
+    const index=new Map(offres.map(o=>[o.id,o]));
+    for(const id of ids)if(index.has(id))return index.get(id);
+  },[offres,auras]);
   const plans = useMemo(() => choisirPlans(offres, type, statuts), [offres, type, statuts]);
   const i = Math.min(position, Math.max(0, plans.length - 1));
   const plan = plans[i];
@@ -134,6 +142,9 @@ export function VeilleDePoche({
         />
         <button type="submit">{recherche.trim() ? 'Chercher' : 'Voir les offres'}</button>
       </form>
+      {couronnee&&<a className="ka-retour" href={'#offre/'+encodeURIComponent(couronnee.id)}>
+        <Aura offre={couronnee}/><span>{couronnee.entreprise} · {couronnee.titre}</span><Signe nom="aller"/>
+      </a>}
       </div>
       <div className="kc-projection" id="affiche-du-jour" tabIndex={-1}>
         <div className="kc-ligne">
@@ -220,6 +231,7 @@ export function VeilleDePoche({
                   <small>%</small>
                 </span>
                 <span>
+                  <Aura offre={plan}/>
                   <strong>{plan.titre}</strong>
                   <span>
                     {[plan.entreprise, plan.lieu.ville || plan.lieu.pays].filter(Boolean).join(' · ')}

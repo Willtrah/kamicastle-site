@@ -212,7 +212,7 @@ function EditeurLettre({ offre, onFermer }: { offre: OffreAnalysee; onFermer: ()
       const contenu = resultat && typeof resultat === 'object' ? resultat as Record<string, unknown> : {};
       if (contenu.ok !== true) {
         const erreur = contenu.err;
-        setRetourKami(erreur === 'cle' ? 'Ouvre ta chambre avec ta clé pour retrouver Super Kami.' : erreur === 'lettre_quota' ? 'La pause du jour est atteinte. Ta lettre reste ici, tu peux la modifier à la main.' : erreur === 'lettre_offre_absente' ? 'Cette annonce n’est plus dans le catalogue. Tu peux conserver et modifier ta lettre.' : `La rédaction avec Super Kami est indisponible pour le moment. Ta lettre reste intacte ; la proposition classique est toujours disponible.${raisonFournisseur(contenu.diagnostic)}`);
+        setRetourKami(erreur === 'cle' ? 'Ouvre ta chambre avec ta clé pour retrouver Kami.' : erreur === 'lettre_quota' ? 'La pause du jour est atteinte. Ta lettre reste ici, tu peux la modifier à la main.' : erreur === 'lettre_offre_absente' ? 'Cette annonce n’est plus dans le catalogue. Tu peux conserver et modifier ta lettre.' : `La rédaction avec Kami est indisponible pour le moment. Ta lettre reste intacte ; la proposition classique est toujours disponible.${raisonFournisseur(contenu.diagnostic)}`);
         return;
       }
       if (typeof contenu.texte !== 'string' || !contenu.texte.trim() || contenu.texte.length > 2500 || typeof contenu.conseil !== 'string' || !Array.isArray(contenu.sources) || !contenu.sources.every((s: unknown) => typeof s === 'string')) throw new Error('reponse');
@@ -291,9 +291,9 @@ function EditeurLettre({ offre, onFermer }: { offre: OffreAnalysee; onFermer: ()
           </div>
         </div>
 
-        {!admin && <p className="lettre-acces">Ta lettre classique est prête à modifier. Ouvre ta chambre pour la composer avec Super Kami.</p>}
+        {!admin && <p className="lettre-acces">Ta lettre classique est prête à modifier. Ouvre ta chambre pour la composer avec Kami.</p>}
         {admin && kamiOuvert && (
-          <section className="lettre-kami-studio" aria-label="Guider Super Kami pour personnaliser la lettre">
+          <section className="lettre-kami-studio" aria-label="Guider Kami pour personnaliser la lettre">
             <div className="lettre-kami-bulle">
               <div className="lettre-kami-avatar"><SuperKamiAvatar evolue actif={composition} parle={dictee.parle} /></div>
               <div>
@@ -321,7 +321,7 @@ function EditeurLettre({ offre, onFermer }: { offre: OffreAnalysee; onFermer: ()
                     onClick={dictee.ecoute ? dictee.arreter : dictee.demarrer}
                     disabled={!dictee.disponible || composition}
                     aria-pressed={dictee.ecoute}
-                    title={dictee.ecoute ? 'Arrêter la dictée vocale' : 'Dicter à Super Kami au micro'}
+                    title={dictee.ecoute ? 'Arrêter la dictée vocale' : 'Dicter à Kami au micro'}
                   >
                     <IconeMicro />
                     <span>{dictee.ecoute ? 'Arrêter' : 'Dicter'}</span>
@@ -406,7 +406,7 @@ function EditeurLettre({ offre, onFermer }: { offre: OffreAnalysee; onFermer: ()
               )}
               <p className="lettre-kami-statut" role="status" aria-live="polite">{composition ? 'Je prépare une proposition. Tu pourras la relire avant de la garder.' : retourKami}</p>
             </div>
-            {apercuKami && <div className="lettre-kami-apercu" ref={apercuZone} tabIndex={-1} aria-label="Proposition de Super Kami">
+            {apercuKami && <div className="lettre-kami-apercu" ref={apercuZone} tabIndex={-1} aria-label="Proposition de Kami">
               <h3>Voilà ma proposition.</h3>
               <p>{apercuKami.conseil}</p>
               <div className="lettre-kami-texte">{apercuKami.texte}</div>

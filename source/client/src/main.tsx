@@ -13,7 +13,7 @@ import './sobriete.css';
 import './renaissance/neon-refonte.css';
 import './renaissance/chambre-verre-carbon.css';
 import './renaissance/firmament.css';
-import { appliquerOptiqueVerre, lireOptiqueVerre } from './renaissance/OrbitwellGlassDeck';
+
 import { demarrerSobriete } from './utils/sobriete';
 import { lirePresentation } from './components/PresentationSite';
 document.documentElement.dataset.presentation=lirePresentation();
@@ -24,7 +24,7 @@ try {
 } catch {
   document.documentElement.dataset.chambreAmenagee = 'true';
 }
-appliquerOptiqueVerre(lireOptiqueVerre());
+
 // Sobriété graphique : niveau posé avant le premier rendu (téléphone ou appareil lent : même rendu, moins de pixels).
 demarrerSobriete();
 // Une nouvelle visite repart en Nuit étoilée, indépendamment de la dimension quittée.

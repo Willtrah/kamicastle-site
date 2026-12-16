@@ -1,5 +1,29 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## L’archipel vivant · 16 décembre 2026
+
+| Chemin | Intervention |
+| --- | --- |
+| `client/index.html`, `client/src/main.tsx` | Préchargement du ciel et retrait de l’ancien compteur |
+| `client/src/App.tsx` | Routes des dimensions, choix des planètes, exceptions du Bureau et accès privés |
+| `client/src/components/SuiteOffres.tsx` | Affichage progressif du catalogue complet |
+| `client/src/components/{Hologramme999,KamiBaladeuse,NexusCanvas}.tsx` | Effets bornés, suppression des fréquences fictives |
+| `client/src/nexus.ts`, `client/src/nexus.test.ts`, `client/src/components/KamiBaladeuse.test.tsx` | Décor du Nexus et invariants |
+| `client/src/renaissance/{architecture,visite}.ts` | Volumes propres aux mondes, sceaux, gardiens et projection des légendes |
+| `client/src/renaissance/{Boussole,Palais,Passerelle}.tsx`, `passerelle.css` | Scènes, portes, papier en volume et traversées |
+| `client/src/renaissance/{TroneChateauVivant,DarkKamiScene,RechercheKamiBarre,OrbitwellGlassDeck,neon-refonte.test}.tsx` | Accès au Nexus et fin du laboratoire |
+| `client/src/renaissance/nexus/{Selection,Portraits}.tsx`, `selection.css`, `naissance.ts` | Face à face 3D et état local de Super Kami |
+| `client/src/renaissance/nexus/{plasma,plasma.test}.ts`, `Reacteur.tsx`, `reacteur.css` | Simulation adaptative, mesures, effets et tests |
+| `client/src/renaissance/nexus/{repliques,moteurJoute,voixJoute,bancJoute,joute.test}.ts`, `Joute.tsx`, `joute.css` | Dialogue, score, lecture locale et banc de variété |
+| `client/src/renaissance/{NexusReacteurHz.tsx,nexus-reacteur.css}` | Retrait de l’ancien réacteur |
+| `client/src/renaissance/{Pupitre,Arene,aura,VeilleDePoche}.tsx`, `arene.css`, `aura.css`, `manches.ts`, `manches.test.ts` | Duel et marque persistante, lien vers la dernière offre couronnée |
+| `client/src/components/Offre.tsx`, `client/src/v2/fiche/FicheOffre.tsx` | Aura des offres dans les listes |
+| `client/src/v2/bureau/{Bureau.tsx,crepuscule.css}` | Quatre indicateurs, verre et variantes |
+| `client/src/studio/{Assistante,Chambre,SuperKamiAvatar,Courrier,CandidaturesGroupe}.tsx`, `client/src/components/Lettre.tsx` | Présence de Kami avant et après naissance |
+| `client/src/studio/{Courrier,CandidaturesGroupe}.test.tsx` | Noms affichés avant fusion |
+| `tests/chateau-mobile.spec.ts`, `scripts/mesurer-archipel.mjs` | Parcours en navigateur et mesure de la pression |
+| `docs/{JOURNAL,ARCHIPEL_VIVANT,FACE_A_FACE,PREUVES_PLASMA,JOUTE}.md` | Recette, arbitrages et données de contrôle |
+
 ## L’archipel des mondes habités · 14 décembre 2026
 
 | Fichier ou groupe | Intervention |

@@ -22,7 +22,7 @@ import type { OffreAnalysee } from '../../../shared/types';
 import {
   arreterVoixKami,
   ecrirePreferenceVoixLocale,
-  jouerJouteKamiDark,
+
   libelleRepliParole,
   lirePreferenceVoixLocale,
   parlerReponseDarkKami,
@@ -366,8 +366,6 @@ export function DarkKamiScene({
   const [boucheSilence, setBoucheSilence] = useState(false);
   const [statutVoix, setStatutVoix] = useState('');
   const [reglagesVoixOuverts, setReglagesVoixOuverts] = useState(false);
-  const [jouteEnCours, setJouteEnCours] = useState(false);
-  const stopJouteRef = useRef<(() => void) | null>(null);
   const [voixLocales, setVoixLocales] = useState<SpeechSynthesisVoice[]>(() => voixLocalesDark());
   const [prefVoix, setPrefVoix] = useState(() => lirePreferenceVoixLocale('dark'));
   const emotionCouranteRef = useRef<EmotionKami>('douce');
@@ -406,7 +404,6 @@ export function DarkKamiScene({
     viderTimersPose();
     window.clearTimeout(timerBoucheRef.current);
     dicteeRef.current?.abort();
-    stopJouteRef.current?.();
     arreterVoixKami();
   }, [viderTimersPose]);
 
@@ -462,8 +459,6 @@ export function DarkKamiScene({
         return;
       }
       setStatutVoix('');
-      stopJouteRef.current?.();
-      stopJouteRef.current = null;
       if (!forcerLecture && enParole) {
         arreterVoixKami();
         setEnParole(false);
@@ -514,37 +509,7 @@ export function DarkKamiScene({
     [lireDerniereRepliqueDark, prefVoix.autoParole, viderTimersPose],
   );
 
-  const basculerJouteKamiDark = () => {
-    if (jouteEnCours) {
-      stopJouteRef.current?.();
-      stopJouteRef.current = null;
-      setJouteEnCours(false);
-      setEnParole(false);
-      return;
-    }
-    setOnglet('dialogue');
-    viderTimersPose();
-    setJouteEnCours(true);
-    stopJouteRef.current = jouerJouteKamiDark({
-      onTour: info => {
-        setEnParole(info.locuteur === 'dark');
-        setPose(info.locuteur === 'dark' ? 'demi-sourire' : 'jauge');
-        setBulles(prev => [
-          ...prev.slice(-38),
-          {
-            id: `joute-${Date.now()}-${info.etape}`,
-            de: info.locuteur,
-            texte: info.texte,
-          },
-        ]);
-      },
-      onFin: () => {
-        setJouteEnCours(false);
-        setEnParole(false);
-        setPose('repos');
-      },
-    });
-  };
+  const basculerJouteKamiDark=()=>{arreterVoixKami();window.dispatchEvent(new Event('kami:confrontation'))};
 
   const agirSurPorte = (geste: GestePorte) => {
     setOnglet('dialogue');
@@ -683,7 +648,6 @@ export function DarkKamiScene({
 
   const reinitialiserDiscussionDark = () => {
     viderTimersPose();
-    stopJouteRef.current?.();
     arreterVoixKami();
     setEnParole(false);
     setStatutVoix('');
@@ -701,7 +665,6 @@ export function DarkKamiScene({
       return;
     }
     if (!MicroDark) return;
-    stopJouteRef.current?.();
     arreterVoixKami();
     try {
       const r = new MicroDark();
@@ -817,11 +780,11 @@ export function DarkKamiScene({
         <div className="dk-header-actions">
           <button
             type="button"
-            className={`dk-mini-btn dk-mini-btn--joute${jouteEnCours ? ' is-speaking' : ''}`}
+            className="dk-mini-btn dk-mini-btn--joute"
             onClick={basculerJouteKamiDark}
-            title="Faire débattre Dark Kami et Planète Kami avec leurs vraies voix neurales"
+            title="Ouvrir la confrontation dans le Nexus"
           >
-            {jouteEnCours ? '⏹ Stop Joute' : 'Joute Kami × Dark'}
+            Joute Kami × Dark
           </button>
           <button
             type="button"
@@ -861,7 +824,6 @@ export function DarkKamiScene({
               setPrefVoix(next);
               ecrirePreferenceVoixLocale('dark', next);
               if (!next.autoParole) {
-                stopJouteRef.current?.();
                 arreterVoixKami();
                 setEnParole(false);
               }

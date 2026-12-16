@@ -12,7 +12,7 @@ import { encresNexus } from '../nexus';
  * - Balayage horizontal (scan beam)
  * - Flux de données binaires
  * - Grille perspective au sol
- * - Réagit au niveau de fusion via CSS var --nexus-fusion (pilotée par l'hologramme, gardée pour tout le site)
+ * - Réagit au niveau de lumière via CSS var --nexus-fusion (pilotée par l'hologramme, gardée pour tout le site)
  * - En orbite : les noms des studios des dernières vraies annonces (sinon les signes du Nexus)
  * - Teinte : rouge par défaut (le cœur chauffe vers l'or quand l'intensité monte), ou le bleu d'origine
  */
@@ -155,16 +155,15 @@ export function NexusCanvas({ active, etiquettes }: { active: boolean; etiquette
       pointer.x += (pointer.tx - pointer.x) * 0.06;
       pointer.y += (pointer.ty - pointer.y) * 0.06;
 
-      // Lire le niveau de fusion depuis la variable CSS (mise à jour par Hologramme999, sans plafond)
+      // Lire le niveau de lumière depuis la variable CSS (mise à jour par Hologramme999, de 0 à 100 %)
       const rawFusion = parseFloat(document.documentElement.style.getPropertyValue('--nexus-fusion') || '87');
-      const fusion = isFinite(rawFusion) ? rawFusion : 87;
-      const chaos = Math.min(1, Math.max(0, (fusion - 100) / 899));
-      const overdrive = fusion > 1000 ? Math.log10(fusion / 1000) : 0;
+      const intensite = isFinite(rawFusion) ? Math.min(1, Math.max(0, rawFusion / 100)) : .87;
+      const chaos = intensite * .26;
       const E = encresNexus();
       const K = E.derive;
 
-      t += 0.016 * k * (fusion <= 0 ? 0.05 : 1 + overdrive * 2.2);
-      scanY = (scanY + 1.2 * (1 + overdrive * 1.8)) % (H + 80);
+      t += 0.016 * k * (.05 + intensite);
+      scanY = (scanY + 1.2 * intensite) % (H + 80);
 
       ctx.clearRect(0, 0, W, H);
 
@@ -349,31 +348,10 @@ export function NexusCanvas({ active, etiquettes }: { active: boolean; etiquette
         ctx.restore();
       }
 
-      // ── Glitch scan bars au chaos ─────────────────────────────────────────
-      if (chaos > 0.05 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const barN = Math.floor(chaos * 9);
-        for (let gb = 0; gb < barN; gb++) {
-          if (Math.random() < 0.18 * chaos) {
-            const barY = Math.random() * H;
-            const barH2 = 1 + Math.random() * 14 * chaos;
-            ctx.fillStyle = `rgba(${E.parasite(chaos)},${0.07 + chaos * 0.14})`;
-            ctx.fillRect(0, barY, W, barH2);
-          }
-        }
-      }
-
-      // ── Flash blanc brèche ────────────────────────────────────────────────
-      if (chaos > 0.44 && Math.random() < chaos * chaos * 0.05) {
-        ctx.save();
-        ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.24 * chaos})`;
-        ctx.fillRect(0, 0, W, H);
-        ctx.restore();
-      }
-
       // ── Labels orbitaux ───────────────────────────────────────────────────
       const labelR = minDim * 0.32;
       const reels = etiquettesRef.current;
-      const labels = reels.length >= 3 ? reels : ['999Hz', 'NEXUS', '∞', '⬡', 'KAMI', 'Δ'];
+      const labels = reels.length >= 3 ? reels : ['ORBITE', 'NEXUS', '∞', '⬡', 'KAMI', 'Δ'];
       ctx.save();
       ctx.font = `${Math.max(9, minDim * 0.013)}px "Space Grotesk", monospace`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

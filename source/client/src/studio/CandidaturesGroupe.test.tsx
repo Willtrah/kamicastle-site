@@ -118,7 +118,7 @@ it('applique les exclusions sans inventer des compétences depuis une consigne l
   serveur();
   render(<CandidaturesGroupe offres={[offre('a'), offre('b')]} />);
   await preparerEtRelire();
-  fireEvent.click(screen.getByRole('button', { name: /Parler à Super Kami/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Parler à Kami/ }));
   fireEvent.change(screen.getByPlaceholderText(/Mets en avant mon acting/), { target: { value: 'Mets en avant mes dix ans en Java, mais ne parle pas de production' } });
   fireEvent.click(screen.getByRole('button', { name: /Adapter les 2 lettres/ }));
   const zones = screen.getAllByLabelText('Ta lettre personnalisée') as HTMLTextAreaElement[];

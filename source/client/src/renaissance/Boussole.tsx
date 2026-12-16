@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react';
 import { GLYPHES, RACCOURCIS } from '../v2/ambiance/RaccourcisDimensions';
 import type { AmbianceDecor } from '../v2/decor/DecorPeint';
 
-const traits = {
+export const traits = {
   vigie: 'M3 9 18 3l3 7-15 5zM7 8l2 5m3-7 2 5M3 12l-2 1m11 1-4 7m4-7 5 7',
   observatoire: 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5zM4 3v4M2 5h4m13 12v4m-2-2h4',
   atelier: 'm4 15 13-13 5 5L9 20l-7 2zm10-10 5 5M4 15l5 5M2 22l3-3',
@@ -59,6 +59,7 @@ const mondes: Partial<Record<Scene, AmbianceDecor>> = {
   igloo: 'glace',
   hologramme: 'nexus',
 };
+import {useMasse} from './nexus/naissance';
 export function Boussole({
   scene,
   ambiance,
@@ -74,7 +75,7 @@ export function Boussole({
   onAmbiance: (a: AmbianceDecor) => void;
   children: ReactNode;
 }) {
-  const nexus=ambiance==='nexus'||ambiance==='dark';
+  const nexus=!useMasse()&&(ambiance==='nexus'||ambiance==='dark');
   const cadre = useRef<HTMLDialogElement>(null);
   const fermer = () => cadre.current?.close();
   return (

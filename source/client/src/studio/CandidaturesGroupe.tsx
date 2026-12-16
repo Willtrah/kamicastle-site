@@ -88,7 +88,7 @@ function erreurCandidature(code: string | undefined): string {
 /**
  * Point d'entrée privé : passer le catalogue ACTIF analysé, jamais les archives.
  * Aucun envoi à l'ouverture ni depuis un message de l'assistante. Joanna peut sélectionner
- * 100 % des offres éligibles sans plafond artificiel, personnaliser ses lettres avec Super Kami,
+ * 100 % des offres éligibles sans plafond artificiel, personnaliser ses lettres avec Kami,
  * relire puis confirmer l'envoi dans une file progressive respectant la cadence Namecheap (90 s).
  */
 export function CandidaturesGroupe({
@@ -121,7 +121,7 @@ export function CandidaturesGroupe({
   const [sale, setSale] = useState(false);
   const [cvModifie, setCvModifie] = useState(false);
 
-  // Studio Super Kami intégré pour personnaliser toutes les lettres d'un coup
+  // Studio Kami intégré pour personnaliser toutes les lettres d'un coup
   const [tonGlobal, setTonGlobal] = useState<TonLettre>('naturel');
   const [demandeLibre, setDemandeLibre] = useState('');
   const [inclure, setInclure] = useState('');
@@ -270,7 +270,7 @@ export function CandidaturesGroupe({
     });
     setApercu(false); setConfirme(false);
     setMessage(
-      `Les ${eligibles.length} lettres personnalisées sont prêtes. Relis ou ajuste avec Super Kami avant l’aperçu final.`,
+      `Les ${eligibles.length} lettres personnalisées sont prêtes. Relis ou ajuste avec Kami avant l’aperçu final.`,
     );
   };
 
@@ -297,8 +297,8 @@ export function CandidaturesGroupe({
     setApercu(false); setConfirme(false);
     setMessage(
       modifiees > 0
-        ? `Super Kami a recomposé ${modifiees} lettre${modifiees > 1 ? 's' : ''} selon ton ton « ${LIBELLE_TON[tonGlobal]} »${consignes ? ' et les éléments attestés de ton profil' : ''}.`
-        : 'Sélectionne au moins un brouillon non envoyé pour que Super Kami le recompose.',
+        ? `Kami a recomposé ${modifiees} lettre${modifiees > 1 ? 's' : ''} selon ton ton « ${LIBELLE_TON[tonGlobal]} »${consignes ? ' et les éléments attestés de ton profil' : ''}.`
+        : 'Sélectionne au moins un brouillon non envoyé pour que Kami le recompose.',
     );
   };
 
@@ -444,7 +444,7 @@ export function CandidaturesGroupe({
   const partis = dossiers.filter(d => ['accepte', 'incertain', 'refuse', 'doublon'].includes(d.etat)).length;
   const lettreDemo = useMemo(() => (feuille === 'demo' && partout[0] ? construireLettre(partout[0], profil, tonGlobal).texte : ''), [feuille, partout, tonGlobal]);
 
-  if (!admin) return <p className="candidatures-groupe-verrou">Ouvre ta chambre pour préparer tes candidatures avec Super Kami.</p>;
+  if (!admin) return <p className="candidatures-groupe-verrou">Ouvre ta chambre pour préparer tes candidatures avec Kami.</p>;
 
   return <section className="candidatures-groupe" aria-labelledby={`${uid}-titre`}>
     <div className="cg-express">
@@ -541,7 +541,7 @@ export function CandidaturesGroupe({
     )}
 
     <header className="cg-entete">
-      <span className="cg-surtitre">Super Kami · Mes candidatures</span>
+      <span className="cg-surtitre">Kami · Mes candidatures</span>
       <h2 id={`${uid}-titre`}>Tes prochains départs</h2>
       <p>Je prépare une lettre personnalisée pour <strong>chaque offre éligible</strong> à partir de ton profil. Tu choisis, tu relis, puis tu confirmes la sélection. Chaque candidature partira séparément depuis <strong>joanna@kamicastle.art</strong>.</p>
       <ol className="cg-etapes" aria-label="Étapes"><li>Préparer</li><li>Relire</li><li>Lancer</li></ol>
@@ -562,7 +562,7 @@ export function CandidaturesGroupe({
             aria-expanded={studioKamiOuvert}
             onClick={() => setStudioKamiOuvert(v => !v)}
           >
-            ✦ Parler à Super Kami pour personnaliser mes lettres
+            ✦ Parler à Kami pour personnaliser mes lettres
           </button>
         )}
       </div>
@@ -586,10 +586,10 @@ export function CandidaturesGroupe({
     </div>}
     {dossiers.length > 0 && <>
       {studioKamiOuvert && (
-        <section className="cg-kami-studio" aria-label="Personnaliser les lettres avec Super Kami">
+        <section className="cg-kami-studio" aria-label="Personnaliser les lettres avec Kami">
           <div className="cg-kami-entete">
             <div>
-              <h3>✦ Dis à Super Kami comment rédiger tes lettres</h3>
+              <h3>✦ Dis à Kami comment rédiger tes lettres</h3>
               <p>Indique les compétences ou productions à mettre en avant et celles à retirer. Je prépare des brouillons factuels à partir de ton CV ; aucune compétence inconnue n’est ajoutée. Pour une réécriture libre par IA, utilise le bouton Lettre de l’offre.</p>
             </div>
             <div className="cg-kami-tons" role="group" aria-label="Ton des lettres">
@@ -608,7 +608,7 @@ export function CandidaturesGroupe({
 
           <div className="cg-kami-champs">
             <label className="cg-kami-label">
-              <span>Ta consigne libre à Super Kami (clavier ou micro)</span>
+              <span>Ta consigne libre à Kami (clavier ou micro)</span>
               <div className="cg-kami-micro-ligne">
                 <input
                   type="text"
@@ -759,7 +759,7 @@ export function CandidaturesGroupe({
         ))}
       </ul>
     </section>}
-    {externes.length > 0 && <details className="cg-externes"><summary>{externes.length} offres à candidater sur leur site</summary><p>Aucun email de candidature n’est publié pour ces offres. Super Kami n’invente aucune adresse et ne remplit pas les formulaires externes.</p><ul>{externes.map(o => <li key={o.id}>{lienCandidature(o) ? <a href={lienCandidature(o)!} target="_blank" rel="noopener noreferrer">{o.entreprise} · {o.titre} ↗</a> : <span>{o.entreprise} · {o.titre}</span>}</li>)}</ul></details>}
+    {externes.length > 0 && <details className="cg-externes"><summary>{externes.length} offres à candidater sur leur site</summary><p>Aucun email de candidature n’est publié pour ces offres. Kami n’invente aucune adresse et ne remplit pas les formulaires externes.</p><ul>{externes.map(o => <li key={o.id}>{lienCandidature(o) ? <a href={lienCandidature(o)!} target="_blank" rel="noopener noreferrer">{o.entreprise} · {o.titre} ↗</a> : <span>{o.entreprise} · {o.titre}</span>}</li>)}</ul></details>}
     {catalogue.length === 0 && <p>Aucune offre active disponible pour le moment. Actualise la veille depuis la page Offres.</p>}
   </section>;
 }

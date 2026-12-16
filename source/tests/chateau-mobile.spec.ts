@@ -2,15 +2,23 @@ import { expect, test, type Page } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' });
 
-async function ouvrir(page: Page) {
+async function ouvrir(page: Page, url = '/') {
   // Le catalogue du dépôt suffit. Aucune session ni requête vers le site en ligne.
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());
     return url.hostname === '127.0.0.1' && !url.pathname.endsWith('.php') ? route.continue() : route.abort();
   });
-  await page.goto('/');
+  await page.goto(url);
   await expect(page.locator('.kc-billet')).toBeVisible({ timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
+}
+
+async function ouvrirNexus(page: Page) {
+  await page.locator('button[data-monde=nexus]').click();
+  await page.locator('.pc-special').click();
+  const nexus = page.getByRole('dialog', { name: 'Le cœur du Nexus' });
+  await expect(nexus).toBeVisible({ timeout: 15000 });
+  return nexus;
 }
 
 async function verifierLargeur(page: Page) {
@@ -105,12 +113,20 @@ test('feuilleter, garder une annonce, retrouver sa fiche et chercher', async ({ 
 
 test('le Nexus est le seul accès aux planètes, dialogue et Igloo', async ({ page }) => {
   await ouvrir(page);
-  await expect(page.locator('.pc-nexus')).toHaveCount(0);
-  await page.locator('button[data-monde=nexus]').click();
-  await page.locator('.pc-joute').click();
-  await expect(page.locator('.kc-conversation')).toBeVisible();
+  await expect(page.locator('.nx,.nx-astre')).toHaveCount(0);
+  const nexus = await ouvrirNexus(page);
+  await expect(nexus.locator('.nx-astre')).toHaveCount(2);
+  await nexus.getByRole('button', { name: 'Joute vocale' }).click();
+  await expect(nexus.locator('.nex-joute')).toBeVisible();
+  await expect(nexus.locator('.nj-ecart')).toContainText('Tour 1');
+  await nexus.getByRole('button', { name: 'Pause' }).click();
+  await expect(nexus.locator('.nj-son')).toContainText('Joute en pause');
   await page.keyboard.press('Escape');
-  await page.locator('.pc-nexus .kc-or').click();
+  await expect(nexus).not.toBeVisible();
+  await page.locator('.pc-special').click();
+  await nexus.getByRole('button', { name: 'Dark Kami', exact: true }).click();
+  await nexus.getByRole('button', { name: 'Discussion' }).click();
+  await expect(page.locator('.kc-conversation')).toBeVisible();
   const champ = page.getByRole('textbox', { name: 'Message aux planètes' });
   await champ.fill('Ya du boulot ?');
   await champ.press('Enter');
@@ -125,7 +141,7 @@ test('le Nexus est le seul accès aux planètes, dialogue et Igloo', async ({ pa
   await verifierLargeur(page);
   await page.locator('.kc-retour button').first().click();
   await page.locator('button[data-monde=glace]').click();
-  await expect(page.locator('.pc-nexus,.dk-scene-card')).toHaveCount(0);
+  await expect(page.locator('.nx,.dk-scene-card')).toHaveCount(0);
   await page.locator('.pc-special').click();
   await expect(page.locator('.glacier')).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: 'Lot suivant' }).click();
@@ -152,12 +168,23 @@ test('fusion, comparateur et traversée 3D de la Vigie par un vrai toucher', asy
   await expect(page.locator('.pc-cartouche')).toContainText('Sakura × Glace');
   await page.locator('.pc-duel').click();
   await expect(page.locator('.pc-duo section')).toHaveCount(2);
-  await page.locator('.pc-duo select').nth(1).selectOption({ index: 3 });
-  await page.locator('.pc-duo button').last().click();
-  await expect(page.locator('.pc-duo button').last()).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('combobox', { name: 'Offre 2' }).selectOption({ index: 3 });
+  await expect(page.locator('.ka-match').getByRole('button', { name: /garder/i })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Lancer le duel' }).click();
+  await expect(page.locator('.ka-manches [data-jouee=true]')).toHaveCount(5);
+  await expect(page.locator('.ka-bandeau')).toContainText(/Victoire de |Égalité/);
+  const gagnant = page.locator('.ka-tribunes section[data-victoire=true]');
+  if (await gagnant.count()) await expect(gagnant).toHaveAttribute('data-aura', 'true');
+  await page.locator('.ka-decision [aria-pressed=false]').first().click();
+  await expect(page.locator('.ka-decision [aria-pressed=true]')).toHaveCount(1);
+  const elu = page.locator('.ka-tribunes section[data-aura=true] a');
+  const lien = await elu.getAttribute('href');
+  await verifierLargeur(page);
   await page.keyboard.press('Escape');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.locator('button[data-monde=nuit]').click();
+  await expect(page.locator('.pc-palais')).toHaveAttribute('data-monde', 'nuit');
+  await expect(page.locator('.pc-seuil')).toHaveCount(0);
   await expect(page.locator('.pc-horizon')).toHaveAttribute('data-pret', 'true', { timeout: 17000 });
   await page.waitForTimeout(1400);
   await page.locator('.pc-agrandir').click();
@@ -174,6 +201,16 @@ test('fusion, comparateur et traversée 3D de la Vigie par un vrai toucher', asy
   await expect(page.locator('video:visible')).toHaveCount(0);
   await expect(page).toHaveURL(/#offres$/, { timeout: 10000 });
   await expect(page.locator('.pc-duel')).toBeVisible();
+  // La Vigie peut filtrer la liste. Retrouver la paire sur le même catalogue qu'au départ.
+  await page.locator('.kc-nav a').first().click();
+  await expect(page.locator('.kc-billet')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.kc-billet')).toBeVisible({timeout: 30000});
+  await page.locator('.pc-duel').click();
+  await expect(elu).toHaveAttribute('href', lien!);
+  await page.locator('.ka-decision [aria-pressed=true]').click();
+  await expect(elu).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await verifierLargeur(page);
 });
 
@@ -203,8 +240,9 @@ test('la voix enregistrée démarre dans le lecteur local et le conte suit les c
     };
   });
   await ouvrir(page);
-  await page.locator('button[data-monde=nexus]').click();
-  await page.locator('.pc-dark').click();
+  const nexus = await ouvrirNexus(page);
+  await nexus.locator('.nx-dark').click();
+  await nexus.getByRole('button', { name: /Entrer chez Dark Kami/ }).click();
   await page.getByRole('button', { name: 'Écouter la réponse de Dark Kami' }).click();
   await expect(page.locator('body')).toHaveAttribute('data-lecture-dark', 'oui');
   await page.getByRole('button', { name: 'Une histoire', exact: true }).click();
@@ -270,11 +308,72 @@ test('sans WebGL la veille et les portes restent disponibles', async ({page}) =>
     });
   });
   await ouvrir(page);
-  await expect(page.locator('.pc-repli button')).toHaveCount(5);
+  await expect(page.locator('.pc-repli')).toBeVisible();
+  await expect(page.locator('.kc-portes button')).toHaveCount(5);
   expect(await page.evaluate(() => performance.getEntriesByType('resource')
     .some(e => e.name.includes('/renaissance/visite.ts')))).toBe(false);
   await expect(page.locator('.pc-deployer')).toHaveCount(0);
-  await page.locator('.pc-repli button').first().click();
+  await page.locator('.kc-portes').getByRole('button', { name: 'Vigie' }).click();
   await expect(page).toHaveURL(/#offres$/);
   await verifierLargeur(page);
 });
+
+test('la fusion au clavier persiste et seule une confirmation sépare les deux planètes', async ({page}) => {
+  await ouvrir(page);
+  const nexus = await ouvrirNexus(page);
+  const charger = nexus.locator('.nx-charger');
+  const chocs = nexus.locator('.nrx-mesures output').first();
+  await expect(chocs).toHaveText('0');
+  await charger.focus();
+  await page.keyboard.down('Space');
+  try {
+    await expect(chocs).toHaveText(/^[1-9]\d*$/, {timeout: 10000});
+    await expect(nexus).toHaveAttribute('data-seul', 'true', {timeout: 50000});
+  } finally {
+    await page.keyboard.up('Space');
+  }
+  await expect(nexus.locator('.nx-astre,.nx-charger,.nrx-mesures,.nex-joute')).toHaveCount(0);
+  await expect(nexus.locator('h2')).toHaveText('Super Kami');
+  const masse = (await nexus.locator('.nx-suite p').first().innerText()).match(/\d+ u\./)?.[0];
+  expect(masse).toMatch(/^[1-9]\d* u\.$/);
+  await page.reload();
+  await ouvrirNexus(page);
+  await expect(nexus.locator('.nx-suite')).toContainText(masse!);
+  await expect(nexus.locator('.nx-astre')).toHaveCount(0);
+  await nexus.getByRole('button', { name: 'Réinitialiser la fusion' }).click();
+  await nexus.getByRole('button', { name: 'Annuler' }).click();
+  await expect(nexus.locator('h2')).toHaveText('Super Kami');
+  await nexus.getByRole('button', { name: 'Réinitialiser la fusion' }).click();
+  await nexus.getByRole('button', { name: 'Oui, réinitialiser' }).click();
+  await expect(nexus.locator('.nx-astre')).toHaveCount(2);
+  await expect(chocs).toHaveText('0');
+  await verifierLargeur(page);
+});
+
+for (const variante of [false, true]) {
+  test('Bureau, quatre fiches et ' + (variante ? 'rangée réservée avec Postuler' : 'ouverture seule'), async ({page}) => {
+    await ouvrir(page, variante ? '/?dock=ligne&fiche=postuler' : '/');
+    await page.locator('button[data-monde=bureau]').click();
+    await page.locator('.pc-special').click();
+    const bureau = page.locator('.bx-studio-jour');
+    const fiches = bureau.locator('.bureau-fiche');
+    const rang = bureau.locator('.bx-rang');
+    await expect(bureau.locator('.bureau-indicateurs li')).toHaveCount(4);
+    await expect(fiches).toHaveCount(4);
+    await expect(bureau.locator('.bx-actions a')).toHaveCount(4);
+    await expect(bureau.locator('.postuler-bouton')).toHaveCount(variante ? 4 : 0);
+    await expect(rang).toHaveCount(variante ? 1 : 0);
+    await expect(page.locator('.dock,.nx,.pc-palais')).toHaveCount(0);
+    await expect(fiches.first()).toBeInViewport();
+    if (variante) {
+      const ligne = (await rang.boundingBox())!;
+      expect(ligne.y + ligne.height).toBeLessThanOrEqual((await fiches.first().boundingBox())!.y);
+    }
+    await verifierLargeur(page);
+    const total = Number((await bureau.locator('.bx-toutes').innerText()).match(/\d+/)?.[0]);
+    await bureau.locator('.bx-toutes').click();
+    await expect(page).toHaveURL(/#offres$/);
+    await expect(page.locator('.fiche-titre a').first()).toBeVisible();
+    await expect(page.locator('.offers .fiche')).toHaveCount(total, { timeout: 30000 });
+  });
+}

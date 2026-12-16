@@ -20,7 +20,6 @@ interface KamiBaladeuseProps {
   eden?: boolean;
   dark: boolean;
   teinte?: TeinteNexus;
-  hz?: number;
   offresCount?: number;
   offres?: OffreAnalysee[];
   onToggleNexus: (actif: boolean) => void;
@@ -28,8 +27,6 @@ interface KamiBaladeuseProps {
   onToggleEden?: (actif: boolean) => void;
   onToggleDark: (dark: boolean) => void;
   onChangeTeinte?: (teinte: TeinteNexus) => void;
-  onResetHz?: () => void;
-  onBoostHz?: (delta: number) => void;
   onSelectSpecialite?: (s: Specialite | null) => void;
   onFilterMot?: (mot: string) => void;
 }
@@ -121,7 +118,6 @@ export function KamiBaladeuse({
   ice,
   eden = false,
   dark,
-  hz: hzProp,
   offresCount: offresCountProp,
   offres,
   onToggleNexus,
@@ -129,14 +125,11 @@ export function KamiBaladeuse({
   onToggleEden,
   onToggleDark,
   onChangeTeinte,
-  onResetHz,
-  onBoostHz,
   onSelectSpecialite,
   onFilterMot,
 }: KamiBaladeuseProps) {
   const { admin } = useStudio();
-  const [hzInterne, setHzInterne] = useState(lireFusion);
-  const hz = hzProp ?? hzInterne;
+  const [lumiere, setLumiere] = useState(lireFusion);
   const offresReelles = useRef<OffreAnalysee[]>([]);
   offresReelles.current = (offres ?? []).filter(o => o.origine !== 'exemple');
   const offresCount = offresCountProp ?? offresReelles.current.length;
@@ -154,7 +147,7 @@ export function KamiBaladeuse({
     return () => { media.removeEventListener('change', synchro); document.removeEventListener('visibilitychange', synchro); };
   }, [pause]);
   useEffect(() => {
-    const synchro = () => setHzInterne(lireFusion());
+    const synchro = () => setLumiere(lireFusion());
     window.addEventListener('kami-nexus', synchro); window.addEventListener('storage', synchro);
     return () => { window.removeEventListener('kami-nexus', synchro); window.removeEventListener('storage', synchro); };
   }, []);
@@ -201,7 +194,7 @@ export function KamiBaladeuse({
     startY: 0,
   });
 
-  // Active automatiquement le look Super Kami quand la Chambre est déverrouillée
+  // Active automatiquement le look Kami solaire quand la Chambre est déverrouillée
   useEffect(() => {
     setSuperSkin(admin);
     setHumeur(admin ? 'super' : 'normal');
@@ -232,7 +225,7 @@ export function KamiBaladeuse({
         ? `Hihi ! Regarde l'offre chez ${studioAleatoire.entreprise.replace(/\s*\(fictif\)/gi, '')}, elle a l'air top ! 🪐`
         : `J'ai ${offresCount} offres disponibles sous mon aile aujourd'hui ! ✨`,
       superSkin
-        ? 'Mode Super Kami activé 🕶️✨ Rien ne nous résiste dans le château !'
+        ? 'Mode Kami solaire activé 🕶️✨ Rien ne nous résiste dans le château !'
         : 'Tu veux que je change les couleurs du site ou qu’on aille sous les cerisiers Sakura ? 🌸',
     ];
     setBulleBalade(phrasesChatouille[Math.floor(Math.random() * phrasesChatouille.length)]!);
@@ -489,21 +482,18 @@ export function KamiBaladeuse({
       .replace(/[\u0300-\u036f]/g, '');
 
     if (
-      q.includes('0 hz') ||
       q.includes('zero') ||
       q.includes('remet') ||
       q.includes('reset') ||
       q.includes('calme') ||
       q.includes('stop')
     ) {
-      if (onResetHz) onResetHz();
-      else reinitialiserFusionZero();
+      reinitialiserFusionZero();
       document.documentElement.style.setProperty('--kami-custom-glow', 'rgba(56, 189, 248, 0.35)');
       return {
         reponse:
-          "Yatta ! J'ai coupé la surcharge et remis le compteur exactement à 0 Hz ! Tout le site est stabilisé~ 💖",
-        codePatch: 'setHz(0); // Reset d’urgence 0 Hz exécuté par Kami',
-        cleVoix: 'zero-hz',
+          "Éclat du décor au minimum. La simulation reste indépendante.",
+        cleVoix: 'aide',
       };
     }
 
@@ -516,13 +506,10 @@ export function KamiBaladeuse({
       q.includes('overclock') ||
       q.includes('monte')
     ) {
-      const delta = q.includes('million') ? 1_000_000 : 50_000;
-      if (onBoostHz) onBoostHz(delta);
-      else ecrireFusion(lireFusion() + delta);
+      ecrireFusion(100);
       return {
-        reponse: `Kyaaa~! J'ai injecté +${delta.toLocaleString('fr-FR')} Hz dans le cœur du Nexus ! Sans aucune limite ! Accroche-toi ✨🔥`,
-        codePatch: `setHz(h => h + ${delta}); // Sans plafond`,
-        cleVoix: 'max-hz',
+        reponse: 'Le décor du Nexus est à pleine intensité. La fusion se joue dans le duel.',
+        cleVoix: 'nexus',
       };
     }
 
@@ -549,16 +536,16 @@ export function KamiBaladeuse({
       };
     }
 
-    if (q.includes('super kami') || q.includes('lunette') || q.includes('couronne')) {
-      if (!admin) { ouvrirTiroirChambre('assistante'); return { reponse: 'Entre la clé de ta chambre pour faire évoluer Kami.', cleVoix: 'planete-site' }; }
+    if (q.includes('kami solaire') || q.includes('lunette') || q.includes('couronne')) {
+      if (!admin) { ouvrirTiroirChambre('assistante'); return { reponse: 'Entre la clé de ta chambre pour changer les lunettes de Kami.', cleVoix: 'planete-site' }; }
       const prochain = !superSkin;
       setSuperSkin(prochain);
       setHumeur(prochain ? 'super' : 'joie');
       return {
         reponse: prochain
-          ? 'Mode Super Kami activé ! Regarde mes lunettes cosmiques et mon anneau d’or 🕶️✨'
-          : 'J’ai posé mes lunettes Super Kami pour te montrer mes grands yeux étoilés 💖',
-        codePatch: `setSuperSkin(${prochain}); // Avatar Super Kami évolutif`,
+          ? 'Mode Kami solaire activé ! Regarde mes lunettes cosmiques et mon anneau d’or 🕶️✨'
+          : 'J’ai posé mes lunettes Kami solaire pour te montrer mes grands yeux étoilés 💖',
+        codePatch: `setSuperSkin(${prochain}); // Avatar Kami solaire évolutif`,
         cleVoix: 'planete-chatouille',
       };
     }
@@ -567,7 +554,7 @@ export function KamiBaladeuse({
       ouvrirTiroirChambre(q.includes('candidature') ? 'candidatures' : q.includes('courrier') || q.includes('mail') ? 'courrier' : 'assistante');
       return {
         reponse:
-          'Je t’ouvre les portes de la Chambre secrète pour gérer ton courrier et tes candidatures avec Super Kami ! 💌✨',
+          'Je t’ouvre les portes de la Chambre secrète pour gérer ton courrier et tes candidatures avec Kami solaire ! 💌✨',
         codePatch: "window.location.hash = '#chambre';",
         cleVoix: 'planete-site',
       };
@@ -587,7 +574,7 @@ export function KamiBaladeuse({
       onToggleNexus(true);
       return {
         reponse:
-          'Dimension Nexus 999 Hz enclenchée ! Le ciel cosmique et la table lumineuse brillent à pleine puissance 🪐✨',
+          'Le Nexus est ouvert ! Le ciel cosmique et la table lumineuse brillent à pleine puissance 🪐✨',
         codePatch: "document.documentElement.dataset.nexus = 'true';",
         cleVoix: 'nexus',
       };
@@ -734,14 +721,14 @@ export function KamiBaladeuse({
     if (q.includes('titre') && q.includes(':')) {
       if (admin) window.dispatchEvent(new CustomEvent('kami:demande', { detail: texteBrut }));
       else ouvrirTiroirChambre('assistante');
-      return { reponse: 'Super Kami prépare les modifications dans ta chambre, avec ta clé.', cleVoix: 'planete-site' };
+      return { reponse: 'Kami solaire prépare les modifications dans ta chambre, avec ta clé.', cleVoix: 'planete-site' };
     }
 
-    const reponseTexte = `Je t'écoute avec plaisir ! 🪐 J'ai ${offresCount} offres actives sous les yeux et nous sommes à ${hz.toLocaleString('fr-FR')} Hz. Tu peux me dire : « dimension Sakura », « mode glace », « Super Kami », « palette émeraude », ou « filtre Cut-Out » !`;
+    const reponseTexte = `Je t'écoute avec plaisir ! 🪐 J'ai ${offresCount} offres actives sous les yeux et l’éclat du décor est à ${lumiere.toLocaleString('fr-FR')} %. Tu peux me dire : « dimension Sakura », « mode glace », « Kami solaire », « palette émeraude », ou « filtre Cut-Out » !`;
     return {
       reponse: reponseTexte,
       codePatch:
-        '// Commandes : "dimension Sakura" | "mode glace" | "Super Kami" | "palette émeraude" | "filtre Cut-Out"',
+        '// Commandes : "dimension Sakura" | "mode glace" | "Kami solaire" | "palette émeraude" | "filtre Cut-Out"',
       cleVoix: choisirCleVoixKami(texteBrut, 'aide'),
     };
   };
@@ -948,7 +935,7 @@ export function KamiBaladeuse({
               <circle cx="60" cy="60" r="34" fill="url(#kamiBodyGrad)" />
               <ellipse cx="48" cy="43" rx="12" ry="6" fill="rgba(255,255,255,0.55)" transform="rotate(-24 48 43)" />
 
-              {/* Couronne / étoile Super Kami au sommet quand évoluée */}
+              {/* Couronne / étoile Kami solaire au sommet quand évoluée */}
               {superSkin && (
                 <g className="kami-super-crown" transform="translate(60 21)">
                   <polygon
@@ -964,7 +951,7 @@ export function KamiBaladeuse({
               <ellipse cx="41" cy="65" rx="6" ry="3.4" fill="#ff2e93" opacity={humeur === 'joie' ? '0.85' : '0.62'} />
               <ellipse cx="79" cy="65" rx="6" ry="3.4" fill="#ff2e93" opacity={humeur === 'joie' ? '0.85' : '0.62'} />
 
-              {/* Yeux vivants qui suivent le pointeur + clignement + lunettes Super Kami */}
+              {/* Yeux vivants qui suivent le pointeur + clignement + lunettes Kami solaire */}
               {superSkin ? (
                 <g transform={`translate(${(oeilX * 0.65).toFixed(2)} ${(oeilY * 0.55).toFixed(2)})`}>
                   <path
@@ -1043,7 +1030,7 @@ export function KamiBaladeuse({
             </svg>
           </button>
 
-          {/* Mini boutons d'interaction directe en vol : Chatouiller 💖 & Lunettes Super Kami 🕶️ */}
+          {/* Mini boutons d'interaction directe en vol : Chatouiller 💖 & Lunettes Kami solaire 🕶️ */}
           <div className="kami-mini-actions">
             <button
               type="button"
@@ -1064,15 +1051,15 @@ export function KamiBaladeuse({
                 e.stopPropagation();
                 basculerSuper();
               }}
-              title="Basculer le look Super Kami 🕶️"
-              aria-label="Basculer le look Super Kami"
+              title="Basculer le look Kami solaire 🕶️"
+              aria-label="Basculer le look Kami solaire"
             >
               🕶️
             </button>
           </div>
         </div>
         <span className="kami-name-pill">
-          {superSkin ? '🕶️ Super Kami' : '🪐 Kami'} · {dimensionLabel}
+          {superSkin ? '🕶️ Kami solaire' : '🪐 Kami'} · {dimensionLabel}
         </span>
       </div>
 
@@ -1083,7 +1070,7 @@ export function KamiBaladeuse({
             <div className="kami-chat-id">
               <span className={`kami-chat-orbe${superSkin ? ' est-super' : ''}${enParole ? ' parle' : ''}`} aria-hidden="true" />
               <div>
-                <strong>{superSkin ? 'Super Kami' : 'Kami'}</strong>
+                <strong>{superSkin ? 'Kami solaire' : 'Kami'}</strong>
                 <small>{voixActive ? 'Voix activée' : 'Voix coupée'} · {dimensionLabel}</small>
               </div>
             </div>
@@ -1092,7 +1079,7 @@ export function KamiBaladeuse({
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
               </button>
               <button type="button" className={`kami-icon-btn${superSkin ? ' is-on' : ''}`} onClick={basculerSuper} aria-pressed={superSkin}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10l1 5h4l1-4h2l1 4h4l1-5" /></svg><span>Super</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10l1 5h4l1-4h2l1 4h4l1-5" /></svg><span>Lunettes</span>
               </button>
               <button type="button" className={`kami-icon-btn${voixActive ? ' is-on' : ''}`} aria-pressed={voixActive}
                 onClick={() => { const next = !voixActive; setVoixActive(next); if (!next) voixPropre.current?.(); }}>
@@ -1109,10 +1096,10 @@ export function KamiBaladeuse({
 
           <div className="kami-code-banner">
             <span>
-              <i className="kami-code-dot" /> {admin ? 'Chambre déverrouillée · Super Kami' : 'Emploi · Ambiances · Chambre privée'}
+              <i className="kami-code-dot" /> {admin ? 'Chambre déverrouillée · Kami solaire' : 'Emploi · Ambiances · Chambre privée'}
             </span>
             <span>
-              {offresCount} offres · {hz.toLocaleString('fr-FR')} Hz
+              {offresCount} offres · Éclat {lumiere.toLocaleString('fr-FR')} %
             </span>
           </div>
 
@@ -1147,8 +1134,8 @@ export function KamiBaladeuse({
             <button type="button" className="kami-chip" onClick={() => envoyerMessage('Active le mode Nexus')}>
               Mode Nexus
             </button>
-            <button type="button" className="kami-chip" onClick={() => envoyerMessage('Mode Super Kami')}>
-              Super Kami
+            <button type="button" className="kami-chip" onClick={() => envoyerMessage('Mode Kami solaire')}>
+              Kami solaire
             </button>
             <button type="button" className="kami-chip" onClick={() => envoyerMessage('Filtre Cut-Out 2D')}>
               Cut-Out 2D
