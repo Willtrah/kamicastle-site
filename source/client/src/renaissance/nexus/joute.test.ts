@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { compter, simuler } from './bancJoute';
 import { prochaine, ouvrirPartie } from './moteurJoute';
 import { dialogues, lignes } from './repliques';
-import { paireLocale } from './voixJoute';
+import prises from './prises.json';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 describe('Joute à deux voix du Nexus', () => {
   it('ne multiplie pas artificiellement les entrées en variant les attributs', () => {
@@ -54,25 +56,11 @@ describe('Joute à deux voix du Nexus', () => {
       expect(prochaine(p, 'rire', 0)).toEqual(p);
     }
   });
-  it('écarte les doublons, les voix en ligne et les autres langues', () => {
-    const voix = (name: string, lang = 'fr-FR', localService = true) => ({
-      name,
-      voiceURI: name,
-      lang,
-      localService,
-      default: false,
-    });
-    expect(
-      paireLocale([
-        voix('Paul'),
-        voix('Sofia', 'es-ES'),
-        voix('Marie', 'fr', false),
-        voix('Juliette online'),
-        voix('Paul (Premium)'),
-      ]),
-    ).toBeNull();
-    const duo = paireLocale([voix('Paul'), voix('Julie')]);
-    expect(duo?.kami.name).toBe('Julie');
-    expect(duo?.dark.name).toBe('Paul');
+  it('associe chaque phrase à la prise de son propre personnage', () => {
+    for (const l of lignes()) {
+      const fichier = (prises as Record<string,string>)[l.camp + '|' + l.texte];
+      expect(fichier).toMatch(new RegExp('^' + l.camp + '-'));
+      expect(existsSync(resolve('client/public/audio/nexus', fichier + '.mp3'))).toBe(true);
+    }
   });
 });

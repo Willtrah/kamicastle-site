@@ -31,7 +31,6 @@ import {
   lirePreferenceVoixLocale,
   parlerReponseKami,
   parlerVoixKami,
-  voixFrancaisesLocales,
 } from '../utils/voix-kami';
 import { commentairesEnSession, commenterAvance, compacter, demanderAvance, modeAvanceDisponible, resumeProfil, type Echange } from './planete-avancee';
 import { comprendreChambre } from '../../../shared/assistant-chambre';
@@ -529,7 +528,6 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami, onNaviguerChateau }
   const [enParole, setEnParole] = useState(false);
   const [statutVoix, setStatutVoix] = useState('');
   const [reglagesVoixOuverts, setReglagesVoixOuverts] = useState(false);
-  const [voixLocales, setVoixLocales] = useState<SpeechSynthesisVoice[]>(() => voixFrancaisesLocales());
   const [prefVoix, setPrefVoix] = useState(() => lirePreferenceVoixLocale('kami'));
   const etatParoleRef = useRef<ExpressionParoleKami>({ active: false, emotion: 'douce', impulsion: -1e5 });
   const paroleOraleRef = useRef<string>(ACCUEIL);
@@ -569,13 +567,6 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami, onNaviguerChateau }
       window.removeEventListener('kami:memoire-planetes-maj', syncMem);
       window.removeEventListener('storage', syncMem);
     };
-  }, []);
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const maj = () => setVoixLocales(voixFrancaisesLocales());
-    maj();
-    window.speechSynthesis.addEventListener('voiceschanged', maj);
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', maj);
   }, []);
   const ajouterBulle = (b: Omit<Bulle, 'id' | 'heure'>) =>
     setFil(f => [...f, { ...b, id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, heure: heureCourte() }].slice(-MAX_BULLES));
@@ -619,7 +610,6 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami, onNaviguerChateau }
     }
     parlerReponseKami(aLire, {
       emotion: emo,
-      voixURI: prefVoix.voixURI,
       rythme: prefVoix.rythme,
       onEtat: ev => {
         if (ev.etat === 'parle') {
@@ -1513,7 +1503,7 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami, onNaviguerChateau }
               className="vi-pastille kami-voix-btn kami-voix-reglage-btn"
               onClick={() => setReglagesVoixOuverts(o => !o)}
               aria-expanded={reglagesVoixOuverts}
-              title="Réglages de la voix française locale"
+              title="Réglages de la voix de Kami"
               aria-label="Réglages de la voix"
             >
               ⚙
@@ -1557,26 +1547,8 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami, onNaviguerChateau }
         {reglagesVoixOuverts && (
           <div className="kami-voix-tiroir" role="region" aria-label="Réglages de la voix de Planète Kami">
             <div className="kami-voix-ligne">
-              <label htmlFor="kami-voix-select">Voix locale (FR)</label>
-              {voixLocales.length > 0 ? (
-                <select
-                  id="kami-voix-select"
-                  value={prefVoix.voixURI}
-                  onChange={e => {
-                    const next = { ...prefVoix, voixURI: e.target.value };
-                    setPrefVoix(next);
-                    ecrirePreferenceVoixLocale('kami', next);
-                  }}
-                >
-                  <option value="">Automatique ({voixLocales[0]?.name})</option>
-                  {voixLocales.map(v => (
-                    <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>
-                  ))}
-                </select>
-              ) : (
-                <span className="kami-voix-aucune">Aucune voix FR locale installée sur cet appareil (lecture écrite fidèle).</span>
-              )}
-            </div>
+              <span>Voix de Kami</span>
+          </div>
             <div className="kami-voix-ligne">
               <span>Débit :</span>
               {(['pose', 'naturel', 'vivant'] as const satisfies readonly RythmeKami[]).map(r => (
