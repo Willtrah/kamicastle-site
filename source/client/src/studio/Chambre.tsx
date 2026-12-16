@@ -1,3 +1,4 @@
+import {useMasse} from '../renaissance/nexus/naissance';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent, type RefObject } from 'react';
 import { CATEGORIES, PALETTES, apercuVideo, nomCategorie, preparerImage, urlMedia, type CatId, type EtatPlanete, type MurItem, type Note } from './api';
 import { useStudio } from './Studio';
@@ -62,7 +63,7 @@ function Porte({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null
         <div className="porte-kami-apercu"><SuperKamiAvatar evolue={false} actif={etat === 'essai'} compact /></div>
         <p className="porte-kicker">Entrée privée</p>
         <h1 tabIndex={-1} ref={headingRef}>La Chambre privée</h1>
-        <p className="porte-texte">Entre la clé de ta chambre. Super Kami retrouve ton courrier, prépare tes lettres et t’accompagne pour candidater.</p>
+        <p className="porte-texte">Entre la clé de ta chambre. Kami retrouve ton courrier, prépare tes lettres et t’accompagne pour candidater.</p>
         <label className="porte-champ">
           <span className="sr-only">La clé</span>
           <input ref={champ} type={voir ? 'text' : 'password'} value={cle} onChange={e => { setCle(e.target.value); if (etat !== 'essai') setEtat('attente'); }}
@@ -502,7 +503,7 @@ function EspaceTravail({ actuel, occupe, regler }: { actuel: string; occupe: boo
 
 // ─── La chambre ──────────────────────────────────────────────────────────────
 const TIROIRS_PRINCIPAUX = [
-  ['assistante', 'Super Kami', ''],
+  ['assistante', 'Kami', ''],
   ['courrier', 'Mon courrier', '✉'],
   ['candidatures', 'Mes candidatures', '↗'],
   ['ambiance', 'L’ambiance', '☾'],
@@ -548,6 +549,7 @@ function SignePlanete() {
 }
 
 function Piece({ headingRef, offres = [], archives = [] }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[]; archives?: readonly OffreAnalysee[] }) {
+  const masse=useMasse();
   const { contenu, setEdition, idees } = useStudio();
   const [tiroir, setTiroir] = useState<TiroirId>(() => { const t = tiroirDemande ?? 'assistante'; tiroirDemande = null; return t; });
   const [preparerTout, setPreparerTout] = useState(false);
@@ -579,9 +581,9 @@ function Piece({ headingRef, offres = [], archives = [] }: { headingRef: RefObje
       <FeuxDeFee className="piece-guirlande" />
       <header className="piece-tete">
         <div>
-          <p className="piece-kicker">Super Kami · Espace compagnon privé</p>
+          <p className="piece-kicker">{masse?'Super Kami':'Kami'} · Espace compagnon privé</p>
           <h1 tabIndex={-1} ref={headingRef}>Ta chambre, {contenu.site.nom || 'Kami'}</h1>
-          <p className="piece-texte">Parle à Super Kami : elle lit ton courrier du jour, prépare tes candidatures pour chaque offre et façonne ton site avec toi.</p>
+          <p className="piece-texte">Parle à Kami : elle lit ton courrier du jour, prépare tes candidatures pour chaque offre et façonne ton site avec toi.</p>
         </div>
         <div className="piece-actions">
           <a className="btn primary" href="#atelier">Voir mon atelier{nbPublic ? ` (${nbPublic})` : ''}</a>
@@ -594,7 +596,7 @@ function Piece({ headingRef, offres = [], archives = [] }: { headingRef: RefObje
           {TIROIRS_PRINCIPAUX.map(([id, nom, signe]) => (
             <button key={id} type="button" aria-current={tiroir === id ? 'true' : undefined} onClick={() => changerTiroir(id)}>
               <span aria-hidden="true">{id === 'assistante' ? <SignePlanete /> : signe}</span>
-              {nom}
+              {masse&&id==='assistante'?'Super Kami':nom}
             </button>
           ))}
           <button
@@ -651,12 +653,13 @@ function Piece({ headingRef, offres = [], archives = [] }: { headingRef: RefObje
 
 export function Chambre({ headingRef, offres = [], archives = [] }: { headingRef: RefObject<HTMLHeadingElement | null>; offres?: readonly OffreAnalysee[]; archives?: readonly OffreAnalysee[] }) {
   const { admin } = useStudio();
+  const masse=useMasse();
   const avant = useRef(admin);
   const [evolution, setEvolution] = useState(false);
   // L'effet accompagne une authentification réussie ; il ne confère aucun droit au navigateur.
   useEffect(() => { if (admin && !avant.current) setEvolution(true); if (!admin) setEvolution(false); avant.current = admin; }, [admin]);
   return <>{admin ? <Piece headingRef={headingRef} offres={offres} archives={archives} /> : <Porte headingRef={headingRef} />}
-    {admin && evolution && <SuperKamiEvolution onTerminee={() => setEvolution(false)} />}</>;
+    {admin && masse>0 && evolution && <SuperKamiEvolution onTerminee={() => setEvolution(false)} />}</>;
 }
 
 /**
@@ -665,6 +668,7 @@ export function Chambre({ headingRef, offres = [], archives = [] }: { headingRef
  * s'ouvre et la lui envoie.
  */
 export function Dock() {
+  const masse=useMasse();
   const { admin, edition, setEdition, fermer } = useStudio();
   const [kami, setKami] = useState(false);
   const [demande, setDemande] = useState<{ texte: string; n: number } | null>(null);
@@ -699,7 +703,7 @@ export function Dock() {
         </div>
       )}
       <aside className={`dock${edition ? ' est-edition' : ''}`} aria-label="Outils de Kami">
-        <button type="button" ref={bouton} className="dock-bouton dock-kami" aria-expanded={kami} onClick={() => setKami(!kami)}><SuperKamiAvatar evolue compact />Super Kami</button>
+        <button type="button" ref={bouton} className="dock-bouton dock-kami" aria-expanded={kami} onClick={() => setKami(!kami)}><SuperKamiAvatar evolue={!!masse} compact />{masse?'Super Kami':'Kami'}</button>
         <a href="#chambre" className="dock-bouton">Ma chambre</a>
         <button type="button" className="dock-bouton" aria-pressed={edition} aria-label={edition ? undefined : 'Écrire sur le site'} onClick={() => setEdition(!edition)}>{edition ? 'Terminer' : <>Écrire<span className="dock-long"> sur le site</span></>}</button>
         <EtatSauvegarde compact />

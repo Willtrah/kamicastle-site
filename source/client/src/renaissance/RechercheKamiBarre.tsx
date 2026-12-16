@@ -7,6 +7,7 @@ import {
 } from '../../../shared/dialogue-planete';
 import { repondreCerveauKami, type PersonaKami, type EtatDiscoursKami } from '../../../shared/renaissance/cerveau-kami';
 import type { OffreAnalysee } from '../../../shared/types';
+import { texteCompagnon, useMasse } from './nexus/naissance';
 import './recherche-kami.css';
 
 interface RechercheKamiBarreProps {
@@ -53,6 +54,7 @@ export function RechercheKamiBarre({
   onReinitialiser,
   onOuvrirDarkKami, nexus=true,
 }: RechercheKamiBarreProps) {
+  const masse = useMasse();
   const [saisie, setSaisie] = useState('');
   const [persona, setPersona] = useState<PersonaKami>('kami');
   const [reponseLibre, setReponseLibre] = useState<string>('');
@@ -78,7 +80,7 @@ export function RechercheKamiBarre({
     });
     fil.current=rep.discours;
     historiqueRef.current = [...historiqueRef.current, rep.texte].slice(-10);
-    setReponseLibre(rep.texte);
+    setReponseLibre(texteCompagnon(rep, masse));
     setCameoTexte(nexus && rep.cameo ? `${rep.cameo.de === 'kami' ? '✿ Planète Kami' : '◈ Dark Kami'} : ${rep.cameo.texte}` : '');
     setOffresSuggeres(rep.offresIds.slice(0, 3));
 

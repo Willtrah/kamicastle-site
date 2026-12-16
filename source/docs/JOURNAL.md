@@ -1,5 +1,24 @@
 # JOURNAL DE PASSATION
 
+## 16 décembre 2026 — Codex — Le château habité
+
+Branche `codex/archipel-vivant`, base `27c183b`. [Carnet de recette et limites](ARCHIPEL_VIVANT.md). Les tours deviennent des entrées en relief. Le Nexus accueille deux planètes et une naissance persistante. L’aura du duel suit les offres. Le Bureau retrouve sa photographie et une composition exclusive. La bibliothèque 3D demeure réservée à la BÊTA. Les choix du dock et de Postuler restent à arbitrer par Nova5 avant toute fusion.
+
+En revenant du Bureau sur mobile, un premier contrôle a dépassé 5 s malgré la présence des 794 annonces dans la capture finale. La liste compose désormais 24 fiches au premier rendu puis 32 supplémentaires par image. Le contrôle vérifie la première fiche puis le total, sans relever le délai demandé pour la première.
+
+| Contrôle | Constat |
+| --- | --- |
+| Lighthouse mobile | 82 et 88 en performance après préchargement contre 77 et 71 sur la base. Accessibilité 100 et bonnes pratiques 96. La cible de 95 en performance n’est pas atteinte. |
+| Stabilité | LCP de 1,59 s sur les deux mesures finales de l’accueil. CLS maximal 0,00287 après arrondi supérieur. |
+| Contraste | Légendes des tours au repos ≥ 7,48. Bilan du Bureau ≥ 5,77. Première fiche centrée ≥ 9,34 y compris avec Postuler. Échantillon de texte sur fond composé, deux thèmes pour les tours et le Bureau sans rangée. |
+| Cibles | Les cinq portes mesurent 78 × 44 px à 390 et 139 × 44 px à 1440. |
+| Captures | Chrome 390 × 844 et 1440 × 900. Panorama, sélection, duel et Bureau vérifiés aussi en clair. Carnet local autonome pour le Juge, sans images privées publiées sur le domaine. |
+| Mouvement et clavier | Entrée des tours, orientation, focus, Échap, maintien Espace et confirmation du reset. Repli sans WebGL et mouvement réduit couverts. La visite du Bureau reste silencieuse. |
+| Typographie | Instrument Serif pour les titres, Atkinson Hyperlegible Next et Bricolage Grotesque pour les données. Contrôle visuel des retours de ligne. Les noms d’annonces restent ceux des sources. |
+| Poids | Trois WOFF2 au premier écran. JS initial compressé encore supérieur à l’objectif de 200 Ko. |
+| Vie privée | Aucune nouvelle ressource externe à l’exécution. Synthèse de la joute limitée aux voix déclarées locales. Ni authentification ni envoi réel lors de la recette. |
+| Test du miroir | Rangée des cinq icônes et laboratoire d’optique retirés. |
+
 ## 14 décembre 2026 — Codex (GPT-6) — L’archipel des mondes habités
 
 Sur demande directe du propriétaire, branche `codex/grande-entree` depuis la fusion de la PR 143. Le [guide de visite](PALAIS.md) décrit les commandes, la mémoire locale et la livraison séparée du seuil. La page publique était rendue par un gabarit privé indépendant. Nouvelle composition déjà vérifiée sur le domaine à 320, 390, 1440 et 1919 px, réponse 401 conservée sans soumettre le formulaire. L’intérieur décrit ici est contrôlé en aperçu local. La fusion dans main déclenchera sa publication.

@@ -1,6 +1,7 @@
+import {texteCompagnon, useMasse} from '../renaissance/nexus/naissance';
 /**
- * Kami dans la chambre (tiroir « Super Kami », et panneau flottant sur toutes les pages quand la chambre est ouverte) :
- * l'expérience compagnon « Nintendo DS » où Super Kami accueille Joanna avec le bilan vivant de son courrier
+ * Kami dans la chambre (tiroir « Kami », et panneau flottant sur toutes les pages quand la chambre est ouverte) :
+ * l'expérience compagnon « Nintendo DS » où Kami accueille Joanna avec le bilan vivant de son courrier
  * et de ses offres, dialogue naturellement avec elle, prépare toutes ses candidatures sans limite et façonne son site.
  */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
@@ -202,7 +203,10 @@ export default function TiroirAssistante({
   const [brouillon, setBrouillon] = useState('');
   const [pense, setPense] = useState(false);
   const [avance, setAvance] = useState<boolean | null>(null);
-  const [persona, setPersona] = useState<PersonaKami>('kami');
+  const masse=useMasse();
+  const [choixPersona, setPersona] = useState<PersonaKami>('kami');
+  const persona = masse ? 'kami' : choixPersona;
+  useEffect(()=>{if(masse)setPersona('kami')},[masse]);
   const tourCerveauRef = useRef(0);
   const [, setHumeur] = useState<Humeur>('ecoute');
   const [apercu, setApercu] = useState<string | null>(null);
@@ -236,7 +240,7 @@ export default function TiroirAssistante({
     return () => ctrl.abort();
   }, []);
 
-  // Lecture silencieuse du bilan de la boîte mail pour que Super Kami annonce les nouvelles dès l'entrée dans la chambre
+  // Lecture silencieuse du bilan de la boîte mail pour que Kami annonce les nouvelles dès l'entrée dans la chambre
   useEffect(() => {
     let actif = true;
     const ctrl = new AbortController();
@@ -404,11 +408,11 @@ export default function TiroirAssistante({
       });
       ajouter({
         de: 'kami',
-        texte: typo(prefixe + rep.texte),
+        texte: typo(prefixe + texteCompagnon(rep, masse)),
         ...(rep.offresIds[0] ? { lien: `#offre/${encodeURIComponent(rep.offresIds[0])}` } : {}),
         ...(c.idee ? { idee: c.idee } : {}),
       });
-      if (rep.cameo) {
+      if (!masse && rep.cameo) {
         ajouter({
           de: 'kami',
           texte: typo(`${rep.cameo.de === 'dark' ? '◈ Dark Kami' : '✿ Planète Kami'} (caméo) : ${rep.cameo.texte}`),
@@ -576,30 +580,30 @@ export default function TiroirAssistante({
   return (
     <div className={`tiroir assistante${fil.length ? ' est-commencee' : ''}${flottante ? ' est-flottante' : ''}`}>
       {!flottante && (
-        <section className="ds-compagnon" aria-label="Dialogue compagnon avec Super Kami">
+        <section className="ds-compagnon" aria-label="Dialogue compagnon avec Kami">
           <div className="ds-ecran-haut">
             <div className="ds-avatar-cadre">
-              <SuperKamiAvatar evolue parle={pense} />
+              <SuperKamiAvatar evolue={!!masse} parle={pense} />
               <span className="ds-statut-pilule">{persona === 'dark' ? '◈ Dark Kami actif' : '● En ligne avec toi'}</span>
             </div>
             <div className="ds-dialogue">
               <div className="ds-dialogue-entete">
-                <span className="ds-badge">{persona === 'dark' ? '◈ Dark Kami · Alter ego lucide' : 'Super Kami · Ta planète compagnon'}</span>
+                <span className="ds-badge">{masse?'Super Kami':persona === 'dark' ? '◈ Dark Kami · Alter ego lucide' : 'Kami · Ta planète compagnon'}</span>
                 <div className="ds-compteurs">
-                  <button
+                  {!masse && <button
                     type="button"
                     className="ds-replique"
                     onClick={() => setPersona(p => (p === 'kami' ? 'dark' : 'kami'))}
                     aria-pressed={persona === 'dark'}
                   >
-                    {persona === 'dark' ? '✿ Revenir à Super Kami' : '◈ Passer à Dark Kami'}
-                  </button>
+                    {persona === 'dark' ? '✿ Revenir à Kami' : '◈ Passer à Dark Kami'}
+                  </button>}
                   <span>✉ {bilanCourrier ? `${bilanCourrier.aujourdHui} mail${bilanCourrier.aujourdHui > 1 ? 's' : ''} aujourd’hui` : 'Ouvrir mon courrier'}</span>
                   <span>🚀 {nbEligibles} offres éligibles</span>
                 </div>
               </div>
               <p className="ds-parole">{typo(texteAccueilCompagnon)}</p>
-              <div className="ds-repliques" role="group" aria-label="Réponses rapides à Super Kami">
+              <div className="ds-repliques" role="group" aria-label="Réponses rapides à Kami">
                 <button
                   type="button"
                   className="ds-replique principale"
@@ -618,7 +622,7 @@ export default function TiroirAssistante({
             </div>
           </div>
 
-          <div className="super-kami-missions" aria-label="Missions principales de Super Kami">
+          <div className="super-kami-missions" aria-label="Missions principales de Kami">
             <button type="button" onClick={lancerPreparationTotale}>
               <span>01 · Candidatures sans limite</span>
               <strong>Postuler partout ({nbEligibles}) ↗</strong>
@@ -639,9 +643,9 @@ export default function TiroirAssistante({
       )}
 
       <header className="assistante-tete">
-        {flottante && <SuperKamiAvatar evolue parle={pense} />}
+        {flottante && <SuperKamiAvatar evolue={!!masse} parle={pense} />}
         <div className="assistante-titre">
-          <h2>{flottante ? 'Super Kami' : 'Discuter avec la planète'}</h2>
+          <h2>{flottante ? (masse?'Super Kami':'Kami') : 'Discuter avec la planète'}</h2>
           <p className={`assistante-moteur${avance ? ' est-avance' : ''}`}>
             {avance === null ? 'Je me prépare…' : avance
               ? (evos.github?.actif ? 'Je suis prête. Dis-moi ce que tu veux faire.' : 'Je suis prête. Parle-moi librement.')
@@ -733,7 +737,7 @@ export default function TiroirAssistante({
         <span className="vi-champ">
           <textarea
             id={idChamp} ref={champ} rows={1} value={brouillon} maxLength={1500} enterKeyHint="send"
-            placeholder="Parle à Super Kami (« Envoie un mail à chaque nouvelle offre », « Montre mes mails »…)"
+            placeholder="Parle à Kami (« Envoie un mail à chaque nouvelle offre », « Montre mes mails »…)"
             onChange={e => setBrouillon(e.target.value)} onKeyDown={touche}
           />
           {dictee.ecoute && <SceneEcoute entendu={entendu} />}

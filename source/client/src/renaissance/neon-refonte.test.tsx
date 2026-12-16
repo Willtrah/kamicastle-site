@@ -13,7 +13,7 @@ import { PrismeNeonSignature } from './PrismeNeonSignature';
 import { EchoStudioPanneau } from './EchoStudioPanneau';
 import {
   OrbitwellGlassDeck,
-  LaboratoireOptiqueVerre,
+
   sdRoundBox,
   roundBoxSurfaceNormal,
   refract3D,
@@ -397,10 +397,10 @@ describe('Carbon Acte V · Gate of Babylon (Liquid Glass Ouvrage #01 & Deck Orbi
     render(
       <>
         <OrbitwellGlassDeck offres={offres} pause />
-        <LaboratoireOptiqueVerre />
+
       </>,
     );
     expect(screen.getByText(/GATE OF BABYLON · DECK ORBITAL 24 IPS/i)).toBeTruthy();
-    expect(screen.getByText(/OUVRAGE #01 LIQUID GLASS/i)).toBeTruthy();
+    expect(screen.queryByText(/OUVRAGE #01 LIQUID GLASS/i)).toBeNull();
   });
 });

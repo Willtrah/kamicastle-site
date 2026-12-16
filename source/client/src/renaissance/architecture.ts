@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { traits } from './Boussole';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { plan, teintes, type Monde, type Seuil } from './dimensions';
 export interface Portail {
@@ -132,6 +133,50 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
     aile.add(light);
     return light;
   }
+  const aiguilles:T.Mesh[]=[];
+  const insignes:T.Texture[]=[];
+  const veilles:T.Sprite[]=[];
+  // Le sceau est imprimé en deux moitiés, une sur chaque vantail.
+  function sceau(id:Exclude<Seuil,'pont'>,c:string){
+    const toile=document.createElement('canvas');
+    toile.width=toile.height=128;
+    const pinceau=toile.getContext('2d')!;
+    pinceau.scale(4,4);
+    pinceau.lineWidth=1.5;
+    pinceau.strokeStyle=c;
+    pinceau.fillStyle='#0a0926';
+    pinceau.beginPath();pinceau.arc(16,16,15,0,Math.PI*2);pinceau.fill();pinceau.stroke();
+    pinceau.translate(4,4);
+    pinceau.lineWidth=2.2;
+    pinceau.lineJoin='round';
+    pinceau.stroke(new Path2D(traits[id]));
+    const dessin=new T.CanvasTexture(toile);
+    dessin.colorSpace=T.SRGBColorSpace;
+    insignes.push(dessin);
+    return new T.MeshBasicMaterial({map:dessin,transparent:true,depthWrite:false});
+  }
+  const habitants:T.Group[]=[];
+  function gardien(c:string,mode:Monde,x:number,h:number){
+    const tour=aile, reserve=fragments;
+    aile=new T.Group();
+    fragments=[];
+    aile.position.set(x,h,1.19);
+    aile.userData={h,id:tour.userData.id};
+    tour.add(aile);
+    habitants.push(aile);
+    const gemme=(col:string,px:number,py:number,pz:number,r:number)=>
+      forme(new T.IcosahedronGeometry(r,1),px,py,pz,col,0,0,1);
+    gemme(c,0,.03,0,.17);
+    gemme('#201832',0,.028,.074,.117);
+    for(const d of [-1,1]){
+      gemme('#fff7e2',d*.042,.04,.183,.022);
+      if(mode==='glace')rond(d*.082,.2,0,0,.065,.17,'#efffff',5);
+      if(mode==='sakura')gemme('#ff89bd',d*.13,.14,0,.084);
+      if(mode==='nuit')forme(new T.OctahedronGeometry(.107).scale(1,.5,.5),d*.216,.057,0,'#ffcf83',0,d*.6);
+    }
+    if(mode==='nexus')forme(new T.TorusGeometry(.23,.015,4,18).rotateX(1.3),0,.02,0,c,0,.4,1.4);
+    finir();aile=tour;fragments=reserve;
+  }
   const source = (i: number) => (second && i % 2 === 1 ? second : monde);
   // Soubassement, chemin, longues marches et deux berges d'arbres en papier.
   piece('pont', 0, 0);
@@ -184,6 +229,60 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
     const debut = fragments.length;
     rond(0, -0.8 + i * 0.23, 0, 5.28 + i * 0.1, 5.15 + i * 0.1, 0.245, [roc, or, roc, sol][i]!, 40, 0);
     fragments[debut]!.scale(1, 1, 0.75);
+  }
+  // Les deux berges se lisent aussi de profil pendant la rotation.
+  for (const d of [-1,1]) {
+    const x = 3.32*d;
+    if (monde === 'glace') {
+      // Coupole opaque. Les joints de chaque assise sont décalés d'une demi-brique.
+      forme(new T.SphereGeometry(.81,18,8,0,Math.PI*2,0,Math.PI/2),x,.04,2.1,'#6ba8e3');
+      for (let j=0;j<5;j++) {
+        const a = j*Math.PI/10, n = 18-3*j;
+        for (let k=0;k<n;k++) {
+          const start=(k+j%2*.5)*2*Math.PI/n;
+          forme(new T.SphereGeometry(.84,4,2,start,Math.PI*2/n-.026,a,.291),
+            x,.04,2.1,(j+k)%3?'#cff6ff':'#a9d1ff');
+        }
+      }
+      forme(new T.CylinderGeometry(.32,.32,.61,12).rotateX(Math.PI/2),x,.19,2.76,'#bdf4ff');
+      contour(x,.02,3.072,.45,.43,'#163976');
+      forme(new T.TorusGeometry(.245,.061,6,14,Math.PI),x,.22,3.08,'#f8ffff');
+      halo(x,.21,3.12,'#ffc586',.53,.81);
+    } else if (monde==='sakura') {
+      const px=d*4.74;
+      boite(px,.69,1.37,.19,1.56,.19,'#73354f',0,-d*.17);
+      for(let j=0;j<7;j++){
+        const a=j*2.39;
+        boite(px+.32*Math.cos(a),1.35,1.37,.063,.95,.07,'#72304b',0,-Math.cos(a));
+        forme(new T.IcosahedronGeometry(.51,0).scale(1.15,.84,1),
+          px+.72*Math.cos(a),1.86+.37*Math.sin(a),1.37+.53*Math.sin(a),['#ff809f','#ffaaba','#ffdad2'][j%3]!);
+      }
+      // Lanternes et portiques laqués.
+      for (const b of [-1,1]) {
+        boite(x+b*.56,.68,2.36,.1,1.37,.14,'#de4844');
+        rond(x+b*.38,.86,2.36,.103,.119,.23,'#ffb84e',8,0,1.34);
+        halo(x+b*.38,.86,2.44,'#ffd7af',.69,.67);
+      }
+      boite(x,1.1,2.36,1.5,.087,.13,'#ec565a');
+      boite(x,1.4,2.36,1.82,.14,.23,'#462042');
+    } else if(monde==='nexus'){
+      for(let i=0;i<3;i++)
+        forme(new T.TorusGeometry(.86,.023,4,44).rotateX(i*.93),d*4.87,3.64,-.52,i===1?'#e7a4ff':'#68ffff',d*.55,0,1.2);
+      forme(new T.OctahedronGeometry(.35).scale(1,1.72,1),d*4.87,3.64,-.52,'#dca2ff');
+      halo(d*4.87,3.64,-.18,'#8e51ff',2.24,.82);
+      for(let i=0;i<9;i++){
+        const h=.68+.41*Math.sin(i*1.78);
+        boite(x+.23*(i-4),h/2,2.25,.148,h,.16,'#202151');
+        boite(x+.23*(i-4),h,2.25,.148,.052,.171,i%2?'#92fff9':'#ff73ee',0,0,1.35);
+      }
+    } else if(monde==='bureau'){
+      for(let j=0;j<6;j++){
+        const y=1.62+(j%3)*.65,z=-1.85+1.23*Math.floor(j/3);
+        boite(d*4.69,y/2,z,1.35,y,1.17,'#61483a');
+        for (let k=0;k<4;k++) boite(d*(4.21+.32*k),y*.56,z+.59,.28,y*.72,.02,'#ffc97a',0,0,.98);
+        boite(d*4.69,y,z,1.45,.14,1.29,'#374f55');
+      }
+    }
   }
   for (let i = 0; i < 12; i++) {
     const z = 2.31 + i * 0.195;
@@ -502,8 +601,11 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
         const a = (j * Math.PI) / 6;
         boite(0.285 * Math.sin(a), 2.17 + 0.285 * Math.cos(a), 0.95, 0.026, 0.057, 0.02, feu, 0, -a, 1.1);
       }
-      boite(0.051, 2.29, 0.97, 0.033, 0.24, 0.035, feu, 0, -0.4, 1.1);
-      boite(-0.074, 2.2, 0.98, 0.15, 0.035, 0.035, feu, 0, 0.3, 1.1);
+      for(const r of [.246,.163]){
+        const main=new T.Mesh(new T.BoxGeometry(.033,r,.034).translate(0,r/2,0),new T.MeshBasicMaterial({color:feu}));
+        main.position.set(0,2.17,.97);
+        aiguilles.push(main);aile.add(main);
+      }
     }
     if (mode === 'nuit') {
       // Flèches jumelles et fenêtres à meneaux, regroupées avec leur tour.
@@ -558,6 +660,8 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
     portail.position.set(0, 0.026, 1.044);
     portail.userData.id = id;
     aile.add(portail);
+    const dessin=sceau(id,c);
+    if(!papier&&mode!=='bureau')veilles.push(halo(0,haut-.82,.99,feu,1.22,.33));
     for (const s of [-1, 1]) {
       const g = new T.Group();
       g.position.set(s * dw * 0.445, 0.025, 1.07);
@@ -567,6 +671,12 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
       );
       vantail.position.set(-s * dw * 0.218, dh * 0.37, 0);
       g.add(vantail);
+      const gravure=new T.PlaneGeometry(dw*.306,dw*.612);
+      const uv=gravure.getAttribute('uv');
+      for(let j=0;j<uv.count;j++)uv.setX(j,uv.getX(j)/2+(s>0?.5:0));
+      const blason=new T.Mesh(gravure,dessin);
+      blason.position.set(-s*dw*.292,dh*.43,.065);
+      g.add(blason);
       for (let j = 0; j < 3; j++) {
         const bord = new T.Mesh(
           new T.BoxGeometry(0.012, dh * 0.7, 0.02),
@@ -582,6 +692,7 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
       boite(signe * (dw / 2 + 0.19), 0.81, 1.065, 0.09, 0.19, 0.085, feu, 0, 0, 1.3);
       halo(signe * (dw / 2 + 0.19), 0.81, 1.12, feu, 0.62, 0.65);
     }
+    if(mode!=='bureau')gardien(c,mode,centre ? .71 : 0,centre ? 1.86 : haut+.41);
     portes.push({
       id,
       point: new T.Vector3(x, dh * 0.5, z + 1.05),
@@ -653,6 +764,23 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
     ton,
     fin,
     apercevoir,
+    veiller(t:number,id:Seuil|null){
+      const heure=new Date(),minutes=heure.getMinutes();
+      if(aiguilles.length){
+        aiguilles[0]!.rotation.z=-minutes*Math.PI/30;
+        aiguilles[1]!.rotation.z=-(heure.getHours()%12+minutes/60)*Math.PI/6;
+      }
+      const soir=heure.getHours()>=18||heure.getHours()<7;
+      for(const [i,f] of veilles.entries()){
+        f.material.opacity=f.parent?.userData.id===id?.85:(soir?.34:.12)*(.86+.6*Math.sin(t*.0013+i*1.94));
+      }
+      for(const [i,g] of habitants.entries()){
+        const rythme=t*.0018+i*2.44;
+        g.rotation.z=.24*Math.sin(rythme);
+        g.position.y=g.userData.h+.125*Math.sin(rythme*1.22);
+        g.scale.setScalar(g.userData.id===id?1.52:1);
+      }
+    },
     liberer() {
       ferme = true;
       fresque?.dispose();
@@ -663,6 +791,7 @@ export async function batir(monde: Monde, second: Monde | null, papier: boolean,
             m.material.dispose();
           }
         });
+      insignes.forEach(texture=>texture.dispose());
       haloMap.dispose();
     },
   };

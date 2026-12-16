@@ -13,18 +13,17 @@ import {
   lireMemoirePlanetes,
   type EtatMemoirePlanetes,
 } from '../../../shared/renaissance/memoire-planetes';
+import {useMasse} from './nexus/naissance';
 import {Palais} from './Palais';
 import type {Monde,Seuil} from './dimensions';
 import type { OffreAnalysee } from '../../../shared/types';
 import {
   arreterVoixKami,
-  jouerJouteKamiDark,
   parlerReponseDarkKami,
   lirePreferenceVoixLocale,
   libelleRepliParole,
   parlerVoixKami,
   choisirCleVoixKami,
-  type EtapeJouteVocale,
 } from '../utils/voix-kami';
 import { texteDark } from '../../../shared/renaissance/repliques-dark';
 import './trone-chateau-vivant.css';
@@ -53,9 +52,10 @@ export function TroneChateauVivant({
   second:Monde|null; associer:(m:Monde|null)=>void;
   onNaviguerChateau?: (nav: NavigationChateauSuggeree) => void;
 }) {
+  const masse=useMasse();
   const [interlocuteur, setInterlocuteur] = useState<PersonaKami>('dark');
   const [locuteurActif, setLocuteurActif] = useState<PersonaKami | null>(null);
-  const [jouteActive, setJouteActive] = useState<EtapeJouteVocale | null>(null);
+
   const [saisie, setSaisie] = useState('');
   const [memoire, setMemoire] = useState<EtatMemoirePlanetes>(() => lireMemoirePlanetes());
   const dialogue = useRef<HTMLDialogElement>(null);
@@ -94,11 +94,11 @@ export function TroneChateauVivant({
     setStatutDark('');
     arreterVoixKami();
     setLocuteurActif(null);
-    setJouteActive(null);
+
   };
 
   const ecouterPresentationKami = () => {
-    if (locuteurActif === 'kami' && !jouteActive) {
+    if (locuteurActif === 'kami') {
       arreterAudioLocal();
       return;
     }
@@ -112,7 +112,7 @@ export function TroneChateauVivant({
   };
 
   const ecouterPresentationDark = () => {
-    if (locuteurActif === 'dark' && !jouteActive) {
+    if (locuteurActif === 'dark') {
       arreterAudioLocal();
       return;
     }
@@ -135,26 +135,7 @@ export function TroneChateauVivant({
     });
   };
 
-  const basculerJoute = () => {
-    if (jouteActive) {
-      arreterAudioLocal();
-      return;
-    }
-    arreterAudioLocal();
-    setDernier(null);
-    stopAudioRef.current = jouerJouteKamiDark({
-      onTour: (info) => {
-        setJouteActive(info);
-        setLocuteurActif(info.locuteur);
-        if (info.locuteur === 'dark') setRepliqueDark(info.texte);
-        else setRepliqueKami(info.texte);
-      },
-      onFin: () => {
-        setJouteActive(null);
-        setLocuteurActif(null);
-      },
-    });
-  };
+  const basculerJoute=()=>{arreterAudioLocal();dialogue.current?.close();window.dispatchEvent(new Event('kami:confrontation'))};
 
   const envoyerDirect = (texteBrut: string) => {
     const q = texteBrut.trim();
@@ -236,23 +217,23 @@ export function TroneChateauVivant({
   };
 
   useEffect(()=>{if(monde!=='nexus'&&dialogue.current?.open)dialogue.current.close()},[monde]);
-  const cible = jouteActive?.locuteur ?? interlocuteur;
+  const cible = interlocuteur;
   const ouvrir = (qui: PersonaKami) => {
     arreterAudioLocal();
     setInterlocuteur(qui);
     dialogue.current?.showModal();
   };
+  useEffect(()=>{
+    const parler=(e:Event)=>{if(monde==='nexus'&&!masse)ouvrir((e as CustomEvent<PersonaKami>).detail)};
+    if(masse)dialogue.current?.close();
+    addEventListener('kami:parler',parler);
+    return ()=>removeEventListener('kami:parler',parler);
+  },[monde,masse]);
   return (
     <section className="kc-trone" data-testid="trone-chateau-vivant" aria-label="Le château de papier">
       <div className="kc-paysage" data-pause={pause}>
        <Palais monde={monde} changer={changer} pause={pause} ouvrir={onOuvrirPorte} habiter={habiter} second={second} associer={associer} film={()=>{setFilm(true);theatre.current?.showModal()}}>
-        <div className="pc-nexus" id="choix-nexus">
-          <button type="button" className="pc-kami" onClick={entrerKami}>Planète Kami</button>
-          <button type="button" className="pc-dark" onClick={entrerDark}>Dark Kami</button>
-          <button type="button" className="kc-rose" aria-label="Parler à Planète Kami" onClick={()=>ouvrir('kami')}>Discussion</button>
-          <button type="button" className="kc-or" aria-label="Parler à Dark Kami" onClick={()=>ouvrir('dark')}>Discussion</button>
-          <button type="button" className="pc-joute" onClick={()=>{ouvrir('dark');basculerJoute()}}><Signe nom="son"/>Joute vocale</button>
-        </div>
+        {null}
        </Palais>
       </div>
       {children}
@@ -299,7 +280,7 @@ export function TroneChateauVivant({
           stopAudioRef.current = null;
           setStatutDark('');
           setLocuteurActif(null);
-          setJouteActive(null);
+
         }}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialogue.current?.close();
@@ -363,20 +344,16 @@ export function TroneChateauVivant({
             <button
               type="button"
               onClick={
-                jouteActive
-                  ? arreterAudioLocal
-                  : cible === 'dark'
+                cible === 'dark'
                     ? ecouterPresentationDark
                     : ecouterPresentationKami
               }
             >
               <Signe nom="son" />
-              {locuteurActif || jouteActive ? 'Arrêter' : 'Écouter'}
+              {locuteurActif ? 'Arrêter' : 'Écouter'}
             </button>
             <button type="button" onClick={basculerJoute}>
-              {jouteActive
-                ? 'Joute ' + jouteActive.etape + '/' + jouteActive.total + ' · Stop'
-                : 'Joute vocale'}
+              Joute vocale
             </button>
           </div>
           <form className="kc-recherche" onSubmit={soumettreForm}>
@@ -387,9 +364,9 @@ export function TroneChateauVivant({
               placeholder={cible === 'dark' ? 'Parle à Dark Kami…' : 'Parle à Kami…'}
               aria-label="Message aux planètes"
               maxLength={1500}
-              disabled={!!jouteActive}
+
             />
-            <button type="submit" disabled={!saisie.trim() || !!jouteActive} aria-label="Envoyer">
+            <button type="submit" disabled={!saisie.trim()} aria-label="Envoyer">
               <Signe nom="envoi" />
             </button>
           </form>

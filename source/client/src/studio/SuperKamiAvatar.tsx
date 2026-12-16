@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { playPlaneteBulleSound } from '../utils/sound';
 import { parlerVoixKami } from '../utils/voix-kami';
+import { useMasse } from '../renaissance/nexus/naissance';
 import './super-kami.css';
 
 export interface SuperKamiAvatarProps {
@@ -12,8 +13,8 @@ export interface SuperKamiAvatarProps {
 }
 
 const PENSEES_SUPER_KAMI = [
-  'Super Kami veille sur ton château ✨',
-  'Touche mes lunettes cosmiques ! 🕶️💖',
+  'Kami veille sur ton château ✨',
+  'Touche mes anneaux cosmiques ! ✨',
   'Prête pour tes candidatures et ton courrier 💌',
   'Cadence 24 images/seconde, zéro stress 🌸',
 ];
@@ -35,8 +36,9 @@ function useMouvementKami() {
   return anime;
 }
 
-/** Une même planète, deux états : les lunettes montrent l'espace privé, pas un accès inventé. */
-export default function SuperKamiAvatar({ evolue = false, actif = false, parle = false, compact = false }: SuperKamiAvatarProps) {
+/** Les lunettes apparaissent après la naissance dans le Nexus. */
+export default function SuperKamiAvatar({ evolue: demande = false, actif = false, parle = false, compact = false }: SuperKamiAvatarProps) {
+  const evolue = useMasse() > 0 && demande;
   const identifiant = `sk-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const anime = useMouvementKami();
   const [regard, setRegard] = useState<{ x: number; y: number }>({ x: 0, y: 0 });

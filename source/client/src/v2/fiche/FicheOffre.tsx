@@ -1,3 +1,4 @@
+import {Aura} from '../../renaissance/aura';
 import { useState, type CSSProperties, type PointerEvent } from 'react';
 import { LettreDialogue } from '../../components/Lettre';
 import { BoutonPostuler } from '../../components/BoutonPostuler';
@@ -87,6 +88,7 @@ export function FicheOffre({
       <span className="fiche-reperes" aria-hidden="true"><i /><i /></span>
       <span className="fiche-pegbar" aria-hidden="true"><i /><b /><i /></span>
       <div className="fiche-corps">
+        <Aura offre={o}/>
         {noteKami && <p className="kami-piste-manque">{noteKami}</p>}
         {salaireEnAvant && salaire && (
           <div className="fiche-salaire-tete">

@@ -1,3 +1,4 @@
+import {Aura} from '../renaissance/aura';
 import { useState, type CSSProperties } from 'react';
 import { useMatiereCarte } from './useMatiereCarte';
 import { LettreDialogue } from './Lettre';
@@ -148,6 +149,7 @@ export function OffreCarte({
           </div>
         )}
         <div className="offer-ident">
+          <Aura offre={o}/>
           <h3>
             <a href={lien}>{o.titre.replace(/^\[EXEMPLE\]\s*/i, '')}</a>
           </h3>

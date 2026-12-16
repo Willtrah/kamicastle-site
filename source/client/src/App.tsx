@@ -1,3 +1,4 @@
+import {SuiteOffres} from './components/SuiteOffres';
 import {etatDiscoursInitial} from '../../shared/renaissance/cerveau-kami';
 import {Pupitre} from './renaissance/Pupitre';
 import type {Monde,Seuil} from './renaissance/dimensions';
@@ -46,7 +47,7 @@ import './v2/fiche/typographie.css';
 import './v2/ambiance/premier-ecran.css';
 import { IndicateursBureau } from './v2/bureau/IndicateursBureau';
 import { urlMedia } from './studio/api';
-import { appliquerFusion, appliquerTeinte, ecouterNexus, ecouterTeinteVisiteur, ecrireTeinteVisiteur, lireFusion, lireNexus, lireTeinteVisiteur, reinitialiserFusionZero, teinteAffichee } from './nexus';
+import { appliquerFusion, appliquerTeinte, ecouterNexus, ecouterTeinteVisiteur, ecrireTeinteVisiteur, lireFusion, lireNexus, lireTeinteVisiteur, teinteAffichee } from './nexus';
 import { KamiBaladeuse } from './components/KamiBaladeuse';
 import { appliquerPalettePerso } from './palette';
 import { BoutonTeinte } from './components/BoutonTeinte';
@@ -70,7 +71,10 @@ import { RailLiquideIndicateur } from './renaissance/RailLiquideIndicateur';
 const DarkKamiScene = lazy(() => import('./renaissance/DarkKamiScene').then(m=>({default:m.DarkKamiScene})));
 import { TroneChateauVivant } from './renaissance/TroneChateauVivant';
 import { PrismeNeonSignature } from './renaissance/PrismeNeonSignature';
-import { OrbitwellGlassDeck, LaboratoireOptiqueVerre } from './renaissance/OrbitwellGlassDeck';
+import { useMasse } from './renaissance/nexus/naissance';
+const OrbitwellGlassDeck=lazy(()=>import('./renaissance/OrbitwellGlassDeck').then(m=>({default:m.OrbitwellGlassDeck})));
+const SelectionNexus=lazy(()=>import('./renaissance/nexus/Selection'));
+const Bureau=lazy(()=>import('./v2/bureau/Bureau'));
 import {
   aNouvelleObservation,
   creerQuestionRevoirSi,
@@ -81,7 +85,7 @@ import {
   type RegistreRevoirSi,
 } from '../../shared/renaissance/revoir-si';
 import { chercher, comprendre, lexiqueOffres, type Demande } from '../../shared/dialogue-planete';
-import { Chambre, Dock, ouvrirPostulerPartout } from './studio/Chambre';
+import { Chambre, Dock, EtatSauvegarde, ouvrirPostulerPartout, ouvrirTiroirChambre } from './studio/Chambre';
 import { useVeille } from './useVeille';
 import { VeilleLigne } from './components/VeilleLigne';
 import { VillesFrance } from './components/VillesFrance';
@@ -157,7 +161,7 @@ export default function App() {
   const [lotProspecteur,setLotProspecteur]=useState<Offre[]|null>(null);
   const [chambreAmenagee,setChambreAmenagee]=useState(()=>{try{return localStorage.getItem('kami-chambre-amenagee-v1')!=='false';}catch{return true;}});
   useEffect(()=>{document.documentElement.dataset.chambreAmenagee=chambreAmenagee?'true':'false';try{localStorage.setItem('kami-chambre-amenagee-v1',chambreAmenagee?'true':'false');}catch{/* mémoire seule */}},[chambreAmenagee]);
-  const [tiroirEtagere,setTiroirEtagere]=useState<'optique'|'univers'|'pellicule'|'prisme'|null> (null);
+  const [tiroirEtagere,setTiroirEtagere]=useState<'univers'|'pellicule'|'prisme'|null> (null);
   // Lot Prospecteur du Nexus validé par Nova 5 (08/12/2026) : chargé dès l’ouverture et fusionné au catalogue actif,
   // car la publication FTPS préserve le data/offres.json du serveur et la veille live remplace le fichier statique.
   useEffect(()=>{
@@ -226,7 +230,7 @@ export default function App() {
   useEffect(()=>{if(seulementFrance||seulementProspecteur){setF(filtresInitiaux);setSelection(false);setTri('recent');}},[route,seulementFrance,seulementProspecteur]);
   useEffect(()=>{if(routePrecedente.current!==route)heading.current?.focus();routePrecedente.current=route;},[route]);
   useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';},[dark]);
-  const {contenu,edition,admin,candidatures}=useStudio();
+  const {contenu,edition,admin,candidatures,setEdition,fermer}=useStudio();
   // Le thème n'est mémorisé que si la personne l'a vraiment choisi ; sinon « Salle noire » (tous les modes sur OFF).
   const choisirTheme=(sombre:boolean)=>{setDark(sombre);try{localStorage.setItem('kami-cosmos-v5',sombre?'dark':'light');}catch{/* thème en mémoire */}};
   useEffect(()=>{let choisi=false;try{choisi=localStorage.getItem('kami-cosmos-v5')!==null;}catch{/* ignoré */}if(!choisi&&contenu.theme.mode)setDark(contenu.theme.mode==='dark');},[contenu.theme.mode]);
@@ -247,11 +251,25 @@ export default function App() {
   useEffect(()=>{document.documentElement.dataset.darkKami=darkKami?'true':'false';try{localStorage.setItem('kami-dark-v1',darkKami?'true':'false');}catch{/* dark kami en mémoire */}},[darkKami]);
   useEffect(()=>{try{localStorage.setItem('kami-bureau-v1',bureau?'true':'false');}catch{/* bureau en mémoire */}},[bureau]);
   // Le Nexus est partagé par tout le site : un changement fait ailleurs (studio, autre onglet) s'applique ici.
-  const [fusionGlobal,setFusionGlobal]=useState(lireFusion);
+  const masse=useMasse();
+  const deuxPlanetes=nexus&&!masse;
+  const [arene,ouvrirArene]=useState<null|'choix'|'joute'>(null);
+  const passage=useRef<Monde>('nuit');
   useEffect(()=>{
-    const f0=lireFusion();appliquerFusion(f0);setFusionGlobal(f0);
+    const appel=()=>ouvrirArene('joute');
+    addEventListener('kami:confrontation',appel);
+    return ()=>removeEventListener('kami:confrontation',appel);
+  },[]);
+  useEffect(()=>{
+    if(route!=='today'||!nexus)ouvrirArene(null);
+    if(masse&&nexus&&['kami','dark-kami','planete','hologramme'].includes(sceneMode)){
+      setDarkKami(false);setSceneMode('chateau-vivant');
+    }
+  },[route,nexus,masse,sceneMode]);
+  useEffect(()=>{
+    const f0=lireFusion();appliquerFusion(f0);
     return ecouterNexus(()=>{
-      const n=lireNexus(),fCur=lireFusion();appliquerFusion(fCur);setFusionGlobal(fCur);
+      const n=lireNexus(),fCur=lireFusion();appliquerFusion(fCur);
       setNexus(n);
       if(n){setIce(false);setEden(false);setBureau(false);setAtelierCalme(false);}
       else setDarkKami(false);
@@ -540,11 +558,19 @@ export default function App() {
   // Chaque scène 3D appartient à sa dimension : en la quittant, on revient au Deck Orbital.
   const ambianceV2:AmbianceDecor=ice?'glace':eden?'sakura':nexus?(darkKami?'dark':'nexus'):bureau?'bureau':'nuit';
   const enBureau=immersif&&ambianceV2==='bureau';
+  // La photo qui fournit les pixels du biseau remplace DecorPeint sur l’accueil.
+  // Les autres routes gardent la même ambiance au retour de la fiche.
+  useEffect(()=>{
+    if(!enBureau||!accueil)return;
+    document.documentElement.dataset.decor='bureau';
+    return ()=>{delete document.documentElement.dataset.decor;};
+  },[enBureau,accueil]);
   const nbAccueil=enBureau?4:5;
   const monde:Monde=atelierCalme?'bureau':ambianceV2==='dark'?'nexus':ambianceV2;
   const choisirAmbiance=(a:AmbianceDecor)=>{
     // Éclipse est un espace du Nexus. Couper le Nexus démonte ses deux interlocuteurs.
-    if(a==='dark'&&!nexus)return;
+    if(a==='dark'&&(!nexus||masse))return;
+    if(a==='nexus'&&monde!=='nexus')passage.current=monde;
     const porteNexus=a==='nexus'||a==='dark';
     const anime=!decorPause&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setAtelierCalme(false);associer(null);
@@ -603,6 +629,7 @@ export default function App() {
       setSceneMode('chateau');
       return;
     }
+    if(!deuxPlanetes&&(nav.cible==='dark-kami'||nav.cible==='planete-kami'))return;
     if(nav.cible==='dark-kami'){
       choisirAmbiance('dark');
       return;
@@ -615,9 +642,10 @@ export default function App() {
     if(nav.href.startsWith('#'))location.hash=nav.href;
   };
   const poche=immersif&&!enBureau&&!edition;
-  const panorama=poche&&accueil&&sceneMode==='chateau-vivant';
+  const palaisVisible=immersif&&!enBureau&&accueil&&sceneMode==='chateau-vivant';
+  const panorama=poche&&palaisVisible;
   const allerScene=(scene:Scene)=>{
-    if(['kami','planete','dark-kami','hologramme'].includes(scene)&&!nexus)return;
+    if(!deuxPlanetes&&['kami','planete','dark-kami','hologramme'].includes(scene))return;
     if(scene==='igloo'){choisirAmbiance('glace');setIgloo3D(true);}
     else if(scene==='sanctuaire')choisirAmbiance('sakura');
     else if(scene==='dark-kami')choisirAmbiance('dark');
@@ -640,7 +668,7 @@ export default function App() {
   const habiter=()=>{
     if(monde==='glace')allerScene('igloo');
     else if(monde==='sakura')allerScene('sanctuaire');
-    else if(monde==='nexus')document.querySelector('#choix-nexus')?.scrollIntoView({block:'center'});
+    else if(monde==='nexus')ouvrirArene('choix');
     else if(monde==='bureau')choisirAmbiance('bureau');
     else ouvrirPalais('pont');
   };
@@ -675,23 +703,23 @@ export default function App() {
     {/* V2 : le plateau peint remplace les anciens fonds (pas d'empilement, pas de givre devant les fiches).
         Priorité de compatibilité des anciens modes : Glace > Sakura > Dark Kami > Nexus > Nuit.
         Seule exception gardée : la photo de fond choisie par Joanna, hors modes. */}
-    {!panorama&&<>
+    {enBureau&&!accueil&&<DecorPeint ambiance="bureau" pause/>}
+    {!panorama&&!enBureau&&<>
     {!ice&&!eden&&!nexus&&!darkKami&&contenu.theme.fond==='photo'&&contenu.theme.photo
       ?<FondPhoto src={urlMedia(contenu.theme.photo)} dark={dark}/>
       :<DecorPeint ambiance={ambianceV2} pause={decorPause}/>}
     {/* Ciel nocturne & table lumineuse procédurale Neon (parallaxe, halo ambre, astrolabe Chladni, ondes optiques) */}
     <AtelierLumiereCanvas ambiance={ambianceV2} dark={dark} pause={decorPause||portailOuvert}/>
     </>}
-    {/* Le vivant de chaque dimension (Étoiles, Glace, Sakura, Nexus, flash d'ouverture et effets de Fusion Hz) reste actif sur le Palais (sauf mode Bureau). */}
-    {!enBureau&&<CouchesVivantes ambiance={ambianceV2} pause={decorPause} suspendu={portailOuvert} dark={dark} gel={freezing} ouvertureNexus={nexusActivating}
+    {/* Ambiances suspendues sous la confrontation. */}
+    {!enBureau&&!atelierCalme&&!arene&&<CouchesVivantes ambiance={ambianceV2} pause={decorPause} suspendu={portailOuvert} dark={dark} gel={freezing} ouvertureNexus={nexusActivating}
       etiquettes={[...toutes].sort((a,b)=>b.dateCollecte.localeCompare(a.dateCollecte)).slice(0,6).map(o=>o.entreprise.replace(/\s*\(fictif\)/gi,''))}/>}
     {/* Au téléphone, le bouton Pause vit dans les réglages du portail : quand le décor est en pause, on le dit
         et on propose de reprendre en un geste (sinon le site semble figé sans raison visible). */}
     {decorPause&&!enBureau&&!panorama&&<div className="pause-pastille" role="status"><span>Décor en pause</span><button type="button" onClick={()=>reglerPauseAmbiance(false)}>Reprendre</button></div>}
-    {fusionGlobal>150&&<button type="button" className="nexus-reset-zero-banner" onClick={()=>reinitialiserFusionZero()} aria-label="Remettre immédiatement le compteur de Hz et la fusion à zéro">⚡ {Math.round(fusionGlobal*9.99).toLocaleString('fr-FR')} Hz · ⟲ REMETTRE À 0 Hz</button>}
     </>}
     <a className="skip" href="#contenu" onClick={e=>{e.preventDefault();heading.current?.focus();}}>Aller au contenu</a>
-    {poche?<header className="kc-bar" data-dimension={monde}>
+    {enBureau&&accueil?null:poche?<header className="kc-bar" data-dimension={monde}>
       <a className="kc-marque" href="#today" onClick={e=>{sceauKami(e);if(!e.defaultPrevented)allerScene('chateau-vivant');}} aria-label="Kami Castle, accueil">
         <Signe nom="chateau"/><span>Kami Castle</span>
       </a>
@@ -701,6 +729,11 @@ export default function App() {
           onAmbiance={a=>{choisirDimension(a);if(!accueil)location.hash='#today';}}>
           <button type="button" aria-pressed={chambreAmenagee} onClick={()=>setChambreAmenagee(v=>!v)}>{chambreAmenagee?'Vue classique':'Vue compacte'}</button>
           <button type="button" onClick={()=>reglerPauseAmbiance(!decorPause)}>{decorPause?'Animer le décor':'Mettre en pause'}</button>
+          {admin&&panorama&&<>
+            <button type="button" onClick={()=>ouvrirTiroirChambre('assistante')}>{masse?'Super Kami':'Kami'}</button>
+            <button type="button" onClick={()=>setEdition(true)}>Écrire sur le site</button>
+            <button type="button" onClick={fermer}>Verrouiller la chambre</button>
+          </>}
         </Boussole>
         {reglages}
       </div>
@@ -711,12 +744,17 @@ export default function App() {
       {etatTable?.modifie&&<a className="nav-table-vivante" href="#atelier/table" aria-label="Reprendre le dessin actif sur la Table lumineuse"><span className="nav-table-point" aria-hidden="true"/><span>Table · {String(etatTable.imageIndex+1).padStart(2,'0')}/{String(etatTable.totalImages).padStart(2,'0')}</span></a>}
       <ul className="nav-note" aria-label="Spécialités suivies">{SPECIALITES.map(s=><li key={s}><i className={`dot ${s}`}/>{LIBELLE_SPECIALITE[s]}</li>)}</ul>
     </nav>}
-    <main id="contenu" data-poche={poche} data-repos={decorPause} data-ciel={panorama} data-dimension={monde} data-page={page} data-dock={admin ? 'true' : 'false'} className={`shell${freezing&&!decorPause?' is-shaking':''}${edition?' est-edition':''}`}>
-      <div key={route} className="changement-plan" aria-hidden="true"/>
-      {!poche&&<header className="topbar">
+    <main id="contenu" data-poche={poche} data-repos={decorPause} data-ciel={panorama} data-dimension={monde} data-page={page} data-dock={admin&&!enBureau&&!palaisVisible&&page!=='chambre'&&!arene ? 'true' : 'false'} className={`shell${freezing&&!decorPause?' is-shaking':''}${edition?' est-edition':''}`}>
+      {!enBureau&&<div key={route} className="changement-plan" aria-hidden="true"/>}
+      {!poche&&!(enBureau&&accueil)&&<header className="topbar">
         <span className="topbar-identite"><SignatureKami poseCle={pertinentes>0} animation={immersif&&!enBureau}/><span><strong className={`nom-site-texte${contenu.site.nom.trim().toLowerCase()==='kami'?' est-nom-defaut':''}`}><Ed k="site.nom" def="Kami"/></strong><Ed k="topbar.titre" def="Observatoire Studio"/> · <strong>Joanna Albert</strong></span></span>
         <div className="topbar-actions">
-          {immersif&&<button type="button" className="cg-layout-toggle" aria-pressed={chambreAmenagee} onClick={()=>setChambreAmenagee(v=>!v)} title={chambreAmenagee?'Revenir à la colonne latérale classique':'Activer la Chambre réaménagée · Cockpit Liquid Glass'}>{chambreAmenagee?'⊞ Cockpit Glass':'▤ Vue classique'}</button>}
+          {admin&&edition&&(palaisVisible||enBureau)&&<>
+            <button type="button" className="btn" onClick={()=>setEdition(false)}>Terminer l’édition</button>
+            <EtatSauvegarde compact/>
+            <button type="button" className="btn" onClick={fermer}>Verrouiller la chambre</button>
+          </>}
+          {immersif&&!enBureau&&<button type="button" className="cg-layout-toggle" aria-pressed={chambreAmenagee} onClick={()=>setChambreAmenagee(v=>!v)} title={chambreAmenagee?'Revenir à la colonne latérale classique':'Activer la Chambre réaménagée · Cockpit Liquid Glass'}>{chambreAmenagee?'⊞ Cockpit Glass':'▤ Vue classique'}</button>}
           {immersif&&<RaccourcisDimensions ambiance={ambianceV2} onAmbiance={choisirAmbiance}/>}
           {reglages}
           {immersif&&!enBureau&&<button type="button" className="studio-sound decor-pause" aria-pressed={decorPause} onClick={()=>reglerPauseAmbiance(!decorPause)} aria-label={decorPause?'Reprendre le mouvement du décor':'Mettre le décor en pause'}><span aria-hidden="true" className="decor-pause-icone">{decorPause?'▶':'❚❚'}</span><span className="decor-pause-texte">{decorPause?'Reprendre':'Pause'}</span></button>}
@@ -724,7 +762,10 @@ export default function App() {
         </div>
       </header>}
       {dataError&&<p className="error" role="alert">{dataError}{authExpired&&<> <a className="text-link" href="porte-kami.php">Se reconnecter</a></>}</p>}{storageError&&<p className="error" role="alert">{storageError}</p>}<div className="notice" role="status" aria-live="polite">{notice}</div>
-      {accueil?<>
+      {enBureau&&accueil?<Suspense fallback={<p role="status">Ouverture du studio…</p>}>
+        <Bureau offres={toutes} france={nbFranceTotal} nouvelles={nouvelles} selection={sauvees}
+          premiere={!visitePrecedente.current} heading={heading} sortir={()=>choisirAmbiance('nuit')}/>
+      </Suspense>:accueil?<>
       <div className={poche?'kc-plateau':'astral-deck-unified'}>
         {!poche&&<span className="deck-blue-signature-right" aria-hidden="true"/>}
         <section className={poche?'kc-principal':'hero hero-large'}>
@@ -770,7 +811,7 @@ export default function App() {
             {sceneMode==='chateau-vivant'?(
               <TroneChateauVivant filDark={filDark}
                 offres={toutes}
-                pause={decorPause||portailOuvert}
+                pause={decorPause||portailOuvert||!!arene}
                 onOuvrirPorte={ouvrirPalais}
                 onOuvrirPlaneteKami={()=>allerScene('kami')}
                 onOuvrirDarkKami={()=>allerScene('dark-kami')}
@@ -783,17 +824,17 @@ export default function App() {
                   sauvees={sauvees} heading={poche?heading:null} statuts={local.statuts} onStatut={statut} onVoir={ouvrirVeille}/>
               </TroneChateauVivant>
             ):sceneMode==='orbitwell'?(
-              <OrbitwellGlassDeck
+              <Suspense fallback={<p>Ouverture…</p>}><OrbitwellGlassDeck
                 offres={toutes}
                 pause={decorPause||portailOuvert}
-                onBasculerDarkKami={nexus?()=>choisirAmbiance('dark'):undefined}
-                onBasculerPlaneteKami={nexus?()=>allerScene('kami'):undefined}
-              />
-            ):sceneMode==='dark-kami'&&nexus&&darkKami?(
+                onBasculerDarkKami={deuxPlanetes?()=>choisirAmbiance('dark'):undefined}
+                onBasculerPlaneteKami={deuxPlanetes?()=>allerScene('kami'):undefined}
+              /></Suspense>
+            ):sceneMode==='dark-kami'&&deuxPlanetes&&darkKami?(
               <Suspense fallback={<p role="status">Ouverture…</p>}>
                 <DarkKamiScene filDark={filDark}
                   offres={toutes}
-                  onBasculerPlaneteKami={nexus?()=>allerScene('kami'):undefined}
+                  onBasculerPlaneteKami={deuxPlanetes?()=>allerScene('kami'):undefined}
                   onOuvrirPrisme={()=>{setTiroirEtagere('prisme');setTimeout(()=>document.getElementById('prisme-neon')?.scrollIntoView({behavior:'smooth'}),40);}}
                   onNaviguerChateau={naviguerDepuisPlanete}
                 />
@@ -813,7 +854,7 @@ export default function App() {
               <div className="stage kc-scene">
                 <svg className="field-guide" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">{Array.from({length:6},(_,i)=><rect key={i} x={24+i*26} y={18+i*15} width={552-i*52} height={268-i*30}/>)}<path d="M300 137v34M283 154h34"/></svg>
                 <div className={`plane${sceneMode==='igloo'?' plane-igloo':sceneMode==='kami'||sceneMode==='sanctuaire'?' plane-kami':''}`}>
-                  {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'&&nexus?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null} onBasculerDarkKami={nexus?()=>choisirAmbiance('dark'):undefined} onNaviguerChateau={naviguerDepuisPlanete}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'&&nexus?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:!nexus?null:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
+                  {sceneMode==='igloo'&&ice?<Suspense fallback={<div className="igloo igloo-repli"><p><strong>L’igloo des offres</strong>Le froid s’installe…</p></div>}><Igloo offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='sanctuaire'?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Sanctuaire Sakura</strong>Les cerisiers fleurissent…</p></div>}><SanctuaireKami offres={toutes} depuisVisite={visitePrecedente.current??null}/></Suspense>:sceneMode==='kami'&&deuxPlanetes?<Suspense fallback={<div className="kami-planete kami-repli"><p><strong>Planète Kami</strong>La planète se réveille…</p></div>}><PlaneteKami offres={toutes} depuisVisite={visitePrecedente.current??null} onBasculerDarkKami={deuxPlanetes?()=>choisirAmbiance('dark'):undefined} onNaviguerChateau={naviguerDepuisPlanete}/></Suspense>:sceneMode==='astrolabe'||sceneMode==='igloo'?<Kami poseCle={pertinentes>0} offres={visibles}/>:sceneMode==='planete'&&deuxPlanetes?<Planete offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])}/>:!deuxPlanetes?null:<Hologramme999 offres={toutes} ice={ice} selected={f.specialites.length===1?f.specialites[0]:undefined} onSelect={s=>filtre('specialites',f.specialites.length===1&&f.specialites[0]===s?[]:[s])} nexus={nexus} onNexus={ouvert=>{if(ouvert!==nexus)basculerNexus(true);}} onPlaneteKami={()=>setSceneMode('kami')} onPosesCles={()=>filtre('scoreMin',seuil)} teinte={teinte} onTeinte={ecrireTeinteVisiteur}/>}
                 </div>
                 <svg className="peg-bar" viewBox="0 0 600 34" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect className="bar" x="0" y="10" width="600" height="16" rx="3"/><rect className="peg" x="186" y="4" width="54" height="12" rx="6"/><circle className="peg" cx="300" cy="10" r="9"/><rect className="peg" x="360" y="4" width="54" height="12" rx="6"/></svg>
               </div>
@@ -864,14 +905,14 @@ export default function App() {
           <div className="cg-etagere-barre">
             <h2 className="cg-etagere-label">Les outils du château</h2>
             <div className="cg-etagere-onglets" role="group" aria-label="Modules de l’étagère">
-              <button type="button" aria-expanded={tiroirEtagere==='optique'} className={`cg-etagere-tab${tiroirEtagere==='optique'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='optique'?null:'optique')}>Optique</button>
+
               <button type="button" aria-expanded={tiroirEtagere==='univers'} className={`cg-etagere-tab${tiroirEtagere==='univers'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='univers'?null:'univers')}>Univers</button>
               {presentation!=='lecture'&&<button type="button" aria-expanded={tiroirEtagere==='pellicule'} className={`cg-etagere-tab${tiroirEtagere==='pellicule'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='pellicule'?null:'pellicule')}>Pellicule</button>}
               <button type="button" aria-expanded={tiroirEtagere==='prisme'} className={`cg-etagere-tab${tiroirEtagere==='prisme'?' is-active':''}`} onClick={()=>setTiroirEtagere(t=>t==='prisme'?null:'prisme')}>Prisme</button>
               <a className="cg-etagere-tab" href="#offres/prospecteur" style={{textDecoration:'none'}}>Prospecteur</a>
             </div>
           </div>
-          {tiroirEtagere==='optique'&&<div className="cg-etagere-contenu"><LaboratoireOptiqueVerre/></div>}
+
           {tiroirEtagere==='univers'&&<div className="cg-etagere-contenu"><section className="kami-stories-bar" aria-label="Filtrage par univers créatifs et centres d’intérêt">
             <div className="stories-header">
               <span className="stories-kicker"><Ed k="stories.kicker" def="Les univers de l’atelier"/></span>
@@ -944,7 +985,7 @@ export default function App() {
           <a className="btn" href="#offres">Catalogue actif ({toutes.length})</a>
         </section>
       )}
-      {page!=='atelier'&&page!=='chambre'&&etatTable?.modifie&&(
+      {!enBureau&&page!=='atelier'&&page!=='chambre'&&etatTable?.modifie&&(
         <div className="bandeau-continuite" role="status">
           <span className="bandeau-continuite-texte">
             <span className="bandeau-continuite-point" aria-hidden="true"/>
@@ -978,7 +1019,7 @@ export default function App() {
       )}
       {page==='chambre'&&<Chambre headingRef={heading} offres={offresOriginales} archives={archives}/>}
       {page==='offres'&&poche&&<Pupitre offres={visibles} statuts={local.statuts} garder={statut}/>}
-      {((page==='today'&&!panorama)||page==='offres')&&<div className="board">
+      {((page==='today'&&!panorama&&!enBureau)||page==='offres')&&<div className="board">
         <section className={`filters${filtersOpen?' is-expanded':''}`} aria-label="Filtrer les offres">
           <div className="filtres-rapides"><input type="search" className="recherche-rapide" value={f.recherche} onChange={e=>filtre('recherche',e.target.value)} placeholder="Poste ou studio…" aria-label="Rechercher une offre"/>
           <button className="filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="filter-fields" onClick={()=>setFiltersOpen(v=>!v)}>{poche?'Filtres':'Affiner la sélection'} <span>{filtersOpen?'−':'+'}</span></button></div>
@@ -997,7 +1038,7 @@ export default function App() {
               aria-pressed={kamiOuvert||Boolean(demandeKami&&demandeKami.criteres.length)}
               onClick={()=>setKamiOuvert(v=>!v)}
             >
-              {nexus?'Demander à Kami':'Recherche en français'}
+              {deuxPlanetes?'Demander à Kami':'Recherche en français'}
               {demandeKami&&demandeKami.criteres.length>0&&<span>({demandeKami.criteres.length})</span>}
             </button>
             {(nbRevoirSiOuvertes>0||seulementRevoirSi)&&(
@@ -1012,7 +1053,7 @@ export default function App() {
               </button>
             )}
           </div>
-          <RechercheKamiBarre key={String(nexus)} nexus={nexus}
+          <RechercheKamiBarre key={masse?'super':String(deuxPlanetes)} nexus={deuxPlanetes}
             ouvert={kamiOuvert}
             onBasculer={setKamiOuvert}
             demande={demandeKami}
@@ -1021,7 +1062,7 @@ export default function App() {
             onSoumettre={soumettreKami}
             onRetirerCritere={retirerCritereKami}
             onReinitialiser={reinitialiserKami}
-            onOuvrirDarkKami={nexus?()=>{choisirAmbiance('dark');if(page!=='today')location.hash='#today';window.scrollTo({top:0,behavior:'smooth'});}:undefined}
+            onOuvrirDarkKami={deuxPlanetes?()=>{choisirAmbiance('dark');if(page!=='today')location.hash='#today';window.scrollTo({top:0,behavior:'smooth'});}:undefined}
           />
           {!seulementProspecteur&&<details className="historique-offres panel">
             <summary>Historique · {archives.length} fiches à revérifier</summary>
@@ -1051,7 +1092,7 @@ export default function App() {
           </div>
           {admin&&!seulementProspecteur&&nbPartout>0&&<div className="postuler-partout"><button type="button" className="postuler-bouton" onClick={ouvrirPostulerPartout}><span className="postuler-aura" aria-hidden="true"/><span className="postuler-texte">Postuler partout ({nbPartout})</span></button><p>Une lettre personnalisée par studio, un appui pour tout envoyer depuis ta chambre. Démo possible avant.</p></div>}
           {tri==='salaire'&&<p className="tri-salaire-legende">{visiblesChiffrees?<>{pluriel(visiblesChiffrees,'salaire publié','salaires publiés')} sur {visibles.length}{visiblesChiffrees<visibles.length?', puis les annonces sans salaire':''}. </>:<>Aucune de ces annonces ne publie de salaire. </>}{visiblesChiffrees>1&&<button type="button" className="text-btn" onClick={()=>setSalaireCroissant(v=>!v)}>{salaireCroissant?'Plus élevé d’abord':'Moins élevé d’abord'}</button>}</p>}
-          {!visibles.length?<section className="empty panel"><KamiStatique poseCle={false} className="empty-kami"/><h2>{seulementProspecteur&&lotProspecteur===null?'Chargement du lot Prospecteur…':toutes.length===0?'Aucune annonce vérifiée pour le moment':'Aucune offre dans cette sélection'}</h2><p>{toutes.length===0?'La veille relit les sources toutes les six heures et n’affiche que des annonces dont le lien répond encore. Revenez bientôt, ou ajoutez une annonce à la main.':'Ajustez vos filtres ou élargissez la recherche pour explorer toutes les opportunités.'}</p><button className="btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);setSeulementRevoirSi(false);reinitialiserKami();}}>Effacer les filtres</button><a className="btn primary" href="#ajouter">Ajouter une annonce</a></section>:(()=>{const affichees=accueil&&immersif?visibles.slice(0,nbAccueil):visibles;if(tri!=='salaire')return <div className="offers" onPointerOver={sonGivre}>{affichees.map((o,i)=>carteOffre(o,i))}</div>;const avec=affichees.filter(o=>rangsSalaire.has(o.id)),sans=affichees.filter(o=>!rangsSalaire.has(o.id));return <>{avec.length>0&&<div className="offers" onPointerOver={sonGivre}>{avec.map((o,i)=>carteOffre(o,i))}</div>}{sans.length>0&&<><h3 className="tri-salaire-separateur">Salaires non indiqués <span>{visibles.length-visiblesChiffrees}</span></h3><div className="offers" onPointerOver={sonGivre}>{sans.map((o,i)=>carteOffre(o,avec.length+i))}</div></>}</>;})()}
+          {!visibles.length?<section className="empty panel"><KamiStatique poseCle={false} className="empty-kami"/><h2>{seulementProspecteur&&lotProspecteur===null?'Chargement du lot Prospecteur…':toutes.length===0?'Aucune annonce vérifiée pour le moment':'Aucune offre dans cette sélection'}</h2><p>{toutes.length===0?'La veille relit les sources toutes les six heures et n’affiche que des annonces dont le lien répond encore. Revenez bientôt, ou ajoutez une annonce à la main.':'Ajustez vos filtres ou élargissez la recherche pour explorer toutes les opportunités.'}</p><button className="btn" onClick={()=>{setF(filtresInitiaux);setSelection(false);setSeulementRevoirSi(false);reinitialiserKami();}}>Effacer les filtres</button><a className="btn primary" href="#ajouter">Ajouter une annonce</a></section>:(()=>{const affichees=accueil&&immersif?visibles.slice(0,nbAccueil):visibles;if(tri!=='salaire')return <div className="offers" onPointerOver={sonGivre}><SuiteOffres>{affichees.map((o,i)=>carteOffre(o,i))}</SuiteOffres></div>;const avec=affichees.filter(o=>rangsSalaire.has(o.id)),sans=affichees.filter(o=>!rangsSalaire.has(o.id));return <>{avec.length>0&&<div className="offers" onPointerOver={sonGivre}><SuiteOffres>{avec.map((o,i)=>carteOffre(o,i))}</SuiteOffres></div>}{sans.length>0&&<><h3 className="tri-salaire-separateur">Salaires non indiqués <span>{visibles.length-visiblesChiffrees}</span></h3><div className="offers" onPointerOver={sonGivre}><SuiteOffres>{sans.map((o,i)=>carteOffre(o,avec.length+i))}</SuiteOffres></div></>}</>;})()}
           {accueil&&enBureau&&visibles.length>0&&<a className="bureau-toutes" href="#offres">Toutes les offres <span>({visibles.length})</span></a>}
         </div>
       </div>}
@@ -1104,10 +1145,16 @@ export default function App() {
       {page==='ajouter'&&<><p className="intro">Collez le texte d’une annonce studio (LinkedIn, site de production, AFCA) pour calculer instantanément sa concordance 24 ips.</p><form className="panel import-form" onSubmit={analyser}><Perforations/><label>Lien de l’annonce<input type="url" required value={saisie.url} onChange={e=>saisir('url',e.target.value)} placeholder="https://…"/></label><label>Intitulé du poste<input required minLength={4} value={saisie.titre} onChange={e=>saisir('titre',e.target.value)}/></label><label>Studio ou entreprise<input value={saisie.entreprise} onChange={e=>saisir('entreprise',e.target.value)}/></label><label>Texte complet de l’annonce<textarea required minLength={30} rows={8} value={saisie.texte} onChange={e=>saisir('texte',e.target.value)} placeholder="Poste, exigences, lieu et contacts publiés…"/></label><button className="btn primary" type="submit">Analyser le texte</button>{importError&&<p className="error" role="alert">{importError}</p>}</form>{apercu&&<section className="panel"><h2>Vérifier avant d’enregistrer</h2><h3>{apercu.titre}</h3><p>{apercu.entreprise}, {apercu.lieu.ville??'Ville non détectée'}</p><Score offre={{...apercu,analyse:analyserOffre(apercu,profil)}}/><ContactsPublies offre={apercu} copier={s=>void copier(s)}/><button className="btn primary" onClick={importer}>Enregistrer l’annonce</button></section>}</>}
       {page==='sources'&&<><a className="text-link back" href="#profil">Retour au profil</a><p className="intro">État des connecteurs et flux de veille.</p>{sources?<div className="sources-grid">{sources.sources.map(s=><section className="panel source-panel" key={s.id}><div><h2>{s.nom}</h2><p className="badge">{s.statut==='ok'?'Actif':s.statut==='erreur'?'En pause':s.statut==='import_manuel'?'Manuel':'Pas encore branchée'}</p></div><p>{s.message}</p><p className="muted">{s.couverture} / {s.nbOffres} offre(s){s.derniereVerification?` / relue le ${new Date(s.derniereVerification).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:''}</p>{s.prerequis.length>0&&<ul>{s.prerequis.map(p=><li key={p}>{p}</li>)}</ul>}</section>)}</div>:<section className="empty panel"><p>État des sources.</p></section>}</>}
       {page==='inconnue'&&<a className="btn primary" href="#today">Revenir à l’accueil</a>}
-      <footer>{poche?<p>Score indicatif selon le profil · Aucune candidature envoyée automatiquement.</p>:<><p><strong><Ed k="site.nom" def="Kami"/></strong> · <Ed k="footer.ligne1" def="Observatoire Animation 2D, Layout Posing & Vidéo Mapping — Joanna Albert"/></p><p><Ed k="footer.ligne2" def="Cadence 24 ips · France & Europe"/></p></>}<a href="constellation.html">✦ Ouvrir Kami Studio</a><a className="etoile-secrete" href="#chambre" aria-label="Entrée privée" title="✦">✦</a></footer>
+      {!(enBureau&&accueil)&&<footer>{poche?<p>Score indicatif selon le profil · Aucune candidature envoyée automatiquement.</p>:<><p><strong><Ed k="site.nom" def="Kami"/></strong> · <Ed k="footer.ligne1" def="Observatoire Animation 2D, Layout Posing & Vidéo Mapping — Joanna Albert"/></p><p><Ed k="footer.ligne2" def="Cadence 24 ips · France & Europe"/></p></>}<a href="constellation.html">✦ Ouvrir Kami Studio</a><a className="etoile-secrete" href="#chambre" aria-label="Entrée privée" title="✦">✦</a></footer>}
     </main>
-    {page!=='chambre'&&<Dock/>}
-    {immersif&&nexus&&!enBureau&&page!=='chambre'&&!darkKami&&!(accueil&&['kami','hologramme','chateau-vivant'].includes(sceneMode))&&<KamiBaladeuse pause={decorPause||portailOuvert} nexus={nexus} ice={ice} eden={eden} dark={dark} teinte={teinte} offres={toutes} onToggleNexus={a=>{if(a!==nexus)basculerNexus(true);}} onToggleIce={a=>{if(a!==ice)basculerGlace();}} onToggleEden={a=>{if(a!==eden)basculerEden();}} onToggleDark={choisirTheme} onChangeTeinte={ecrireTeinteVisiteur} onSelectSpecialite={s=>filtre('specialites',s?[s]:[])} onFilterMot={q=>filtre('lieu',q)}/>}
+    {page!=='chambre'&&!enBureau&&!palaisVisible&&!arene&&<Dock/>}
+    {arene&&nexus&&accueil&&<Suspense fallback={<p role="status">Entrée dans le Nexus…</p>}>
+      <SelectionNexus fermer={()=>ouvrirArene(null)} entrer={q=>allerScene(q==='kami'?'kami':'dark-kami')}
+        discuter={sceneMode==='chateau-vivant'?q=>window.dispatchEvent(new CustomEvent('kami:parler',{detail:q})):undefined}
+        contexte={passage.current} pause={decorPause} joute={arene==='joute'&&!masse}
+        son={soundOn} regler={v=>{setStudioSoundEnabled(v);setSoundOn(v)}}/>
+    </Suspense>}
+    {immersif&&nexus&&!masse&&!enBureau&&page!=='chambre'&&!darkKami&&!(accueil&&['kami','hologramme','chateau-vivant'].includes(sceneMode))&&<KamiBaladeuse pause={decorPause||portailOuvert} nexus={nexus} ice={ice} eden={eden} dark={dark} teinte={teinte} offres={toutes} onToggleNexus={a=>{if(a!==nexus)basculerNexus(true);}} onToggleIce={a=>{if(a!==ice)basculerGlace();}} onToggleEden={a=>{if(a!==eden)basculerEden();}} onToggleDark={choisirTheme} onChangeTeinte={ecrireTeinteVisiteur} onSelectSpecialite={s=>filtre('specialites',s?[s]:[])} onFilterMot={q=>filtre('lieu',q)}/>}
     {passageActif&&(
       <PassageChateauOverlay
         key={passageActif.requeteId}

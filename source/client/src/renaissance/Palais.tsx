@@ -5,8 +5,10 @@ import type { Visite } from './visite';
 import { GLYPHES } from '../v2/ambiance/RaccourcisDimensions';
 import './palais.css';
 import { CielPrive } from './CielPrive';
-import { NexusReacteurHz } from './NexusReacteurHz';
-import { playPorteChambreSound, playSouffleNuageSound, playTintementBoiteSound } from '../utils/sound';
+import { carillon, Embleme } from './Passerelle';
+import { useMasse } from './nexus/naissance';
+import './passerelle.css';
+import { playSouffleNuageSound } from '../utils/sound';
 
 const portes = {
   vigie: 'Vigie',
@@ -57,6 +59,33 @@ export function Palais({
     moteur = useRef<Visite | null>(null),
     cible = useRef(ouvrir);
   cible.current = ouvrir;
+  const masse = useMasse();
+  const [archive, heritage] = useState(false);
+  const [passage, reveler] = useState<Monde | null>(null);
+  const delai = useRef(0),
+    sortie = useRef(0);
+  useEffect(
+    () => () => {
+      clearTimeout(delai.current);
+      clearTimeout(sortie.current);
+    },
+    [],
+  );
+  const calme = () => pause || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const franchir = (destination: Monde, action: () => void) => {
+    if (passage) return;
+    const fixe = calme() || destination === 'bureau';
+    if (fixe) {
+      action();
+      return;
+    }
+    carillon(destination, false);
+    reveler(destination);
+    delai.current = window.setTimeout(() => {
+      action();
+      sortie.current = window.setTimeout(() => reveler(null), 450);
+    }, 390);
+  };
   const [vol, setVol] = useState<Seuil | null>(null);
   const [repli, setRepli] = useState(false),
     [pret, setPret] = useState(false);
@@ -66,7 +95,11 @@ export function Palais({
   ouvertRef.current = ouvert;
   const [large, agrandir] = useState(false);
   const [papier, plier] = useState(() => {
-    try { return localStorage.getItem('kami-papier-3d') === '1'; } catch { return false; }
+    try {
+      return localStorage.getItem('kami-papier-3d') === '1';
+    } catch {
+      return false;
+    }
   });
   const cadre = useRef<HTMLDivElement>(null);
   const immerge = large || !!vol;
@@ -102,8 +135,12 @@ export function Palais({
     };
   }, [immerge]);
   const [survol, surligner] = useState<Seuil | null>(null);
-  useEffect(() => { moteur.current?.eclairer(survol); }, [survol]);
-  useEffect(() => { moteur.current?.deployer(ouvert); }, [ouvert]);
+  useEffect(() => {
+    moteur.current?.eclairer(survol);
+  }, [survol]);
+  useEffect(() => {
+    moteur.current?.deployer(ouvert);
+  }, [ouvert]);
   const stop = useRef(pause);
   stop.current = pause;
   const choisir = (id: Seuil) => {
@@ -129,7 +166,7 @@ export function Palais({
         setPret(false);
       }
     };
-    if (papier) {
+    if (archive) {
       import('./ancien-papier')
         .then(async ({ installerAncienPapier }) => {
           if (fini || !ref.current) return;
@@ -139,9 +176,7 @@ export function Palais({
             surligner,
             (id) => {
               setVol(id);
-              if (id === 'chambre') playPorteChambreSound();
-              else if (id === 'atelier' || id === 'mur') playTintementBoiteSound();
-              else playSouffleNuageSound();
+              carillon(id, monde === 'bureau' || stop.current);
             },
             (id) => {
               if (fini) return;
@@ -152,7 +187,10 @@ export function Palais({
             replier,
             chargement.signal,
           );
-          if (fini) { visite.detruire(); return; }
+          if (fini) {
+            visite.detruire();
+            return;
+          }
           moteur.current = visite;
           setPret(true);
         })
@@ -164,55 +202,68 @@ export function Palais({
         moteur.current = null;
       };
     }
-    // Le même canevas gardera ce contexte pour Three.js. Sans WebGL 2,
-    // les cinq portes du décor peint sont utilisables sans charger le moteur.
-    try {
-      if (!ref.current?.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })) {
+    // Laisse le navigateur peindre le ciel et les liens avant de réserver le contexte 3D.
+    const preparer = window.requestAnimationFrame(() => {
+      if (fini) return;
+      // Le même canevas gardera ce contexte pour Three.js. Sans WebGL 2,
+      // les cinq portes du décor peint sont utilisables sans charger le moteur.
+      try {
+        if (
+          !ref.current?.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
+        ) {
+          replier();
+          return;
+        }
+      } catch {
         replier();
         return;
       }
-    } catch {
-      replier();
-      return;
-    }
-    import('./visite')
-      .then(async ({ installer }) => {
-        if (fini || !ref.current) return;
-        const visite = await installer(
-          ref.current,
-          monde,
-          second,
-          () => stop.current || monde === 'bureau',
-          surligner,
-          (id) => {
-            setVol(id);
-            if (id === 'chambre') playPorteChambreSound();
-            else if (id === 'atelier' || id === 'mur') playTintementBoiteSound();
-            else playSouffleNuageSound();
-          },
-          (id) => {
-            if (fini) return;
-            setVol(null);
-            agrandir(false);
-            cible.current(id);
-          },
-          replier,
-          false,
-          chargement.signal,
-        );
-        if (fini) { visite.detruire(); return; }
-        moteur.current = visite;
-        moteur.current.deployer(ouvertRef.current);
-        setPret(true);
-      })
-      .catch(replier);
+      import('./visite')
+        .then(async ({ installer }) => {
+          if (fini || !ref.current) return;
+          const visite = await installer(
+            ref.current,
+            monde,
+            second,
+            () => stop.current || monde === 'bureau',
+            surligner,
+            (id) => {
+              setVol(id);
+              carillon(id, monde === 'bureau' || stop.current);
+            },
+            (id) => {
+              if (fini) return;
+              setVol(null);
+              agrandir(false);
+              cible.current(id);
+            },
+            replier,
+            papier,
+            chargement.signal,
+            !!masse,
+            () => {
+              agrandir(false);
+              habiter();
+            },
+          );
+          if (fini) {
+            visite.detruire();
+            return;
+          }
+          moteur.current = visite;
+          moteur.current.deployer(ouvertRef.current);
+          setPret(true);
+        })
+        .catch(replier);
+    });
     return () => {
+      cancelAnimationFrame(preparer);
       fini = true;
       chargement.abort();
       moteur.current?.detruire();
       moteur.current = null;
     };
-  }, [monde, second, papier]);
+  }, [monde, second, papier, archive, masse]);
   useEffect(() => {
     if (!large && !vol) return;
     const echap = (e: KeyboardEvent) => {
@@ -225,18 +276,33 @@ export function Palais({
     return () => window.removeEventListener('keydown', echap);
   }, [large, vol]);
   const nom = second ? noms[monde] + ' × ' + noms[second] : titres[monde];
-  const indication = survol ? portes[survol] : repli ? 'Choisir une porte' : large ? 'Touche une tour' : 'Glisse à 360°';
+  const indication = survol
+    ? portes[survol]
+    : repli
+      ? 'Choisir une porte'
+      : large
+        ? 'Touche une tour'
+        : 'Glisse à 360°';
   const livre = (
-    <button type="button" className="pc-papier" aria-pressed={papier}
+    <button
+      type="button"
+      className="pc-papier"
+      aria-pressed={papier}
       aria-label="Château de papier 3D"
       onClick={() => {
         composer(false);
+        heritage(false);
         plier(!papier);
         if (!pause && monde !== 'bureau') playSouffleNuageSound();
-        try { localStorage.setItem('kami-papier-3d', papier ? '0' : '1'); } catch { /* session */ }
-      }}>
+        try {
+          localStorage.setItem('kami-papier-3d', papier ? '0' : '1');
+        } catch {
+          /* session */
+        }
+      }}
+    >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-        <path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15"/>
+        <path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15" />
       </svg>
       <span>Papier</span>
     </button>
@@ -245,6 +311,7 @@ export function Palais({
     <div
       ref={cadre}
       className="pc-palais"
+      data-archive={archive}
       data-ouvert={ouvert}
       data-fusion={!!second}
       data-papier={papier}
@@ -261,9 +328,13 @@ export function Palais({
             data-monde={m}
             aria-pressed={monde === m}
             onClick={() => {
-              changer(m);
-              associer(null);
-              composer(false);
+              if (m !== monde)
+                franchir(m, () => {
+                  changer(m);
+                  associer(null);
+                  composer(false);
+                  heritage(false);
+                });
             }}
           >
             {GLYPHES[m]}
@@ -272,11 +343,16 @@ export function Palais({
         ))}
       </div>
       <div className="pc-horizon" data-etendu={large} data-envol={!!vol} data-pret={pret} data-repli={repli}>
-        {!vol && pret && !repli && !papier && (
-          <button type="button" className="pc-deployer" aria-pressed={ouvert}
-            onClick={() => deployer(!ouvert)} title="Séparer ou réunir les cinq tours">
+        {!vol && pret && !repli && !archive && (
+          <button
+            type="button"
+            className="pc-deployer"
+            aria-pressed={ouvert}
+            onClick={() => deployer(!ouvert)}
+            title="Séparer ou réunir les cinq tours"
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/>
+              <path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5" />
             </svg>
             {ouvert ? 'Réunir' : 'Déployer'}
           </button>
@@ -303,7 +379,7 @@ export function Palais({
           ))}
         </div>
         <canvas
-          key={papier ? 'papier' : 'palais'}
+          key={archive ? 'archive' : papier ? 'papier' : 'palais'}
           ref={ref}
           className="pc-maquette"
           aria-label={
@@ -311,21 +387,50 @@ export function Palais({
             '. Glisse pour tourner, touche une tour pour entrer. Les portes sont aussi accessibles juste après.'
           }
         />
-        {repli && (
-          <div className="pc-repli">
-            {plan.slice(0, 5).map(([id]) => (
+        {repli && <div className="pc-repli" aria-hidden />}
+        {!vol && (
+          <nav className="kc-portes" aria-label="Portes du château">
+            <svg className="pc-traces" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+              {plan.slice(0, 5).map(([id, , , c], i) => (
+                <path
+                  key={id}
+                  stroke={c}
+                  vectorEffect="non-scaling-stroke"
+                  fill="none"
+                  d={
+                    'M' +
+                    [250, 370, 500, 630, 750][i] +
+                    ' 525 L' +
+                    (100 + 200 * i) +
+                    ' ' +
+                    [630, 700, 745, 700, 630][i]
+                  }
+                />
+              ))}
+            </svg>
+            {plan.slice(0, 5).map(([id, , , c], i) => (
               <button
-                key={id}
                 type="button"
+                key={id}
+                data-porte={id}
+                data-visible={survol === id}
+                title={usages[id]}
+                style={{ left: 10 + 20 * i + '%', top: [65, 72, 76, 72, 65][i] + '%', color: c }}
+                aria-label={portes[id]}
+                onFocus={() => surligner(id)}
+                onBlur={() => surligner(null)}
+                onPointerEnter={() => surligner(id)}
+                onPointerLeave={() => surligner(null)}
                 onClick={() => choisir(id)}
-                aria-label={'Entrer · ' + portes[id]}
-              />
+              >
+                <b>{portes[id]}</b>
+              </button>
             ))}
-          </div>
+          </nav>
         )}
         {!vol && <CielPrive />}
         <div className="pc-cartouche">
-          <span>{papier && !second ? 'Château de papier' : nom}</span>
+          <span>{archive ? 'Papier · Archives' : papier && !second ? 'Château de papier' : nom}</span>
           {large && !vol && livre}
         </div>
         {!vol && (
@@ -373,39 +478,33 @@ export function Palais({
           </>
         )}
       </div>
-      <nav className="kc-portes" aria-label="Portes du château">
-        {plan.slice(0, 5).map(([id]) => (
-          <button
-            key={id}
-            type="button"
-            data-porte={id}
-            data-visible={survol === id}
-            aria-label={portes[id]}
-            title={usages[id]}
-            onFocus={() => surligner(id)}
-            onBlur={() => surligner(null)}
-            onPointerEnter={() => surligner(id)}
-            onPointerLeave={() => surligner(null)}
-            onClick={() => choisir(id)}
-          >
-            <span>
-              <Signe nom={id === 'pont' ? 'chateau' : id} />
-            </span>
-            {portes[id]}
-          </button>
-        ))}
-      </nav>
+      {passage && (
+        <div aria-hidden className="pc-seuil" data-destination={passage}>
+          <Embleme monde={passage} />
+        </div>
+      )}
       <div className="pc-commandes">
-        <button type="button" className="pc-special" onClick={habiter}>
-          {
+        <button
+          type="button"
+          className="pc-special"
+          onClick={() => franchir(monde, habiter)}
+          onPointerMove={(e) => {
+            const b = e.currentTarget;
+            e.currentTarget.style.setProperty('--doigt', e.clientX - b.getBoundingClientRect().left + 'px');
+          }}
+        >
+          <Embleme monde={monde} />
+          <strong>
             {
-              nuit: 'Mes offres du jour',
-              glace: 'Entrer dans l’igloo',
-              sakura: 'Éveiller l’arbre',
-              nexus: 'Choisir une planète',
-              bureau: 'Ouvrir mon bureau',
-            }[monde]
-          }{' '}
+              {
+                nuit: 'Mes offres du jour',
+                glace: 'Entrer dans l’igloo',
+                sakura: 'Éveiller l’arbre',
+                nexus: masse ? 'Super Kami' : 'Choisir une planète',
+                bureau: 'Ouvrir mon bureau',
+              }[monde]
+            }{' '}
+          </strong>
           <Signe nom="aller" />
         </button>
         {!large && livre}
@@ -419,7 +518,18 @@ export function Palais({
       </div>
       {composition && (
         <div className="pc-allier" role="group" aria-label="Architecture secondaire">
-          <strong>Fusionner avec…</strong>
+          <strong>Architecture</strong>
+          <button
+            type="button"
+            aria-pressed={archive}
+            onClick={() => {
+              heritage(!archive);
+              associer(null);
+              composer(false);
+            }}
+          >
+            Papier d’origine · 360°
+          </button>
           {mondes
             .filter((m) => m !== monde)
             .map((m) => (
@@ -428,6 +538,7 @@ export function Palais({
                 type="button"
                 aria-pressed={m === second}
                 onClick={() => {
+                  heritage(false);
                   associer(m === second ? null : m);
                   composer(false);
                 }}
@@ -448,12 +559,7 @@ export function Palais({
           )}
         </div>
       )}
-      {monde === 'nexus' && (
-        <>
-          {children}
-          <NexusReacteurHz />
-        </>
-      )}
+      {children}
     </div>
   );
 }

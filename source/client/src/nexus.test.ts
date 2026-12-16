@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import {
   CLE_FUSION,
+  intensite,
+  FUSION_DEFAUT,
   CLE_TEINTE_VISITEUR,
   lireFusion,
   lireTeinteVisiteur,
@@ -41,11 +43,16 @@ it('teinte du visiteur : lue dans son navigateur, ignorée si absente, invalide 
   expect(lireTeinteVisiteur()).toBeNull();
 });
 
-it('fusion sans limite : accepte des intensités au-delà de 99 999 % et le retour à 0 Hz', () => {
+it('limite les anciennes intensités du décor sans les présenter comme des fréquences', () => {
   const stock = new Map<string, string>();
   vi.stubGlobal('localStorage', { getItem: (k: string) => stock.get(k) ?? null });
+  expect(lireFusion()).toBe(FUSION_DEFAUT);
   stock.set(CLE_FUSION, '2500000');
-  expect(lireFusion()).toBe(2500000);
-  expect(nomFusion(2500000)).toBe('Supernova infinie');
-  expect(nomFusion(0)).toBe('Zéro absolu (0 Hz)');
+  expect(lireFusion()).toBe(100);
+  expect(intensite(-300)).toBe(0);
+  expect(intensite(NaN)).toBe(FUSION_DEFAUT);
+  expect(intensite(Infinity)).toBe(FUSION_DEFAUT);
+  expect(intensite(55)).toBe(55);
+  expect(nomFusion(2500000)).toBe('Vif');
+  expect(nomFusion(0)).toBe('Repos');
 });

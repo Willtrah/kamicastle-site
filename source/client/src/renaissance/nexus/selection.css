@@ -1,0 +1,423 @@
+dialog.nx {
+  --rose: #ffb1c8;
+  --lune: #a6eafa;
+  --camp: var(--rose);
+  margin: 0;
+  padding: 0;
+  inset: 0;
+  background: #080719;
+  color: #fff4ea;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  color-scheme: dark;
+  font:
+    500 16px/1.35 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+}
+.nx[data-choix='dark'] {
+  --camp: var(--lune);
+}
+.nx::backdrop {
+  background: #080719;
+}
+.nx::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 24% 36%, #fc516750, transparent 39%),
+    radial-gradient(ellipse at 76% 34%, #268eda65, transparent 38%),
+    linear-gradient(180deg, #070418e6, #09062285 32%, #09071afa 78%),
+    url('/media/ciel.webp') center/cover;
+}
+.nx[data-seul='true']::before {
+  background:
+    radial-gradient(ellipse at 50% 35%, #ffd5929c, #66278055 33%, #10091fe0 60%, #090817),
+    url('/media/nexus.webp') center/cover;
+}
+.nx .nx-ciel {
+  position: relative;
+  width: min(100%, 1040px);
+  margin: auto;
+  box-sizing: border-box;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(26px, env(safe-area-inset-bottom));
+  text-align: center;
+  isolation: isolate;
+}
+.nx header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.81rem;
+  letter-spacing: 0.13em;
+  color: #ffe4a6;
+}
+.nx :is(header, .nx-suite, .nx-actions) button,
+.nx .nx-primaire,
+.nx .nx-charger {
+  background: #0d0c20ce;
+  border: 1px solid #fff3;
+  border-radius: 8px;
+  color: #fff8e9;
+  font: inherit;
+  letter-spacing: normal;
+  min-height: 44px;
+  padding: 8px 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.nx .nx-titre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 6px auto;
+}
+.nx .nx-titre i {
+  width: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #fddda5);
+}
+.nx .nx-titre i:last-child {
+  scale: -1;
+}
+.nx .nx-titre h2 {
+  color: #fff3dc;
+  margin: 0;
+  font:
+    italic 400 clamp(2.15rem, 5vw, 4.7rem) / 1.08 'Instrument Serif',
+    serif;
+  letter-spacing: -0.02em;
+  text-shadow: 0 3px 20px #211138;
+}
+.nx .nx-orbite {
+  position: relative;
+  height: min(46vw, 42svh, 440px);
+  min-height: 200px;
+  margin: 0 auto 86px;
+  isolation: isolate;
+}
+.nx[data-duel='true'] .nx-orbite {
+  height: min(38vw, 33svh);
+  min-height: 162px;
+}
+.nx[data-seul='true'] .nx-orbite {
+  height: 46svh;
+  margin-bottom: 10px;
+}
+.nx .nx-orbite::before,
+.nx .nx-orbite::after {
+  content: '';
+  position: absolute;
+  inset: 6% 54% 7% 4%;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    closest-side,
+    transparent 0 84%,
+    #ffc4df8a 84.4%,
+    transparent 85% 91%,
+    #ff91cc4d 91.4%,
+    transparent 92% 99%,
+    #ffb9c540 100%
+  );
+  border-radius: 50%;
+  opacity: 0.42;
+  transform: rotate(-25deg);
+  box-shadow: inset 0 0 48px -12px #fa80a585;
+}
+.nx .nx-orbite::after {
+  inset: 6% 4% 7% 54%;
+  filter: hue-rotate(235deg);
+  transform: rotate(25deg);
+}
+.nx[data-seul='true'] .nx-orbite::before,
+.nx[data-seul='true'] .nx-orbite::after {
+  inset: 6% 24%;
+}
+.nx[data-choix='kami'] .nx-orbite::before,
+.nx[data-choix='dark'] .nx-orbite::after,
+.nx[data-voix='kami'] .nx-orbite::before,
+.nx[data-voix='dark'] .nx-orbite::after {
+  opacity: 1;
+}
+.nx .nx-portraits,
+.nx .nx-plat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.nx .nx-plat span {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  width: 30%;
+  max-width: 28vh;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(22px, 6vw, 65px);
+  background: radial-gradient(circle at 30% 20%, #fff9ce, #fa8cb3 55%, #a63280);
+  color: #281433;
+  box-shadow: 0 0 26px #ffbaa66e;
+}
+.nx .nx-plat span:not([data-qui='kami']) {
+  color: white;
+  background: radial-gradient(circle at 30% 20%, #765196, #141033 65%, #85ceff);
+}
+.nx .nx-vs {
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  translate: -50% -50%;
+  color: #ffe3a7;
+  z-index: 2;
+  font:
+    italic 400 clamp(2rem, 6vw, 4.6rem) / 1 'Instrument Serif',
+    serif;
+  text-shadow: 0 0 18px #ffcb74;
+  pointer-events: none;
+}
+.nx .nx-astre {
+  position: absolute;
+  inset: 0 50% 0 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  padding: 0 0 6px;
+  margin: 0;
+  background: none;
+  color: var(--rose);
+  width: 50%;
+  height: 100%;
+  border: 0;
+  cursor: pointer;
+  font:
+    500 clamp(1.38rem, 3vw, 2.4rem) / 1.1 'Instrument Serif',
+    serif;
+  text-shadow:
+    0 2px 6px #000,
+    0 1px 9px #0e0518;
+}
+.nx .nx-dark {
+  left: 50%;
+  right: 0;
+  color: var(--lune);
+}
+.nx .nx-astre small {
+  font: 500 clamp(0.74rem, 1.3vw, 0.98rem) / 1.35 system-ui;
+  color: #fff0dd;
+}
+.nx .nx-astre[aria-pressed='true'] span:before {
+  content: '✦';
+  font-size: 0.64em;
+  margin-right: 0.42em;
+}
+.nx .nx-astre[aria-pressed='true'],
+.nx .nx-astre:hover {
+  box-shadow: inset 0 -2px currentColor;
+  background: linear-gradient(transparent 85%, #13061d7a);
+}
+.nx .nx-astre:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.nx .nx-talents {
+  display: flex;
+  text-align: left;
+  justify-content: space-evenly;
+  max-width: 730px;
+  margin: 2px auto 8px;
+  gap: 8px;
+  line-height: 1.26;
+}
+.nx .nx-talents dt {
+  color: var(--camp);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.67rem;
+}
+.nx .nx-talents dd {
+  font-size: clamp(0.84rem, 1.3vw, 1.03rem);
+  margin: 4px 0 0;
+}
+.nx .nx-charger svg {
+  position: relative;
+  margin-right: 0.65em;
+}
+.nx .nx-legende {
+  min-height: 56px;
+  padding: 6px;
+  display: grid;
+  place-content: center;
+  font-size: clamp(0.95rem, 2vw, 1.19rem);
+  text-wrap: balance;
+}
+.nx small {
+  display: block;
+  color: #cebedc;
+  font-size: 0.8rem;
+}
+.nx .nx-suite {
+  font-size: 1.04rem;
+}
+.nx .nx-suite .nx-primaire {
+  display: flex;
+  margin: 14px auto;
+  max-width: 350px;
+}
+.nx .nx-actions {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 8px;
+  max-width: 730px;
+  margin: auto;
+}
+.nx .nx-ciel .nx-primaire {
+  background: linear-gradient(115deg, #fff1ce, var(--camp));
+  color: #170f24;
+  border: 0;
+  font-weight: 750;
+}
+.nx .nx-charger {
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  max-width: 730px;
+  width: 100%;
+  margin: 10px auto 0;
+  border: 1px solid #ffdb8d9c;
+  font-weight: 700;
+  color: #ffe7b0;
+  min-height: 50px;
+  background: linear-gradient(105deg, #44182f, #180e23 52%, #132e4a);
+}
+.nx-charger i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #a43754, #ac6b23, #376c9c);
+  transform-origin: left;
+}
+.nx-charger span {
+  position: relative;
+  text-shadow: 0 1px 4px #000;
+}
+.nx details {
+  max-width: 60ch;
+  margin: 4px auto;
+  font-size: 0.85rem;
+  color: #d9cfe8;
+  line-height: 1.5;
+}
+.nx summary {
+  padding: 12px;
+  cursor: pointer;
+}
+.nx :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 680px) {
+  .nx .nx-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .nx-actions .nx-primaire {
+    grid-column: 1/-1;
+  }
+  .nx .nx-ciel {
+    padding-inline: 10px;
+  }
+  .nx .nx-orbite {
+    height: clamp(209px, min(30svh, 64vw), 308px);
+  }
+  .nx .nx-talents {
+    margin-top: 16px;
+    margin-bottom: 8px;
+  }
+  .nx .nx-legende {
+    min-height: 74px;
+  }
+  .nx .nx-titre {
+    margin: 14px auto 7px;
+  }
+  .nx .nx-titre i {
+    width: 7%;
+  }
+  .nx .nx-astre small {
+    font-size: 0.7rem;
+  }
+  .nx .nx-astre span {
+    font-size: 1.29rem;
+  }
+  .nx header button {
+    padding-inline: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx[data-calme='false'][data-nee='true'] .nx-portraits {
+    animation: nx-naissance 1s ease-out;
+  }
+  .nx[data-calme='false'][data-voyage='true'] .nx-ciel {
+    animation: nx-voyage 0.44s both;
+  }
+  .nx[data-calme='false'][data-voix='kami'] .nx-orbite::before,
+  .nx[data-calme='false'][data-voix='dark'] .nx-orbite::after {
+    animation: nx-voix 0.55s infinite alternate;
+  }
+  @keyframes nx-voix {
+    to {
+      scale: 1.09;
+      filter: brightness(1.4);
+    }
+  }
+  .nx[data-calme='false'] .nx-charger[aria-pressed='true'] svg {
+    animation: nx-rotation 1.8s linear infinite;
+  }
+  .nx[data-calme='false'] .nx-orbite[data-chaud='true'] .nx-portraits {
+    animation: nx-tremble 0.12s infinite alternate;
+  }
+  @keyframes nx-tremble {
+    to {
+      transform: translate(1.7px, -1px);
+      filter: brightness(1.22);
+    }
+  }
+  @keyframes nx-rotation {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @keyframes nx-naissance {
+    from {
+      scale: 0.36;
+      filter: brightness(4);
+    }
+    65% {
+      scale: 1.09;
+    }
+  }
+  @keyframes nx-voyage {
+    to {
+      scale: 1.38;
+      opacity: 0;
+    }
+  }
+}
