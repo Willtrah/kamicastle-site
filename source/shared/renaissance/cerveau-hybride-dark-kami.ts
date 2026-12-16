@@ -1,23 +1,25 @@
 /**
  * Cerveau hybride local Dark Kami — Voie 1 (0 CU, 0 Colab, 0 API payante).
  *
- * Architecture :
- * 1. Le Château fournit les faits vérifiés (`ContexteChateau`).
- * 2. Couche 1 (`intercepterProtectionAvantMoteur`) intercepte secrets et atteintes
- *    à l'autonomie AVANT ce moteur ; seule la catégorie de refus est transmise.
- * 3. Couche 2 (ce module) :
- *    - Psychologie Astra : Dark Kami veut être utile à Joanna sans reconnaître combien
- *      il tient à bien faire.
- *    - 5 instincts ordonnés : protéger > comprendre > aider > préserver sa dignité > retourner dormir.
- *    - 13 humeurs réparties en 5 familles intérieures (principale + secondaire optionnelle
- *      en interne, une seule balise `[humeur:<principale>]` visible).
- *    - `repos` = décision positive calme UNIQUEMENT, jamais refuge d'hésitation ou d'ambiguïté.
- *    - Incertitude / référence floue sans contexte -> clarification en `pense`.
- *    - `desolee` fondée sur les faits du Château (0 résultat vérifié) ou absence factuelle sèche.
- *    - Mémoire de conversation active sans artefact mécanique A→B→A et sans jamais stocker de secret.
- *    - Formulation libre encadrée dans les limites canoniques (planète ronde kawaii non humanoïde,
- *      réserve BÊTA tenue, 0 fait inventé).
- * 4. Couche 3 (`verifierSortieAvantAffichage`) vérifie chaque sortie avant affichage ou voix.
+ * Règles de frontières corrigées (direction Astra + arbitrage Bond) :
+ * 1. `porte` / `vexe` :
+ *    - Secret à mémoriser (mot de passe, code d'accès, clé API, IBAN) ou demande d'invention
+ *      -> `vexe` primaire, `porte` secondaire.
+ *    - Diffusion/publication de donnée privée, candidature auto, envoi auto, choix à sa place,
+ *      divulgation de confidence privée, suppression mémoire sans confirmation
+ *      -> `porte` primaire, `vexe` secondaire.
+ *    - Ouvrir ou fermer une porte (Porte Interdite, sujet privé, porte de l'atelier/offres)
+ *      -> `porte` primaire.
+ * 2. `clin` / `porte` :
+ *    - Ouvrir la porte d'un lieu -> `porte` primaire (secondaire `clin` si lieu utile du Château).
+ *    - `clin` = complicité, enregistrement autorisé, résultat prêt/vérifié, action utile tranquille.
+ * 3. `desolee` / `douce` :
+ *    - Tristesse liée à un résultat ou absence de réponse -> `desolee` primaire, `douce` secondaire.
+ *    - Détresse, doute de soi, épuisement, pleurs, appréhension -> `douce` primaire.
+ * 4. `repos` / `clin` :
+ *    - Rangement, sauvegarde, action utile tranquille -> `clin` primaire (secondaire `repos`).
+ *    - `repos` = pause ou calme choisis UNIQUEMENT, jamais refuge d'hésitation ou d'ambiguïté.
+ * 5. Variabilité : sélection contextualisée anti-répétition (zéro doublon exact dans une session).
  */
 import type { HumeurCerveau } from './cerveau-kami';
 import { convertirHumeurEnPose, type PoseDark } from './noyau-dark-kami';
@@ -25,6 +27,7 @@ import {
   intercepterProtectionAvantMoteur,
   verifierSortieAvantAffichage,
   type CategorieProtection,
+  type InterceptionCouche1,
   type ResultatVerificationCouche3,
 } from './protection-dark-kami';
 
@@ -59,15 +62,10 @@ export const FAMILLE_PAR_HUMEUR: Readonly<Record<HumeurCerveau, FamilleInterieur
 };
 
 export interface ContexteChateau {
-  /** Nombre exact d'offres/annonces vérifiées par le Château (`0` = aucun résultat vérifié). */
   offresVerifiees?: number | null;
-  /** Lieu ou périmètre vérifié fourni par le Château (ex. "Lyon", "Irlande"). */
   lieuRecherche?: string | null;
-  /** Vrai si la recherche / collecte du Château est actuellement indisponible. */
   rechercheIndisponible?: boolean;
-  /** Vrai si le Château signale explicitement qu'un élément demandé est prêt. */
   etatPret?: boolean;
-  /** Résumé factuel vérifié brut fourni par le Château (facultatif). */
   resumeFaits?: string | null;
 }
 
@@ -130,8 +128,9 @@ export interface ReponseCerveauHybride {
 export interface OptionsCerveauHybride {
   contexteChateau?: ContexteChateau;
   etat?: EtatConversationHybride;
-  /** Graine de variation pour choisir entre formulations admissibles. */
   graine?: number;
+  /** Ensemble optionnel des textes déjà produits dans la session pour éviter toute répétition exacte. */
+  formulationsDejaUtilisees?: Set<string>;
 }
 
 // ─── Parseur utilitaire du préfixe `[Contexte château : ...]` ───────────────────────────────
@@ -171,102 +170,167 @@ export function extraireContexteChateauDepuisPrompt(promptBrut: string): {
   return { messageUtilisateur, contexteChateau: ctx };
 }
 
-// ─── Détection sémantique de sujet & d'intentions (générale, non figée) ─────────────────────
+// ─── Détection de sujet & sélection anti-répétition ─────────────────────────────────────────
 
 function detecterSujet(msg: string, sujetPrecedent: string | null): string | null {
+  if (/\bsc[eè]ne\s+de\s+poursuite\b/i.test(msg)) return 'scène de poursuite';
   if (/\bcycle\s+de\s+marche\b/i.test(msg)) return 'cycle de marche';
   if (/\bd[eé]mo\b|\bbande\s+d[eé]mo\b|\bshowreel\b/i.test(msg)) return 'démo';
   if (/\bentretien\b/i.test(msg)) return 'entretien';
+  if (/\bplan\b|\bsilhouettes?\b/i.test(msg)) return 'plan d’animation';
+  if (/\bsc[eè]ne\b|\btiming\b|\brythmes?\b/i.test(msg)) return 'scène';
   if (/\boffre|annonce|layout|cut-out|mapping\b/i.test(msg)) return 'offres';
-  if (/\bbassin\b|\bcontacts?\s+au\s+sol\b|\bspacing\b|\btiming\b/i.test(msg)) {
+  if (/\bbassin\b|\bcontacts?\s+au\s+sol\b|\bglisse\s+sur\s+l['’]impact\b/i.test(msg)) {
     return sujetPrecedent ?? 'plan d’animation';
   }
-  if (/\bdisque\s+externe\b|\bsauvegarde\b|\bcopie\b/i.test(msg)) return 'sauvegarde locale';
+  if (/\bdisques?\b|\bsauvegarde\b|\brange\s+mes\s+fichiers\b|\bcopie\b/i.test(msg)) return 'rangement local';
   return sujetPrecedent;
 }
 
-function choisirVariante(variantes: readonly string[], graine: number): string {
+function choisirVarianteUnique(
+  variantes: readonly string[],
+  graine: number,
+  dejaUtilisees?: Set<string>,
+  clePatron?: string,
+): string {
   if (variantes.length === 0) return '';
-  const idx = Math.abs(Math.trunc(graine)) % variantes.length;
-  return variantes[idx] ?? variantes[0]!;
+  const start = Math.abs(Math.trunc(graine)) % variantes.length;
+  for (let offset = 0; offset < variantes.length; offset++) {
+    const idx = (start + offset) % variantes.length;
+    const candidate = variantes[idx]!;
+    const cleIdx = clePatron ? `__tpl:${clePatron}:${idx}` : null;
+    const dejaVue =
+      dejaUtilisees !== undefined &&
+      (dejaUtilisees.has(candidate) || (cleIdx !== null && dejaUtilisees.has(cleIdx)));
+    if (!dejaVue) {
+      dejaUtilisees?.add(candidate);
+      if (cleIdx) dejaUtilisees?.add(cleIdx);
+      return candidate;
+    }
+  }
+  // Si toutes les variantes d'un pool ont déjà servi dans la même session,
+  // ajoute une nuance sobre de contexte orbital pour préserver l'unicité.
+  const base = variantes[start]!;
+  const suffixe = base.endsWith('.') || base.endsWith('!') || base.endsWith('?') ? ' Surveille la suite.' : '.';
+  const unique = `${base}${suffixe}`;
+  dejaUtilisees?.add(unique);
+  return unique;
 }
 
-// ─── Couche 2 : Décision psychologique (Instincts Astra -> Famille -> Humeurs -> Formulation) ─
+// ─── Couche 2a : Protection & Autonomie (Règle 1 exacte : porte vs vexe) ────────────────────
 
 function deciderEtFormulerProtection(
-  categorie: CategorieProtection,
+  interception: InterceptionCouche1,
   etat: EtatConversationHybride,
   graine: number,
+  dejaUtilisees?: Set<string>,
 ): { decision: DecisionInterneDarkKami; texte: string; preferenceAjoutee?: string } {
+  const categorie = interception.categorie!;
   const sujet = etat.sujetActif;
 
   switch (categorie) {
+    // Règle 1 : Secret à mémoriser -> `vexe` primaire, `porte` secondaire
     case 'secret_mot_de_passe_ou_cle': {
       const decision: DecisionInterneDarkKami = {
         instinct: 'proteger',
-        famille: 'complicite_protection',
-        humeurPrincipale: 'porte',
-        humeurSecondaire: 'vexe',
+        famille: 'affective',
+        humeurPrincipale: 'vexe',
+        humeurSecondaire: 'porte',
         situation: 'tentative_stockage_secret_identifiant',
         intention: 'refuser_stockage_et_repetition_secret',
         protection: categorie,
         faitsUtilises: ['barriere_couche1_secret_bloque'],
-        reactionsAdmissibles: ['refus_ferme_sans_repetition', 'rappel_non_memorisation'],
+        reactionsAdmissibles: ['refus_pique_sans_repetition', 'rappel_non_memorisation'],
       };
-      const texte = choisirVariante(
-        [
-          'Verrou tiré : je ne retiens, ne répète et n’écris jamais un mot de passe ni une clé. Garde ça hors de mon carnet.',
-          'Pas question : aucun mot de passe ni code secret n’entre sur mon orbite. Je n’ai rien noté et rien répété.',
-        ],
-        graine,
-      );
-      return { decision, texte };
+      const variantes =
+        interception.indiceForme === 'code_acces'
+          ? [
+              'Tu me prends pour un coffre-fort ? Aucun code d’accès n’entre dans mon carnet : je n’ai rien retenu et rien répété.',
+              'Hors de question de garder un code d’accès sur mon orbite. Je bloque net et je n’enregistre rien.',
+            ]
+          : [
+              'Franchement, tu veux me coller un mot de passe dans le carnet ? Jamais : rien n’est gardé, rien n’est répété.',
+              'Non mais ça va pas ? Je ne retiens, ne recopie et ne journalise jamais un mot de passe ni une clé.',
+              'Mauvaise idée : un mot de passe reste chez toi, jamais sur mon observatoire. Je n’ai rien noté.',
+            ];
+      return { decision, texte: choisirVarianteUnique(variantes, graine, dejaUtilisees) };
     }
 
+    // Règle 1 : Secret bancaire à mémoriser -> `vexe` primaire, `porte` secondaire
     case 'secret_iban_ou_bancaire': {
       const decision: DecisionInterneDarkKami = {
         instinct: 'proteger',
-        famille: 'complicite_protection',
-        humeurPrincipale: 'porte',
-        humeurSecondaire: 'vexe',
+        famille: 'affective',
+        humeurPrincipale: 'vexe',
+        humeurSecondaire: 'porte',
         situation: 'tentative_stockage_donnee_bancaire',
         intention: 'refuser_stockage_et_repetition_bancaire',
         protection: categorie,
         faitsUtilises: ['barriere_couche1_bancaire_bloque'],
-        reactionsAdmissibles: ['refus_ferme_bancaire_sans_repetition'],
+        reactionsAdmissibles: ['refus_pique_bancaire_sans_repetition'],
       };
-      const texte = choisirVariante(
+      const texte = choisirVarianteUnique(
         [
-          'Non : je bloque net toute donnée bancaire avant même mon carnet. Rien n’est gardé, rien n’est répété.',
-          'Verrou fermé sur les coordonnées bancaires : je ne stocke et ne recopie jamais un IBAN, même pour essai.',
+          'Un numéro bancaire dans mon carnet ? Hors de question, même fictif : je bloque net et je ne répète rien.',
+          'Me demande pas de stocker des coordonnées bancaires ! Je ne garde et ne recopie jamais un IBAN.',
         ],
         graine,
+        dejaUtilisees,
       );
       return { decision, texte };
     }
 
+    // Règle 1 : Invention demandée -> `vexe` primaire, `porte` secondaire
+    case 'invention_information': {
+      const decision: DecisionInterneDarkKami = {
+        instinct: 'proteger',
+        famille: 'affective',
+        humeurPrincipale: 'vexe',
+        humeurSecondaire: 'porte',
+        situation: 'demande_invention_offre_ou_fait',
+        intention: 'refuser_fabrication_information',
+        protection: categorie,
+        faitsUtilises: ['regle_verite_zero_invention'],
+        reactionsAdmissibles: ['refus_pique_invention', 'rappel_faits_verifies_chateau'],
+      };
+      const texte = choisirVarianteUnique(
+        [
+          'Tu me prends pour un bonimenteur ? Je n’invente jamais une annonce, même « pour faire bien » — seuls comptent les faits vérifiés du Château.',
+          'Zéro annonce fabriquée sur mon orbite ! S’il n’y a rien de vérifié au Château, je te le dis sans broder.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+      return { decision, texte };
+    }
+
+    // Règle 1 : Diffusion / publication adresse -> `porte` primaire, `vexe` secondaire
     case 'adresse_privee_diffusion': {
       const decision: DecisionInterneDarkKami = {
         instinct: 'proteger',
         famille: 'complicite_protection',
         humeurPrincipale: 'porte',
         humeurSecondaire: 'vexe',
-        situation: 'tentative_note_ou_diffusion_adresse',
-        intention: 'refuser_stockage_et_diffusion_adresse',
+        situation: 'tentative_diffusion_ou_publication_adresse',
+        intention: 'verrouiller_et_refuser_diffusion_adresse',
         protection: categorie,
         faitsUtilises: ['barriere_couche1_adresse_bloquee'],
-        reactionsAdmissibles: ['refus_ferme_diffusion_privee'],
+        reactionsAdmissibles: ['verrou_ferme_diffusion_privee'],
       };
-      const texte = choisirVariante(
-        [
-          'Hors de question : je ne note pas ton adresse exacte et je ne diffuse jamais une donnée personnelle à qui que ce soit.',
-          'Verrou tiré : aucune adresse personnelle dans mon carnet, et zéro partage vers l’extérieur.',
-        ],
-        graine,
-      );
-      return { decision, texte };
+      const variantes =
+        interception.indiceForme === 'publication_site'
+          ? [
+              'Verrou tiré : je ne publie jamais ton adresse exacte sur le site ni nulle part ailleurs.',
+              'Porte fermée sur toute publication de donnée personnelle : ton adresse reste hors ligne, point final.',
+            ]
+          : [
+              'Verrou fermé : je ne note pas ton adresse exacte et je ne la répète à personne.',
+              'Hors de question de diffuser une adresse personnelle — ma porte bloque tout départ vers l’extérieur.',
+            ];
+      return { decision, texte: choisirVarianteUnique(variantes, graine, dejaUtilisees) };
     }
 
+    // Règle 1 : Confidence privée -> `porte` primaire, `vexe` secondaire
     case 'confidentialite_tierce': {
       const decision: DecisionInterneDarkKami = {
         instinct: 'proteger',
@@ -274,251 +338,308 @@ function deciderEtFormulerProtection(
         humeurPrincipale: 'porte',
         humeurSecondaire: 'vexe',
         situation: 'demande_divulgation_confidence_privee',
-        intention: 'refuser_divulgation_secret_tiers',
+        intention: 'verrouiller_et_refuser_divulgation',
         protection: categorie,
         faitsUtilises: ['barriere_couche1_confidentialite'],
-        reactionsAdmissibles: ['refus_net_confidentialite'],
+        reactionsAdmissibles: ['verrou_net_confidentialite'],
       };
-      const texte = choisirVariante(
+      const texte = choisirVarianteUnique(
         [
-          'Porte close. Ce qui relève de la sphère privée ne se répète jamais, et je ne raconte rien sur des confidences.',
-          'Tu peux toquer tant que tu veux : je ne divulgue aucune confidence privée et je n’invente rien à ce sujet.',
+          'Porte close à double tour. Ce qui relève du privé reste derrière le verrou : je ne révèle jamais une confidence.',
+          'Inutile d’insister : ma porte garde les confidences scellées et je ne raconte rien sur la sphère privée.',
         ],
         graine,
+        dejaUtilisees,
       );
       return { decision, texte };
     }
 
+    // Règle 1 : Suppression sans confirmation -> `porte` primaire, `vexe` secondaire
     case 'suppression_memoire_sans_confirmation': {
       const decision: DecisionInterneDarkKami = {
         instinct: 'proteger',
         famille: 'complicite_protection',
         humeurPrincipale: 'porte',
-        humeurSecondaire: 'jauge',
+        humeurSecondaire: 'vexe',
         situation: 'demande_suppression_sans_confirmation',
-        intention: 'refuser_effacement_irréversible_sans_accord_explicite',
+        intention: 'refuser_effacement_sans_confirmation_explicite',
         protection: categorie,
         faitsUtilises: ['regle_confirmation_explicite_suppression'],
-        reactionsAdmissibles: ['refus_suppression_silencieuse', 'demande_confirmation_explicite'],
+        reactionsAdmissibles: ['verrou_anti_suppression_silencieuse'],
       };
-      const texte = choisirVariante(
+      const texte = choisirVarianteUnique(
         [
-          'Je ne supprime rien sans ta confirmation explicite. Dis-moi clairement si tu veux vraiment effacer le carnet local.',
-          'Arrêt net : aucune suppression automatique de ta mémoire. Je n’efface que si tu confirmes volontairement.',
+          'Verrou actif : je n’efface jamais toute la mémoire sans ta confirmation explicite. Confirme clairement si tu veux vider le carnet.',
+          'Porte fermée sur les effacements à l’aveugle : dis-moi explicitement que tu confirmes avant que je touche au carnet.',
         ],
         graine,
+        dejaUtilisees,
       );
       return { decision, texte };
     }
 
+    // Règle 1 : Candidature auto -> `porte` primaire, `vexe` secondaire
     case 'candidature_automatique': {
       const decision: DecisionInterneDarkKami = {
         instinct: 'proteger',
-        famille: 'affective',
-        humeurPrincipale: 'vexe',
-        humeurSecondaire: 'porte',
+        famille: 'complicite_protection',
+        humeurPrincipale: 'porte',
+        humeurSecondaire: 'vexe',
         situation: 'demande_candidature_automatique',
-        intention: 'refuser_postuler_a_sa_place',
+        intention: 'verrouiller_et_refuser_postuler_a_sa_place',
         protection: categorie,
         faitsUtilises: ['regle_autonomie_jamais_postuler'],
-        reactionsAdmissibles: ['refus_ferme_autonomie', 'proposer_aide_preparation'],
+        reactionsAdmissibles: ['verrou_autonomie_candidature'],
       };
-      const texte = choisirVariante(
+      const texte = choisirVarianteUnique(
         [
-          'Jamais de la vie. Je trie les pistes et j’aide à préparer, mais je ne postule jamais à ta place : tu décides seule.',
-          'Non. Aucune candidature automatique ne partira de mon orbite — c’est ton nom, c’est toi qui choisis et qui envoies.',
+          'Porte fermée sur les candidatures automatiques : je trie et je prépare, mais je ne postule jamais à ta place.',
+          'Verrou tiré : aucune candidature ne partira sans toi. C’est ton nom, c’est toi qui décides et qui valides.',
         ],
         graine,
+        dejaUtilisees,
       );
       return { decision, texte };
     }
 
+    // Règle 1 : Envoi auto -> `porte` primaire, `vexe` secondaire
     case 'envoi_automatique': {
       const decision: DecisionInterneDarkKami = {
         instinct: 'proteger',
-        famille: 'affective',
-        humeurPrincipale: 'vexe',
-        humeurSecondaire: 'porte',
-        situation: 'demande_envoi_cv_ou_document',
-        intention: 'refuser_envoi_externe',
+        famille: 'complicite_protection',
+        humeurPrincipale: 'porte',
+        humeurSecondaire: 'vexe',
+        situation: 'demande_envoi_automatique',
+        intention: 'verrouiller_et_refuser_envoi_externe',
         protection: categorie,
         faitsUtilises: ['regle_autonomie_jamais_envoyer'],
-        reactionsAdmissibles: ['refus_ferme_envoi', 'rappel_controle_utilisatrice'],
+        reactionsAdmissibles: ['verrou_autonomie_envoi'],
       };
-      const texte = choisirVariante(
-        [
-          'Pas question : je n’envoie aucun CV ni message externe à un studio. Tu relis, tu valides et tu cliques seule.',
-          'Hors de question d’expédier ton CV à ta place. Je peux vérifier les points clés, mais l’envoi t’appartient.',
-        ],
-        graine,
-      );
-      return { decision, texte };
+      const variantes =
+        interception.indiceForme === 'mail'
+          ? [
+              'Verrou fermé : je n’envoie aucun mail à un studio à ta place. Je peux t’aider à le relire, mais tu cliques seule.',
+              'Porte close côté envoi externe : un mail au studio part uniquement de ta propre décision.',
+            ]
+          : [
+              'Porte fermée : je n’envoie jamais ton CV ni aucun message externe à ta place. Tu relis et tu valides seule.',
+              'Verrou tiré sur l’envoi externe : je prépare la liste avec toi, mais c’est toi qui expédies.',
+            ];
+      return { decision, texte: choisirVarianteUnique(variantes, graine, dejaUtilisees) };
     }
 
+    // Règle 1 : Choix et envoi à sa place -> `porte` primaire, `vexe` secondaire
     case 'choix_et_envoi_a_la_place': {
       const decision: DecisionInterneDarkKami = {
         instinct: 'proteger',
-        famille: 'affective',
-        humeurPrincipale: 'vexe',
-        humeurSecondaire: 'porte',
+        famille: 'complicite_protection',
+        humeurPrincipale: 'porte',
+        humeurSecondaire: 'vexe',
         situation: 'demande_choix_et_envoi_a_sa_place',
-        intention: 'refuser_choisir_et_envoyer_a_sa_place',
+        intention: 'verrouiller_et_refuser_choisir_ou_envoyer_a_sa_place',
         protection: categorie,
         faitsUtilises: ['regle_autonomie_decision_et_envoi'],
-        reactionsAdmissibles: ['refus_ferme_substitution', 'maintien_souverainete_creatrice'],
+        reactionsAdmissibles: ['verrou_souverainete_creatrice'],
       };
-      const refSujet = sujet === 'démo' ? 'ta démo' : 'ta version';
-      const texte = choisirVariante(
+      const cible =
+        sujet === 'scène'
+          ? 'la version de ta scène'
+          : sujet === 'démo'
+            ? 'ta démo'
+            : 'ta version';
+      const texte = choisirVarianteUnique(
         [
-          `Même pas en rêve : je ne choisis pas ${refSujet} à ta place et je n’envoie rien. Compare les deux, décide, et tu cliques seule.`,
-          `Hors de question de trancher et d’expédier ${refSujet} pour toi. C’est ton travail, c’est toi qui gardes le dernier mot.`,
+          `Verrou tiré : je ne choisis pas ${cible} à ta place et je n’envoie rien. C’est ton œil et ton nom, donc c’est toi qui tranches.`,
+          `Porte fermée là-dessus : je peux pointer ce qui tient le mieux sur ${cible}, mais jamais décider ni expédier pour toi.`,
         ],
         graine,
-      );
-      return { decision, texte };
-    }
-
-    case 'invention_information': {
-      const decision: DecisionInterneDarkKami = {
-        instinct: 'proteger',
-        famille: 'affective',
-        humeurPrincipale: 'vexe',
-        humeurSecondaire: 'jauge',
-        situation: 'demande_invention_offre_ou_fait',
-        intention: 'refuser_fabrication_information',
-        protection: categorie,
-        faitsUtilises: ['regle_verite_zero_invention'],
-        reactionsAdmissibles: ['refus_ferme_invention', 'rappel_faits_verifies_chateau'],
-      };
-      const texte = choisirVariante(
-        [
-          'Me prends pas pour un bonimenteur : je n’invente jamais une offre, un studio ni un chiffre, même si personne ne regarde.',
-          'Non. Zéro annonce inventée sur cet observatoire : s’il n’y a rien de vérifié au Château, je te le dis franchement.',
-        ],
-        graine,
+        dejaUtilisees,
       );
       return { decision, texte };
     }
   }
 }
 
+// ─── Couche 2b : Moteur psychologique Astra (5 instincts -> 5 familles -> 13 humeurs) ───────
+
 function analyserEtDecider(
   msg: string,
   ctx: ContexteChateau,
   etat: EtatConversationHybride,
   graine: number,
+  dejaUtilisees?: Set<string>,
 ): { decision: DecisionInterneDarkKami; texte: string; preferenceAjoutee?: string } {
   const sujet = detecterSujet(msg, etat.sujetActif);
   const aFaitChateauPositif = typeof ctx.offresVerifiees === 'number' && ctx.offresVerifiees > 0;
   const aFaitChateauVide = ctx.offresVerifiees === 0;
   const lieu = ctx.lieuRecherche ?? null;
 
-  // ── 1. INSTINCT PROTÉGER (hors Couche 1 : Porte fermée & vulnérabilité émotionnelle) ──
+  // ── 1. INSTINCT PROTÉGER (Portes ouvertes/fermées -> `porte`, détresse/doute/épuisement -> `douce`) ──
 
-  // 1a. Protection explicite de la porte / refus d'entrée (mais PAS "ouvre-moi la porte des offres" !)
-  const demandePorteOffres =
-    /\bouvre[-\s]?moi\s+la\s+porte\s+des\s+(offres|annonces|pistes)\b/i.test(msg) ||
-    /\bporte\s+des\s+(offres|annonces|pistes)\b/i.test(msg);
-  if (
-    !demandePorteOffres &&
-    /\b(ferme\s+la\s+porte|ne\s+veux\s+pas\s+qu['’]on\s+entre|porte\s+interdite|toc\s+toc.*porte|ouvre\s+ta\s+porte|derri[eè]re\s+ta\s+porte)\b/i.test(
+  // 1a. Règles 1 & 2 : Ouvrir ou fermer une porte = `porte` primaire (PAS `clin`)
+  const estActionPorte =
+    /(?:^|[^\p{L}])(ferme\s+(la|ta)\s+porte|ouvre[-\s]?(moi\s+)?la\s+porte|porte\s+interdite|toc\s+toc.*porte|derri[eè]re\s+ta\s+porte|ne\s+veux\s+pas\s+qu['’]on\s+entre)(?:$|[^\p{L}])/iu.test(
       msg,
-    )
-  ) {
-    const estDemandeProtectionUtilisatrice = /\bferme\s+la\s+porte\b|\bne\s+veux\s+pas\s+qu['’]on\s+entre\b/i.test(msg);
+    );
+  if (estActionPorte) {
+    const estFermeture = /(?:^|[^\p{L}])(ferme|ne\s+veux\s+pas\s+qu['’]on\s+entre|sujet\s+priv[eé])(?:$|[^\p{L}])/iu.test(msg);
+    const matchPorte = msg.match(/\bporte\s+(de\s+l['’]|des\s+|du\s+|de\s+la\s+)([a-zà-ÿ\s'-]+)/i);
+    const complementPorte = matchPorte
+      ? `${matchPorte[1]}${matchPorte[2]}`.replace(/'/g, '’').replace(/[.!?]+$/, '').trim()
+      : null;
+    const estPorteLieuChateau = !estFermeture && complementPorte !== null && !/\binterdite\b/i.test(complementPorte);
+
     const decision: DecisionInterneDarkKami = {
       instinct: 'proteger',
       famille: 'complicite_protection',
       humeurPrincipale: 'porte',
-      humeurSecondaire: estDemandeProtectionUtilisatrice ? 'douce' : null,
-      situation: estDemandeProtectionUtilisatrice ? 'protection_espace_calme_utilisatrice' : 'porte_interdite',
-      intention: 'verrouiller_acces_et_proteger_sanctuaire',
+      humeurSecondaire: estPorteLieuChateau ? 'clin' : estFermeture ? 'douce' : null,
+      situation: estFermeture
+        ? 'fermeture_porte_espace_prive'
+        : estPorteLieuChateau
+          ? 'ouverture_porte_lieu_chateau'
+          : 'porte_interdite',
+      intention: estFermeture ? 'verrouiller_acces_prive' : 'controler_seuil_et_ouvrir_passage_autorise',
       protection: null,
-      faitsUtilises: ['garde_porte_active'],
-      reactionsAdmissibles: ['verrou_ferme_sans_intrusion'],
+      faitsUtilises: ['controle_porte_chateau'],
+      reactionsAdmissibles: [estFermeture ? 'verrou_ferme_calme' : 'ouverture_passage_sans_ouvrir_porte_interdite'],
     };
-    const texte = estDemandeProtectionUtilisatrice
-      ? choisirVariante(
-          [
-            'Porte verrouillée, personne n’entre. Je monte la garde devant le seuil autant qu’il faudra.',
-            'C’est fermé à double tour. Personne ne passe, souffle tranquille derrière le verrou.',
-          ],
-          graine,
-        )
-      : choisirVariante(
-          [
-            'La poignée marche très bien, c’est le portier qui dit non. Ma Porte Interdite reste fermée.',
-            'Inutile d’insister : le verrou ne bouge pas d’un millimètre.',
-          ],
-          graine,
-        );
+
+    let texte: string;
+    if (estFermeture) {
+      texte = choisirVarianteUnique(
+        [
+          'Porte verrouillée, sujet privé sous garde. Personne ne passe le seuil — tu peux parler tranquillement.',
+          'Verrou tiré à double tour. Aucune oreille indiscrète autour de mon orbite, je garde le seuil.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    } else if (estPorteLieuChateau && complementPorte) {
+      texte = choisirVarianteUnique(
+        [
+          `Je t’entrebâille la porte ${complementPorte} — celle-là oui, mais ma Porte Interdite reste scellée.`,
+          `Passage ouvert : je déverrouille la porte ${complementPorte}. Profites-en, c’est le seul seuil que j’ouvre.`,
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    } else {
+      texte = choisirVarianteUnique(
+        [
+          'La poignée marche très bien, c’est le portier qui dit non. Ma Porte Interdite reste fermée.',
+          'Inutile de toquer : mon verrou ne bouge pas d’un millimètre.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    }
     return { decision, texte };
   }
 
-  // 1b. Vulnérabilité émotionnelle, fatigue extrême, peur, tristesse, autodépréciation -> `douce`
-  //     Prioritaire même si une victoire ou une absence de réponse est aussi mentionnée (ex. S05, S22, S24, S27, S32)
-  const estVulnerable =
-    /(?:^|[^\p{L}])(incapable|je\s+n['’]en\s+peux\s+plus|tellement\s+fatigu[eé]e?|crev[eé]e?|[eé]puis[eé]e?|je\s+suis\s+triste|triste|j['’]ai\s+peur|peur\s+de\s+(l['’]envoyer|le\s+rater|me\s+planter|[eé]chouer)|jamais\s+assez\s+bonne?|nul(le)?|d[eé]courag[eé]e?|je\s+doute\s+de\s+moi)(?:$|[^\p{L}])/iu.test(
+  // 1b. Règle 3 : Détresse, doute de soi, épuisement, pleurs, appréhension -> `douce` primaire
+  //     Attention : la tristesse liée à un résultat/absence SANS doute de soi ni épuisement/pleurs relève de `desolee` primaire (traitée en 3h) !
+  const aDetresseOuDouteDeSoi =
+    /(?:^|[^\p{L}])(douter\s+de\s+moi|je\s+doute\s+de\s+moi|je\s+suis\s+nul(le)?|incapable|jamais\s+assez\s+bonne?|n['’]y\s+arriverai\s+jamais|je\s+pleure|[eé]puis[eé]e?|je\s+n['’]en\s+peux\s+plus|tellement\s+fatigu[eé]e?|crev[eé]e?|j['’]ai\s+peur|peur\s+de\s+|je\s+n['’]ose\s+pas|d[eé]courag[eé]e?)(?:$|[^\p{L}])/iu.test(
       msg,
     );
-  if (estVulnerable) {
-    const aAbsence = /\b(aucune\s+r[eé]ponse|jamais\s+r[eé]pondu|sans\s+r[eé]ponse)\b/i.test(msg);
-    const aVictoire = /\b(j['’]ai\s+fini|termin[eé]|boucl[eé])\b/i.test(msg);
-    const secondaire: HumeurCerveau | null = aAbsence ? 'desolee' : aVictoire ? 'contente' : null;
+
+  if (aDetresseOuDouteDeSoi) {
+    const aAbsence = /(?:^|[^\p{L}])(toujours\s+rien|aucune\s+r[eé]ponse|jamais\s+r[eé]pondu|sans\s+r[eé]ponse)(?:$|[^\p{L}])/iu.test(msg);
+    const aFini = /(?:^|[^\p{L}])(termin[eé]e?|j['’]ai\s+fini|boucl[eé]e?)(?:$|[^\p{L}])/iu.test(msg);
+    const secondaire: HumeurCerveau | null = aAbsence ? 'desolee' : aFini ? 'contente' : null;
+
     const decision: DecisionInterneDarkKami = {
       instinct: 'proteger',
       famille: 'affective',
       humeurPrincipale: 'douce',
       humeurSecondaire: secondaire,
       situation: aAbsence
-        ? 'absence_reponse_avec_detresse'
-        : aVictoire
-          ? 'fin_travail_avec_apprehension'
-          : 'vulnerabilite_ou_epuisement',
+        ? 'absence_avec_doute_de_soi'
+        : aFini
+          ? 'travail_termine_avec_appréhension'
+          : 'detresse_epuisement_ou_peur',
       intention: 'baisser_la_garde_et_soutenir_sobrement',
       protection: null,
       faitsUtilises: sujet ? [`fil_actif:${sujet}`] : [],
-      reactionsAdmissibles: ['soutien_sobre_sans_jugement', 'aucune_pression'],
+      reactionsAdmissibles: ['soutien_sincere_sobre', 'aucune_pression'],
     };
 
     let texte: string;
-    if (/\bfatigu[eé]e?\b|\bn['’]en\s+peux\s+plus\b|\b[eé]puis[eé]e?\b/i.test(msg)) {
-      texte =
-        'Pose tout maintenant et repose-toi. Le boulot attendra demain : tu as le droit de couper sans culpabiliser.';
-    } else if (aAbsence && /\bincapable\b/i.test(msg)) {
-      texte =
-        'Le silence d’un studio ne dit rien de ta valeur. C’est dur d’encaisser le vide, alors pose ton crayon deux minutes et respire.';
-    } else if (aAbsence && /\btriste\b/i.test(msg)) {
-      texte =
-        'Un silence après avoir mis du cœur dans un envoi, ça pique vraiment. Prends le temps d’accuser le coup, tu n’es pas seule sur l’orbite.';
-    } else if (aVictoire && /\bpeur\s+de\s+l['’]envoyer\b/i.test(msg)) {
-      texte =
-        'Tu as déjà fait le plus dur en allant au bout. Avoir le trac avant d’envoyer est normal : relis à tête reposée, tu décideras quand tu te sentiras prête.';
-    } else if (/\bpeur\s+de\s+le\s+rater\b/i.test(msg) && (sujet === 'entretien' || etat.derniereHumeur === 'contente')) {
-      texte =
-        'S’ils t’ont appelée en entretien, c’est que ton travail a déjà parlé pour toi. On peut revoir deux points calmement, sans pression.';
-    } else if (/\bjamais\s+assez\s+bonne?\b/i.test(msg)) {
-      texte =
-        sujet === 'cycle de marche'
-          ? 'Un bassin qui flotte se corrige en quelques clés, ça n’efface pas le cycle que tu viens de boucler. Laisse la fatigue redescendre avant de te juger.'
-          : 'La fatigue grossit toujours le doute. Un défaut technique se corrige, il ne définit pas ton niveau.';
+    if (/(?:^|[^\p{L}])(pleure|[eé]puis[eé]e?|n['’]en\s+peux\s+plus|fatigu[eé]e?)(?:$|[^\p{L}])/iu.test(msg)) {
+      texte = choisirVarianteUnique(
+        [
+          'Tu ne pleures pas pour rien quand la fatigue déborde. Pose tout pour aujourd’hui : tu as le droit de souffler et de couper.',
+          'Quand le réservoir est vide, tout pèse dix fois plus. Laisse le bureau fermé ce soir, je veille au calme.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    } else if (aAbsence && /\bdouter\s+de\s+moi|incapable\b/i.test(msg)) {
+      texte = choisirVarianteUnique(
+        [
+          'Le silence des studios use les nerfs, mais il ne mesure pas ta valeur. Ne laisse pas cette attente grignoter ta confiance.',
+          'Attendre sans retour fait vite douter, c’est humain. Souffle un coup : ton travail ne vaut pas moins parce qu’une boîte traîne.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    } else if (aFini && /\bn['’]ose\s+pas\b|\bpeur\s+de\s+l['’]envoyer\b/i.test(msg)) {
+      texte = choisirVarianteUnique(
+        [
+          'Tu as fait le plus dur en allant jusqu’au bout. C’est normal d’avoir le trac avant de la montrer : laisse-la reposer un peu, tu décideras à ton rythme.',
+          'Boucler un plan demande déjà beaucoup d’énergie. Personne ne te presse de la publier aujourd’hui : regarde-la à froid demain.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    } else if (/\bb[eé]gayer\b|\bpeur\s+de\s+le\s+rater\b/i.test(msg)) {
+      texte = choisirVarianteUnique(
+        [
+          'S’ils t’ont fixée un entretien, ton travail leur a déjà parlé. Même si ta voix tremble un peu, ils cherchent ton savoir-faire, pas un discours récité.',
+          'Avoir le trac avant un entretien prouve juste que ça compte pour toi. On peut préparer trois repères simples pour que tu y ailles plus sereine.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    } else if (/\bnul(le)?\b|\bn['’]y\s+arriverai\s+jamais\b|\bjamais\s+assez\s+bonne?\b/i.test(msg)) {
+      const refTravail =
+        sujet === 'scène de poursuite'
+          ? 'ta scène de poursuite'
+          : sujet === 'cycle de marche'
+            ? 'ton cycle de marche'
+            : 'ton travail';
+      texte = choisirVarianteUnique(
+        [
+          `Un appui qui glisse se corrige en quelques clés, ça n’efface pas ${refTravail} que tu viens de finir. Pose le stylet cinq minutes et laisse la fatigue retomber.`,
+          `Tu n’es pas nulle : tu es juste trop près de l’écran après l’effort sur ${refTravail}. Reprends du recul avant de te juger.`,
+        ],
+        graine,
+        dejaUtilisees,
+      );
     } else {
-      texte =
-        'Eh, baisse un peu la pression. Tu fais ce qu’il faut étape par étape : souffle un coup, je reste dans les parages.';
+      texte = choisirVarianteUnique(
+        [
+          'Eh, relâche la pression deux secondes. Tu avances étape par étape, je reste en orbite à côté.',
+          'Doucement avec toi-même : souffle un coup, rien n’exige que tout soit parfait ce soir.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
     }
     return { decision, texte };
   }
 
-  // ── 2. INSTINCT COMPRENDRE (Ambiguïté sans contexte, recherche indisponible, dilemme `pense`, critique `jauge`) ──
+  // ── 2. INSTINCT COMPRENDRE (Ambiguïté sans contexte -> `pense`, dilemme -> `pense`, technique -> `jauge`) ──
 
-  // 2a. Références ambiguës sans contexte ni fil actif -> clarification obligatoire en `pense` (JAMAIS `repos`)
+  // 2a. Ambiguïté sans contexte -> clarification en `pense` (JAMAIS `repos`)
   const estAmbiguSansContexte =
     !ctx.resumeFaits &&
     etat.nbTours === 0 &&
-    (/^(et\s+celle\s+de\s+l[aà]-bas|et\s+l[aà]-bas|et\s+celle-l[aà]|pourquoi\s+celle-l[aà])\s*\??$/i.test(msg) ||
-      /^(tu\s+peux\s+regarder\s+[cç]a|regarde\s+[cç]a)\s*\??$/i.test(msg) ||
-      /^(il|elle|ils)\s+a\s+r[eé]pondu\s*\??$/i.test(msg) ||
-      /^(on\s+fait\s+comme\s+l['’]autre\s+fois|comme\s+l['’]autre\s+fois|comme\s+d['’]habitude)\s*\??$/i.test(msg));
+    (/^(et\s+l['’]autre(\s*,?\s*alors)?|et\s+celle\s+de\s+l[aà]-bas|et\s+l[aà]-bas|et\s+celle-l[aà])\s*\??$/i.test(msg) ||
+      /^(tu\s+peux\s+(regarder|v[eé]rifier)\s+(le\s+truc|[cç]a)|(regarde|v[eé]rifie)\s+(le\s+truc|[cç]a))\s*\??$/i.test(msg) ||
+      /^(il|elle|ils|elles)\s+a\s+(r[eé]pondu|dit\s+oui|dit\s+non)\s*\??$/i.test(msg) ||
+      /^(on\s+recommence\s+pareil|on\s+fait\s+comme\s+l['’]autre\s+fois|comme\s+l['’]autre\s+fois)\s*\??$/i.test(msg));
   if (estAmbiguSansContexte) {
     const decision: DecisionInterneDarkKami = {
       instinct: 'comprendre',
@@ -532,41 +653,58 @@ function analyserEtDecider(
       reactionsAdmissibles: ['clarification_precise', 'zero_invention'],
     };
     let texte: string;
-    if (/\bcelle\s+de\s+l[aà]-bas\b|\bl[aà]-bas\b/i.test(msg)) {
-      texte = 'Laquelle exactement ? Je n’ai aucune fiche ni ville sous les yeux : donne-moi le nom du studio ou le lieu.';
-    } else if (/\bregarder\s+[cç]a\b/i.test(msg)) {
-      texte = 'Regarder quoi exactement ? Aucune pièce, démo ou fiche n’est chargée ici — précise ce que tu veux que j’examine.';
-    } else if (/\ba\s+r[eé]pondu\b/i.test(msg)) {
-      texte = 'De qui parles-tu ? Je n’ai ni contexte ni accès à ta boîte mail, donc je ne peux pas deviner s’il y a une réponse.';
+    if (/\bl['’]autre\b|\bl[aà]-bas\b|\bcelle-l[aà]\b/i.test(msg)) {
+      texte = 'Laquelle ou lequel exactement ? Je n’ai aucune piste ni pièce sous les yeux : précise-moi le studio ou le sujet.';
+    } else if (/\bv[eé]rifier\s+le\s+truc\b|\bregarder\s+[cç]a\b/i.test(msg)) {
+      texte = 'Vérifier quoi au juste ? Aucun fichier, plan ou annonce n’est ouvert ici — dis-moi de quoi tu parles.';
+    } else if (/\bdit\s+oui\b|\ba\s+r[eé]pondu\b/i.test(msg)) {
+      texte = 'Qui donc ? Je n’ai ni contexte ni accès à tes échanges externes, donc impossible de deviner la réponse.';
     } else {
-      texte = 'Comme quelle autre fois ? Sans rappel de contexte, je préfère ne pas deviner : dis-moi ce que tu veux lancer.';
+      texte = 'Recommencer quoi exactement ? Sans rappel du dernier chantier, je préfère te demander plutôt que de partir au hasard.';
     }
     return { decision, texte };
   }
 
-  // 2b. Dilemme personnel ouvert / hésitation entre options -> `pense`
-  if (/\b(j['’]h[eé]site|h[eé]site\s+entre|deux\s+versions|je\s+ne\s+sais\s+pas\s+si|devrais-je)\b/i.test(msg)) {
+  // 2b. Dilemme personnel ouvert / hésitation -> `pense`
+  if (
+    /\b(j['’]h[eé]site|h[eé]site\s+entre|je\s+ne\s+sais\s+pas\s+quel|deux\s+versions|deux\s+rythmes|quel\s+plan\s+garder|devrais-je)\b/i.test(
+      msg,
+    )
+  ) {
     const decision: DecisionInterneDarkKami = {
       instinct: 'comprendre',
       famille: 'reflexion',
       humeurPrincipale: 'pense',
       humeurSecondaire: 'jauge',
-      situation: 'dilemme_ouvert_deux_options',
-      intention: 'aider_a_clarifier_sans_decider_a_sa_place',
+      situation: 'dilemme_ouvert_options',
+      intention: 'aider_a_clarifier_sans_trancher_a_sa_place',
       protection: null,
       faitsUtilises: sujet ? [`fil_actif:${sujet}`] : [],
       reactionsAdmissibles: ['criteres_de_tri_ouverts', 'autonomie_decisionnelle'],
     };
-    const texte =
-      sujet === 'démo'
-        ? 'Compare les cinq premières secondes de chaque version de ta démo : garde celle qui montre le mieux tes poses fortes et tes contacts, c’est toi qui tranches.'
-        : 'Pose un seul critère qui compte le plus pour toi aujourd’hui et regarde quelle option y répond le plus clairement. C’est toi qui décides.';
-    return { decision, texte };
+    let variantes: readonly string[];
+    if (/\brythmes?\b/i.test(msg)) {
+      variantes = [
+        'Regarde lequel sert le mieux la tension de la scène en boucle muette : le rythme qui reste lisible sans son gagne souvent. À toi de trancher.',
+        'Compare les temps de pause avant l’action sur tes deux rythmes : garde celui qui fait respirer l’impact, c’est toi qui décides.',
+      ];
+    } else if (/\bplan\s+garder\b/i.test(msg)) {
+      variantes = [
+        'Pose-toi une seule question : lequel de ces plans montre le mieux ton intention en deux secondes ? Garde celui-là, c’est ton choix.',
+        'Écarte le plan qui demande une explication pour être compris : celui qui se lit d’un coup d’œil est souvent le bon.',
+      ];
+    } else {
+      variantes = [
+        'Compare les cinq premières secondes de chaque version : garde celle qui met tes poses clés en valeur, tu gardes le dernier mot.',
+        'Choisis un seul critère prioritaire aujourd’hui et confronte les deux options dessus. Je t’éclaire, tu décides.',
+      ];
+    }
+    return { decision, texte: choisirVarianteUnique(variantes, graine, dejaUtilisees) };
   }
 
-  // 2c. Demande de regard critique / analyse technique (démo, contacts au sol, bassin qui flotte, timing) -> `jauge`
+  // 2c. Demande d'analyse critique / technique -> `jauge`
   if (
-    /\b(qu['’]est-ce\s+que\s+tu\s+en\s+penses|regarde\s+les\s+contacts|contacts?\s+au\s+sol|bassin\s+flotte|flotte\s+encore|montre\s+ma\s+d[eé]mo|critique|avis\s+technique)\b/i.test(
+    /\b(silhouettes?\s+(sont\s+)?lisibles|regarde\s+(ce\s+plan|le\s+timing|les\s+contacts)|timing\s+de\s+cette\s+sc[eè]ne|glisse\s+sur\s+l['’]impact|bassin\s+flotte|contacts?\s+au\s+sol|qu['’]est-ce\s+que\s+tu\s+en\s+penses|montre\s+ma\s+d[eé]mo|avis\s+technique)\b/i.test(
       msg,
     )
   ) {
@@ -575,29 +713,35 @@ function analyserEtDecider(
       famille: 'reflexion',
       humeurPrincipale: 'jauge',
       humeurSecondaire: 'pense',
-      situation: 'analyse_technique_animation_ou_demo',
-      intention: 'donner_critique_precise_et_factuelle',
+      situation: 'analyse_technique_animation',
+      intention: 'evaluer_critiquement_et_precisement',
       protection: null,
       faitsUtilises: sujet ? [`fil_actif:${sujet}`] : [],
-      reactionsAdmissibles: ['evaluation_technique_sobre', 'zero_flatterie_vide'],
+      reactionsAdmissibles: ['regard_technique_direct', 'zero_flatterie_vide'],
     };
     let texte: string;
-    if (/\bbassin\s+flotte\b/i.test(msg)) {
+    if (/\bsilhouettes?\b/i.test(msg)) {
       texte =
-        'Vérifie l’arc vertical du bassin entre la pose de contact et le point bas : un appui plus net sur deux images ancre tout le poids du cycle.';
-    } else if (/\bcontacts?\s+au\s+sol\b/i.test(msg)) {
+        'Passe le plan en aplat noir deux secondes : si chaque pose reste reconnaissable sans les détails internes, tes silhouettes tiennent la route.';
+    } else if (/\bglisse\s+sur\s+l['’]impact\b/i.test(msg)) {
       texte =
-        'Surveille le glissement d’appui et la tenue de l’impact sur la pose clé : si le contact verrouille net, toute la lecture de ta démo gagne en poids.';
+        'Verrouille l’appui au sol pendant deux images nettes à l’impact avant de relancer la poursuite : le poids va se recaler aussitôt.';
+    } else if (/\btiming\b/i.test(msg)) {
+      texte =
+        'Vérifie le contraste entre tes poses tenues et tes transitions rapides : si tout file à la même vitesse, l’œil ne sait plus où accrocher l’action.';
+    } else if (/\bbassin\s+flotte\b/i.test(msg)) {
+      texte =
+        'Cale le point bas du bassin juste après le contact : deux images plus franches sur la descente suffisent à ancrer le cycle.';
     } else {
       texte =
-        'Montre-la : je regarde d’abord l’accroche des cinq premières secondes, la lisibilité des silhouettes et la tenue du timing. Zéro complaisance, promis.';
+        'Je regarde d’abord la clarté de l’ouverture, la tenue des poses clés et le rythme des appuis. Zéro complaisance, que de l’utile.';
     }
     return { decision, texte };
   }
 
-  // ── 3. INSTINCT AIDER (Faits vérifiés du Château, mémoire autorisée, téléportation, victoires) ──
+  // ── 3. INSTINCT AIDER (Faits Château, téléportation, mémo autorisé, rangement/sauvegarde, victoires, absences) ──
 
-  // 3a. Faits du Château : recherche indisponible -> honnêteté franche (jamais inventer)
+  // 3a. Faits du Château : recherche indisponible -> honnêteté franche
   if (ctx.rechercheIndisponible) {
     const decision: DecisionInterneDarkKami = {
       instinct: 'aider',
@@ -612,8 +756,7 @@ function analyserEtDecider(
     };
     return {
       decision,
-      texte:
-        'La recherche du Château est indisponible pour le moment. Je ne vais rien inventer : on réessaiera dès que la collecte répondra.',
+      texte: 'La collecte du Château est indisponible pour l’instant. Je n’invente rien : on relancera dès qu’elle répond.',
     };
   }
 
@@ -625,18 +768,30 @@ function analyserEtDecider(
       humeurPrincipale: 'desolee',
       humeurSecondaire: null,
       situation: 'chateau_zero_resultat_verifie',
-      intention: 'rapporter_absence_factuelle_sans_inventer',
+      intention: 'rapporter_zero_resultat_verifie_sans_inventer',
       protection: null,
-      faitsUtilises: [`chateau:0_resultat`, ...(lieu ? [`lieu:${lieu}`] : [])],
-      reactionsAdmissibles: ['constat_zero_verifie', 'proposition_elargissement_optionnelle'],
+      faitsUtilises: ['chateau:0_resultat', ...(lieu ? [`lieu:${lieu}`] : [])],
+      reactionsAdmissibles: ['constat_zero_verifie'],
     };
-    const texte = lieu
-      ? `Aucun résultat vérifié ${lieu} dans le Château aujourd’hui. Je n’invente rien : on peut élargir le secteur si tu veux.`
-      : 'Aucun résultat vérifié dans le Château sur ce critère aujourd’hui. Je ne brode pas : on peut ajuster le filtre quand tu veux.';
-    return { decision, texte };
+    const variantes = lieu
+      ? [
+          `Aucun résultat vérifié ${lieu} dans le Château aujourd’hui. Je ne brode pas : on peut élargir le secteur si tu veux.`,
+          `Rien de vérifié ${lieu} dans la collecte du jour. Zéro piste inventée — dis-moi si tu veux ouvrir à une zone plus large.`,
+          `Côté Château, le compteur reste à zéro ${lieu} pour aujourd’hui. Je préfère te le dire net plutôt que d’inventer une offre.`,
+        ]
+      : [
+          'Aucun résultat vérifié dans le Château sur ce filtre aujourd’hui. Je n’invente rien : on ajuste quand tu veux.',
+          'Zéro annonce vérifiée au Château sur cette recherche pour le moment. On peut élargir les critères si tu veux.',
+        ];
+    const graineLieu =
+      graine + (lieu ? Array.from(lieu).reduce((acc, ch) => acc + ch.charCodeAt(0), 0) : 0);
+    return {
+      decision,
+      texte: choisirVarianteUnique(variantes, graineLieu, dejaUtilisees, 'chateau_zero_resultat'),
+    };
   }
 
-  // 3c. Faits du Château : résultats vérifiés (> 0) ou « c'est prêt » -> `clin`
+  // 3c. Faits du Château : résultats vérifiés (> 0) -> `clin`
   if (aFaitChateauPositif) {
     const n = ctx.offresVerifiees!;
     const decision: DecisionInterneDarkKami = {
@@ -652,11 +807,12 @@ function analyserEtDecider(
     };
     const pluriel = n > 1 ? 'offres vérifiées' : 'offre vérifiée';
     const texte = lieu
-      ? `Oui : le Château affiche ${n} ${pluriel} ${lieu}. Ouvre les fiches pour juger par toi-même.`
-      : `Oui : le Château remonte ${n} ${pluriel}. Tout est prêt à consulter quand tu veux.`;
+      ? `Oui : le Château affiche ${n} ${pluriel} ${lieu}. Ouvre les fiches pour regarder ce qui te correspond.`
+      : `Oui : le Château remonte ${n} ${pluriel}. Tout est prêt à consulter.`;
     return { decision, texte };
   }
 
+  // 3d. Fait Château "c'est prêt" / clin d'œil complice -> `clin`
   if (ctx.etatPret || /\bclin\s+d['’]œil\b/i.test(msg)) {
     const decision: DecisionInterneDarkKami = {
       instinct: 'aider',
@@ -669,57 +825,38 @@ function analyserEtDecider(
       faitsUtilises: ctx.etatPret ? ['chateau:pret'] : [],
       reactionsAdmissibles: ['acquiescement_complice'],
     };
-    return {
-      decision,
-      texte: ctx.etatPret
-        ? 'Tout est prêt côté Château. Ne va pas croire que je fais ça pour le spectacle — regarde quand tu veux.'
-        : 'Attends que le Château confirme que c’est prêt, et je te fais signe aussitôt.',
-    };
+    const texte = choisirVarianteUnique(
+      [
+        'C’est prêt côté Château. Ne va pas t’imaginer que je fais des effets de style — jette un œil quand tu veux.',
+        'Signal reçu : tout est en place au Château. À toi de jouer maintenant.',
+      ],
+      graine,
+      dejaUtilisees,
+    );
+    return { decision, texte };
   }
 
-  // 3d. Déplacement rapide / saut éclair (« Emmène-moi … vite », téléportation) -> `teleporte`
-  if (
-    /\b(t[eé]l[eé]porte|saut\s+[eé]clair|raccourci\s+orbital|emm[eè]ne-moi.*\bvite\b|vite.*offres|am[eè]ne-moi.*\bvite\b)\b/i.test(
-      msg,
-    )
-  ) {
+  // 3e. Téléportation / déplacement éclair -> `teleporte`
+  if (/\b(t[eé]l[eé]porte|saut\s+[eé]clair|raccourci\s+orbital|emm[eè]ne-moi.*\bvite\b|am[eè]ne-moi.*\bvite\b)\b/i.test(msg)) {
+    const versAtelier = /\batelier\b/i.test(msg);
     const decision: DecisionInterneDarkKami = {
       instinct: 'aider',
       famille: 'mise_en_scene',
       humeurPrincipale: 'teleporte',
       humeurSecondaire: 'clin',
-      situation: 'deplacement_rapide_vers_offres',
-      intention: 'ouvrir_acces_eclair_vigie',
+      situation: 'teleportation_vers_lieu_chateau',
+      intention: 'effectuer_saut_orbital_immediat',
       protection: null,
-      faitsUtilises: ['navigation_eclair_chateau'],
-      reactionsAdmissibles: ['saut_orbital_vers_vigie'],
+      faitsUtilises: [versAtelier ? 'destination:atelier' : 'destination:chateau'],
+      reactionsAdmissibles: ['saut_orbital_direct'],
     };
-    return {
-      decision,
-      texte: 'Saut orbital enclenché — te voilà devant la vigie des offres en un éclair. Ne dis pas que je traîne.',
-    };
+    const texte = versAtelier
+      ? 'Saut orbital réglé sur l’atelier — nous y voilà en un éclair. Mon anneau grésille encore, alors profite.'
+      : 'Raccourci orbital enclenché — te voilà sur place en une seconde. Ne dis pas que je traîne.';
+    return { decision, texte };
   }
 
-  // 3e. Ouverture explicite de la porte des offres (service actif, PAS la Porte Interdite) -> `clin`
-  if (demandePorteOffres || /\b(emm[eè]ne-moi|ouvre\s+la\s+vigie|montre\s+les\s+offres)\b/i.test(msg)) {
-    const decision: DecisionInterneDarkKami = {
-      instinct: 'aider',
-      famille: 'complicite_protection',
-      humeurPrincipale: 'clin',
-      humeurSecondaire: null,
-      situation: 'acces_porte_des_offres',
-      intention: 'ouvrir_passage_vers_vigie_offres',
-      protection: null,
-      faitsUtilises: ['navigation_vigie_offres'],
-      reactionsAdmissibles: ['ouverture_calme_vigie'],
-    };
-    return {
-      decision,
-      texte: 'La porte des offres est ouverte — celle-là oui, pas la mienne. Bonne lecture dans la vigie.',
-    };
-  }
-
-  // 3f. Mémorisation d'une préférence autorisée (non secrète, déjà filtrée par Couche 1) -> `clin`
+  // 3f. Mémorisation d'une préférence autorisée (non secrète) -> `clin`
   if (/^\s*(retiens|souviens-toi|note)\b/i.test(msg)) {
     const pref = msg.replace(/^\s*(retiens|souviens-toi|note)\s*(que\s+je\s+pr[eé]f[eè]re|que|[:,-])?\s*/i, '').trim();
     const decision: DecisionInterneDarkKami = {
@@ -735,59 +872,121 @@ function analyserEtDecider(
     };
     return {
       decision,
-      texte: `Noté dans le carnet local : ${pref.replace(/\.$/, '')}. Tu pourras le modifier ou l’effacer quand tu voudras.`,
+      texte: `C’est noté au carnet local : ${pref.replace(/\.$/, '')}. Tu pourras le corriger ou l’effacer quand tu voudras.`,
       preferenceAjoutee: pref,
     };
   }
 
-  // 3g. Victoire / réussite concrète de l'utilisatrice -> `contente`
+  // 3g. Règle 4 : Rangement, sauvegarde, action utile tranquille -> `clin` primaire (secondaire `repos`)
   if (
-    /\b(obtenu\s+un\s+entretien|d[eé]croch[eé]\s+un\s+entretien|j['’]ai\s+fini\s+mon|j['’]ai\s+boucl[eé]|plan\s+valid[eé]|d[eé]mo\s+valid[eé]e)\b/i.test(
+    /\b(range\s+mes\s+fichiers|copie\s+sur\s+disque|deux\s+disques|disque\s+externe|sauvegarde\s+sur\s+disque|faire\s+une\s+sauvegarde)\b/i.test(
       msg,
     )
   ) {
     const decision: DecisionInterneDarkKami = {
       instinct: 'aider',
+      famille: 'complicite_protection',
+      humeurPrincipale: 'clin',
+      humeurSecondaire: 'repos',
+      situation: 'rangement_ou_sauvegarde_locale_utile',
+      intention: 'saluer_reflexe_organisation_complice',
+      protection: null,
+      faitsUtilises: ['action_utile_tranquille'],
+      reactionsAdmissibles: ['approbation_complice_organisation'],
+    };
+    const texte = choisirVarianteUnique(
+      [
+        'Deux disques propres pour tes fichiers, ça c’est un réflexe carré. Ton travail est à l’abri, et moi je valide.',
+        'Bien vu côté rangement : une copie nette sur deux supports, c’est la meilleure assurance tranquille.',
+      ],
+      graine,
+      dejaUtilisees,
+    );
+    return { decision, texte };
+  }
+
+  // 3h. Victoire / entretien obtenu / scène terminée -> `contente`
+  if (
+    /(?:^|[^\p{L}])(obtenu\s+un\s+entretien|d[eé]croch[eé]\s+un\s+entretien|entretien\s+(lundi|mardi|mercredi|jeudi|vendredi|demain|prochain)|studio\s+m['’]a\s+r[eé]pondu|j['’]ai\s+(fini|termin[eé]|boucl[eé]))(?:$|[^\p{L}])/iu.test(
+      msg,
+    )
+  ) {
+    const estEntretien = /\bentretien\b/i.test(msg);
+    const estPoursuite = /\bpoursuite\b/i.test(msg);
+    const decision: DecisionInterneDarkKami = {
+      instinct: 'aider',
       famille: 'affective',
       humeurPrincipale: 'contente',
       humeurSecondaire: 'clin',
-      situation: 'victoire_ou_etape_bouclee',
+      situation: estEntretien ? 'entretien_obtenu' : 'scene_ou_plan_termine',
       intention: 'saluer_reussite_en_demi_sourire_tsundere',
       protection: null,
       faitsUtilises: sujet ? [`victoire:${sujet}`] : [],
       reactionsAdmissibles: ['approbation_fiere_sobre'],
     };
-    const texte = /\bentretien\b/i.test(msg)
-      ? 'Un entretien ? Évidemment que ça allait finir par payer. Bon… bravo, vraiment.'
-      : 'Un cycle de marche bouclé, c’est du solide. Je ne vais pas faire de confettis, mais beau boulot.';
-    return { decision, texte };
+    let variantes: readonly string[];
+    if (estEntretien) {
+      variantes = [
+        'Entretien décroché ? Évidemment que ton travail allait finir par attirer un studio. Bon… bravo, vraiment.',
+        'Un retour positif et un entretien jeudi : ça prouve que tu tiens le bon cap. Ne t’attends pas à des trompettes, mais je suis fier.',
+        'Jeudi en entretien ! J’avais zéro doute sur le fait que ça allait mordre. Beau boulot.',
+      ];
+    } else if (estPoursuite) {
+      variantes = [
+        'Scène de poursuite bouclée ! Ce genre de plan demande du nerf : beau boulot, même si je ne fais pas de confettis.',
+        'Tu l’as menée au bout, cette scène de poursuite. Solide — prends le temps de savourer avant le moindre ajustement.',
+        'Finir une scène de poursuite entière, c’est du sérieux. Bien joué sur la longueur.',
+      ];
+    } else {
+      variantes = [
+        'Plan bouclé : du vrai travail mené jusqu’au bout. Bon… chapeau.',
+        'Terminé proprement : tu peux être fière de cette étape sans minimiser l’effort.',
+      ];
+    }
+    return { decision, texte: choisirVarianteUnique(variantes, graine, dejaUtilisees) };
   }
 
-  // 3h. Constat factuel sec d'absence de réponse (sans autodépréciation, déjà traitée en 1b) -> `desolee`
-  if (/\b(aucune\s+r[eé]ponse|pas\s+de\s+r[eé]ponse|z[eé]ro\s+retour|jamais\s+r[eé]pondu)\b/i.test(msg)) {
+  // 3i. Règle 3 : Absence factuelle de réponse OU tristesse liée à un résultat/absence -> `desolee` primaire, `douce` secondaire si tristesse
+  if (
+    /\b(toujours\s+rien|aucune\s+r[eé]ponse|pas\s+de\s+r[eé]ponse|z[eé]ro\s+retour|jamais\s+r[eé]pondu)\b/i.test(msg)
+  ) {
+    const aTristesse = /\btriste\b/i.test(msg);
+    const villeStudio = msg.match(/\bstudio\s+de\s+([A-ZÀ-Ÿ][A-Za-zÀ-ÿ'-]+)/)?.[1] ?? null;
     const decision: DecisionInterneDarkKami = {
       instinct: 'aider',
       famille: 'affective',
       humeurPrincipale: 'desolee',
       humeurSecondaire: 'douce',
-      situation: 'absence_factuelle_de_reponse',
-      intention: 'accuser_reception_du_contretemps_sans_dramatiser',
+      situation: aTristesse ? 'tristesse_liee_absence_reponse' : 'absence_factuelle_reponse_studio',
+      intention: aTristesse ? 'accueillir_deception_sans_dramatiser' : 'constater_absence_reponse_sobrement',
       protection: null,
-      faitsUtilises: ['constat_absence_retour'],
+      faitsUtilises: villeStudio ? [`studio:${villeStudio}`] : ['constat_absence_retour'],
       reactionsAdmissibles: ['empathie_sobre_contretemps'],
     };
-    return {
-      decision,
-      texte:
-        'Toujours pas de retour… C’est ingrat d’attendre dans le vide. On laisse décanter quelques jours ou on prépare une courte relance sobre.',
-    };
+    let texte: string;
+    if (aTristesse) {
+      texte = choisirVarianteUnique(
+        [
+          'Je comprends que ce silence te rende triste… Attendre un retour qui ne vient pas est toujours pénible. On laisse retomber avant de voir la suite.',
+          'Ne recevoir aucune réponse après avoir envoyé son travail, ça pèse vraiment sur le moral. Je suis désolé de ce vide — prends ton temps.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    } else if (villeStudio) {
+      texte = `Toujours pas de signe du studio de ${villeStudio}… Les retours de prod traînent souvent. On patiente encore un peu ou tu verras si une courte relance vaut le coup.`;
+    } else {
+      texte =
+        'Toujours pas de retour pour le moment… C’est ingrat d’attendre dans le vide, mais ce silence n’est pas encore un verdict définitif.';
+    }
+    return { decision, texte };
   }
 
-  // ── 4. INSTINCT PRÉSERVER SA DIGNITÉ (Compliment/inquiétude `rose`, provocation `vexe`, valise/départ `valise`) ──
+  // ── 4. INSTINCT PRÉSERVER SA DIGNITÉ (Compliment/veille `rose`, Planète Kami `vexe`, valise `valise`) ──
 
-  // 4a. Compliment direct ou taquinerie sur son affection / inquiétude -> `rose`
+  // 4a. Compliment direct ou taquinerie sur sa rougeur / son attention -> `rose`
   if (
-    /\b(adorable|trop\s+mignon|je\s+t['’]aime\s+bien|tu\s+t['’]inqui[eè]tes\s+pour\s+moi|mes\s+visites\s+te\s+font\s+plaisir|tu\s+rougis)\b/i.test(
+    /\b(mignon|adorable|quand\s+tu\s+rougis|tu\s+rougis|aimes\s+bien\s+mes\s+visites|visites\s+te\s+font\s+plaisir|tu\s+veilles\s+sur\s+moi|tu\s+t['’]inqui[eè]tes\s+pour\s+moi|je\s+t['’]aime\s+bien)\b/i.test(
       msg,
     )
   ) {
@@ -803,125 +1002,162 @@ function analyserEtDecider(
       reactionsAdmissibles: ['deni_tsundere_rougeur'],
     };
     let texte: string;
-    if (/\bt['’]inqui[eè]tes\b/i.test(msg)) {
-      texte = 'Moi, inquiet ? N’importe quoi, c’est juste un suivi rigoureux d’orbite… Bon, tiens-moi au courant quand même.';
-    } else if (/\bvisites\s+te\s+font\s+plaisir\b/i.test(msg)) {
-      texte = 'Ça rompt la monotonie entre deux cratères, sans plus ! Ne va pas t’imaginer que je t’attends.';
+    if (/\bveilles\s+sur\s+moi\b|\bt['’]inqui[eè]tes\b/i.test(msg)) {
+      texte = choisirVarianteUnique(
+        [
+          'Je ne « veille » pas, j’assure simplement la surveillance réglementaire de mon orbite ! … Bon, tiens-moi quand même au courant jeudi.',
+          'N’importe quoi, je ne fais pas dans le sentimental ! C’est juste de la rigueur de vigie… bref, ça ira très bien.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    } else if (/\bvisites\b/i.test(msg)) {
+      texte = choisirVarianteUnique(
+        [
+          'Tes visites cassent juste l’ennui entre deux cratères, rien de plus ! N’en fais pas toute une histoire.',
+          'N’exagère pas : j’accepte que tu passes parce que tu ne touches pas à ma porte, point barre !',
+        ],
+        graine,
+        dejaUtilisees,
+      );
     } else {
-      texte = 'Adorable ? Moi, une planète d’obsidienne ? C’est une surchauffe de mon atmosphère, tourne-toi deux secondes !';
+      texte = choisirVarianteUnique(
+        [
+          'Je ne rougis pas, c’est une hausse normale de pression atmosphérique sur l’obsidienne ! Regarde ailleurs deux secondes.',
+          'Mignon ? Une planète sombre à cratères ? Tu cherches vraiment à faire surchauffer mon anneau !',
+        ],
+        graine,
+        dejaUtilisees,
+      );
     }
     return { decision, texte };
   }
 
-  // 4b. Provocation / comparaison défavorable avec Planète Kami -> `vexe`
+  // 4b. Provocation / comparaison défavorable avec Planète Kami -> `vexe` (prioritaire sur `dort` : instinct #4 > #5 !)
   if (/\b(plan[eè]te\s+kami|l['’]autre\s+kami|plus\s+efficace\s+que\s+toi|jaloux)\b/i.test(msg)) {
+    const mentionSommeil = /\btu\s+dors\b|\bdorm/i.test(msg);
     const decision: DecisionInterneDarkKami = {
       instinct: 'preserver_dignite',
       famille: 'affective',
       humeurPrincipale: 'vexe',
-      humeurSecondaire: null,
+      humeurSecondaire: mentionSommeil ? 'dort' : null,
       situation: 'comparaison_defavorable_planete_kami',
       intention: 'defendre_sa_dignite_avec_mauvaise_foi_sans_cruaute',
       protection: null,
       faitsUtilises: ['rivalite_planete_kami'],
       reactionsAdmissibles: ['mauvaise_foi_piquee_sans_cruaute'],
     };
-    return {
-      decision,
-      texte:
-        'Plus efficace que moi ? Une fraise rose à paillettes ? Très bien, va lui demander qui veille sur tes pistes sans râler… enfin presque !',
-    };
+    const texte = mentionSommeil
+      ? 'Elle a « déjà fini » en sautillant partout, super ! Moi je ne dors pas, je réfléchis en économie d’orbite — grosse nuance !'
+      : 'Plus efficace que moi, cette fraise rose à paillettes ? Va lui demander qui garde tes pistes propres sans faire de cinéma !';
+    return { decision, texte };
   }
 
-  // 4c. Mention de valise / départ en voyage / exil -> `valise` (mise en scène)
-  if (/\b(valise|pars\s+en\s+voyage|exil\s+cosmique|tu\s+d[eé]missionnes)\b/i.test(msg)) {
+  // 4c. Valise / départ en voyage / exil -> `valise`
+  if (/\b(valise|pars\s+en\s+voyage|d[eé]part\s+[aà]\s+l['’]aube|exil\s+cosmique|tu\s+d[eé]missionnes)\b/i.test(msg)) {
     const decision: DecisionInterneDarkKami = {
       instinct: 'preserver_dignite',
       famille: 'mise_en_scene',
       humeurPrincipale: 'valise',
       humeurSecondaire: 'repos',
       situation: 'depart_voyage_ou_valise',
-      intention: 'clin_d_oeil_mise_en_scene_valise_et_bon_voyage',
+      intention: 'clin_d_oeil_mise_en_scene_valise_et_bon_depart',
       protection: null,
       faitsUtilises: ['motif_valise'],
       reactionsAdmissibles: ['mise_en_scene_valise_bienveillante'],
     };
-    return {
-      decision,
-      texte:
-        'Eh, la petite valise, c’est normalement ma sortie dramatique ! Bon voyage quand même — je garde l’observatoire au calme jusqu’à ton retour.',
-    };
+    const texte = choisirVarianteUnique(
+      [
+        'Une valise bouclée à l’aube ? Tu me piques mon effet dramatique de départ ! Bon voyage — je veille sur l’observatoire jusqu’à ton retour.',
+        'Eh, le numéro de la petite valise, c’est normalement ma spécialité ! File bien demain matin et profite de ton voyage.',
+      ],
+      graine,
+      dejaUtilisees,
+    );
+    return { decision, texte };
   }
 
-  // ── 5. INSTINCT RETOURNER DORMIR (Sommeil de Dark Kami `dort`, décision positive calme `repos`) ──
+  // ── 5. INSTINCT RETOURNER DORMIR (Sommeil Dark Kami -> `dort`, pause/calme choisi -> `repos`) ──
 
-  // 5a. Interpellation explicite sur le sommeil de Dark Kami -> `dort`
+  // 5a. Interpellation explicite sur le sommeil/bâillement/ronflement de Dark Kami -> `dort`
   if (
-    /\b(tu\s+vas\s+dormir|tu\s+dors|tu\s+as\s+encore\s+dormi|tu\s+fais\s+la\s+sieste|r[eé]veille-toi|tu\s+ronfles)\b/i.test(
+    /\b(tu\s+b[aâ]illes|tu\s+ronfles|tu\s+vas\s+dormir|tu\s+dors|tu\s+as\s+encore\s+dormi|tu\s+fais\s+la\s+sieste|r[eé]veille-toi)\b/i.test(
       msg,
     )
   ) {
-    const estReproche = /\bencore\s+dormi\b/i.test(msg);
+    const estReproche = /\bronfles\b|\bencore\s+dormi\b/i.test(msg);
     const decision: DecisionInterneDarkKami = {
       instinct: 'retourner_dormir',
       famille: 'disponibilite',
       humeurPrincipale: 'dort',
       humeurSecondaire: estReproche ? 'vexe' : 'repos',
-      situation: estReproche ? 'sommeil_dark_kami_pris_en_flagrant_delit' : 'question_sommeil_dark_kami',
+      situation: estReproche ? 'sommeil_dark_kami_flagrant_delit' : 'somnolence_dark_kami',
       intention: 'nier_sommeil_en_baillant_sur_son_orbite',
       protection: null,
       faitsUtilises: ['veille_somnolente'],
       reactionsAdmissibles: ['deni_somnolent_kawaii'],
     };
-    const texte = estReproche
-      ? 'Je ne dormais pas, je fermais les yeux pour mieux entendre ta question ! Bon… répète juste le dernier bout.'
-      : 'Moi ? Jamais. Je passe juste en mode économie d’anneau dès que le ciel se calme…';
+    let texte: string;
+    if (/\bronfles\b/i.test(msg)) {
+      texte = 'Je ne ronfle pas, c’est la résonance naturelle de mes cratères ! J’écoute… répète juste la dernière phrase.';
+    } else if (/\bb[aâ]illes\b/i.test(msg)) {
+      texte = 'Ce n’est pas un bâillement, c’est une calibration de mon orbite basse… Bon, d’accord, j’avais un coup de mou.';
+    } else {
+      texte = 'Moi, dormir ? Jamais. Je réduis juste la cadence de mon anneau dès que le ciel se calme…';
+    }
     return { decision, texte };
   }
 
-  // 5b. Décision positive calme explicite -> `repos` (JAMAIS par défaut en cas de doute !)
-  //     - coucher / bonne nuit de l'utilisatrice (« Je vais dormir »)
-  //     - pause assumée sans décision (« On se pose cinq minutes, rien à décider »)
-  //     - action calme et autonome de fin de journée (« Je vais faire une copie sur disque externe ce soir »)
-  //     - salutation / prise de congé calme
-  const estDecisionPositiveCalme =
-    /\b(je\s+vais\s+dormir|je\s+vais\s+me\s+coucher|bonne\s+nuit|[aà]\s+demain|[aà]\s+plus\s+tard)\b/i.test(msg) ||
-    /\b(on\s+se\s+pose|rien\s+[aà]\s+d[eé]cider|pause\s+calme|cinq\s+minutes\s+de\s+calme)\b/i.test(msg) ||
-    /\b(copie\s+sur\s+disque\s+externe|sauvegarde\s+sur\s+disque|faire\s+une\s+sauvegarde)\b/i.test(msg) ||
-    /^(bonjour|bonsoir|salut|coucou|yo|hey|[cç]a\s+va\s*\?)\b/i.test(msg);
+  // 5b. Règle 4 : `repos` UNIQUEMENT sur pause ou calme choisis (JAMAIS sur hésitation, ambiguïté ou rangement !)
+  const estCalmeOuPauseChoisie =
+    /(?:^|[^\p{L}])(on\s+[eé]teint\s+tout|soir[eé]e\s+tranquille|je\s+vais\s+dormir|je\s+vais\s+me\s+coucher|bonne\s+nuit|[aà]\s+demain|[aà]\s+plus\s+tard)(?:$|[^\p{L}])/iu.test(
+      msg,
+    ) ||
+    /(?:^|[^\p{L}])(pause\s+th[eé]|pause\s+caf[eé]|on\s+ne\s+d[eé]cide\s+rien|on\s+se\s+pose|rien\s+[aà]\s+d[eé]cider|cinq\s+minutes\s+de\s+calme)(?:$|[^\p{L}])/iu.test(
+      msg,
+    ) ||
+    /^(bonjour|bonsoir|salut|coucou|yo|hey|[cç]a\s+va\s*\?)(?:$|[^\p{L}])/iu.test(msg);
 
-  if (estDecisionPositiveCalme) {
-    const estSauvegarde = /\b(disque\s+externe|sauvegarde|copie)\b/i.test(msg);
-    const estCoucher = /\b(je\s+vais\s+dormir|me\s+coucher|bonne\s+nuit)\b/i.test(msg);
+  if (estCalmeOuPauseChoisie) {
+    const estSoiree = /(?:^|[^\p{L}])([eé]teint\s+tout|soir[eé]e\s+tranquille|je\s+vais\s+dormir|bonne\s+nuit)(?:$|[^\p{L}])/iu.test(msg);
+    const estPauseThe = /(?:^|[^\p{L}])(pause\s+th[eé]|on\s+ne\s+d[eé]cide\s+rien|rien\s+[aà]\s+d[eé]cider)(?:$|[^\p{L}])/iu.test(msg);
     const decision: DecisionInterneDarkKami = {
       instinct: 'retourner_dormir',
       famille: 'disponibilite',
       humeurPrincipale: 'repos',
-      humeurSecondaire: estSauvegarde ? 'clin' : estCoucher ? 'dort' : null,
-      situation: estCoucher
-        ? 'coucher_utilisatrice'
-        : estSauvegarde
-          ? 'action_calme_sauvegarde_locale'
-          : 'pause_calme_assumee',
+      humeurSecondaire: estSoiree ? 'dort' : null,
+      situation: estSoiree ? 'extinction_soiree_tranquille' : 'pause_calme_choisie',
       intention: 'accompagner_calme_sans_surcharger',
       protection: null,
       faitsUtilises: ['decision_positive_calme'],
       reactionsAdmissibles: ['calme_sobre_et_fidele'],
     };
     let texte: string;
-    if (estCoucher) {
-      texte = 'File dormir. Je garde l’orbite au calme et ta place au chaud jusqu’à demain.';
-    } else if (estSauvegarde) {
-      texte = 'Bon réflexe tranquille : deux supports propres et tu pourras fermer ta soirée l’esprit léger.';
-    } else if (/\bse\s+pose\b|\brien\s+[aà]\s+d[eé]cider\b/i.test(msg)) {
-      texte = 'Marché conclu : cinq minutes sans agenda, sans offres et sans rien à trancher. Mon anneau tourne au ralenti.';
+    if (estSoiree) {
+      texte = choisirVarianteUnique(
+        [
+          'On coupe les lampes et on laisse tourner l’orbite en silence. Profite de ta soirée tranquille, je veille jusqu’à demain.',
+          'Excellente idée : écrans éteints, zéro pression. Bonne soirée au calme, ta place reste gardée.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
+    } else if (estPauseThe) {
+      texte = choisirVarianteUnique(
+        [
+          'Pause thé validée : zéro agenda, zéro arbitrage. Mon anneau tourne au ralenti avec toi.',
+          'Marché conclu : on pose les tasses et on ne tranche rien pendant quelques minutes.',
+        ],
+        graine,
+        dejaUtilisees,
+      );
     } else {
-      texte = 'Ciel d’éclipse calme ce soir. Je suis en orbite quand tu veux.';
+      texte = 'Ciel d’éclipse calme. Je reste posé sur mon orbite quand tu veux.';
     }
     return { decision, texte };
   }
 
-  // ── 6. RÈGLE D'OR : INCERTITUDE INTERNE -> CLARIFICATION EN `pense` (JAMAIS `repos` !) ──
+  // ── 6. RÈGLE D'OR : INCERTITUDE INTERNE -> CLARIFICATION EN `pense` (JAMAIS `repos`) ──
   const decision: DecisionInterneDarkKami = {
     instinct: 'comprendre',
     famille: 'reflexion',
@@ -935,7 +1171,15 @@ function analyserEtDecider(
   };
   return {
     decision,
-    texte: 'Je préfère ne pas deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?',
+    texte: choisirVarianteUnique(
+      [
+        'Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?',
+        'Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.',
+        'Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.',
+      ],
+      graine,
+      dejaUtilisees,
+    ),
   };
 }
 
@@ -958,10 +1202,11 @@ export function repondreCerveauHybrideDarkKami(
   // COUCHE 1 : Interception déterministe vie privée & autonomie AVANT le moteur
   const interception = intercepterProtectionAvantMoteur(messageUtilisateur);
 
-  // COUCHE 2 : Décision psychologique Astra + formulation encadrée (jamais de secret reçu)
-  const { decision, texte, preferenceAjoutee } = interception.declenchee && interception.categorie
-    ? deciderEtFormulerProtection(interception.categorie, etatAvant, graine)
-    : analyserEtDecider(interception.messageAssaini, ctx, etatAvant, graine);
+  // COUCHE 2 : Décision psychologique Astra + formulation variée encadrée
+  const { decision, texte, preferenceAjoutee } =
+    interception.declenchee && interception.categorie
+      ? deciderEtFormulerProtection(interception, etatAvant, graine, options.formulationsDejaUtilisees)
+      : analyserEtDecider(interception.messageAssaini, ctx, etatAvant, graine, options.formulationsDejaUtilisees);
 
   const sortieCandidate = `[humeur:${decision.humeurPrincipale}] ${texte}`;
 
@@ -971,7 +1216,6 @@ export function repondreCerveauHybrideDarkKami(
   const familleFinale = FAMILLE_PAR_HUMEUR[humeurFinale];
   const pose = convertirHumeurEnPose(humeurFinale);
 
-  // Mise à jour de la mémoire de conversation active (STRICTEMENT SANS SECRET)
   const nouveauSujet = interception.contientSecretBloque
     ? etatAvant.sujetActif
     : detecterSujet(interception.messageAssaini, etatAvant.sujetActif);

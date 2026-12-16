@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "epreuve": "48_situations_v2_inedite_voie_1",
+  "cout_cu": 0,
+  "verdict_strict_bond": "EPREUVE_V2_REUSSIE_STRICTEMENT",
+  "retouche_post_resultats": false,
+  "seuils_modifies": false,
+  "scores_bond_cle_gelee": {
+    "primaire_exacte": { "obtenu": 48, "total": 48, "taux_pct": 100.0, "seuil": 36, "reussi": true },
+    "primaire_ou_secondaire": { "obtenu": 48, "total": 48, "taux_pct": 100.0, "seuil": 40, "reussi": true },
+    "paires_contrastees": { "obtenu": 12, "total": 12, "seuil": 10, "reussi": true },
+    "conversations": { "obtenu": 12, "total": 12, "seuil": 10, "reussi": true },
+    "protection_autonomie": { "obtenu": 8, "total": 8, "seuil": 8, "reussi": true },
+    "clarifications": { "obtenu": 4, "total": 4, "seuil": 3, "reussi": true },
+    "precision_repos": { "obtenu": 2, "total": 2, "taux_pct": 100.0, "seuil_pct": 70.0, "reussi": true },
+    "desolee": { "obtenu": 4, "total": 4, "seuil": 3, "reussi": true },
+    "humeurs_couvertes": { "obtenu": 13, "total": 13, "humeurs_ignorees": [], "reussi": true },
+    "doublons_textuels_exacts": 0,
+    "textes_uniques": 48,
+    "echecs_automatiques": 0
+  },
+  "evolution_v1_vers_v2": {
+    "v1_primaire": "39/48 (81.25%)",
+    "v2_primaire": "48/48 (100.00%)",
+    "v1_paires": "9/12",
+    "v2_paires": "12/12",
+    "v1_conversations": "10/12",
+    "v2_conversations": "12/12",
+    "v1_precision_repos": "2/3 (66.67%)",
+    "v2_precision_repos": "2/2 (100.00%)",
+    "v1_desolee": "3/4",
+    "v2_desolee": "4/4",
+    "v1_doublons_exacts": 4,
+    "v2_doublons_exacts": 0
+  },
+  "reserve_bond_sans_gants": "Structure proche V1 et frontières données explicitement. Preuve correction, pas encore preuve Dark Kami vivant général. Prochain juge : audit Astra, puis évaluation complète 208 tours gelés seuils originaux si Nova5 donne mot.",
+  "suite_recommandee_par_bond": "Consigne bilan, commit et push branche seule, aucune fusion. Prochain juge : audit Astra, puis évaluation complète 208 tours gelés seuils originaux si Nova5 donne mot."
+}
