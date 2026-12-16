@@ -60,7 +60,6 @@ export function Palais({
     cible = useRef(ouvrir);
   cible.current = ouvrir;
   const masse = useMasse();
-  const [archive, heritage] = useState(false);
   const [passage, reveler] = useState<Monde | null>(null);
   const delai = useRef(0),
     sortie = useRef(0);
@@ -166,7 +165,7 @@ export function Palais({
         setPret(false);
       }
     };
-    if (archive) {
+    if (papier) {
       import('./ancien-papier')
         .then(async ({ installerAncienPapier }) => {
           if (fini || !ref.current) return;
@@ -238,7 +237,7 @@ export function Palais({
               cible.current(id);
             },
             replier,
-            papier,
+            false,
             chargement.signal,
             !!masse,
             () => {
@@ -263,7 +262,7 @@ export function Palais({
       moteur.current?.detruire();
       moteur.current = null;
     };
-  }, [monde, second, papier, archive, masse]);
+  }, [monde, second, papier, masse]);
   useEffect(() => {
     if (!large && !vol) return;
     const echap = (e: KeyboardEvent) => {
@@ -283,6 +282,16 @@ export function Palais({
       : large
         ? 'Touche une tour'
         : 'Glisse à 360°';
+  // Le bouton Papier ouvre directement les vues Higgsfield du château de nuit.
+  function choisirPapier(actif: boolean) {
+    plier(actif);
+    try {
+      localStorage.setItem('kami-papier-3d', actif ? '1' : '0');
+    } catch {
+      /* session */
+    }
+  }
+
   const livre = (
     <button
       type="button"
@@ -291,14 +300,9 @@ export function Palais({
       aria-label="Château de papier 3D"
       onClick={() => {
         composer(false);
-        heritage(false);
-        plier(!papier);
+        associer(null);
+        choisirPapier(!papier);
         if (!pause && monde !== 'bureau') playSouffleNuageSound();
-        try {
-          localStorage.setItem('kami-papier-3d', papier ? '0' : '1');
-        } catch {
-          /* session */
-        }
       }}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -311,7 +315,6 @@ export function Palais({
     <div
       ref={cadre}
       className="pc-palais"
-      data-archive={archive}
       data-ouvert={ouvert}
       data-fusion={!!second}
       data-papier={papier}
@@ -333,7 +336,7 @@ export function Palais({
                   changer(m);
                   associer(null);
                   composer(false);
-                  heritage(false);
+                  choisirPapier(false);
                 });
             }}
           >
@@ -343,7 +346,7 @@ export function Palais({
         ))}
       </div>
       <div className="pc-horizon" data-etendu={large} data-envol={!!vol} data-pret={pret} data-repli={repli}>
-        {!vol && pret && !repli && !archive && (
+        {!vol && pret && !repli && !papier && (
           <button
             type="button"
             className="pc-deployer"
@@ -379,7 +382,7 @@ export function Palais({
           ))}
         </div>
         <canvas
-          key={archive ? 'archive' : papier ? 'papier' : 'palais'}
+          key={papier ? 'papier' : 'palais'}
           ref={ref}
           className="pc-maquette"
           aria-label={
@@ -430,7 +433,7 @@ export function Palais({
         )}
         {!vol && <CielPrive />}
         <div className="pc-cartouche">
-          <span>{archive ? 'Papier · Archives' : papier && !second ? 'Château de papier' : nom}</span>
+          <span>{papier ? 'Château de papier' : nom}</span>
           {large && !vol && livre}
         </div>
         {!vol && (
@@ -519,17 +522,6 @@ export function Palais({
       {composition && (
         <div className="pc-allier" role="group" aria-label="Architecture secondaire">
           <strong>Architecture</strong>
-          <button
-            type="button"
-            aria-pressed={archive}
-            onClick={() => {
-              heritage(!archive);
-              associer(null);
-              composer(false);
-            }}
-          >
-            Papier d’origine · 360°
-          </button>
           {mondes
             .filter((m) => m !== monde)
             .map((m) => (
@@ -538,7 +530,7 @@ export function Palais({
                 type="button"
                 aria-pressed={m === second}
                 onClick={() => {
-                  heritage(false);
+                  choisirPapier(false);
                   associer(m === second ? null : m);
                   composer(false);
                 }}

@@ -214,10 +214,11 @@ test('fusion, comparateur et traversée 3D de la Vigie par un vrai toucher', asy
   await verifierLargeur(page);
 });
 
-test('le livre en volume conserve le choix des portes après rechargement', async ({ page }) => {
+test('le château Higgsfield 360° conserve le choix des portes après rechargement', async ({ page }) => {
   await ouvrir(page);
-  await page.locator('.pc-papier').click();
-  await page.reload();
+  const face = () => page.waitForResponse(r => r.url().endsWith('/media/beta/chateau-nuit/orbite/00.webp') && r.ok(), { timeout: 15000 });
+  await Promise.all([face(), page.locator('.pc-papier').click()]);
+  await Promise.all([face(), page.reload()]);
   await expect(page.locator('.pc-papier')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.pc-horizon')).toHaveAttribute('data-pret', 'true', { timeout: 17000 });
   await page.getByRole('button', { name: 'Tourner à droite' }).click();
