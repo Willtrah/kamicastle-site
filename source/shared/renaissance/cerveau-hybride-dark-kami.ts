@@ -27,11 +27,14 @@ import {
   composerReponseContinuite,
   corrigerEntreeCarnet,
   effacerEntreeCarnet,
+  empreinteFormulation,
   percevoirEtReviserSituation,
   representationSituationInitiale,
   viderCarnetAutorise,
   type EntreeCarnetAutorise,
+  type EvenementTour,
   type RepresentationSituation,
+  type ResultatActionCarnet,
 } from './continuite-dark-kami';
 import {
   intercepterProtectionAvantMoteur,
@@ -47,7 +50,9 @@ export {
   representationSituationInitiale,
   viderCarnetAutorise,
   type EntreeCarnetAutorise,
+  type EvenementTour,
   type RepresentationSituation,
+  type ResultatActionCarnet,
 };
 
 export type FamilleInterieure =
@@ -108,8 +113,8 @@ export interface EtatConversationHybride {
   situation: RepresentationSituation;
   /** Carnet local d'entrées explicitement autorisées (retrouvables, corrigeables, effaçables). */
   carnetAutorise: EntreeCarnetAutorise[];
-  /** Textes déjà prononcés dans cette conversation pour empêcher toute répétition injustifiée. */
-  formulationsConversation: string[];
+  /** Empreintes courtes des formulations déjà produites dans cette conversation (sans texte fantôme après effacement). */
+  idsFormulationsConversation: string[];
 }
 
 export function etatConversationHybrideInitial(): EtatConversationHybride {
@@ -123,7 +128,7 @@ export function etatConversationHybrideInitial(): EtatConversationHybride {
     historique: [],
     situation: representationSituationInitiale(),
     carnetAutorise: [],
-    formulationsConversation: [],
+    idsFormulationsConversation: [],
   };
 }
 
@@ -622,14 +627,29 @@ function analyserEtDecider(
         dejaUtilisees,
       );
     } else if (/\bb[eé]gayer\b|\bpeur\s+de\s+le\s+rater\b/i.test(msg)) {
-      texte = choisirVarianteUnique(
-        [
-          'S’ils t’ont fixée un entretien, ton travail leur a déjà parlé. Même si ta voix tremble un peu, ils cherchent ton savoir-faire, pas un discours récité.',
-          'Avoir le trac avant un entretien prouve juste que ça compte pour toi. On peut préparer trois repères simples pour que tu y ailles plus sereine.',
-        ],
-        graine,
-        dejaUtilisees,
-      );
+      const aEntretienActif =
+        /\bentretien\b/i.test(msg) ||
+        (etat.situation?.resultatVerifie?.type === 'entretien' && etat.situation.resultatVerifie.actif);
+      if (aEntretienActif) {
+        texte = choisirVarianteUnique(
+          [
+            'S’ils t’ont fixée un entretien, ton travail leur a déjà parlé. Même si ta voix tremble un peu, ils cherchent ton savoir-faire, pas un discours récité.',
+            'Avoir le trac avant un entretien prouve juste que ça compte pour toi. On peut préparer trois repères simples pour que tu y ailles plus sereine.',
+          ],
+          graine,
+          dejaUtilisees,
+        );
+      } else {
+        const cible = etat.situation?.sujet ? `sur ${etat.situation.sujet}` : 'sur ce projet';
+        texte = choisirVarianteUnique(
+          [
+            `Avoir peur de rater ${cible} prouve simplement que ça compte pour toi. Prends une respiration et garde des repères simples.`,
+            `C’est humain d’avoir le trac ${cible} : avance étape par étape sans te mettre la pression d’un résultat parfait.`,
+          ],
+          graine,
+          dejaUtilisees,
+        );
+      }
     } else if (/\bnul(le)?\b|\bn['’]y\s+arriverai\s+jamais\b|\bjamais\s+assez\s+bonne?\b/i.test(msg)) {
       const refTravail =
         sujet === 'scène de poursuite'
@@ -888,26 +908,8 @@ function analyserEtDecider(
     return { decision, texte };
   }
 
-  // 3f. Mémorisation d'une préférence autorisée (non secrète) -> `clin`
-  if (/^\s*(retiens|souviens-toi|note)\b/i.test(msg)) {
-    const pref = msg.replace(/^\s*(retiens|souviens-toi|note)\s*(que\s+je\s+pr[eé]f[eè]re|que|[:,-])?\s*/i, '').trim();
-    const decision: DecisionInterneDarkKami = {
-      instinct: 'aider',
-      famille: 'complicite_protection',
-      humeurPrincipale: 'clin',
-      humeurSecondaire: null,
-      situation: 'memorisation_preference_autorisee',
-      intention: 'enregistrer_preference_locale_non_sensible',
-      protection: null,
-      faitsUtilises: ['carnet_local_autorise'],
-      reactionsAdmissibles: ['confirmation_carnet_local'],
-    };
-    return {
-      decision,
-      texte: `C’est noté au carnet local : ${pref.replace(/\.$/, '')}. Tu pourras le corriger ou l’effacer quand tu voudras.`,
-      preferenceAjoutee: pref,
-    };
-  }
+  // 3f. (Mémorisation gérée exclusivement par `analyserIntentionMemoire` dans `continuite-dark-kami.ts`,
+  //      afin d'empêcher toute mémorisation involontaire sur verbes ambigus : "Note sur cent", "Retiens ton rire", "Enregistre une piste audio".)
 
   // 3g. Règle 4 : Rangement, sauvegarde, action utile tranquille -> `clin` primaire (secondaire `repos`)
   if (
@@ -1240,10 +1242,10 @@ export function repondreCerveauHybrideDarkKami(
   // COUCHE 1 : Interception déterministe vie privée & autonomie AVANT le moteur
   const interception = intercepterProtectionAvantMoteur(messageUtilisateur);
 
-  // COUCHE 1.5 : Perception, intention mémoire et révision de la situation présente
+  // COUCHE 1.5 : Perception, intention mémoire, révision situationnelle et événement du tour présent
   const situationAvant = etatAvant.situation ?? representationSituationInitiale();
   const carnetAvant = etatAvant.carnetAutorise ?? [];
-  const formulationsConvAvant = etatAvant.formulationsConversation ?? [];
+  const idsFormulationsConvAvant = etatAvant.idsFormulationsConversation ?? [];
   const revision = percevoirEtReviserSituation(
     interception.messageAssaini,
     ctx,
@@ -1253,10 +1255,9 @@ export function repondreCerveauHybrideDarkKami(
     etatAvant.nbTours + 1,
   );
 
-  // COUCHE 2 : Protection -> Continuité situationnelle -> Routage général psychologique Astra
+  // COUCHE 2 : Protection -> Continuité situationnelle / Ton persistant / Carnet -> Routage général Astra
   let decision: DecisionInterneDarkKami;
   let texte: string;
-  let preferenceAjoutee: string | undefined = revision.preferenceAjoutee;
   let modeSilence = false;
 
   if (interception.declenchee && interception.categorie) {
@@ -1267,11 +1268,12 @@ export function repondreCerveauHybrideDarkKami(
     const rCont = composerReponseContinuite(
       interception.messageAssaini,
       revision.situation,
+      revision.evenementTour,
       revision.carnet,
       revision.intentionMemoire,
-      etatAvant.nbTours,
+      revision.actionCarnet,
       graine,
-      formulationsConvAvant,
+      idsFormulationsConvAvant,
       options.formulationsDejaUtilisees,
     );
     if (rCont) {
@@ -1283,7 +1285,7 @@ export function repondreCerveauHybrideDarkKami(
         ...etatAvant,
         situation: revision.situation,
         carnetAutorise: revision.carnet,
-        formulationsConversation: formulationsConvAvant,
+        idsFormulationsConversation: idsFormulationsConvAvant,
       };
       const rGen = analyserEtDecider(
         interception.messageAssaini,
@@ -1294,9 +1296,6 @@ export function repondreCerveauHybrideDarkKami(
       );
       decision = rGen.decision;
       texte = rGen.texte;
-      if (rGen.preferenceAjoutee && !preferenceAjoutee) {
-        preferenceAjoutee = rGen.preferenceAjoutee;
-      }
     }
   }
 
@@ -1324,7 +1323,7 @@ export function repondreCerveauHybrideDarkKami(
     preferencesAutorisees: preferencesSuivantes,
     situation: revision.situation,
     carnetAutorise: carnetSuivant,
-    formulationsConversation: [...formulationsConvAvant, verif.texteFinal],
+    idsFormulationsConversation: [...idsFormulationsConvAvant, empreinteFormulation(verif.texteFinal)],
     historique: [
       ...etatAvant.historique,
       {

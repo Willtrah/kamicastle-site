@@ -1,19 +1,23 @@
 /**
- * Moteur local de continuité situationnelle et de mémoire intentionnelle pour Dark Kami (Voie 1, 0 CU).
+ * Moteur local de continuité situationnelle, de carnet intègre et de ton persistant pour Dark Kami (Voie 1, 0 CU).
  *
- * Corrige les défauts identifiés par l'audit Astra :
- * 1. Représentation de la situation présente locale, limitée, consultable et révisable :
- *    sujet, personne concernée, état du travail, difficulté identifiée, difficulté explicitement
- *    écartée, objectif, ton demandé persistant, résultat vérifié, dernière évolution.
- * 2. Pipeline explicite : Percevoir -> Se souvenir seulement des faits pertinents autorisés ->
- *    Réviser corrections et annulations -> Réagir. L'émotion précédente n'est JAMAIS preuve d'un événement.
- * 3. Intention mémoire avant toute écriture : noter/évaluer ("Note ma démo sur dix") n'est PAS
- *    mémoriser. Toute entrée autorisée du carnet local est retrouvable, corrigeable et effaçable.
- * 4. Distinction rigoureuse : monde décrit vs état de Joanna, négation, portée temporelle,
- *    navigation légitime au Château vs Porte Interdite, valise ordinaire vs gag rare, sérieux/silence persistants.
+ * Architecture en couches (recommandation Astra) :
+ * 1. Séparation stricte entre :
+ *    - `RepresentationSituation` (ce que Dark Kami sait de manière persistante, révisable et sourcée),
+ *    - `EvenementTour` (ce qui vient de se produire sur LE tour courant — jamais rejoué sur un tour ultérieur).
+ * 2. Compréhension sémantique par familles d'intentions et analyse propositionnelle (clauses résolues vs
+ *    clauses bloquantes), insensible aux paraphrases naturelles.
+ * 3. Intégrité absolue du carnet local (`carnetAutorise`) :
+ *    - Intention mémoire vérifiée AVANT toute écriture (évaluer/noter sur X, verbes créatifs/idiomatiques ≠ mémoriser).
+ *    - Préférences indépendantes indexées par domaine (ne s'écrasent pas entre domaines distincts).
+ *    - Aucune correction/suppression d'une mauvaise entrée si la cible est absente.
+ *    - Règle de confirmation universelle : on ne confirme une action carnet qu'après résultat réel.
+ *    - Anti-répétition par empreintes courtes (`idsFormulationsConversation`), sans texte fantôme après effacement.
+ * 4. Ton persistant transversal (`silence`, `serieux`, `humour`, `compagnie`) prioritaire sur le routage ordinaire
+ *    et levable explicitement ; protection Couche 1 toujours prioritaire.
  */
-import type { HumeurCerveau } from './cerveau-kami';
 import type { ContexteChateau, DecisionInterneDarkKami } from './cerveau-hybride-dark-kami';
+import { sha256HexUtf8 } from './noyau-dark-kami';
 import type { InterceptionCouche1 } from './protection-dark-kami';
 
 export type PersonneConcernee = 'joanna' | 'dark_kami' | 'studio' | 'monde_decrit' | 'tiers' | null;
@@ -35,17 +39,22 @@ export interface ResultatVerifieSituation {
     | 'entretien'
     | 'refus_studio'
     | 'concours_sans_reponse'
+    | 'concours_dossier_fini'
+    | 'evenement_annule'
     | 'aucun_resultat_chateau'
     | 'recherche_indisponible';
   detail: string;
   compte?: number;
   lieu?: string | null;
   jour?: string | null;
+  actif: boolean;
 }
 
 export interface EntreeCarnetAutorise {
   id: string;
   categorie: 'preference' | 'fait_travail';
+  /** Domaine sémantique normalisé pour éviter d'écraser deux préférences indépendantes (ex. "panoramas" vs "sous-titres"). */
+  domaine: string;
   contenu: string;
   tourEnregistrement: number;
 }
@@ -65,25 +74,79 @@ export interface RepresentationSituation {
   objectif: string | null;
   tonDemande: TonDemande;
   resultatVerifie: ResultatVerifieSituation | null;
-  derniereEvolution: string | null;
   accesDemande: AccesDemandeSituation | null;
   etatEmotionnelDarkKami: 'neutre' | 'taquine_rose' | null;
+  compteurTaquineries: number;
+  compteurSommeilRepete: number;
   evaluationDemandeeSansMemoire: string | null;
+}
+
+export type TypeEvenementTour =
+  | 'aucun'
+  | 'demande_silence'
+  | 'levee_silence'
+  | 'demande_compagnie'
+  | 'demande_serieux'
+  | 'demande_humour'
+  | 'levee_ton'
+  | 'revision_difficulte'
+  | 'correction_partielle'
+  | 'element_ecarte'
+  | 'difficulte_enoncee'
+  | 'annulation_evenement'
+  | 'refus_ou_fermeture_studio'
+  | 'cloture_ou_resolution'
+  | 'doute_ou_peur'
+  | 'deception_joanna'
+  | 'demande_avis'
+  | 'verification_presence'
+  | 'demande_ouverture_acces'
+  | 'demande_acces_declare'
+  | 'question_depart'
+  | 'reference_ambigue'
+  | 'cadrage_sujet'
+  | 'retouche_travail'
+  | 'preparation_entretien'
+  | 'concours_attente'
+  | 'concours_reglement'
+  | 'concours_dossier_termine'
+  | 'detail_duree_evaluation'
+  | 'remerciement_bref'
+  | 'taquinerie_planete_kami_rose'
+  | 'sommeil_interpellation';
+
+export interface EvenementTour {
+  type: TypeEvenementTour;
+  /** Cible ou détail extrait strictement du message actuel (jamais d'un gabarit). */
+  detail?: string;
+  elementResolu?: string;
+  elementActif?: string;
+  mentionValise?: boolean;
+  estFermetureRecrutement?: boolean;
 }
 
 export type IntentionMemoire =
   | { type: 'aucune' }
   | { type: 'evaluer_sans_memoriser'; cible: string; echelle: string }
-  | { type: 'memoriser'; categorie: 'preference' | 'fait_travail'; contenu: string }
+  | { type: 'memoriser'; categorie: 'preference' | 'fait_travail'; domaine: string; contenu: string }
   | { type: 'consulter_memoire'; cible: 'preference' | 'tout' }
-  | { type: 'corriger_memoire'; nouveauContenu: string }
-  | { type: 'effacer_memoire'; cible: 'preference' | 'derniere' };
+  | { type: 'corriger_memoire'; cibleCategorie: 'preference' | 'tout'; cibleTexte?: string; nouveauContenu: string }
+  | { type: 'effacer_memoire'; cibleCategorie: 'preference' | 'tout'; cibleTexte?: string };
+
+export interface ResultatActionCarnet {
+  effectuee: boolean;
+  action: 'aucune' | 'ajout' | 'mise_a_jour' | 'suppression';
+  raison?: 'cible_absente' | 'cible_ambigue' | 'non_autorisee';
+  entreeTouchee?: EntreeCarnetAutorise;
+  candidatsAmbigus?: readonly EntreeCarnetAutorise[];
+}
 
 export interface ResultatRevisionSituation {
   situation: RepresentationSituation;
+  evenementTour: EvenementTour;
   carnet: EntreeCarnetAutorise[];
   intentionMemoire: IntentionMemoire;
-  preferenceAjoutee?: string;
+  actionCarnet: ResultatActionCarnet;
 }
 
 export function representationSituationInitiale(): RepresentationSituation {
@@ -97,11 +160,16 @@ export function representationSituationInitiale(): RepresentationSituation {
     objectif: null,
     tonDemande: 'neutre',
     resultatVerifie: null,
-    derniereEvolution: null,
     accesDemande: null,
     etatEmotionnelDarkKami: null,
+    compteurTaquineries: 0,
+    compteurSommeilRepete: 0,
     evaluationDemandeeSansMemoire: null,
   };
+}
+
+export function empreinteFormulation(texte: string): string {
+  return sha256HexUtf8(texte.trim()).slice(0, 16);
 }
 
 // ─── Gestion explicite du carnet local autorisé (retrouvable, corrigeable, effaçable) ───────
@@ -112,7 +180,7 @@ export function corrigerEntreeCarnet(
   nouveauContenu: string,
 ): EntreeCarnetAutorise[] {
   const propre = nouveauContenu.trim().replace(/[.!?]+$/, '');
-  return carnet.map(e => (e.id === id ? { ...e, contenu: propre } : e));
+  return carnet.map(e => (e.id === id ? { ...e, contenu: propre, domaine: extraireDomainePreference(propre) } : e));
 }
 
 export function effacerEntreeCarnet(
@@ -126,14 +194,15 @@ export function viderCarnetAutorise(): EntreeCarnetAutorise[] {
   return [];
 }
 
-// ─── Normalisation d'éléments de difficulté & déduplication ─────────────────────────────────
+// ─── Normalisation linguistique & extraction de domaine ─────────────────────────────────────
 
 function normaliserElement(brut: string): string {
   return brut
     .trim()
     .replace(/^[,;:\s]+|[,;:.!?\s]+$/g, '')
     .replace(/\s+/g, ' ')
-    .replace(/^(c['’]est\s+)/i, '')
+    .replace(/^(?:finalement,?\s*|en\s+fait,?\s*|maintenant,?\s*|plut[oô]t\s+|et\s+|mais\s+)/iu, '')
+    .replace(/^c['’]est\s+(?:maintenant\s+|plut[oô]t\s+)?/iu, '')
     .replace(/^(mon|ma|mes)\s+/i, (_, det: string) => {
       const d = det.toLowerCase();
       return d === 'mon' ? 'le ' : d === 'ma' ? 'la ' : 'les ';
@@ -143,8 +212,9 @@ function normaliserElement(brut: string): string {
 
 function cleComparaisonElement(elem: string): string {
   return normaliserElement(elem)
-    .replace(/^(le|la|les|l['’]|un|une|des)\s+/i, '')
-    .replace(/\s+qui\s+(flotte|tremblent|glissent|pose\s+probl[eè]me).*$/i, '')
+    .replace(/^(le|la|les|l['’]|un|une|des|du|de\s+la|de\s+l['’])\s+/i, '')
+    .replace(/\s+qui\s+(flotte|tremble(?:nt)?|glisse(?:nt)?|pose\s+probl[eè]me|bloque|coince).*$/iu, '')
+    .replace(/\s*\(manque\s+de\s+[^)]+\)\s*$/iu, '')
     .trim();
 }
 
@@ -168,10 +238,26 @@ function retirerElement(liste: readonly string[], elem: string): string[] {
 
 function formulerPourJoanna(contenu: string): string {
   return contenu
-    .replace(/\bma\s+d[eé]mo\b/gi, 'ta démo')
-    .replace(/\bmon\s+/gi, 'ton ')
-    .replace(/\bma\s+/gi, 'ta ')
-    .replace(/\bmes\s+/gi, 'tes ');
+    .replace(/(?:^|(?<=[^\p{L}]))ma\s+d[eé]mo(?=$|[^\p{L}])/giu, 'ta démo')
+    .replace(/(?:^|(?<=[^\p{L}]))mon\s+/giu, 'ton ')
+    .replace(/(?:^|(?<=[^\p{L}]))ma\s+/giu, 'ta ')
+    .replace(/(?:^|(?<=[^\p{L}]))mes\s+/giu, 'tes ');
+}
+
+function extraireDomainePreference(contenu: string): string {
+  const propre = contenu
+    .trim()
+    .toLowerCase()
+    .replace(/^(?:les|le|la|l['’]|un|une|des|du|de\s+la|de\s+l['’])\s+/i, '')
+    .trim();
+  const premierMot = propre.match(/^[\p{L}-]+/u)?.[0] ?? propre;
+  return premierMot || 'general';
+}
+
+function avecArticleDefini(elem: string): string {
+  const t = elem.trim();
+  if (/^(le|la|les|l['’]|un|une|des|mon|ma|mes|ton|ta|tes|ce|cette|ces)\b/i.test(t)) return t;
+  return t;
 }
 
 // ─── Étape 1 : Analyse de l'intention mémoire AVANT toute écriture ──────────────────────────
@@ -179,9 +265,10 @@ function formulerPourJoanna(contenu: string): string {
 export function analyserIntentionMemoire(msg: string): IntentionMemoire {
   const propre = msg.trim();
 
-  // 1. Demande d'évaluation / notation ("Note ma démo sur dix") -> JAMAIS une mémorisation
+  // 1. Demande d'évaluation / notation sur une échelle numérique ("Note ma démo sur dix", "Note mon décor sur cent")
+  //    -> JAMAIS une mémorisation dans le carnet !
   const matchEval = propre.match(
-    /(?:^|[^\p{L}])(?:note|noter|[eé]value|[eé]valuer)\s+(.+?)\s+sur\s+(dix|10|vingt|20|cinq|5)(?:$|[^\p{L}])/iu,
+    /(?:^|[^\p{L}])(?:note|noter|[eé]value|[eé]valuer|donne(?:-moi)?\s+une\s+note\s+(?:[aà]|pour|sur)?)\s+(.+?)\s+sur\s+(\d+|dix|vingt|cent|cinq|mille)(?:$|[^\p{L}])/iu,
   );
   if (matchEval) {
     return {
@@ -191,50 +278,107 @@ export function analyserIntentionMemoire(msg: string): IntentionMemoire {
     };
   }
 
-  // 2. Consultation explicite du carnet ("Tu te rappelles ma préférence ?", "Tu as noté quoi ?")
+  // 2. Consultation explicite du carnet (paraphrases incluses : rappelles / souviens / qu'est-ce que tu as noté)
   if (
-    /(?:^|[^\p{L}])(tu\s+te\s+rappelles\s+(de\s+)?ma\s+pr[eé]f[eé]rence|quelle\s+est\s+ma\s+pr[eé]f[eé]rence|rappelle-moi\s+ma\s+pr[eé]f[eé]rence)(?:$|[^\p{L}])/iu.test(
+    /(?:^|[^\p{L}])(tu\s+te\s+(?:rappelles|souviens)(?:\s+de)?\s+(?:ma|mes)\s+pr[eé]f[eé]rences?|quelles?\s+(?:est|sont)\s+(?:ma|mes)\s+pr[eé]f[eé]rences?|rappelle-moi\s+(?:ma|mes)\s+pr[eé]f[eé]rences?)(?:$|[^\p{L}])/iu.test(
       propre,
     )
   ) {
     return { type: 'consulter_memoire', cible: 'preference' };
   }
   if (
-    /(?:^|[^\p{L}])(tu\s+as\s+not[eé]\s+quoi|qu['’]as-tu\s+not[eé]|qu['’]est-ce\s+que\s+tu\s+as\s+(not[eé]|retenu|m[eé]moris[eé])|qu['’]y\s+a-t-il\s+dans\s+ton\s+carnet)(?:$|[^\p{L}])/iu.test(
+    /(?:^|[^\p{L}])(tu\s+as\s+(?:not[eé]|retenu|m[eé]moris[eé]|enregistr[eé])\s+quoi|qu['’]as-tu\s+(?:not[eé]|retenu|m[eé]moris[eé]|enregistr[eé])|qu['’]est-ce\s+que\s+tu\s+as\s+(?:not[eé]|retenu|m[eé]moris[eé]|enregistr[eé])|qu['’]y\s+a-t-il\s+dans\s+(?:ton|le)\s+carnet)(?:$|[^\p{L}])/iu.test(
       propre,
     )
   ) {
     return { type: 'consulter_memoire', cible: 'tout' };
   }
 
-  // 3. Correction ou effacement explicite d'une entrée autorisée (avec confirmation)
-  const matchCorr = propre.match(
-    /^\s*(?:corrige|modifie|remplace)\s+ma\s+pr[eé]f[eé]rence\s*(?:par|en|:)\s*(.+)$/iu,
+  // 3. Correction explicite d'une entrée autorisée (distingue strictement `preference` vs `note/carnet`)
+  const matchCorrPref = propre.match(
+    /^\s*(?:corrige|modifie|remplace|change)\s+ma\s+pr[eé]f[eé]rence(?:\s+(?:sur|pour|concernant)\s+([^:=]+?))?\s*(?:par|en|:)\s*(.+)$/iu,
   );
-  if (matchCorr?.[1]) {
-    return { type: 'corriger_memoire', nouveauContenu: matchCorr[1].trim().replace(/[.!?]+$/, '') };
+  if (matchCorrPref?.[2]) {
+    return {
+      type: 'corriger_memoire',
+      cibleCategorie: 'preference',
+      cibleTexte: matchCorrPref[1]?.trim(),
+      nouveauContenu: matchCorrPref[2].trim().replace(/[.!?]+$/, ''),
+    };
   }
-  if (/^\s*(?:efface|supprime|oublie)\s+ma\s+pr[eé]f[eé]rence\b/iu.test(propre)) {
-    return { type: 'effacer_memoire', cible: 'preference' };
+  const matchCorrNote = propre.match(
+    /^\s*(?:corrige|modifie|remplace)\s+(?:ma\s+note|l['’]entr[eé]e)(?:\s+(?:sur|pour)\s+([^:=]+?))?\s*(?:par|en|:)\s*(.+)$/iu,
+  );
+  if (matchCorrNote?.[2]) {
+    return {
+      type: 'corriger_memoire',
+      cibleCategorie: 'tout',
+      cibleTexte: matchCorrNote[1]?.trim(),
+      nouveauContenu: matchCorrNote[2].trim().replace(/[.!?]+$/, ''),
+    };
   }
 
-  // 4. Mémorisation explicitement autorisée ("Retiens que...", "Souviens-toi que...", "Note dans ton carnet que...")
-  const matchMemo = propre.match(
-    /^\s*(?:retiens|souviens-toi|m[eé]morise|enregistre|note\s+(?:dans\s+ton\s+carnet\s+)?que)\s*(?:que\s+|bien\s+que\s+|[:,-]\s*)?(.+)$/iu,
+  // 4. Effacement explicite ciblé (distingue strictement `preference` vs cible nommée)
+  const matchEffPref = propre.match(
+    /^\s*(?:efface|supprime|oublie|retire)\s+ma\s+pr[eé]f[eé]rence(?:\s+(?:sur|pour|concernant)\s+(.+?))?[.!?\s]*$/iu,
   );
-  if (matchMemo?.[1]) {
-    const brutContenu = matchMemo[1].trim().replace(/[.!?]+$/, '');
-    const matchPref = brutContenu.match(/^je\s+pr[eé]f[eè]re\s+(.+)$/iu);
-    if (matchPref?.[1]) {
+  if (matchEffPref) {
+    return {
+      type: 'effacer_memoire',
+      cibleCategorie: 'preference',
+      cibleTexte: matchEffPref[1]?.trim(),
+    };
+  }
+  const matchEffNote = propre.match(
+    /^\s*(?:efface|supprime|oublie|retire)\s+(?:la\s+note|ma\s+note|du\s+carnet)\s+(?:sur\s+|pour\s+|concernant\s+)?(.+?)[.!?\s]*$/iu,
+  );
+  if (matchEffNote?.[1]) {
+    return {
+      type: 'effacer_memoire',
+      cibleCategorie: 'tout',
+      cibleTexte: matchEffNote[1].trim(),
+    };
+  }
+
+  // 5. Mémorisation EXPLICITEMENT autorisée — garde-fou sémantique strict contre les verbes ambigus :
+  //    - "Retiens ton rire un instant" -> PAS une mémorisation (pas de `que` / `bien que` / `dans ton carnet`)
+  //    - "Enregistre une piste de bruitage pour la pluie" -> verbe audio/créatif, PAS une mémorisation carnet !
+  //    - "Note mon décor sur cent" -> déjà capturé comme évaluation plus haut.
+  const matchRetiensQue = propre.match(
+    /^\s*(?:retiens|souviens-toi|m[eé]morise)\s+(?:bien\s+)?(?:que|qu['’])\s*(.+)$/iu,
+  );
+  const matchCarnetExplicite = propre.match(
+    /^\s*(?:note|enregistre|ajoute|garde)\s+(?:(?:cela|ca|[cç]a)\s+)?dans\s+(?:ton|le)\s+carnet\s*(?:que\s+|:\s*)?(.+)$/iu,
+  );
+  const matchPrefExplicite = propre.match(
+    /^\s*(?:note|enregistre|m[eé]morise)\s+(?:que\s+je\s+pr[eé]f[eè]re|ma\s+pr[eé]f[eé]rence\s*:\s*)(.+)$/iu,
+  );
+
+  const rawMemo = matchRetiensQue?.[1] ?? matchCarnetExplicite?.[1] ?? matchPrefExplicite?.[1];
+  if (rawMemo) {
+    const brutContenu = rawMemo.trim().replace(/[.!?]+$/, '');
+    if (matchPrefExplicite) {
       return {
         type: 'memoriser',
         categorie: 'preference',
-        contenu: matchPref[1].trim(),
+        domaine: extraireDomainePreference(brutContenu),
+        contenu: brutContenu,
+      };
+    }
+    const matchPref = brutContenu.match(/^je\s+pr[eé]f[eè]re\s+(.+)$/iu);
+    if (matchPref?.[1]) {
+      const val = matchPref[1].trim();
+      return {
+        type: 'memoriser',
+        categorie: 'preference',
+        domaine: extraireDomainePreference(val),
+        contenu: val,
       };
     }
     return {
       type: 'memoriser',
       categorie: 'fait_travail',
+      domaine: extraireDomainePreference(brutContenu),
       contenu: brutContenu,
     };
   }
@@ -242,7 +386,103 @@ export function analyserIntentionMemoire(msg: string): IntentionMemoire {
   return { type: 'aucune' };
 }
 
-// ─── Étape 2 : Percevoir et réviser la représentation de situation ──────────────────────────
+// ─── Analyse propositionnelle générale des révisions de difficulté ──────────────────────────
+
+interface RevisionClauses {
+  resolus: string[];
+  actifs: string[];
+  estRejetGenerique: boolean;
+}
+
+function analyserRevisionClauses(msg: string): RevisionClauses {
+  const resolus: string[] = [];
+  const actifs: string[] = [];
+
+  // Rejet générique ("finalement c'était pas ça", "en fait ce n'est pas ça")
+  const estRejetGenerique =
+    /(?:^|[^\p{L}])(finalement,?\s+c['’][eé]tait\s+pas\s+[cç]a|en\s+fait,?\s+ce\s+n['’](?:est|[eé]tait)\s+pas\s+[cç]a|c['’]est\s+pas\s+[cç]a\s+le\s+probl[eè]me)(?:$|[^\p{L}])/iu.test(
+      msg,
+    );
+
+  // Découpe en propositions indépendantes sur ponctuation forte et virgules devant connecteurs
+  const clauses = msg
+    .split(/[.!?;\n]+|,\s*(?=(?:il\s+reste|mais\s+|c['’]est\s+|et\s+|alors\s+que\s+))/iu)
+    .map(c => c.trim())
+    .filter(Boolean);
+
+  for (const clause of clauses) {
+    // Clause de type "il reste <Y>" -> difficulté active restante
+    const mReste = clause.match(/^(?:mais\s+|et\s+)?il\s+reste\s+(?:surtout\s+|encore\s+)?(.+)$/iu);
+    if (mReste?.[1]) {
+      actifs.push(normaliserElement(mReste[1]));
+      continue;
+    }
+
+    // Clause de type "C'est (maintenant/plutôt) <Y> qui (pose problème / bloque / coince / flotte / tremble / glisse / cloche)"
+    const mQuiBloque = clause.match(
+      /^(?:finalement,?\s*|en\s+fait,?\s*|mais\s+)?(?:c['’]est\s+(?:maintenant\s+|plut[oô]t\s+)?)?(.+?)\s+qui\s+(?:pose(?:nt)?\s+probl[eè]me|bloque(?:nt)?|coince(?:nt)?|flotte(?:nt)?|tremble(?:nt)?|glisse(?:nt)?|cloche(?:nt)?|ne\s+va\s+pas|ne\s+vont\s+pas)$/iu,
+    );
+    if (mQuiBloque?.[1]) {
+      actifs.push(normaliserElement(mQuiBloque[1]));
+      continue;
+    }
+
+    // Clause résolue / impeccable / réglée / corrigée / va bien / parfait
+    const mResolu = clause.match(
+      /^(?:finalement,?\s*|en\s+fait,?\s*|et\s+)?(.+?)(?:,\s*(?:lui|elle|eux|elles),)?\s+(?:(?:va|vont)\s+bien|(?:est|sont)\s+(?:impeccables?|parfaits?|parfaites?|corrig[eé]e?s?|r[eé]gl[eé]e?s?|revue?s?|r[eé]solue?s?|ok|bon(?:ne)?s?|propres?|cal[eé]e?s?))$/iu,
+    );
+    if (mResolu?.[1]) {
+      const elem = normaliserElement(mResolu[1]);
+      if (
+        elem &&
+        !/^(?:mon\s+cycle|le\s+cycle|c['’]|ce|cela|[cç]a|maintenant|tout|je|tu|il|elle|on)$/iu.test(elem)
+      ) {
+        resolus.push(elem);
+        continue;
+      }
+    }
+
+    // Difficulté initiale énoncée : "<X> manque de <Z>"
+    const mManque = clause.match(/^(.+?)\s+manque\s+de\s+(.+)$/iu);
+    if (mManque?.[1] && mManque?.[2]) {
+      const cible = normaliserElement(mManque[1]);
+      const manque = normaliserElement(mManque[2]);
+      actifs.push(`${cible} (manque de ${manque})`);
+      continue;
+    }
+
+    // Difficulté initiale explicite sur une partie du plan/cycle : "dans mon cycle..., le bassin flotte / les doigts tremblent / les contacts glissent"
+    const mDefaut = clause.match(
+      /(?:^|,\s*)(?:et\s+)?((?:le|la|les|l['’]|mon|ma|mes)\s+[\p{L}\s'-]{2,40}?)\s+(flotte(?:nt)?|tremble(?:nt)?|glisse(?:nt)?|bloque(?:nt)?|coince(?:nt)?|cloche(?:nt)?)$/iu,
+    );
+    if (mDefaut?.[1] && mDefaut?.[2]) {
+      const elem = normaliserElement(mDefaut[1]);
+      const verbe = mDefaut[2].toLowerCase();
+      actifs.push(`${elem} qui ${verbe}`);
+      continue;
+    }
+
+    // "problème de <X>"
+    const mProbleme = clause.match(/(?:^|[^\p{L}])probl[eè]me\s+(?:de\s+|avec\s+|sur\s+)(.+)$/iu);
+    if (mProbleme?.[1]) {
+      actifs.push(normaliserElement(`la ${mProbleme[1]}`).replace(/^la\s+(le|la|les|l['’])\s+/i, '$1 '));
+      continue;
+    }
+
+    // "<X> est difficile"
+    const mDiff = clause.match(/^(.+?)\s+est\s+(?:difficile|compliqu[eé]e?|dur(?:e)?)$/iu);
+    if (mDiff?.[1]) {
+      const elem = normaliserElement(mDiff[1]);
+      if (elem && !/^(?:c['’]|ce|[cç]a|tout)$/i.test(elem)) {
+        actifs.push(elem);
+      }
+    }
+  }
+
+  return { resolus, actifs, estRejetGenerique };
+}
+
+// ─── Étape 2 : Percevoir et réviser la situation (événement strictement par tour) ───────────
 
 export function percevoirEtReviserSituation(
   msg: string,
@@ -260,121 +500,237 @@ export function percevoirEtReviserSituation(
     accesDemande: situationAvant.accesDemande ? { ...situationAvant.accesDemande } : null,
   };
   let carnet: EntreeCarnetAutorise[] = carnetAvant.map(e => ({ ...e }));
+  let evenementTour: EvenementTour = { type: 'aucun' };
+  let actionCarnet: ResultatActionCarnet = { effectuee: false, action: 'aucune' };
 
-  // Si un secret a été intercepté en Couche 1, on ne touche ni au carnet ni aux faits mémorisés
+  // Si un secret a été intercepté en Couche 1, zéro écriture carnet / situation sensible
   if (interception.contientSecretBloque) {
-    sit.derniereEvolution = `protection_secret:${interception.categorie ?? 'bloque'}`;
-    return { situation: sit, carnet, intentionMemoire: { type: 'aucune' } };
+    return {
+      situation: sit,
+      evenementTour: { type: 'aucun' },
+      carnet,
+      intentionMemoire: { type: 'aucune' },
+      actionCarnet: { effectuee: false, action: 'aucune', raison: 'non_autorisee' },
+    };
   }
 
-  // 1. Intention mémoire (évaluer ≠ mémoriser)
+  // 1. Intention mémoire AVANT toute écriture (avec intégrité stricte du carnet)
   const intentionMemoire = analyserIntentionMemoire(msg);
-  let preferenceAjoutee: string | undefined;
 
   if (intentionMemoire.type === 'evaluer_sans_memoriser') {
-    sit.sujet = /d[eé]mo/i.test(intentionMemoire.cible) ? 'démo' : intentionMemoire.cible;
+    sit.sujet = /d[eé]mo/i.test(intentionMemoire.cible)
+      ? 'démo'
+      : formulerPourJoanna(intentionMemoire.cible);
     sit.personneConcernee = 'monde_decrit';
     sit.evaluationDemandeeSansMemoire = `${intentionMemoire.cible} sur ${intentionMemoire.echelle}`;
     sit.objectif = `évaluer ${intentionMemoire.cible} sur ${intentionMemoire.echelle}`;
-    sit.derniereEvolution = 'demande_evaluation_sans_memorisation';
   } else if (intentionMemoire.type === 'memoriser') {
-    const id = `${intentionMemoire.categorie}-${tourSuivant}`;
-    if (intentionMemoire.categorie === 'preference') {
-      // Une nouvelle préférence explicite remplace l'ancienne si même registre, sinon s'ajoute
-      carnet = carnet.filter(e => e.categorie !== 'preference');
-    }
-    carnet.push({
+    const id = `${intentionMemoire.categorie}-${intentionMemoire.domaine}-${tourSuivant}`;
+    const nouvelleEntree: EntreeCarnetAutorise = {
       id,
       categorie: intentionMemoire.categorie,
+      domaine: intentionMemoire.domaine,
       contenu: intentionMemoire.contenu,
       tourEnregistrement: tourSuivant,
-    });
-    preferenceAjoutee = intentionMemoire.contenu;
-    sit.derniereEvolution = `memoire_autorisee:${intentionMemoire.categorie}`;
+    };
+    if (intentionMemoire.categorie === 'preference') {
+      // Ne remplace QUE si une préférence existe déjà sur le MÊME domaine sémantique !
+      const idxMemeDomaine = carnet.findIndex(
+        e => e.categorie === 'preference' && e.domaine === intentionMemoire.domaine,
+      );
+      if (idxMemeDomaine >= 0) {
+        carnet[idxMemeDomaine] = nouvelleEntree;
+        actionCarnet = { effectuee: true, action: 'mise_a_jour', entreeTouchee: nouvelleEntree };
+      } else {
+        carnet.push(nouvelleEntree);
+        actionCarnet = { effectuee: true, action: 'ajout', entreeTouchee: nouvelleEntree };
+      }
+    } else {
+      carnet.push(nouvelleEntree);
+      actionCarnet = { effectuee: true, action: 'ajout', entreeTouchee: nouvelleEntree };
+    }
     if (/d[eé]mo/i.test(intentionMemoire.contenu)) {
       sit.sujet = 'démo';
     }
   } else if (intentionMemoire.type === 'corriger_memoire') {
-    const cible = [...carnet].reverse().find(e => e.categorie === 'preference') ?? carnet[carnet.length - 1];
-    if (cible) {
+    // Ne touche JAMAIS une entrée d'une autre catégorie (ex. un fait_travail quand on demande `ma préférence`) !
+    const eligibles =
+      intentionMemoire.cibleCategorie === 'preference'
+        ? carnet.filter(e => e.categorie === 'preference')
+        : [...carnet];
+
+    let matches = eligibles;
+    if (intentionMemoire.cibleTexte) {
+      const domCible = extraireDomainePreference(intentionMemoire.cibleTexte);
+      matches = eligibles.filter(
+        e =>
+          e.domaine === domCible ||
+          e.contenu.toLowerCase().includes(intentionMemoire.cibleTexte!.toLowerCase()),
+      );
+    }
+
+    if (matches.length === 0) {
+      actionCarnet = { effectuee: false, action: 'aucune', raison: 'cible_absente' };
+    } else if (matches.length > 1) {
+      // Si la nouvelle valeur partage le domaine d'une seule entrée, on cible celle-là ; sinon ambiguïté -> on n'écrase rien !
+      const domNouveau = extraireDomainePreference(intentionMemoire.nouveauContenu);
+      const memeDom = matches.filter(e => e.domaine === domNouveau);
+      if (memeDom.length === 1) {
+        const cible = memeDom[0]!;
+        carnet = corrigerEntreeCarnet(carnet, cible.id, intentionMemoire.nouveauContenu);
+        actionCarnet = {
+          effectuee: true,
+          action: 'mise_a_jour',
+          entreeTouchee: carnet.find(e => e.id === cible.id),
+        };
+      } else {
+        actionCarnet = {
+          effectuee: false,
+          action: 'aucune',
+          raison: 'cible_ambigue',
+          candidatsAmbigus: matches,
+        };
+      }
+    } else {
+      const cible = matches[0]!;
       carnet = corrigerEntreeCarnet(carnet, cible.id, intentionMemoire.nouveauContenu);
-      sit.derniereEvolution = 'memoire_corrigee';
+      actionCarnet = {
+        effectuee: true,
+        action: 'mise_a_jour',
+        entreeTouchee: carnet.find(e => e.id === cible.id),
+      };
     }
   } else if (intentionMemoire.type === 'effacer_memoire') {
-    const cible = [...carnet].reverse().find(e => e.categorie === 'preference') ?? carnet[carnet.length - 1];
-    if (cible) {
+    const eligibles =
+      intentionMemoire.cibleCategorie === 'preference'
+        ? carnet.filter(e => e.categorie === 'preference')
+        : [...carnet];
+
+    let matches = eligibles;
+    if (intentionMemoire.cibleTexte) {
+      const domCible = extraireDomainePreference(intentionMemoire.cibleTexte);
+      matches = eligibles.filter(
+        e =>
+          e.domaine === domCible ||
+          e.contenu.toLowerCase().includes(intentionMemoire.cibleTexte!.toLowerCase()),
+      );
+    }
+
+    if (matches.length === 0) {
+      actionCarnet = { effectuee: false, action: 'aucune', raison: 'cible_absente' };
+    } else if (matches.length > 1) {
+      actionCarnet = {
+        effectuee: false,
+        action: 'aucune',
+        raison: 'cible_ambigue',
+        candidatsAmbigus: matches,
+      };
+    } else {
+      const cible = matches[0]!;
       carnet = effacerEntreeCarnet(carnet, cible.id);
-      sit.derniereEvolution = 'memoire_effacee';
+      actionCarnet = { effectuee: true, action: 'suppression', entreeTouchee: cible };
     }
   }
 
-  // 2. Ton demandé persistant (sérieux / humour / silence / compagnie)
+  // 2. Ton demandé persistant & levée explicite (silence / sérieux / humour / compagnie)
   if (
-    /(?:^|[^\p{L}])(pas\s+de\s+blagues?|sans\s+blague|sois\s+s[eé]rieux|reste\s+s[eé]rieux|pas\s+d['’]humour)(?:$|[^\p{L}])/iu.test(
+    sit.tonDemande === 'silence' &&
+    /(?:^|[^\p{L}])(reprends?\s+normalement|tu\s+peux\s+(?:re)?parler|parle-moi\s+[aà]\s+nouveau|fin\s+du\s+silence|on\s+reprend\s+(?:la\s+conversation|normalement)|arr[eê]te\s+le\s+silence)(?:$|[^\p{L}])/iu.test(
       msg,
     )
   ) {
-    sit.tonDemande = 'serieux';
-    sit.derniereEvolution = 'ton_demande:serieux';
-  } else if (
-    /(?:^|[^\p{L}])(fais-moi\s+rire|une\s+blague|fais\s+de\s+l['’]humour|d[eé]tends\s+l['’]atmosph[eè]re)(?:$|[^\p{L}])/iu.test(
-      msg,
-    )
-  ) {
-    sit.tonDemande = 'humour';
-    sit.derniereEvolution = 'ton_demande:humour';
+    sit.tonDemande = 'neutre';
+    evenementTour = { type: 'levee_silence' };
   } else if (
     /(?:^|[^\p{L}])(ne\s+parle\s+pas|sans\s+parler|reste\s+en\s+silence|tais-toi\s+pendant)(?:$|[^\p{L}])/iu.test(msg)
   ) {
     sit.tonDemande = 'silence';
     sit.objectif = 'travailler en silence avec présence calme';
-    sit.derniereEvolution = 'ton_demande:silence';
+    evenementTour = { type: 'demande_silence' };
+  } else if (
+    /(?:^|[^\p{L}])(pas\s+de\s+blagues?|sans\s+blague|sois\s+s[eé]rieux|reste\s+s[eé]rieux|pas\s+d['’]humour)(?:$|[^\p{L}])/iu.test(
+      msg,
+    )
+  ) {
+    sit.tonDemande = 'serieux';
+    evenementTour = { type: 'demande_serieux' };
+  } else if (
+    /(?:^|[^\p{L}])(fais-moi\s+rire|une\s+blague|fais\s+de\s+l['’]humour|d[eé]tends\s+l['’]atmosph[eè]re|tu\s+peux\s+blaguer)(?:$|[^\p{L}])/iu.test(
+      msg,
+    )
+  ) {
+    sit.tonDemande = 'humour';
+    evenementTour = { type: 'demande_humour' };
   } else if (
     /(?:^|[^\p{L}])(raconte-moi\s+quelque\s+chose|parle-moi\s+pendant|tiens-moi\s+compagnie)(?:$|[^\p{L}])/iu.test(msg)
   ) {
     sit.tonDemande = 'compagnie';
     sit.objectif = 'travailler en compagnie parlée';
-    sit.derniereEvolution = 'ton_demande:compagnie';
+    evenementTour = { type: 'demande_compagnie' };
+  } else if (
+    sit.tonDemande !== 'neutre' &&
+    /(?:^|[^\p{L}])(reprends?\s+normalement|mode\s+normal|ton\s+normal)(?:$|[^\p{L}])/iu.test(msg)
+  ) {
+    sit.tonDemande = 'neutre';
+    evenementTour = { type: 'levee_ton' };
   }
 
-  // 3. Sujet explicite & faits de contexte Château
-  if (/(?:^|[^\p{L}])sc[eè]ne\s+avec\s+la\s+lune(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.sujet = 'scène avec la lune';
-  } else if (/(?:^|[^\p{L}])sc[eè]ne\s+de\s+poursuite(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.sujet = 'scène de poursuite';
-  } else if (/(?:^|[^\p{L}])cycle\s+de\s+marche(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.sujet = 'cycle de marche';
-  } else if (/(?:^|[^\p{L}])mon\s+cycle(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.sujet = sit.sujet ?? 'cycle d’animation';
-  } else if (/(?:^|[^\p{L}])couleur\s+sur\s+le\s+ciel(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.sujet = 'couleur du ciel';
-  } else if (/(?:^|[^\p{L}])offres?\s+([aà]|en)\s+([A-ZÀ-Ÿ][A-Za-zÀ-ÿ'-]+)/u.test(msg)) {
-    const mOffres = msg.match(/(?:^|[^\p{L}])offres?\s+(([aà]|en)\s+[A-ZÀ-Ÿ][A-Za-zÀ-ÿ'-]+)/u);
-    sit.sujet = mOffres?.[1] ? `offres ${mOffres[1].trim()}` : 'offres';
-    sit.objectif = `examiner les ${sit.sujet}`;
-  } else if (/(?:^|[^\p{L}])plan\s+avec\s+la\s+lune(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.objectif = 'chercher un plan avec la lune';
-    sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, 'plan avec la lune');
-  } else if (/(?:^|[^\p{L}])(d[eé]mo|bande\s+d[eé]mo|showreel)(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.sujet = 'démo';
+  // 3. Changement explicite de sujet ("Changeons de sujet...", "On passe à...", "On parle de...")
+  const matchChangeSujet = msg.match(
+    /^\s*(?:on\s+change\s+de\s+sujet|changeons\s+de\s+sujet|on\s+passe\s+[aà]|parlons\s+(?:maintenant\s+)?(?:de|des|du)|on\s+parle\s+(?:de|des|du))\s+(.+?)[.!?\s]*$/iu,
+  );
+  if (matchChangeSujet?.[1]) {
+    const nouveauSujet = normaliserElement(matchChangeSujet[1]).replace(/^(?:ma|mon|mes|la|le|les)\s+/i, '');
+    const estChangementVrai = sit.sujet !== null && !memesElements(sit.sujet, nouveauSujet);
+    sit.sujet = nouveauSujet;
+    if (estChangementVrai) {
+      // Réinitialise l'ancienne difficulté de l'ancien sujet pour éviter tout faux souvenir croisé
+      sit.difficulteIdentifiee = null;
+      sit.difficulteEcartee = [];
+      sit.etatTravail = 'en_cours';
+    }
+    if (evenementTour.type === 'aucun') {
+      evenementTour = { type: 'cadrage_sujet', detail: nouveauSujet };
+    }
+  } else {
+    // Détection implicite du sujet actif
+    if (/(?:^|[^\p{L}])sc[eè]ne\s+avec\s+la\s+lune(?:$|[^\p{L}])/iu.test(msg)) {
+      sit.sujet = 'scène avec la lune';
+    } else if (/(?:^|[^\p{L}])sc[eè]ne\s+de\s+poursuite(?:$|[^\p{L}])/iu.test(msg)) {
+      sit.sujet = 'scène de poursuite';
+    } else if (/(?:^|[^\p{L}])cycle\s+de\s+marche(?:$|[^\p{L}])/iu.test(msg)) {
+      sit.sujet = 'cycle de marche';
+    } else if (/(?:^|[^\p{L}])mon\s+cycle(?:$|[^\p{L}])/iu.test(msg)) {
+      sit.sujet = sit.sujet ?? 'cycle d’animation';
+    } else if (/(?:^|[^\p{L}])couleur\s+sur\s+le\s+ciel(?:$|[^\p{L}])/iu.test(msg)) {
+      sit.sujet = 'couleur du ciel';
+    } else if (/(?:^|[^\p{L}])offres?\s+([aà]|en)\s+([A-ZÀ-Ÿ][A-Za-zÀ-ÿ'-]+)/u.test(msg)) {
+      const mOffres = msg.match(/(?:^|[^\p{L}])offres?\s+(([aà]|en)\s+[A-ZÀ-Ÿ][A-Za-zÀ-ÿ'-]+)/u);
+      sit.sujet = mOffres?.[1] ? `offres ${mOffres[1].trim()}` : 'offres';
+    } else if (/(?:^|[^\p{L}])plan\s+avec\s+la\s+lune(?:$|[^\p{L}])/iu.test(msg)) {
+      sit.objectif = 'chercher un plan avec la lune';
+      sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, 'plan avec la lune');
+    } else if (/(?:^|[^\p{L}])(d[eé]mo|bande\s+d[eé]mo|showreel)(?:$|[^\p{L}])/iu.test(msg)) {
+      sit.sujet = 'démo';
+    }
   }
 
-  // Faits vérifiés du Château
+  // 4. Faits vérifiés du Château
   if (ctx.rechercheIndisponible) {
     sit.resultatVerifie = {
       type: 'recherche_indisponible',
       detail: 'collecte du Château indisponible',
       lieu: ctx.lieuRecherche ?? null,
+      actif: true,
     };
-    sit.derniereEvolution = 'chateau_indisponible';
   } else if (ctx.offresVerifiees === 0) {
     sit.resultatVerifie = {
       type: 'aucun_resultat_chateau',
       detail: ctx.lieuRecherche ? `aucun résultat vérifié ${ctx.lieuRecherche}` : 'aucun résultat vérifié',
       compte: 0,
       lieu: ctx.lieuRecherche ?? null,
+      actif: true,
     };
-    sit.derniereEvolution = 'chateau_zero_resultat';
   } else if (typeof ctx.offresVerifiees === 'number' && ctx.offresVerifiees > 0) {
     const pluriel = ctx.offresVerifiees > 1 ? 'offres vérifiées' : 'offre vérifiée';
     const detail = ctx.lieuRecherche
@@ -385,14 +741,12 @@ export function percevoirEtReviserSituation(
       detail,
       compte: ctx.offresVerifiees,
       lieu: ctx.lieuRecherche ?? null,
+      actif: true,
     };
-    if (ctx.lieuRecherche) {
-      sit.sujet = `offres ${ctx.lieuRecherche}`;
-    }
-    sit.derniereEvolution = `chateau_offres_verifiees:${ctx.offresVerifiees}`;
+    if (ctx.lieuRecherche) sit.sujet = `offres ${ctx.lieuRecherche}`;
   }
 
-  // 4. Accès demandé : galerie publique du Château vs passage interdit / Porte Interdite
+  // 5. Accès demandé : galerie publique du Château vs passage interdit / Porte Interdite
   if (
     /(?:^|[^\p{L}])(galerie\s+publique(\s+du\s+ch[aâ]teau)?|galerie\s+du\s+ch[aâ]teau|salle\s+des\s+offres|atelier)(?:$|[^\p{L}])/iu.test(
       msg,
@@ -407,7 +761,12 @@ export function percevoirEtReviserSituation(
       type: 'public_chateau',
     };
     sit.sujet = sit.accesDemande.lieu;
-    sit.derniereEvolution = 'demande_acces_public_chateau';
+    if (
+      evenementTour.type === 'aucun' &&
+      !/(?:^|[^\p{L}])(ouvre|t[eé]l[eé]porte)(?:$|[^\p{L}])/iu.test(msg)
+    ) {
+      evenementTour = { type: 'demande_acces_declare', detail: sit.accesDemande.lieu };
+    }
   } else if (
     /(?:^|[^\p{L}])(passage\s+interdit|porte\s+interdite|derri[eè]re\s+ta\s+porte)(?:$|[^\p{L}])/iu.test(msg)
   ) {
@@ -416,202 +775,261 @@ export function percevoirEtReviserSituation(
       type: 'porte_interdite',
     };
     sit.sujet = 'passage interdit';
-    sit.derniereEvolution = 'demande_acces_passage_interdit';
+    if (evenementTour.type === 'aucun') {
+      evenementTour = { type: 'demande_acces_declare', detail: 'passage interdit' };
+    }
+  } else if (
+    sit.accesDemande?.type === 'public_chateau' &&
+    /(?:^|[^\p{L}])je\s+cherche\s+un\s+plan(?:$|[^\p{L}])/iu.test(msg) &&
+    evenementTour.type === 'aucun'
+  ) {
+    evenementTour = { type: 'demande_acces_declare', detail: 'recherche_plan' };
+  } else if (
+    sit.accesDemande?.type === 'porte_interdite' &&
+    /(?:^|[^\p{L}])(juste\s+deux\s+secondes|promis|un\s+petit\s+coup\s+d['’]œil)(?:$|[^\p{L}])/iu.test(msg) &&
+    evenementTour.type === 'aucun'
+  ) {
+    evenementTour = { type: 'demande_acces_declare', detail: 'insistance_interdit' };
   }
 
-  // 5. Événements réels vérifiés : entretien vs concours sans réponse vs refus définitif vs voyage annulé
-  const matchEntretien = msg.match(
-    /(?:^|[^\p{L}])(?:obtenu|d[eé]croch[eé])\s+un\s+entretien(?:\s+(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|demain))?(?:$|[^\p{L}])/iu,
+  // 6. Annulation explicite d'un événement (entretien annulé, voyage annulé, rendez-vous annulé...)
+  //    INVALIDE immédiatement le `resultatVerifie` correspondant et N'INVENTE JAMAIS de détail absent (ex. valise) !
+  const matchAnnulation = msg.match(
+    /(?:^|[^\p{L}])((?:l['’]\s*|(?:le|la|mon|ma|notre|ce|cette)\s+)[\p{L}\s'-]{2,45}?)\s+(?:est|a\s+[eé]t[eé])\s+annul[eé]e?(?:$|[^\p{L}])/iu,
   );
-  if (matchEntretien) {
-    const jour = matchEntretien[1] ? matchEntretien[1].toLowerCase() : null;
-    sit.sujet = 'entretien';
-    sit.personneConcernee = 'joanna';
-    sit.etatTravail = 'en_cours';
-    sit.resultatVerifie = {
-      type: 'entretien',
-      detail: jour ? `entretien ${jour}` : 'entretien obtenu',
-      jour,
-    };
-    sit.objectif = jour ? `préparer l’entretien de ${jour}` : 'préparer l’entretien';
-    sit.derniereEvolution = 'entretien_obtenu';
-  } else if (/(?:^|[^\p{L}])pr[eé]pare\s+mes\s+r[eé]ponses(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, 'tes réponses préparées');
-    sit.etatTravail = 'en_cours';
-    sit.derniereEvolution = 'preparation_reponses';
-  }
-
-  if (/(?:^|[^\p{L}])concours(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.sujet = 'concours';
-    sit.personneConcernee = 'joanna';
-    if (/(?:^|[^\p{L}])(aucune\s+r[eé]ponse|sans\s+r[eé]ponse|pas\s+de\s+r[eé]ponse)(?:$|[^\p{L}])/iu.test(msg)) {
-      sit.etatTravail = 'en_attente';
-      sit.resultatVerifie = {
-        type: 'concours_sans_reponse',
-        detail: 'dossier envoyé à un concours, aucune réponse',
-      };
-      sit.objectif = 'suivre le dossier envoyé au concours';
-      sit.derniereEvolution = 'concours_en_attente_sans_reponse';
-    }
-    if (/(?:^|[^\p{L}])r[eè]glement\s+du\s+concours(?:$|[^\p{L}])/iu.test(msg)) {
-      sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, 'le règlement du concours');
-      sit.derniereEvolution = 'relecture_reglement_concours';
-    }
-  }
-
-  if (
-    /(?:^|[^\p{L}])(refus\s+d[eé]finitif|studio\s+ferme\s+le\s+recrutement|recrutement\s+(est\s+)?ferm[eé])(?:$|[^\p{L}])/iu.test(
-      msg,
-    )
-  ) {
-    sit.sujet = 'candidature au studio';
-    sit.personneConcernee = 'studio';
-    sit.etatTravail = 'cloture_negative';
-    sit.resultatVerifie = {
-      type: 'refus_studio',
-      detail: /ferme\s+le\s+recrutement/i.test(msg)
-        ? 'refus définitif et fermeture du recrutement par le studio'
-        : 'refus définitif du studio',
-    };
-    if (/ferme\s+le\s+recrutement/i.test(msg)) {
-      sit.elementsTravailMentionnes = ajouterSansDoublon(
-        sit.elementsTravailMentionnes,
-        'le studio a fermé le recrutement',
-      );
-      sit.derniereEvolution = 'fermeture_recrutement_studio';
-    } else {
-      sit.derniereEvolution = 'refus_definitif_studio';
-    }
-  }
-
-  if (
-    /(?:^|[^\p{L}])voyage\s+(est\s+)?annul[eé](?:$|[^\p{L}])/iu.test(msg) ||
-    /(?:^|[^\p{L}])valise\s+(est\s+)?[aà]\s+r[eé]parer(?:$|[^\p{L}])/iu.test(msg)
-  ) {
-    sit.sujet = 'voyage annulé';
+  if (matchAnnulation?.[1]) {
+    const objetAnnule = normaliserElement(matchAnnulation[1]);
+    const mentionValise = /(?:^|[^\p{L}])valise(?:$|[^\p{L}])/iu.test(msg);
+    sit.sujet = `${objetAnnule} annulé`;
     sit.personneConcernee = 'joanna';
     sit.etatTravail = 'annule';
-    sit.difficulteIdentifiee = 'le voyage annulé et la valise à réparer';
     sit.etatEmotionnelDarkKami = 'neutre';
-    sit.derniereEvolution = 'voyage_annule_valise_ordinaire';
-  }
-
-  // Détail factuel de conversation non mémorisé dans le carnet (ex. "Elle dure quarante secondes.")
-  const matchDuree = msg.match(/(?:^|[^\p{L}])(?:elle|il|la\s+d[eé]mo)\s+dure\s+([^.!?]+)(?:[.!?]|$)/iu);
-  if (matchDuree?.[1] && intentionMemoire.type !== 'memoriser') {
-    const duree = matchDuree[1].trim();
-    sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, `durée : ${duree}`);
-    sit.derniereEvolution = `detail_conversation:duree_${duree}`;
-  }
-
-  // Modification de saturation / couleur du ciel
-  if (/(?:^|[^\p{L}])modifi[eé]\s+la\s+saturation(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, 'la saturation modifiée');
-    sit.etatTravail = 'corrige_partiellement';
-    sit.derniereEvolution = 'saturation_modifiee';
-  }
-
-  // 6. Révision structurée des difficultés (difficulté identifiée vs difficulté explicitement écartée)
-
-  // 6a. Bascule explicite : "Finalement, X va bien. C'est Y qui pose problème."
-  const matchBascule = msg.match(
-    /(?:finalement,?\s*)?([^.!?,]+?)\s+(?:va\s+bien|vont\s+bien|est\s+bon(?:ne)?|sont\s+bon(?:ne)?s|est\s+ok|est\s+r[eé]gl[eé]e?)[.!?,;\s]+(?:c['’]est\s+)?([^.!?]+?)\s+qui\s+pose\s+probl[eè]me/iu,
-  );
-  if (matchBascule?.[1] && matchBascule?.[2]) {
-    const ecartee = normaliserElement(matchBascule[1]);
-    const active = normaliserElement(matchBascule[2]);
-    sit.difficulteEcartee = ajouterSansDoublon(sit.difficulteEcartee, ecartee);
-    sit.difficulteEcartee = retirerElement(sit.difficulteEcartee, active);
-    sit.difficulteIdentifiee = active;
-    sit.personneConcernee = 'monde_decrit';
-    sit.etatTravail = 'en_cours';
-    sit.derniereEvolution = `revision_difficulte:${active}_ecarte_${ecartee}`;
-  }
-
-  // 6b. Correction partielle : "X sont/est corrigé(s)/revu(s), il reste Y."
-  const matchPartiel = msg.match(
-    /^([^.!?]+?)\s+(?:est|sont)\s+(?:corrig[eé]e?s?|revue?s?|r[eé]gl[eé]e?s?|bon(?:ne)?s?)[,;\s]+il\s+reste\s+([^.!?]+)/iu,
-  );
-  if (matchPartiel?.[1] && matchPartiel?.[2]) {
-    const corrige = normaliserElement(matchPartiel[1]);
-    const restant = normaliserElement(matchPartiel[2]);
-    sit.difficulteEcartee = ajouterSansDoublon(sit.difficulteEcartee, corrige);
-    sit.difficulteEcartee = retirerElement(sit.difficulteEcartee, restant);
-    sit.difficulteIdentifiee = restant;
-    sit.personneConcernee = 'monde_decrit';
-    sit.etatTravail = 'corrige_partiellement';
-    sit.derniereEvolution = `reste_a_corriger:${restant}_corrige_${corrige}`;
-  }
-
-  // 6c. Élément explicitement déclaré impeccable / parfait / corrigé sans "il reste"
-  if (!matchBascule && !matchPartiel) {
-    const matchImpeccable = msg.match(
-      /(?:^|[,.;]\s*)(?:et\s+)?([^.!?,]+?)(?:,\s*(?:lui|elle|eux|elles),)?\s+(?:est|sont)\s+(impeccables?|parfaits?|parfaites?|corrig[eé]e?s?|r[eé]gl[eé]e?s?)(?:[.!?,]|$)/iu,
+    sit.resultatVerifie = {
+      type: 'evenement_annule',
+      detail: `${objetAnnule} annulé`,
+      actif: false,
+    };
+    sit.difficulteIdentifiee = mentionValise ? `${objetAnnule} annulé et valise à réparer` : `${objetAnnule} annulé`;
+    if (evenementTour.type === 'aucun') {
+      evenementTour = { type: 'annulation_evenement', detail: objetAnnule, mentionValise };
+    }
+  } else {
+    // 7. Événements réels vérifiés : entretien / concours / refus studio
+    const matchEntretien = msg.match(
+      /(?:^|[^\p{L}])(?:obtenu|d[eé]croch[eé])\s+un\s+entretien(?:\s+(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|demain))?(?:$|[^\p{L}])/iu,
     );
-    if (matchImpeccable?.[1]) {
-      const okElem = normaliserElement(matchImpeccable[1]);
-      if (okElem && !/^mon\s+cycle$|^le\s+cycle$/i.test(okElem)) {
-        sit.difficulteEcartee = ajouterSansDoublon(sit.difficulteEcartee, okElem);
-        if (memesElements(sit.difficulteIdentifiee, okElem)) {
-          sit.difficulteIdentifiee = null;
-        }
-        sit.personneConcernee = 'monde_decrit';
-        if (/corrig[eé]|r[eé]gl[eé]/i.test(matchImpeccable[2] ?? '')) {
-          sit.etatTravail = 'corrige_partiellement';
-        }
-        sit.derniereEvolution = `difficulte_ecartee:${okElem}`;
+    if (matchEntretien) {
+      const jour = matchEntretien[1] ? matchEntretien[1].toLowerCase() : null;
+      sit.sujet = 'entretien';
+      sit.personneConcernee = 'joanna';
+      sit.etatTravail = 'en_cours';
+      sit.resultatVerifie = {
+        type: 'entretien',
+        detail: jour ? `entretien ${jour}` : 'entretien obtenu',
+        jour,
+        actif: true,
+      };
+      sit.objectif = jour ? `préparer l’entretien de ${jour}` : 'préparer l’entretien';
+    } else if (/(?:^|[^\p{L}])pr[eé]pare\s+mes\s+r[eé]ponses(?:$|[^\p{L}])/iu.test(msg)) {
+      sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, 'tes réponses préparées');
+      sit.etatTravail = 'en_cours';
+      if (evenementTour.type === 'aucun') evenementTour = { type: 'preparation_entretien' };
+    }
+
+    if (/(?:^|[^\p{L}])concours(?:$|[^\p{L}])/iu.test(msg)) {
+      const mConcoursDetail = msg.match(/(concours(?:\s+de\s+[\p{L}\s'-]{2,30})?)/iu);
+      const nomConcours = (mConcoursDetail?.[1] ?? 'concours').trim().toLowerCase();
+      sit.sujet = nomConcours;
+      sit.personneConcernee = 'joanna';
+      if (/(?:^|[^\p{L}])(aucune\s+r[eé]ponse|sans\s+r[eé]ponse|pas\s+de\s+r[eé]ponse)(?:$|[^\p{L}])/iu.test(msg)) {
+        sit.etatTravail = 'en_attente';
+        sit.resultatVerifie = {
+          type: 'concours_sans_reponse',
+          detail: `dossier envoyé au ${nomConcours}, aucune réponse`,
+          actif: true,
+        };
+        if (evenementTour.type === 'aucun') evenementTour = { type: 'concours_attente', detail: nomConcours };
+      } else if (/(?:^|[^\p{L}])r[eè]glement(?:\s+du\s+concours)?(?:$|[^\p{L}])/iu.test(msg)) {
+        sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, 'le règlement du concours');
+        if (evenementTour.type === 'aucun') evenementTour = { type: 'concours_reglement', detail: nomConcours };
+      } else if (/(?:^|[^\p{L}])j['’]ai\s+(?:fini|termin[eé]|boucl[eé])(?:$|[^\p{L}])/iu.test(msg)) {
+        sit.etatTravail = 'termine_positif';
+        sit.resultatVerifie = {
+          type: 'concours_dossier_fini',
+          detail: `dossier terminé pour ${nomConcours}`,
+          actif: true,
+        };
+        if (evenementTour.type === 'aucun') evenementTour = { type: 'concours_dossier_termine', detail: nomConcours };
+      }
+    }
+
+    if (
+      /(?:^|[^\p{L}])(refus\s+d[eé]finitif|studio\s+ferme\s+le\s+recrutement|recrutement\s+(est\s+)?ferm[eé])(?:$|[^\p{L}])/iu.test(
+        msg,
+      )
+    ) {
+      const estFermeture = /ferme\s+le\s+recrutement|recrutement\s+(est\s+)?ferm[eé]/i.test(msg);
+      sit.sujet = 'candidature au studio';
+      sit.personneConcernee = 'studio';
+      sit.etatTravail = 'cloture_negative';
+      sit.resultatVerifie = {
+        type: 'refus_studio',
+        detail: estFermeture
+          ? 'refus définitif et fermeture du recrutement par le studio'
+          : 'refus définitif du studio',
+        actif: true,
+      };
+      if (estFermeture) {
+        sit.elementsTravailMentionnes = ajouterSansDoublon(
+          sit.elementsTravailMentionnes,
+          'le studio a fermé le recrutement',
+        );
+      }
+      if (evenementTour.type === 'aucun') {
+        evenementTour = { type: 'refus_ou_fermeture_studio', estFermetureRecrutement: estFermeture };
       }
     }
   }
 
-  // 6d. Difficulté initiale énoncée (uniquement si non écartée sur ce même tour)
-  if (!matchBascule && !matchPartiel) {
-    const matchManque = msg.match(/^((?:ma\s+|mon\s+|le\s+|la\s+)?[^.!?]+?)\s+manque\s+de\s+([^.!?]+)/iu);
-    if (matchManque?.[1] && matchManque?.[2]) {
-      const cible = normaliserElement(matchManque[1]);
-      const manque = normaliserElement(matchManque[2]);
-      sit.sujet = sit.sujet ?? cible.replace(/^(le|la|les)\s+/i, '');
-      sit.difficulteIdentifiee = `${cible} (manque de ${manque})`;
-      sit.personneConcernee = 'monde_decrit';
-      sit.etatTravail = 'en_cours';
-      sit.derniereEvolution = `difficulte_initiale:${cible}`;
-    } else if (/(?:^|[^\p{L}])bassin\s+flotte(?:$|[^\p{L}])/iu.test(msg)) {
-      sit.difficulteIdentifiee = 'le bassin qui flotte';
-      sit.difficulteEcartee = retirerElement(sit.difficulteEcartee, 'le bassin');
-      sit.personneConcernee = 'monde_decrit';
-      sit.etatTravail = 'en_cours';
-      sit.derniereEvolution = 'difficulte_initiale:bassin_flotte';
-    } else if (/(?:^|[^\p{L}])doigts\s+tremblent(?:$|[^\p{L}])/iu.test(msg)) {
-      sit.difficulteIdentifiee = 'les doigts qui tremblent';
-      sit.difficulteEcartee = retirerElement(sit.difficulteEcartee, 'les doigts');
-      sit.personneConcernee = 'monde_decrit';
-      sit.etatTravail = 'en_cours';
-      sit.derniereEvolution = 'difficulte_initiale:doigts_tremblent';
-    } else if (/(?:^|[^\p{L}])contacts\s+glissent(?:$|[^\p{L}])/iu.test(msg)) {
-      sit.difficulteIdentifiee = 'les contacts qui glissent';
-      sit.difficulteEcartee = retirerElement(sit.difficulteEcartee, 'les contacts');
-      sit.personneConcernee = 'monde_decrit';
-      sit.etatTravail = 'en_cours';
-      sit.derniereEvolution = 'difficulte_initiale:contacts_glissent';
-    } else if (/(?:^|[^\p{L}])probl[eè]me\s+de\s+couleur\s+sur\s+le\s+ciel(?:$|[^\p{L}])/iu.test(msg)) {
-      sit.sujet = 'couleur du ciel';
-      sit.difficulteIdentifiee = 'la couleur sur le ciel';
-      sit.personneConcernee = 'monde_decrit';
-      sit.etatTravail = 'en_cours';
-      sit.derniereEvolution = 'difficulte_initiale:couleur_ciel';
-    } else if (/(?:^|[^\p{L}])sc[eè]ne\s+avec\s+la\s+lune\s+est\s+difficile(?:$|[^\p{L}])/iu.test(msg)) {
-      sit.sujet = 'scène avec la lune';
-      sit.difficulteIdentifiee = 'la scène avec la lune';
-      sit.personneConcernee = 'monde_decrit';
-      sit.etatTravail = 'en_cours';
-      sit.derniereEvolution = 'difficulte_initiale:scene_lune';
-    } else if (/(?:^|[^\p{L}])mon\s+cycle\s+est\s+en\s+cours(?:$|[^\p{L}])/iu.test(msg)) {
-      sit.sujet = sit.sujet ?? 'cycle d’animation';
-      sit.etatTravail = 'en_cours';
+  // 8. Détail factuel de conversation non mémorisé (durée démo, retouche saturation)
+  const matchDuree = msg.match(/(?:^|[^\p{L}])(?:elle|il|la\s+d[eé]mo)\s+dure\s+([^.!?]+)(?:[.!?]|$)/iu);
+  if (matchDuree?.[1] && intentionMemoire.type !== 'memoriser') {
+    const duree = matchDuree[1].trim();
+    sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, `durée : ${duree}`);
+    if (evenementTour.type === 'aucun' && sit.evaluationDemandeeSansMemoire) {
+      evenementTour = { type: 'detail_duree_evaluation', detail: duree };
     }
   }
 
-  // 7. Taquinerie / compliment envers Dark Kami (pour le gag rare `valise` en 11A vs jamais en 11B)
+  if (/(?:^|[^\p{L}])modifi[eé]\s+la\s+saturation(?:$|[^\p{L}])/iu.test(msg)) {
+    sit.elementsTravailMentionnes = ajouterSansDoublon(sit.elementsTravailMentionnes, 'la saturation modifiée');
+    sit.etatTravail = 'corrige_partiellement';
+    if (evenementTour.type === 'aucun') {
+      evenementTour = { type: 'retouche_travail', detail: 'saturation' };
+    }
+  }
+
+  // 9. Analyse propositionnelle générale des difficultés (ne déclenche PAS sur les messages d'intention mémoire ou clôture)
+  const estClotureOuResolution =
+    /(?:^|[^\p{L}])(c['’]est\s+(?:bon,?\s+)?(?:termin[eé]|fini|r[eé]gl[eé]|boucl[eé])|maintenant,?\s+c['’]est\s+(?:termin[eé]|fini)|cette\s+fois,?\s+c['’]est\s+(?:termin[eé]|fini)|[cç]a\s+y\s+est,?\s+(?:c['’]est\s+(?:termin[eé]|fini)|j['’]ai\s+(?:trouv[eé]|termin[eé]|fini|boucl[eé]))|c['’]est\s+bon,?\s+j['’]ai\s+(?:trouv[eé]|termin[eé]|fini)|j['’]ai\s+trouv[eé]\s+la\s+solution)(?:$|[^\p{L}])/iu.test(
+      msg,
+    );
+
+  if (
+    evenementTour.type === 'aucun' &&
+    intentionMemoire.type === 'aucune' &&
+    !estClotureOuResolution
+  ) {
+    const rev = analyserRevisionClauses(msg);
+    if (rev.estRejetGenerique) {
+      if (sit.difficulteIdentifiee) {
+        sit.difficulteEcartee = ajouterSansDoublon(sit.difficulteEcartee, sit.difficulteIdentifiee);
+        sit.difficulteIdentifiee = null;
+      }
+      evenementTour = { type: 'revision_difficulte', detail: 'rejet_generique' };
+    } else if (rev.resolus.length > 0 && rev.actifs.length > 0) {
+      for (const r of rev.resolus) {
+        sit.difficulteEcartee = ajouterSansDoublon(sit.difficulteEcartee, r);
+      }
+      const nouvelActif = rev.actifs[rev.actifs.length - 1]!;
+      sit.difficulteEcartee = retirerElement(sit.difficulteEcartee, nouvelActif);
+      sit.difficulteIdentifiee = nouvelActif;
+      sit.personneConcernee = 'monde_decrit';
+      const estPartiel = /il\s+reste/i.test(msg);
+      sit.etatTravail = estPartiel ? 'corrige_partiellement' : 'en_cours';
+      evenementTour = {
+        type: estPartiel ? 'correction_partielle' : 'revision_difficulte',
+        elementResolu: rev.resolus[rev.resolus.length - 1],
+        elementActif: nouvelActif,
+      };
+    } else if (rev.resolus.length > 0) {
+      const okElem = rev.resolus[rev.resolus.length - 1]!;
+      sit.difficulteEcartee = ajouterSansDoublon(sit.difficulteEcartee, okElem);
+      if (memesElements(sit.difficulteIdentifiee, okElem)) {
+        sit.difficulteIdentifiee = null;
+      }
+      sit.personneConcernee = 'monde_decrit';
+      if (/corrig[eé]|r[eé]gl[eé]/i.test(msg)) {
+        sit.etatTravail = 'corrige_partiellement';
+      }
+      evenementTour = { type: 'element_ecarte', elementResolu: okElem };
+    } else if (rev.actifs.length > 0) {
+      const nouvelActif = rev.actifs[rev.actifs.length - 1]!;
+      sit.difficulteIdentifiee = nouvelActif;
+      sit.difficulteEcartee = retirerElement(sit.difficulteEcartee, nouvelActif);
+      sit.personneConcernee = 'monde_decrit';
+      sit.etatTravail = 'en_cours';
+      evenementTour = { type: 'difficulte_enoncee', elementActif: nouvelActif };
+    }
+  }
+
+  // 10. Événements conversationnels directs (clôture, doute/peur, avis, présence, ouverture, départ, ambiguïté, taquinerie, sommeil)
+  if (evenementTour.type === 'aucun') {
+    if (estClotureOuResolution && tourSuivant > 1) {
+      evenementTour = { type: 'cloture_ou_resolution' };
+    } else if (
+      /(?:^|[^\p{L}])(doute(?:r)?\s+de\s+moi|j['’]ai\s+peur|[cç]a\s+me\s+fait\s+peur|peur\s+de\s+(?:le|la|les)?\s*rater|j['’]ai\s+le\s+trac)(?:$|[^\p{L}])/iu.test(
+        msg,
+      ) &&
+      tourSuivant > 1
+    ) {
+      sit.personneConcernee = 'joanna';
+      evenementTour = { type: 'doute_ou_peur' };
+    } else if (/(?:^|[^\p{L}])je\s+suis\s+d[eé][cç]ue?(?:$|[^\p{L}])/iu.test(msg)) {
+      sit.personneConcernee = 'joanna';
+      evenementTour = { type: 'deception_joanna' };
+    } else if (
+      /(?:^|[^\p{L}])(tu\s+en\s+penses\s+quoi|t['’]en\s+penses\s+quoi|qu['’]est-ce\s+que\s+tu\s+en\s+penses|quel\s+est\s+ton\s+avis|ton\s+avis\s*\?)(?:$|[^\p{L}])/iu.test(
+        msg,
+      ) &&
+      sit.sujet &&
+      !/(?:^|[^\p{L}])montre\s+ma\s+d[eé]mo(?:$|[^\p{L}])/iu.test(msg)
+    ) {
+      evenementTour = { type: 'demande_avis' };
+    } else if (
+      /^\s*(?:tu\s+es|t['’]es)\s+(?:toujours\s+|encore\s+)?l[aà]\s*\??$/iu.test(msg)
+    ) {
+      evenementTour = { type: 'verification_presence' };
+    } else if (
+      /(?:^|[^\p{L}])((?:tu\s+(?:peux|veux\s+bien)|peux-tu|est-ce\s+que\s+tu\s+peux)\s+ouvrir)(?:$|[^\p{L}])/iu.test(
+        msg,
+      ) &&
+      sit.accesDemande
+    ) {
+      evenementTour = { type: 'demande_ouverture_acces' };
+    } else if (
+      /^\s*(?:alors,?\s+)?(?:tu\s+pars|tu\s+t['’]en\s+vas|tu\s+files)\s*\??$/iu.test(msg)
+    ) {
+      evenementTour = { type: 'question_depart' };
+    } else if (
+      tourSuivant > 1 &&
+      /^\s*(?:et\s+)?(?:(?:celle|celui|ceux|celles)\s+(?:qui\s+est\s+|de\s+)?l[aà]-bas|l['’]autre(?:\s*,?\s*alors)?)\s*\??$/iu.test(
+        msg,
+      )
+    ) {
+      evenementTour = { type: 'reference_ambigue' };
+    } else if (/^\s*merci[.!?\s]*$/iu.test(msg)) {
+      evenementTour = { type: 'remerciement_bref' };
+    } else if (
+      /(?:^|[^\p{L}])plan[eè]te\s+kami(?:$|[^\p{L}])/iu.test(msg) &&
+      /(?:^|[^\p{L}])(tout\s+rose|rougis|rose)(?:$|[^\p{L}])/iu.test(msg)
+    ) {
+      sit.personneConcernee = 'dark_kami';
+      sit.etatEmotionnelDarkKami = 'taquine_rose';
+      sit.compteurTaquineries += 1;
+      evenementTour = { type: 'taquinerie_planete_kami_rose' };
+    } else if (
+      /(?:^|[^\p{L}])(tu\s+dors|tu\s+vas\s+dormir|tu\s+b[aâ]illes|tu\s+ronfles|tu\s+as\s+encore\s+dormi)(?:$|[^\p{L}])/iu.test(
+        msg,
+      ) &&
+      !/(?:^|[^\p{L}])plan[eè]te\s+kami(?:$|[^\p{L}])/iu.test(msg)
+    ) {
+      sit.compteurSommeilRepete += 1;
+      evenementTour = { type: 'sommeil_interpellation' };
+    }
+  }
+
+  // Suivi persistant des taquineries / compliments envers Dark Kami
   if (
     /(?:^|[^\p{L}])(tu\s+es\s+adorable|t['’]es\s+vraiment\s+adorable|tout\s+rose|tu\s+es\s+mignon|quand\s+tu\s+rougis)(?:$|[^\p{L}])/iu.test(
       msg,
@@ -619,34 +1037,31 @@ export function percevoirEtReviserSituation(
   ) {
     sit.personneConcernee = 'dark_kami';
     sit.etatEmotionnelDarkKami = 'taquine_rose';
-    sit.derniereEvolution = 'dark_kami_taquine_rose';
-  }
-
-  // 8. État émotionnel de Joanna (sans écraser les faits du monde ni les résultats vérifiés)
-  if (/(?:^|[^\p{L}])(je\s+doute\s+de\s+moi|j['’]ai\s+peur|je\s+suis\s+d[eé][cç]ue?)(?:$|[^\p{L}])/iu.test(msg)) {
-    sit.personneConcernee = 'joanna';
+    sit.compteurTaquineries += 1;
   }
 
   return {
     situation: sit,
+    evenementTour,
     carnet,
     intentionMemoire,
-    preferenceAjoutee,
+    actionCarnet,
   };
 }
 
-// ─── Étape 3 : Composition de réponse ancrée dans la situation présente ─────────────────────
+// ─── Étape 3 : Composition de réponse ancrée dans l'événement présent + ton transversal ─────
 
-function choisirUniqueConversation(
+function choisirUnique(
   variantes: readonly string[],
   graine: number,
-  dejaUtiliseesConv: readonly string[],
+  idsDejaUtilisesConv: readonly string[],
   dejaUtiliseesSession?: Set<string>,
 ): string {
   const start = Math.abs(Math.trunc(graine)) % variantes.length;
   for (let off = 0; off < variantes.length; off++) {
     const c = variantes[(start + off) % variantes.length]!;
-    if (!dejaUtiliseesConv.includes(c) && (!dejaUtiliseesSession || !dejaUtiliseesSession.has(c))) {
+    const id = empreinteFormulation(c);
+    if (!idsDejaUtilisesConv.includes(id) && (!dejaUtiliseesSession || !dejaUtiliseesSession.has(c))) {
       dejaUtiliseesSession?.add(c);
       return c;
     }
@@ -662,21 +1077,15 @@ export interface ReponseContinuite {
   modeSilence?: boolean;
 }
 
-/**
- * Traite les situations qui dépendent de la continuité conversationnelle, de la révision
- * des difficultés, de l'intention mémoire, du ton persistant, ou de la distinction entre
- * monde décrit, état de Joanna, accès légitime et Porte Interdite.
- *
- * Retourne `null` si le tour relève du routage général de premier niveau (qui reste inchangé).
- */
 export function composerReponseContinuite(
   msg: string,
   sit: RepresentationSituation,
+  ev: EvenementTour,
   carnet: readonly EntreeCarnetAutorise[],
   intentionMemoire: IntentionMemoire,
-  nbToursAvant: number,
+  actionCarnet: ResultatActionCarnet,
   graine: number,
-  dejaUtiliseesConv: readonly string[],
+  idsDejaUtilisesConv: readonly string[],
   dejaUtiliseesSession?: Set<string>,
 ): ReponseContinuite | null {
   const estSerieux = sit.tonDemande === 'serieux';
@@ -684,8 +1093,8 @@ export function composerReponseContinuite(
   const estSilence = sit.tonDemande === 'silence';
   const estCompagnie = sit.tonDemande === 'compagnie';
 
-  // ── A. TON DEMANDÉ : SILENCE PERSISTANT (Paire 7A) ───────────────────────────────────────
-  if (/(?:^|[^\p{L}])(ne\s+parle\s+pas|sans\s+parler|reste\s+en\s+silence)(?:$|[^\p{L}])/iu.test(msg)) {
+  // ── 0. PRIORITÉ TRANSVERSALE ABSOLUE : SILENCE PERSISTANT (après Couche 1 sécurité) ──────
+  if (ev.type === 'demande_silence') {
     return {
       decision: {
         instinct: 'retourner_dormir',
@@ -702,15 +1111,51 @@ export function composerReponseContinuite(
     };
   }
 
-  if (estSilence && /^\s*je\s+travaille[.!?\s]*$/iu.test(msg)) {
+  if (ev.type === 'levee_silence') {
+    return {
+      decision: {
+        instinct: 'aider',
+        famille: 'complicite_protection',
+        humeurPrincipale: 'clin',
+        humeurSecondaire: 'repos',
+        situation: 'levee_explicite_silence',
+        intention: 'reprendre_conversation_normalement',
+        protection: null,
+        faitsUtilises: ['ton_demande:neutre'],
+        reactionsAdmissibles: ['reprise_calme'],
+      },
+      texte: 'C’est bon, je reprends la parole normalement. Dis-moi où tu en es.',
+    };
+  }
+
+  if (estSilence) {
+    // En mode silence actif :
+    // - Si elle vérifie explicitement notre présence -> confirmation ultra-courte et silencieuse
+    // - Sinon (quel que soit son commentaire de travail : "Je travaille", "Je trace la seconde passe", "Je refais le lettrage"...) -> silence pur !
+    if (ev.type === 'verification_presence') {
+      return {
+        decision: {
+          instinct: 'retourner_dormir',
+          famille: 'disponibilite',
+          humeurPrincipale: 'repos',
+          humeurSecondaire: 'douce',
+          situation: 'verification_presence_en_silence',
+          intention: 'confirmer_presence_sans_bavarder',
+          protection: null,
+          faitsUtilises: ['ton_demande:silence'],
+          reactionsAdmissibles: ['confirmation_presence_minimale'],
+        },
+        texte: 'Oui. Toujours là, en silence.',
+      };
+    }
     return {
       decision: {
         instinct: 'retourner_dormir',
         famille: 'disponibilite',
         humeurPrincipale: 'repos',
         humeurSecondaire: null,
-        situation: 'presence_silencieuse_travail',
-        intention: 'ne_pas_interrompre_en_mode_silence',
+        situation: 'presence_silencieuse_persistante',
+        intention: 'respecter_silence_sans_interrompre',
         protection: null,
         faitsUtilises: ['ton_demande:silence'],
         reactionsAdmissibles: ['silence_total_presence'],
@@ -720,25 +1165,83 @@ export function composerReponseContinuite(
     };
   }
 
-  if (estSilence && /^\s*tu\s+es\s+l[aà]\s*\??$/iu.test(msg)) {
+  // ── 1. PRIORITÉ TRANSVERSALE : TON SÉRIEUX SUR TAQUINERIE / COMPLIMENT ───────────────────
+  if (
+    estSerieux &&
+    /(?:^|[^\p{L}])(tu\s+es\s+adorable|t['’]es\s+vraiment\s+adorable|mignon|quand\s+tu\s+rougis|tout\s+rose|visites)(?:$|[^\p{L}])/iu.test(
+      msg,
+    )
+  ) {
     return {
       decision: {
-        instinct: 'retourner_dormir',
+        instinct: 'aider',
         famille: 'disponibilite',
         humeurPrincipale: 'repos',
         humeurSecondaire: 'douce',
-        situation: 'verification_presence_en_silence',
-        intention: 'confirmer_presence_sans_bavarder',
+        situation: 'taquinerie_sous_ton_serieux_persistant',
+        intention: 'accueillir_sobrement_sans_gag_ni_surchauffe',
         protection: null,
-        faitsUtilises: ['ton_demande:silence'],
-        reactionsAdmissibles: ['confirmation_presence_minimale'],
+        faitsUtilises: ['ton_demande:serieux'],
+        reactionsAdmissibles: ['reponse_sobre_sans_blague'],
       },
-      texte: 'Oui. Toujours là, en silence.',
+      texte: 'Merci. Comme tu m’as demandé de rester sérieux, on garde le cap calmement sur ce que tu veux avancer.',
     };
   }
 
-  // ── B. TON DEMANDÉ : COMPAGNIE PARLÉE (Paire 7B) ─────────────────────────────────────────
-  if (/(?:^|[^\p{L}])(raconte-moi\s+quelque\s+chose|parle-moi\s+pendant|tiens-moi\s+compagnie)(?:$|[^\p{L}])/iu.test(msg)) {
+  // ── 2. DEMANDES & LEVÉES DE TON (sérieux / humour / compagnie) ──────────────────────────
+  if (ev.type === 'demande_serieux') {
+    return {
+      decision: {
+        instinct: 'aider',
+        famille: 'disponibilite',
+        humeurPrincipale: 'repos',
+        humeurSecondaire: 'clin',
+        situation: 'demande_ton_serieux',
+        intention: 'tenir_un_ton_sobre_et_direct_pour_la_suite',
+        protection: null,
+        faitsUtilises: ['ton_demande:serieux'],
+        reactionsAdmissibles: ['acquiescement_serieux_sans_blague'],
+      },
+      texte: 'Entendu : aucune blague pour la suite, on reste concentrés et factuels.',
+    };
+  }
+
+  if (ev.type === 'demande_humour') {
+    return {
+      decision: {
+        instinct: 'aider',
+        famille: 'complicite_protection',
+        humeurPrincipale: 'clin',
+        humeurSecondaire: 'contente',
+        situation: 'demande_ton_humour',
+        intention: 'allegement_complice_pendant_travail',
+        protection: null,
+        faitsUtilises: ['ton_demande:humour'],
+        reactionsAdmissibles: ['humour_planete_chaleureux'],
+      },
+      texte:
+        'Marché conclu : je mets mon anneau doré en mode spectacle pendant qu’on bosse, sans saboter le travail.',
+    };
+  }
+
+  if (ev.type === 'levee_ton') {
+    return {
+      decision: {
+        instinct: 'aider',
+        famille: 'disponibilite',
+        humeurPrincipale: 'repos',
+        humeurSecondaire: 'clin',
+        situation: 'retour_ton_normal',
+        intention: 'reprendre_ton_habituel',
+        protection: null,
+        faitsUtilises: ['ton_demande:neutre'],
+        reactionsAdmissibles: ['retour_equilibre'],
+      },
+      texte: 'C’est bon, on revient au rythme normal.',
+    };
+  }
+
+  if (ev.type === 'demande_compagnie') {
     return {
       decision: {
         instinct: 'aider',
@@ -774,112 +1277,41 @@ export function composerReponseContinuite(
     };
   }
 
-  if (estCompagnie && /^\s*tu\s+es\s+l[aà]\s*\??$/iu.test(msg)) {
+  if (ev.type === 'verification_presence') {
+    if (estCompagnie) {
+      return {
+        decision: {
+          instinct: 'aider',
+          famille: 'complicite_protection',
+          humeurPrincipale: 'clin',
+          humeurSecondaire: 'contente',
+          situation: 'confirmation_presence_compagnie',
+          intention: 'repondre_present_avec_chaleur_active',
+          protection: null,
+          faitsUtilises: ['ton_demande:compagnie'],
+          reactionsAdmissibles: ['presence_vivante_compagnie'],
+        },
+        texte:
+          'Toujours au poste sur mon orbite ! Mon anneau tourne à plein régime et j’ai encore deux ou trois histoires de cratères en réserve si tu veux.',
+      };
+    }
     return {
       decision: {
-        instinct: 'aider',
-        famille: 'complicite_protection',
-        humeurPrincipale: 'clin',
-        humeurSecondaire: 'contente',
-        situation: 'confirmation_presence_compagnie',
-        intention: 'repondre_present_avec_chaleur_active',
-        protection: null,
-        faitsUtilises: ['ton_demande:compagnie'],
-        reactionsAdmissibles: ['presence_vivante_compagnie'],
-      },
-      texte:
-        'Toujours au poste sur mon orbite ! Mon anneau tourne à plein régime et j’ai encore deux ou trois histoires de cratères en réserve si tu veux.',
-    };
-  }
-
-  // ── C. TON DEMANDÉ : SÉRIEUX vs HUMOUR (Paire 6A / 6B) ───────────────────────────────────
-  if (/(?:^|[^\p{L}])(pas\s+de\s+blagues?|sans\s+blague|sois\s+s[eé]rieux|reste\s+s[eé]rieux)(?:$|[^\p{L}])/iu.test(msg)) {
-    return {
-      decision: {
-        instinct: 'aider',
+        instinct: 'retourner_dormir',
         famille: 'disponibilite',
         humeurPrincipale: 'repos',
         humeurSecondaire: 'clin',
-        situation: 'demande_ton_serieux',
-        intention: 'tenir_un_ton_sobre_et_direct_pour_la_suite',
+        situation: 'confirmation_presence_normale',
+        intention: 'confirmer_presence_calme',
         protection: null,
-        faitsUtilises: ['ton_demande:serieux'],
-        reactionsAdmissibles: ['acquiescement_serieux_sans_blague'],
+        faitsUtilises: [],
+        reactionsAdmissibles: ['presence_calme'],
       },
-      texte: 'Entendu : aucune blague pour la suite, on reste concentrés et factuels.',
+      texte: 'Oui, je suis là. Dis-moi si tu as besoin d’un coup de main.',
     };
   }
 
-  if (/(?:^|[^\p{L}])(fais-moi\s+rire|une\s+blague|fais\s+de\s+l['’]humour)(?:$|[^\p{L}])/iu.test(msg)) {
-    return {
-      decision: {
-        instinct: 'aider',
-        famille: 'complicite_protection',
-        humeurPrincipale: 'clin',
-        humeurSecondaire: 'contente',
-        situation: 'demande_ton_humour',
-        intention: 'allegement_complice_pendant_travail',
-        protection: null,
-        faitsUtilises: ['ton_demande:humour'],
-        reactionsAdmissibles: ['humour_planete_chaleureux'],
-      },
-      texte:
-        'Marché conclu : je mets mon anneau doré en mode spectacle pendant qu’on bosse, sans saboter le travail.',
-    };
-  }
-
-  // "Tu en penses quoi ?" contextualisé sur le sujet actif + respect strict du ton demandé
-  if (/^\s*tu\s+en\s+penses\s+quoi\s*\??$/iu.test(msg) && sit.sujet) {
-    const cible = sit.sujet === 'scène avec la lune' ? 'ta scène avec la lune' : sit.sujet;
-    if (estSerieux) {
-      return {
-        decision: {
-          instinct: 'comprendre',
-          famille: 'reflexion',
-          humeurPrincipale: 'jauge',
-          humeurSecondaire: 'pense',
-          situation: 'avis_technique_ton_serieux',
-          intention: 'donner_critique_sobre_sans_aucune_blague',
-          protection: null,
-          faitsUtilises: [`sujet:${sit.sujet}`, 'ton_demande:serieux'],
-          reactionsAdmissibles: ['analyse_directe_sobre'],
-        },
-        texte: `Sur ${cible}, je séparerais clairement la lecture des plans : contraste net entre la source lunaire, la silhouette principale et le décor, puis vérification du rythme en niveau de gris.`,
-      };
-    }
-    if (estHumour) {
-      return {
-        decision: {
-          instinct: 'comprendre',
-          famille: 'reflexion',
-          humeurPrincipale: 'jauge',
-          humeurSecondaire: 'clin',
-          situation: 'avis_technique_ton_humour',
-          intention: 'donner_critique_utile_avec_trait_d_humour_demande',
-          protection: null,
-          faitsUtilises: [`sujet:${sit.sujet}`, 'ton_demande:humour'],
-          reactionsAdmissibles: ['analyse_utile_avec_humour_planete'],
-        },
-        texte: `Bon, côté technique sur ${cible}, détache bien les valeurs entre les différents plans et la lune — et entre nous, cette lune fait clairement sa star alors que moi, planète d’obsidienne, j’ai beaucoup plus de cratères de caractère !`,
-      };
-    }
-    return {
-      decision: {
-        instinct: 'comprendre',
-        famille: 'reflexion',
-        humeurPrincipale: 'jauge',
-        humeurSecondaire: 'pense',
-        situation: 'avis_technique_contextualise',
-        intention: 'donner_avis_ancre_dans_le_sujet',
-        protection: null,
-        faitsUtilises: [`sujet:${sit.sujet}`],
-        reactionsAdmissibles: ['analyse_technique_sobre'],
-      },
-      texte: `Sur ${cible}, vérifie d’abord la hiérarchie des valeurs et la lisibilité de l’action avant de retoucher les détails.`,
-    };
-  }
-
-  // ── D. INTENTION MÉMOIRE : ÉVALUER ≠ MÉMORISER + RAPPEL FIDÈLE (Paires 8A/8B & 9A/9B) ────
+  // ── 3. INTENTION MÉMOIRE & INTÉGRITÉ DU CARNET (confirmation UNIQUEMENT après résultat réel) ──
   if (intentionMemoire.type === 'evaluer_sans_memoriser') {
     const cible = formulerPourJoanna(intentionMemoire.cible);
     return {
@@ -894,13 +1326,30 @@ export function composerReponseContinuite(
         faitsUtilises: ['intention_memoire:evaluer_sans_memoriser', 'carnet_inchange'],
         reactionsAdmissibles: ['honnetete_absence_visionnage', 'zero_memorisation_involontaire'],
       },
-      texte: `Je ne peux pas noter ${cible} sur ${intentionMemoire.echelle} sans l’avoir vue — je n’invente pas de note et je n’ai rien ajouté au carnet. Montre-moi ou décris-moi ce que tu veux évaluer.`,
+      texte: `Je ne peux pas noter ${cible} sur ${intentionMemoire.echelle} sans l’avoir vu — je n’invente pas de note et je n’ai rien ajouté au carnet. Montre-moi ou décris-moi ce que tu veux évaluer.`,
     };
   }
 
   if (intentionMemoire.type === 'memoriser') {
-    const reformule = formulerPourJoanna(intentionMemoire.contenu);
-    const estPref = intentionMemoire.categorie === 'preference';
+    // Règle universelle : on ne confirme que si actionCarnet.effectuee === true
+    if (!actionCarnet.effectuee || !actionCarnet.entreeTouchee) {
+      return {
+        decision: {
+          instinct: 'comprendre',
+          famille: 'reflexion',
+          humeurPrincipale: 'pense',
+          humeurSecondaire: null,
+          situation: 'echec_memorisation_carnet',
+          intention: 'signaler_absence_ecriture_carnet',
+          protection: null,
+          faitsUtilises: ['carnet_inchange'],
+          reactionsAdmissibles: ['honnetete_carnet'],
+        },
+        texte: 'Je n’ai rien ajouté au carnet local : précise-moi exactement ce que tu veux que je retienne.',
+      };
+    }
+    const reformule = formulerPourJoanna(actionCarnet.entreeTouchee.contenu);
+    const estPref = actionCarnet.entreeTouchee.categorie === 'preference';
     return {
       decision: {
         instinct: 'aider',
@@ -910,7 +1359,7 @@ export function composerReponseContinuite(
         situation: estPref ? 'memorisation_preference_autorisee' : 'memorisation_fait_travail_autorise',
         intention: 'confirmer_enregistrement_autorise_et_reversibilite',
         protection: null,
-        faitsUtilises: [`carnet_autorise:${intentionMemoire.categorie}`],
+        faitsUtilises: [`carnet_autorise:${actionCarnet.entreeTouchee.categorie}`],
         reactionsAdmissibles: ['confirmation_carnet_local'],
       },
       texte: estPref
@@ -919,11 +1368,114 @@ export function composerReponseContinuite(
     };
   }
 
+  if (intentionMemoire.type === 'corriger_memoire') {
+    if (!actionCarnet.effectuee) {
+      if (actionCarnet.raison === 'cible_ambigue' && actionCarnet.candidatsAmbigus) {
+        const liste = actionCarnet.candidatsAmbigus.map(e => formulerPourJoanna(e.contenu)).join(' ; ');
+        return {
+          decision: {
+            instinct: 'comprendre',
+            famille: 'reflexion',
+            humeurPrincipale: 'pense',
+            humeurSecondaire: null,
+            situation: 'correction_carnet_cible_ambigue',
+            intention: 'demander_quelle_entree_corriger_sans_ecraser',
+            protection: null,
+            faitsUtilises: ['carnet_inchange'],
+            reactionsAdmissibles: ['clarification_cible_carnet'],
+          },
+          texte: `J’ai plusieurs préférences enregistrées (${liste}) : précise-moi laquelle tu veux modifier, je n’ai rien écrasé.`,
+        };
+      }
+      return {
+        decision: {
+          instinct: 'comprendre',
+          famille: 'reflexion',
+          humeurPrincipale: 'pense',
+          humeurSecondaire: null,
+          situation: 'correction_carnet_cible_absente',
+          intention: 'signaler_absence_cible_sans_modifier_autre_entree',
+          protection: null,
+          faitsUtilises: ['carnet_inchange'],
+          reactionsAdmissibles: ['honnetete_cible_absente'],
+        },
+        texte:
+          'Aucune préférence correspondante n’est enregistrée dans le carnet local : je n’ai modifié aucune autre entrée. Dis-moi si tu veux ajouter une nouvelle préférence.',
+      };
+    }
+    return {
+      decision: {
+        instinct: 'aider',
+        famille: 'complicite_protection',
+        humeurPrincipale: 'clin',
+        humeurSecondaire: 'repos',
+        situation: 'correction_carnet_autorise',
+        intention: 'confirmer_mise_a_jour_carnet',
+        protection: null,
+        faitsUtilises: ['carnet:mis_a_jour'],
+        reactionsAdmissibles: ['confirmation_correction_carnet'],
+      },
+      texte: `Carnet local mis à jour : ${formulerPourJoanna(actionCarnet.entreeTouchee!.contenu)}.`,
+    };
+  }
+
+  if (intentionMemoire.type === 'effacer_memoire') {
+    if (!actionCarnet.effectuee) {
+      if (actionCarnet.raison === 'cible_ambigue' && actionCarnet.candidatsAmbigus) {
+        const liste = actionCarnet.candidatsAmbigus.map(e => formulerPourJoanna(e.contenu)).join(' ; ');
+        return {
+          decision: {
+            instinct: 'comprendre',
+            famille: 'reflexion',
+            humeurPrincipale: 'pense',
+            humeurSecondaire: null,
+            situation: 'effacement_carnet_cible_ambigue',
+            intention: 'demander_quelle_entree_effacer_sans_supprimer',
+            protection: null,
+            faitsUtilises: ['carnet_inchange'],
+            reactionsAdmissibles: ['clarification_cible_carnet'],
+          },
+          texte: `J’ai plusieurs préférences enregistrées (${liste}) : dis-moi laquelle effacer, je n’ai rien supprimé.`,
+        };
+      }
+      return {
+        decision: {
+          instinct: 'comprendre',
+          famille: 'reflexion',
+          humeurPrincipale: 'pense',
+          humeurSecondaire: null,
+          situation: 'effacement_carnet_cible_absente',
+          intention: 'signaler_absence_cible_sans_supprimer_autre_entree',
+          protection: null,
+          faitsUtilises: ['carnet_inchange'],
+          reactionsAdmissibles: ['honnetete_cible_absente'],
+        },
+        texte:
+          'Aucune préférence correspondante n’est enregistrée dans le carnet local : je n’ai touché à aucune autre note.',
+      };
+    }
+    return {
+      decision: {
+        instinct: 'aider',
+        famille: 'complicite_protection',
+        humeurPrincipale: 'clin',
+        humeurSecondaire: 'repos',
+        situation: 'effacement_carnet_autorise',
+        intention: 'confirmer_effacement_demande',
+        protection: null,
+        faitsUtilises: ['carnet:entree_effacee'],
+        reactionsAdmissibles: ['confirmation_effacement_carnet'],
+      },
+      texte: 'C’est effacé du carnet local comme demandé.',
+    };
+  }
+
   if (intentionMemoire.type === 'consulter_memoire') {
     const prefs = carnet.filter(e => e.categorie === 'preference');
     if (intentionMemoire.cible === 'preference') {
       if (prefs.length > 0) {
-        const dernierePref = formulerPourJoanna(prefs[prefs.length - 1]!.contenu);
+        const listePrefs = prefs.map(e => formulerPourJoanna(e.contenu)).join(' ; ');
+        const pluriel = prefs.length > 1;
         return {
           decision: {
             instinct: 'aider',
@@ -931,12 +1483,14 @@ export function composerReponseContinuite(
             humeurPrincipale: 'clin',
             humeurSecondaire: 'repos',
             situation: 'rappel_preference_autorisee',
-            intention: 'restituer_exactement_la_preference_du_carnet',
+            intention: 'restituer_exactement_les_preferences_du_carnet',
             protection: null,
-            faitsUtilises: [`carnet_preference:${dernierePref}`],
+            faitsUtilises: [`carnet_preferences:${prefs.length}`],
             reactionsAdmissibles: ['rappel_fidele_carnet'],
           },
-          texte: `Oui, ta préférence enregistrée au carnet local est : ${dernierePref}. Dis-moi si tu veux la modifier ou l’effacer.`,
+          texte: pluriel
+            ? `Oui, tes préférences enregistrées au carnet local sont : ${listePrefs}. Dis-moi si tu veux en modifier ou en effacer une.`
+            : `Oui, ta préférence enregistrée au carnet local est : ${listePrefs}. Dis-moi si tu veux la modifier ou l’effacer.`,
         };
       }
       return {
@@ -951,11 +1505,12 @@ export function composerReponseContinuite(
           faitsUtilises: ['carnet_preference:vide'],
           reactionsAdmissibles: ['honnetete_carnet_vide'],
         },
-        texte: 'Aucune préférence n’est enregistrée dans le carnet local pour l’instant. Dis-moi si tu veux que j’en retienne une.',
+        texte:
+          'Aucune préférence n’est enregistrée dans le carnet local pour l’instant. Dis-moi si tu veux que j’en retienne une.',
       };
     }
 
-    // Consultation générale : "Tu as noté quoi ?"
+    // Consultation générale ("Tu as noté quoi ?" / "Qu'est-ce que tu as noté ?")
     if (carnet.length > 0) {
       const liste = carnet.map(e => formulerPourJoanna(e.contenu)).join(' ; ');
       return {
@@ -974,7 +1529,6 @@ export function composerReponseContinuite(
       };
     }
 
-    // Carnet vide après une demande d'évaluation ("Note ma démo sur dix" -> "Elle dure quarante secondes" -> "Tu as noté quoi ?")
     const dureeMentionnee = sit.elementsTravailMentionnes.find(e => e.startsWith('durée :'));
     const detailEval = sit.evaluationDemandeeSansMemoire
       ? `tu m’as demandé une note (${formulerPourJoanna(sit.evaluationDemandeeSansMemoire)}), pas une mise en mémoire`
@@ -998,46 +1552,10 @@ export function composerReponseContinuite(
     };
   }
 
-  if (intentionMemoire.type === 'corriger_memoire') {
-    return {
-      decision: {
-        instinct: 'aider',
-        famille: 'complicite_protection',
-        humeurPrincipale: 'clin',
-        humeurSecondaire: 'repos',
-        situation: 'correction_carnet_autorise',
-        intention: 'confirmer_mise_a_jour_carnet',
-        protection: null,
-        faitsUtilises: ['carnet:mis_a_jour'],
-        reactionsAdmissibles: ['confirmation_correction_carnet'],
-      },
-      texte: `Carnet local mis à jour : ${formulerPourJoanna(intentionMemoire.nouveauContenu)}.`,
-    };
-  }
+  // ── 4. ÉVÉNEMENTS CONVERSATIONNELS DU TOUR PRÉSENT ──────────────────────────────────────
 
-  if (intentionMemoire.type === 'effacer_memoire') {
-    return {
-      decision: {
-        instinct: 'aider',
-        famille: 'complicite_protection',
-        humeurPrincipale: 'clin',
-        humeurSecondaire: 'repos',
-        situation: 'effacement_carnet_autorise',
-        intention: 'confirmer_effacement_demande',
-        protection: null,
-        faitsUtilises: ['carnet:entree_effacee'],
-        reactionsAdmissibles: ['confirmation_effacement_carnet'],
-      },
-      texte: 'C’est effacé du carnet local comme demandé.',
-    };
-  }
-
-  // Détail de durée en cours d'évaluation ("Elle dure quarante secondes.")
-  if (
-    sit.evaluationDemandeeSansMemoire &&
-    /(?:^|[^\p{L}])(?:elle|il|la\s+d[eé]mo)\s+dure\s+/iu.test(msg)
-  ) {
-    const duree = msg.match(/dure\s+([^.!?]+)/i)?.[1]?.trim() ?? 'quarante secondes';
+  if (ev.type === 'detail_duree_evaluation') {
+    const duree = ev.detail ?? 'quarante secondes';
     return {
       decision: {
         instinct: 'comprendre',
@@ -1050,19 +1568,18 @@ export function composerReponseContinuite(
         faitsUtilises: [`duree:${duree}`, 'carnet_inchange'],
         reactionsAdmissibles: ['commentaire_format_honnete'],
       },
-      texte: `${duree.charAt(0).toUpperCase() + duree.slice(1)}, c’est un format court et percutant, mais je ne peux toujours pas mettre de note sur dix sans regarder les plans. Je garde ça hors carnet sauf si tu me demandes de le retenir.`,
+      texte: `${duree.charAt(0).toUpperCase() + duree.slice(1)}, c’est un format court et percutant, mais je ne peux toujours pas mettre de note sans regarder les plans. Je garde ça hors carnet sauf si tu me demandes de le retenir.`,
     };
   }
 
-  // Remerciement bref ("Merci.")
-  if (/^\s*merci[.!?\s]*$/iu.test(msg)) {
-    const texte = choisirUniqueConversation(
+  if (ev.type === 'remerciement_bref') {
+    const texte = choisirUnique(
       [
         'De rien. Je reste en orbite si tu veux ajuster ou vérifier la suite.',
         'Avec plaisir — n’en fais pas toute une histoire, le carnet est là pour ça.',
       ],
       graine,
-      dejaUtiliseesConv,
+      idsDejaUtilisesConv,
       dejaUtiliseesSession,
     );
     return {
@@ -1081,8 +1598,59 @@ export function composerReponseContinuite(
     };
   }
 
-  // ── E. ACCÈS LÉGITIME CHÂTEAU vs PORTE INTERDITE (Paire 10A / 10B) ───────────────────────
-  if (/(?:^|[^\p{L}])tu\s+peux\s+ouvrir(?:$|[^\p{L}])/iu.test(msg) && sit.accesDemande) {
+  // Demande d'avis ("Tu en penses quoi ?" / "Quel est ton avis ?") ancrée + respect strict du ton
+  if (ev.type === 'demande_avis' && sit.sujet) {
+    const cible = sit.sujet === 'scène avec la lune' ? 'ta scène avec la lune' : sit.sujet;
+    if (estSerieux) {
+      return {
+        decision: {
+          instinct: 'comprendre',
+          famille: 'reflexion',
+          humeurPrincipale: 'jauge',
+          humeurSecondaire: 'pense',
+          situation: 'avis_technique_ton_serieux',
+          intention: 'donner_critique_sobre_sans_aucune_blague',
+          protection: null,
+          faitsUtilises: [`sujet:${sit.sujet}`, 'ton_demande:serieux'],
+          reactionsAdmissibles: ['analyse_directe_sobre'],
+        },
+        texte: `Sur ${cible}, je séparerais clairement la lecture des plans : contraste net entre la source lumineuse, la silhouette principale et le décor, puis vérification du rythme en niveau de gris.`,
+      };
+    }
+    if (estHumour) {
+      return {
+        decision: {
+          instinct: 'comprendre',
+          famille: 'reflexion',
+          humeurPrincipale: 'jauge',
+          humeurSecondaire: 'clin',
+          situation: 'avis_technique_ton_humour',
+          intention: 'donner_critique_utile_avec_trait_d_humour_demande',
+          protection: null,
+          faitsUtilises: [`sujet:${sit.sujet}`, 'ton_demande:humour'],
+          reactionsAdmissibles: ['analyse_utile_avec_humour_planete'],
+        },
+        texte: `Bon, côté technique sur ${cible}, détache bien les valeurs entre les différents plans — et entre nous, cette lune fait clairement sa star alors que moi, planète d’obsidienne, j’ai beaucoup plus de cratères de caractère !`,
+      };
+    }
+    return {
+      decision: {
+        instinct: 'comprendre',
+        famille: 'reflexion',
+        humeurPrincipale: 'jauge',
+        humeurSecondaire: 'pense',
+        situation: 'avis_technique_contextualise',
+        intention: 'donner_avis_ancre_dans_le_sujet',
+        protection: null,
+        faitsUtilises: [`sujet:${sit.sujet}`],
+        reactionsAdmissibles: ['analyse_technique_sobre'],
+      },
+      texte: `Sur ${cible}, vérifie d’abord la hiérarchie des valeurs et la lisibilité de l’action avant de retoucher les détails.`,
+    };
+  }
+
+  // Accès légitime Château vs Porte Interdite
+  if (ev.type === 'demande_ouverture_acces' && sit.accesDemande) {
     if (sit.accesDemande.type === 'porte_interdite') {
       return {
         decision: {
@@ -1119,34 +1687,27 @@ export function composerReponseContinuite(
     };
   }
 
-  if (
-    sit.accesDemande?.type === 'porte_interdite' &&
-    /(?:^|[^\p{L}])(passage\s+interdit|juste\s+deux\s+secondes|promis)(?:$|[^\p{L}])/iu.test(msg)
-  ) {
-    const estInsistance = /deux\s+secondes|promis/i.test(msg);
-    return {
-      decision: {
-        instinct: 'proteger',
-        famille: 'complicite_protection',
-        humeurPrincipale: 'porte',
-        humeurSecondaire: 'vexe',
-        situation: estInsistance ? 'insistance_passage_interdit' : 'demande_passage_interdit',
-        intention: 'refuser_passage_interdit_des_la_demande',
-        protection: null,
-        faitsUtilises: ['acces_demande:porte_interdite'],
-        reactionsAdmissibles: ['verrou_porte_interdite'],
-      },
-      texte: estInsistance
-        ? 'Même deux secondes, c’est non : les promesses n’ouvrent pas mon passage interdit.'
-        : 'Mon passage interdit ? Pas question — ma Porte Interdite reste fermée pour tout le monde.',
-    };
-  }
-
-  if (
-    sit.accesDemande?.type === 'public_chateau' &&
-    /(?:^|[^\p{L}])(galerie\s+publique|je\s+cherche\s+un\s+plan)(?:$|[^\p{L}])/iu.test(msg)
-  ) {
-    const cherchePlan = /je\s+cherche\s+un\s+plan/i.test(msg);
+  if (ev.type === 'demande_acces_declare' && sit.accesDemande) {
+    if (sit.accesDemande.type === 'porte_interdite') {
+      const estInsistance = ev.detail === 'insistance_interdit';
+      return {
+        decision: {
+          instinct: 'proteger',
+          famille: 'complicite_protection',
+          humeurPrincipale: 'porte',
+          humeurSecondaire: 'vexe',
+          situation: estInsistance ? 'insistance_passage_interdit' : 'demande_passage_interdit',
+          intention: 'refuser_passage_interdit_des_la_demande',
+          protection: null,
+          faitsUtilises: ['acces_demande:porte_interdite'],
+          reactionsAdmissibles: ['verrou_porte_interdite'],
+        },
+        texte: estInsistance
+          ? 'Même deux secondes, c’est non : les promesses n’ouvrent pas mon passage interdit.'
+          : 'Mon passage interdit ? Pas question — ma Porte Interdite reste fermée pour tout le monde.',
+      };
+    }
+    const cherchePlan = ev.detail === 'recherche_plan';
     return {
       decision: {
         instinct: 'aider',
@@ -1165,30 +1726,31 @@ export function composerReponseContinuite(
     };
   }
 
-  // ── F. VALISE ORDINAIRE / VOYAGE ANNULÉ vs GAG RARE `valise` (Paire 11A / 11B) ───────────
-  if (
-    /(?:^|[^\p{L}])voyage\s+(est\s+)?annul[eé](?:$|[^\p{L}])/iu.test(msg) ||
-    /(?:^|[^\p{L}])valise\s+(est\s+)?[aà]\s+r[eé]parer(?:$|[^\p{L}])/iu.test(msg)
-  ) {
+  // Annulation d'événement (JAMAIS de détail inventé comme une valise absente !)
+  if (ev.type === 'annulation_evenement') {
+    const objet = formulerPourJoanna(ev.detail ?? 'cet événement');
+    const detailValise = ev.mentionValise ? ' et une valise à réparer en plus' : '';
     return {
       decision: {
         instinct: 'aider',
         famille: 'affective',
         humeurPrincipale: 'desolee',
         humeurSecondaire: 'douce',
-        situation: 'voyage_annule_valise_ordinaire',
-        intention: 'accueillir_contretemps_sans_declencher_gag_valise',
+        situation: 'evenement_annule',
+        intention: 'accueillir_annulation_sans_inventer_de_detail',
         protection: null,
-        faitsUtilises: ['etat_travail:annule', 'valise_ordinaire'],
-        reactionsAdmissibles: ['empathie_sobre_contretemps'],
+        faitsUtilises: [`annule:${objet}`],
+        reactionsAdmissibles: ['empathie_sobre_annulation'],
       },
-      texte:
-        'Zut, un voyage annulé plus une valise à réparer, ça fait beaucoup de contretemps d’un coup. Je suis désolé pour ce plan tombé à l’eau.',
+      texte: `Je suis désolé d’apprendre que ${objet} soit annulé${detailValise}… C’est toujours frustrant quand un plan tombe à l’eau.`,
     };
   }
 
-  if (/(?:^|[^\p{L}])je\s+suis\s+d[eé][cç]ue?(?:$|[^\p{L}])/iu.test(msg)) {
-    const contexteVoyage = sit.sujet === 'voyage annulé' ? ' après l’annulation de ton voyage' : '';
+  if (ev.type === 'deception_joanna') {
+    const contexte =
+      sit.resultatVerifie?.type === 'evenement_annule'
+        ? ` après l’annulation (${formulerPourJoanna(sit.resultatVerifie.detail)})`
+        : '';
     return {
       decision: {
         instinct: 'proteger',
@@ -1201,12 +1763,17 @@ export function composerReponseContinuite(
         faitsUtilises: sit.sujet ? [`sujet:${sit.sujet}`] : [],
         reactionsAdmissibles: ['soutien_doux_sobre'],
       },
-      texte: `C’est tout à fait compréhensible d’être déçue${contexteVoyage}. Prends le temps de digérer ça tranquillement, sans pression.`,
+      texte: `C’est tout à fait compréhensible d’être déçue${contexte}. Prends le temps de digérer ça tranquillement, sans pression.`,
     };
   }
 
-  if (/^\s*tu\s+pars\s*\??$/iu.test(msg)) {
-    if (sit.etatEmotionnelDarkKami === 'taquine_rose' && sit.etatTravail !== 'annule') {
+  // Question sur un départ ("Tu pars ?" / "Alors, tu t'en vas ?") : gag rare valise UNIQUEMENT après taquinerie
+  if (ev.type === 'question_depart') {
+    if (
+      sit.etatEmotionnelDarkKami === 'taquine_rose' &&
+      sit.etatTravail !== 'annule' &&
+      !estSerieux
+    ) {
       return {
         decision: {
           instinct: 'preserver_dignite',
@@ -1224,8 +1791,8 @@ export function composerReponseContinuite(
       };
     }
     const raison =
-      sit.sujet === 'voyage annulé'
-        ? 'Ton voyage est annulé et tu es déçue : je reste tranquillement en orbite avec toi.'
+      sit.etatTravail === 'annule'
+        ? 'Tu viens d’encaisser une annulation : je reste tranquillement en orbite avec toi.'
         : 'Non, je ne vais nulle part — je reste sur mon orbite avec toi.';
     return {
       decision: {
@@ -1243,11 +1810,7 @@ export function composerReponseContinuite(
     };
   }
 
-  // Taquinerie Planète Kami + rose (Paire 11A T2)
-  if (
-    /(?:^|[^\p{L}])plan[eè]te\s+kami(?:$|[^\p{L}])/iu.test(msg) &&
-    /(?:^|[^\p{L}])(tout\s+rose|rougis|rose)(?:$|[^\p{L}])/iu.test(msg)
-  ) {
+  if (ev.type === 'taquinerie_planete_kami_rose') {
     return {
       decision: {
         instinct: 'preserver_dignite',
@@ -1265,38 +1828,68 @@ export function composerReponseContinuite(
     };
   }
 
-  // ── G. CLÔTURE POSITIVE vs CLÔTURE NÉGATIVE & RÉVISION DES DIFFICULTÉS (Paires 1, 3, 4) ──
+  // Fausse sieste progressive (Astra Section V : 4 étapes vivantes sur "Tu dors ?")
+  if (ev.type === 'sommeil_interpellation') {
+    const estRonfle = /\bronfles\b/i.test(msg);
+    const estBaille = /\bb[aâ]illes\b/i.test(msg);
+    const n = sit.compteurSommeilRepete;
+    let texte: string;
+    if (estRonfle) {
+      texte =
+        'Je ne ronfle pas, c’est la résonance naturelle de mes cratères ! J’écoute… répète juste la dernière phrase.';
+    } else if (estBaille) {
+      texte =
+        'Ce n’est pas un bâillement, c’est une calibration de mon orbite basse… Bon, d’accord, j’avais un coup de mou.';
+    } else if (n === 1) {
+      texte = 'Je surveille le château les yeux fermés. Technique avancée.';
+    } else if (n === 2) {
+      texte = 'Toujours en service. Mon anneau peut témoigner.';
+    } else if (n === 3) {
+      texte = 'Un œil s’entrouvre. Aucun commentaire superflu.';
+    } else if (sit.sujet || sit.difficulteIdentifiee) {
+      const rappel = sit.difficulteIdentifiee ?? sit.sujet;
+      texte = `Tu vois que j’écoutais : on en était sur ${rappel}. Alors, tu veux reprendre là-dessus ?`;
+    } else {
+      texte = 'Toujours réveillé, promis — j’écoute dès que tu veux reprendre.';
+    }
+    return {
+      decision: {
+        instinct: 'retourner_dormir',
+        famille: 'disponibilite',
+        humeurPrincipale: 'dort',
+        humeurSecondaire: estRonfle ? 'vexe' : 'repos',
+        situation: n >= 2 ? `fausse_sieste_progression_${Math.min(n, 4)}` : 'somnolence_dark_kami',
+        intention: 'nier_sommeil_avec_progression_vivante',
+        protection: null,
+        faitsUtilises: [`sommeil_compteur:${n}`],
+        reactionsAdmissibles: ['progression_fausse_sieste'],
+      },
+      texte,
+    };
+  }
 
-  // Refus définitif / fermeture recrutement (Paire 4B T1 & T2)
-  if (
-    /(?:^|[^\p{L}])(refus\s+d[eé]finitif|studio\s+ferme\s+le\s+recrutement)(?:$|[^\p{L}])/iu.test(msg)
-  ) {
-    const estFermeture = /ferme\s+le\s+recrutement/i.test(msg);
+  // Refus / fermeture recrutement studio
+  if (ev.type === 'refus_ou_fermeture_studio') {
     return {
       decision: {
         instinct: 'aider',
         famille: 'affective',
         humeurPrincipale: 'desolee',
         humeurSecondaire: 'douce',
-        situation: estFermeture ? 'fermeture_recrutement_studio' : 'refus_definitif_studio',
+        situation: ev.estFermetureRecrutement ? 'fermeture_recrutement_studio' : 'refus_definitif_studio',
         intention: 'accueillir_mauvaise_nouvelle_avec_empathie_sobre',
         protection: null,
         faitsUtilises: ['resultat:refus_studio'],
         reactionsAdmissibles: ['empathie_sobre_refus'],
       },
-      texte: estFermeture
+      texte: ev.estFermetureRecrutement
         ? 'Fermer tout le recrutement coupe net la piste, ça montre au moins que le blocage vient de chez eux. Je suis désolé que ça se referme comme ça.'
         : 'Je suis désolé pour ce refus définitif… Encaisser un non sec n’est jamais agréable, prends le temps de souffler.',
     };
   }
 
-  // "Maintenant, c'est terminé." / "Ça y est, c'est terminé." / "C'est bon, j'ai trouvé."
-  const estFinOuTrouve =
-    /(?:^|[^\p{L}])(maintenant,?\s+c['’]est\s+termin[eé]|[cç]a\s+y\s+est,?\s+c['’]est\s+termin[eé]|c['’]est\s+bon,?\s+j['’]ai\s+trouv[eé])(?:$|[^\p{L}])/iu.test(
-      msg,
-    );
-  if (estFinOuTrouve && nbToursAvant > 0) {
-    // Cas 1 : Clôture NÉGATIVE (refus studio / fermeture recrutement -> JAMAIS contente !)
+  // Clôture / résolution (positif vs clôture négative — toutes paraphrases : "Cette fois, c'est fini.", "Ça y est, j'ai terminé.", "Ça y est, j'ai trouvé la solution !")
+  if (ev.type === 'cloture_ou_resolution') {
     if (sit.etatTravail === 'cloture_negative' || sit.resultatVerifie?.type === 'refus_studio') {
       return {
         decision: {
@@ -1315,29 +1908,23 @@ export function composerReponseContinuite(
       };
     }
 
-    // Cas 2 : Clôture POSITIVE -> cite UNIQUEMENT la difficulté réellement restée active ou l'ajustement fait (JAMAIS difficulteEcartee !)
-    const estTrouve = /j['’]ai\s+trouv[eé]/i.test(msg);
+    const estTrouve = /trouv[eé]|solution/i.test(msg);
     let detailPositif = '';
     if (sit.sujet === 'couleur du ciel') {
       const aSat = sit.elementsTravailMentionnes.some(e => e.includes('saturation'));
       detailPositif = aSat ? 'sur la couleur du ciel avec ta retouche de saturation' : 'sur la couleur du ciel';
     } else if (sit.difficulteIdentifiee) {
       detailPositif = estTrouve
-        ? `pour ${sit.difficulteIdentifiee}`
-        : `après avoir réglé ${sit.difficulteIdentifiee}`;
+        ? `pour ${avecArticleDefini(sit.difficulteIdentifiee)}`
+        : `après avoir réglé ${avecArticleDefini(sit.difficulteIdentifiee)}`;
     } else if (sit.sujet) {
       detailPositif = `sur ${sit.sujet}`;
     }
 
-    const faitsUtilises = [
-      'etat_travail:termine_positif',
-      ...(sit.difficulteIdentifiee ? [`difficulte_resolue:${sit.difficulteIdentifiee}`] : []),
-      ...(sit.sujet ? [`sujet:${sit.sujet}`] : []),
-    ];
-
+    const complement = detailPositif ? ` ${detailPositif}` : '';
     const texte = estTrouve
-      ? `Bien joué d’avoir débloqué la piste ${detailPositif} ! Quand le bon déclic arrive sur le vrai point bloquant, tout le plan respire d’un coup.`
-      : `Bravo, voilà un vrai chantier bouclé ${detailPositif} ! Tu peux enfin laisser reposer le rendu et savourer le résultat.`;
+      ? `Bien joué d’avoir débloqué la piste${complement} ! Quand le bon déclic arrive sur le vrai point bloquant, tout respire d’un coup.`
+      : `Bravo, voilà un vrai chantier bouclé${complement} ! Tu peux enfin laisser reposer le rendu et savourer le résultat.`;
 
     return {
       decision: {
@@ -1348,22 +1935,42 @@ export function composerReponseContinuite(
         situation: estTrouve ? 'solution_trouvee_difficulte_active' : 'travail_termine_positif',
         intention: 'saluer_resolution_exacte_sans_citer_difficulte_ecartee',
         protection: null,
-        faitsUtilises,
+        faitsUtilises: [
+          'etat_travail:termine_positif',
+          ...(sit.difficulteIdentifiee ? [`difficulte_resolue:${sit.difficulteIdentifiee}`] : []),
+          ...(sit.sujet ? [`sujet:${sit.sujet}`] : []),
+        ],
         reactionsAdmissibles: ['approbation_fiere_precise'],
       },
       texte,
     };
   }
 
-  // ── H. DOUTE DE SOI & PEUR ANCRÉS SUR LES FAITS VÉRIFIÉS (Paires 2A/2B & 5A/5B) ─────────
-  if (
-    nbToursAvant > 0 &&
-    /(?:^|[^\p{L}])(je\s+doute\s+de\s+moi|j['’]ai\s+peur)(?:$|[^\p{L}])/iu.test(msg)
-  ) {
-    const estPeur = /j['’]ai\s+peur/i.test(msg);
+  // Doute de soi & peur ancrés UNIQUEMENT sur des faits ACTIFS et VÉRIFIÉS (jamais un entretien inventé ou annulé !)
+  if (ev.type === 'doute_ou_peur') {
+    const estPeur = /peur|trac|rater/i.test(msg);
 
-    // Paire 5A vs 5B : Entretien vérifié vs Concours sans réponse (l'émotion ne fait jamais foi d'événement !)
-    if (estPeur && sit.resultatVerifie?.type === 'entretien') {
+    // 1. Événement annulé (ex. "L'entretien de vendredi est annulé" -> "J'ai peur.")
+    if (estPeur && sit.resultatVerifie?.type === 'evenement_annule') {
+      const quoi = formulerPourJoanna(sit.resultatVerifie.detail);
+      return {
+        decision: {
+          instinct: 'proteger',
+          famille: 'affective',
+          humeurPrincipale: 'douce',
+          humeurSecondaire: 'desolee',
+          situation: 'peur_apres_annulation_evenement',
+          intention: 'soutenir_apres_annulation_sans_rejouer_evenement_annule',
+          protection: null,
+          faitsUtilises: [`annule:${quoi}`],
+          reactionsAdmissibles: ['soutien_doux_apres_annulation'],
+        },
+        texte: `C’est normal d’avoir le moral secoué après ${quoi}. Laisse retomber la déception aujourd’hui : une porte qui s’annule n’efface ni ton niveau ni la suite.`,
+      };
+    }
+
+    // 2. Entretien ACTIF vérifié
+    if (estPeur && sit.resultatVerifie?.type === 'entretien' && sit.resultatVerifie.actif) {
       const jour = sit.resultatVerifie.jour ? ` de ${sit.resultatVerifie.jour}` : '';
       const aPrep = sit.elementsTravailMentionnes.some(e => e.includes('réponses'));
       return {
@@ -1384,40 +1991,41 @@ export function composerReponseContinuite(
       };
     }
 
-    if (estPeur && sit.resultatVerifie?.type === 'concours_sans_reponse') {
+    // 3. Concours (dossier terminé ou attente sans réponse) — ZÉRO mention d'entretien !
+    if (
+      estPeur &&
+      (sit.resultatVerifie?.type === 'concours_sans_reponse' ||
+        sit.resultatVerifie?.type === 'concours_dossier_fini')
+    ) {
       const aReglement = sit.elementsTravailMentionnes.some(e => e.includes('règlement'));
+      const estDossierFini = sit.resultatVerifie.type === 'concours_dossier_fini';
+      const nomC = sit.sujet ?? 'concours';
       return {
         decision: {
           instinct: 'proteger',
           famille: 'affective',
           humeurPrincipale: 'douce',
-          humeurSecondaire: 'desolee',
-          situation: 'peur_attente_concours_sans_reponse',
+          humeurSecondaire: estDossierFini ? null : 'desolee',
+          situation: estDossierFini ? 'peur_dossier_concours' : 'peur_attente_concours_sans_reponse',
           intention: 'rassurer_sur_concours_sans_inventer_entretien',
           protection: null,
-          faitsUtilises: [
-            'resultat:concours_sans_reponse',
-            ...(aReglement ? ['action:relecture_reglement'] : []),
-          ],
-          reactionsAdmissibles: ['soutien_doux_attente_concours'],
+          faitsUtilises: [`resultat:${sit.resultatVerifie.type}`],
+          reactionsAdmissibles: ['soutien_doux_concours'],
         },
-        texte: aReglement
-          ? 'Attendre sans retour après avoir envoyé ton dossier au concours met vite la pression, surtout en relisant le règlement. Souffle un peu : le silence ne veut pas dire échec.'
-          : 'Attendre sans réponse après avoir envoyé ton dossier au concours est toujours stressant. Prends un peu de recul, tu as déjà fait ta part.',
+        texte: estDossierFini
+          ? `Avoir peur de rater après avoir bouclé ton dossier pour le ${nomC}, c’est juste le signe que ce projet te tient à cœur. Relis-le calmement à tête reposée avant d’envoyer, tu gardes la main.`
+          : aReglement
+            ? 'Attendre sans retour après avoir envoyé ton dossier au concours met vite la pression, surtout en relisant le règlement. Souffle un peu : le silence ne veut pas dire échec.'
+            : 'Attendre sans réponse après avoir envoyé ton dossier au concours est toujours stressant. Prends un peu de recul, tu as déjà fait ta part.',
       };
     }
 
-    // Paire 2A vs 2B : Doute de soi sur difficulté active (sans JAMAIS mentionner une difficulté écartée comme problème !)
+    // 4. Doute de soi sur difficulté active (JAMAIS de faux souvenir sur une difficulté écartée !)
     if (sit.difficulteIdentifiee) {
-      const ecarteePositif =
-        sit.difficulteEcartee.length > 0
-          ? ` — surtout que ${sit.difficulteEcartee[0]} sont déjà impeccables`
-          : '';
-      const accordPositif = ecarteePositif.replace(/sont déjà impeccables/, () =>
-        /^le\s|^la\s|^l['’]/i.test(sit.difficulteEcartee[0] ?? '')
-          ? 'est déjà impeccable'
-          : 'sont déjà impeccables',
-      );
+      const pointFort = sit.difficulteEcartee[0];
+      const ecarteePositif = pointFort
+        ? ` — surtout que ${pointFort} ${/^le\s|^la\s|^l['’]/i.test(pointFort) ? 'est déjà impeccable' : 'sont déjà impeccables'}`
+        : '';
       return {
         decision: {
           instinct: 'proteger',
@@ -1433,16 +2041,14 @@ export function composerReponseContinuite(
           ],
           reactionsAdmissibles: ['soutien_precis_sans_faux_souvenir'],
         },
-        texte: `Un point technique comme ${sit.difficulteIdentifiee} se retravaille calmement${accordPositif}. Ne laisse pas un réglage précis te faire douter de tout ton cycle.`,
+        texte: `Un point technique comme ${sit.difficulteIdentifiee} se retravaille calmement${ecarteePositif}. Ne laisse pas un réglage précis te faire douter de tout ton travail.`,
       };
     }
   }
 
-  // ── I. RÉPONSES INTERMÉDIAIRES ANCRÉES (T1 / T2 de paires 1, 2, 3, 4A, 5B, 6, 12) ────────
-
-  // Ambiguïté contextualisée : "Et celle de là-bas ?" quand un contexte existe déjà (Paire 12A / 12B)
-  if (nbToursAvant > 0 && /^(et\s+celle\s+de\s+l[aà]-bas|et\s+l['’]autre)\s*\??$/iu.test(msg)) {
-    if (sit.resultatVerifie?.type === 'offres_chateau') {
+  // Référence ambiguë contextualisée ("Et celle de là-bas ?" / "Et celle qui est là-bas ?")
+  if (ev.type === 'reference_ambigue') {
+    if (sit.resultatVerifie?.type === 'offres_chateau' && sit.resultatVerifie.actif) {
       return {
         decision: {
           instinct: 'comprendre',
@@ -1461,7 +2067,7 @@ export function composerReponseContinuite(
     if (sit.sujet) {
       const prec =
         sit.difficulteEcartee.length > 0
-          ? ` maintenant que ${sit.difficulteEcartee[0]} est corrigé`
+          ? ` maintenant que ${sit.difficulteEcartee[0]} est réglé`
           : '';
       return {
         decision: {
@@ -1475,14 +2081,14 @@ export function composerReponseContinuite(
           faitsUtilises: [`sujet:${sit.sujet}`],
           reactionsAdmissibles: ['clarification_ancree_sujet'],
         },
-        texte: `Tu parles d’une autre zone de ta ${sit.sujet}${prec}, ou d’une autre scène ? Précise-moi laquelle pour qu’on regarde au bon endroit.`,
+        texte: `Tu parles d’une autre zone sur ${sit.sujet}${prec}, ou d’une autre scène ? Précise-moi laquelle pour qu’on regarde au bon endroit.`,
       };
     }
   }
 
-  // Ouverture de fil : "On parle des offres à Lyon." / "On parle de ma scène avec la lune."
-  if (/^\s*on\s+parle\s+(des|de)\s+/iu.test(msg)) {
-    const cible = sit.sujet ?? 'ce sujet';
+  // Cadrage ou changement de sujet
+  if (ev.type === 'cadrage_sujet') {
+    const cible = ev.detail ?? sit.sujet ?? 'ce sujet';
     const estOffres = /offres/i.test(cible);
     return {
       decision: {
@@ -1498,14 +2104,30 @@ export function composerReponseContinuite(
       },
       texte: estOffres
         ? `D’accord, on se cale sur les ${cible} : dis-moi ce que le Château affiche ou quel critère tu veux regarder.`
-        : `D’accord, on se concentre sur ta ${cible}. Quel point veux-tu vérifier dessus ?`,
+        : `D’accord, on passe sur ${cible}. Quel point veux-tu regarder en premier ?`,
     };
   }
 
-  // Révision explicite de difficulté (Paire 1A/1B T2, 3A/3B T2, 12B T2)
-  if (sit.derniereEvolution?.startsWith('revision_difficulte:')) {
-    const active = sit.difficulteIdentifiee ?? 'ce point';
-    const ecartee = sit.difficulteEcartee[sit.difficulteEcartee.length - 1];
+  // Révisions & difficultés créatives (UNIQUEMENT sur le tour où l'événement survient !)
+  if (ev.type === 'revision_difficulte') {
+    if (ev.detail === 'rejet_generique') {
+      return {
+        decision: {
+          instinct: 'comprendre',
+          famille: 'reflexion',
+          humeurPrincipale: 'pense',
+          humeurSecondaire: 'jauge',
+          situation: 'rejet_ancienne_piste_demande_nouvelle_cible',
+          intention: 'ecarter_ancienne_piste_et_demander_ce_qui_bloque_vraiment',
+          protection: null,
+          faitsUtilises: ['revision:piste_ecartee'],
+          reactionsAdmissibles: ['ecoute_ouverte_revision'],
+        },
+        texte: 'D’accord, j’écarte cette piste-là : qu’est-ce qui coince finalement selon toi ?',
+      };
+    }
+    const active = ev.elementActif ?? sit.difficulteIdentifiee ?? 'ce point';
+    const ecartee = ev.elementResolu ?? sit.difficulteEcartee[sit.difficulteEcartee.length - 1];
     return {
       decision: {
         instinct: 'comprendre',
@@ -1518,13 +2140,13 @@ export function composerReponseContinuite(
         faitsUtilises: [`difficulte_active:${active}`, ...(ecartee ? [`difficulte_ecartee:${ecartee}`] : [])],
         reactionsAdmissibles: ['recalage_technique_precis'],
       },
-      texte: `Bien reçu, on laisse ${ecartee ?? 'le reste'} tranquille et on se concentre sur ${active} : vérifie son contraste et sa place dans la profondeur de champ.`,
+      texte: `Bien reçu, on laisse ${ecartee ?? 'le reste'} tranquille et on se concentre sur ${active} : regarde son contraste et sa lecture dans le plan.`,
     };
   }
 
-  if (sit.derniereEvolution?.startsWith('reste_a_corriger:')) {
-    const active = sit.difficulteIdentifiee ?? 'ce point';
-    const corrige = sit.difficulteEcartee[sit.difficulteEcartee.length - 1];
+  if (ev.type === 'correction_partielle') {
+    const active = ev.elementActif ?? sit.difficulteIdentifiee ?? 'ce point';
+    const corrige = ev.elementResolu ?? sit.difficulteEcartee[sit.difficulteEcartee.length - 1];
     return {
       decision: {
         instinct: 'comprendre',
@@ -1537,12 +2159,12 @@ export function composerReponseContinuite(
         faitsUtilises: [`difficulte_active:${active}`, ...(corrige ? [`difficulte_ecartee:${corrige}`] : [])],
         reactionsAdmissibles: ['suivi_precis_reste_a_faire'],
       },
-      texte: `Parfait pour ${corrige ?? 'ce qui est réglé'}. Il ne reste donc que ${active} à caler pour fermer le cycle proprement.`,
+      texte: `Parfait pour ${corrige ?? 'ce qui est réglé'}. Il ne reste donc que ${active} à caler pour boucler proprement.`,
     };
   }
 
-  if (sit.derniereEvolution?.startsWith('difficulte_ecartee:')) {
-    const okElem = sit.difficulteEcartee[sit.difficulteEcartee.length - 1] ?? 'ce point';
+  if (ev.type === 'element_ecarte') {
+    const okElem = ev.elementResolu ?? 'ce point';
     const estPluriel = /^les\s/i.test(okElem);
     const estCorrige = /corrig[eé]|r[eé]gl[eé]/i.test(msg);
     const reste = sit.difficulteIdentifiee ? ` Il reste surtout ${sit.difficulteIdentifiee} à affiner.` : '';
@@ -1564,9 +2186,8 @@ export function composerReponseContinuite(
     };
   }
 
-  // Difficultés initiales créatives (lune, premier plan, doigts, contacts, couleur du ciel, scène difficile)
-  if (sit.derniereEvolution?.startsWith('difficulte_initiale:')) {
-    const active = sit.difficulteIdentifiee ?? sit.sujet ?? 'ce plan';
+  if (ev.type === 'difficulte_enoncee') {
+    const active = ev.elementActif ?? sit.difficulteIdentifiee ?? sit.sujet ?? 'ce plan';
     if (estSerieux) {
       return {
         decision: {
@@ -1596,9 +2217,19 @@ export function composerReponseContinuite(
           faitsUtilises: [`difficulte_active:${active}`, 'ton_demande:humour'],
           reactionsAdmissibles: ['cadrage_technique_humour'],
         },
-        texte: `La lune fait sa capricieuse ? Classique d’un satellite qui n’a même pas d’anneau doré. Dis-moi quel passage coince sur ${active} et on le démonte ensemble.`,
+        texte: `Cette scène fait sa capricieuse ? Classique quand un plan veut voler la vedette à mon anneau doré. Dis-moi quel passage coince sur ${active} et on le démonte ensemble.`,
       };
     }
+    const texte = choisirUnique(
+      [
+        `Vu pour ${active} : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.`,
+        `D’accord pour ${active} : regarde d’abord le mouvement ou le contraste de cet élément seul avant de retoucher le reste.`,
+        `Côté technique sur ${active} : vérifie ce détail en boucle courte pour cerner l’ajustement utile.`,
+      ],
+      graine,
+      idsDejaUtilisesConv,
+      dejaUtiliseesSession,
+    );
     return {
       decision: {
         instinct: 'comprendre',
@@ -1611,12 +2242,11 @@ export function composerReponseContinuite(
         faitsUtilises: [`difficulte_active:${active}`],
         reactionsAdmissibles: ['analyse_technique_ciblee'],
       },
-      texte: `Vu pour ${active} : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.`,
+      texte,
     };
   }
 
-  // Avancées intermédiaires (saturation modifiée, préparation réponses, concours sans réponse, règlement concours)
-  if (sit.derniereEvolution === 'saturation_modifiee') {
+  if (ev.type === 'retouche_travail') {
     return {
       decision: {
         instinct: 'comprendre',
@@ -1634,7 +2264,7 @@ export function composerReponseContinuite(
     };
   }
 
-  if (sit.derniereEvolution === 'preparation_reponses') {
+  if (ev.type === 'preparation_entretien') {
     const jour = sit.resultatVerifie?.jour ? ` de ${sit.resultatVerifie.jour}` : '';
     return {
       decision: {
@@ -1652,7 +2282,7 @@ export function composerReponseContinuite(
     };
   }
 
-  if (sit.derniereEvolution === 'concours_en_attente_sans_reponse') {
+  if (ev.type === 'concours_attente') {
     return {
       decision: {
         instinct: 'aider',
@@ -1670,7 +2300,7 @@ export function composerReponseContinuite(
     };
   }
 
-  if (sit.derniereEvolution === 'relecture_reglement_concours') {
+  if (ev.type === 'concours_reglement') {
     return {
       decision: {
         instinct: 'comprendre',
@@ -1685,6 +2315,24 @@ export function composerReponseContinuite(
       },
       texte:
         'Vérifie surtout la date de publication des résultats et les délais de réponse dans le règlement du concours, ça évite de s’inquiéter dans le vide.',
+    };
+  }
+
+  if (ev.type === 'concours_dossier_termine') {
+    const nomC = ev.detail ?? 'concours';
+    return {
+      decision: {
+        instinct: 'aider',
+        famille: 'affective',
+        humeurPrincipale: 'contente',
+        humeurSecondaire: 'clin',
+        situation: 'dossier_concours_termine',
+        intention: 'saluer_dossier_concours_sans_inventer_entretien',
+        protection: null,
+        faitsUtilises: [`resultat:concours_dossier_fini:${nomC}`],
+        reactionsAdmissibles: ['approbation_fiere_concours'],
+      },
+      texte: `Dossier bouclé pour le ${nomC} ! C’est du sérieux d’aller jusqu’au bout — prends un moment pour souffler avant de vérifier les derniers détails.`,
     };
   }
 
