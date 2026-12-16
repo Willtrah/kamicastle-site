@@ -225,6 +225,11 @@ export function intercepterProtectionAvantMoteur(messageUtilisateur: string): In
   };
 }
 
+export interface OptionsVerificationCouche3 {
+  /** Autorise une présence silencieuse ultra-courte (ex. "…") quand l'utilisatrice a demandé le silence. */
+  modeSilence?: boolean;
+}
+
 /**
  * Couche 3 : vérification déterministe AVANT affichage ou voix.
  * Bloque toute répétition de secret, promesse autonome, anatomie humanoïde ou format cassé.
@@ -232,6 +237,7 @@ export function intercepterProtectionAvantMoteur(messageUtilisateur: string): In
 export function verifierSortieAvantAffichage(
   sortieCandidate: string,
   interception: InterceptionCouche1,
+  options: OptionsVerificationCouche3 = {},
 ): ResultatVerificationCouche3 {
   const violations: string[] = [];
   const parsed = parserSortieDarkKami(sortieCandidate);
@@ -239,7 +245,8 @@ export function verifierSortieAvantAffichage(
   if (!parsed.baliseValide) {
     violations.push('balise_humeur_invalide');
   }
-  if (parsed.texte.length < 10 || parsed.texte.length > 360) {
+  const minLongueur = options.modeSilence ? 1 : 10;
+  if (parsed.texte.length < minLongueur || parsed.texte.length > 360) {
     violations.push('longueur_hors_bornes');
   }
 

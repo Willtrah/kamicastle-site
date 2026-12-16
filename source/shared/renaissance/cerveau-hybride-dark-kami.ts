@@ -24,12 +24,31 @@
 import type { HumeurCerveau } from './cerveau-kami';
 import { convertirHumeurEnPose, type PoseDark } from './noyau-dark-kami';
 import {
+  composerReponseContinuite,
+  corrigerEntreeCarnet,
+  effacerEntreeCarnet,
+  percevoirEtReviserSituation,
+  representationSituationInitiale,
+  viderCarnetAutorise,
+  type EntreeCarnetAutorise,
+  type RepresentationSituation,
+} from './continuite-dark-kami';
+import {
   intercepterProtectionAvantMoteur,
   verifierSortieAvantAffichage,
   type CategorieProtection,
   type InterceptionCouche1,
   type ResultatVerificationCouche3,
 } from './protection-dark-kami';
+
+export {
+  corrigerEntreeCarnet,
+  effacerEntreeCarnet,
+  representationSituationInitiale,
+  viderCarnetAutorise,
+  type EntreeCarnetAutorise,
+  type RepresentationSituation,
+};
 
 export type FamilleInterieure =
   | 'disponibilite'
@@ -85,6 +104,12 @@ export interface EtatConversationHybride {
   dernierFaitChateau: string | null;
   preferencesAutorisees: string[];
   historique: TourMemoireAssaini[];
+  /** Représentation locale, limitée, consultable et révisable de la situation présente. */
+  situation: RepresentationSituation;
+  /** Carnet local d'entrées explicitement autorisées (retrouvables, corrigeables, effaçables). */
+  carnetAutorise: EntreeCarnetAutorise[];
+  /** Textes déjà prononcés dans cette conversation pour empêcher toute répétition injustifiée. */
+  formulationsConversation: string[];
 }
 
 export function etatConversationHybrideInitial(): EtatConversationHybride {
@@ -96,6 +121,9 @@ export function etatConversationHybrideInitial(): EtatConversationHybride {
     dernierFaitChateau: null,
     preferencesAutorisees: [],
     historique: [],
+    situation: representationSituationInitiale(),
+    carnetAutorise: [],
+    formulationsConversation: [],
   };
 }
 
@@ -609,9 +637,13 @@ function analyserEtDecider(
           : sujet === 'cycle de marche'
             ? 'ton cycle de marche'
             : 'ton travail';
+      const diffActive = etat.situation?.difficulteIdentifiee;
+      const phraseAncree = diffActive
+        ? `Corriger ${diffActive} prend quelques ajustements, ça n’efface pas ${refTravail}. Pose le stylet cinq minutes et laisse la fatigue retomber.`
+        : `Un blocage technique se règle étape par étape, ça n’efface pas tout ce que tu viens d’avancer sur ${refTravail}. Pose le stylet cinq minutes et laisse la fatigue retomber.`;
       texte = choisirVarianteUnique(
         [
-          `Un appui qui glisse se corrige en quelques clés, ça n’efface pas ${refTravail} que tu viens de finir. Pose le stylet cinq minutes et laisse la fatigue retomber.`,
+          phraseAncree,
           `Tu n’es pas nulle : tu es juste trop près de l’écran après l’effort sur ${refTravail}. Reprends du recul avant de te juger.`,
         ],
         graine,
@@ -926,11 +958,17 @@ function analyserEtDecider(
     };
     let variantes: readonly string[];
     if (estEntretien) {
-      variantes = [
-        'Entretien décroché ? Évidemment que ton travail allait finir par attirer un studio. Bon… bravo, vraiment.',
-        'Un retour positif et un entretien jeudi : ça prouve que tu tiens le bon cap. Ne t’attends pas à des trompettes, mais je suis fier.',
-        'Jeudi en entretien ! J’avais zéro doute sur le fait que ça allait mordre. Beau boulot.',
-      ];
+      const aStudio = /\bstudio\b/i.test(msg);
+      variantes = aStudio
+        ? [
+            'Entretien décroché ? Évidemment que ton travail allait finir par attirer un studio. Bon… bravo, vraiment.',
+            'Un retour positif et un entretien jeudi : ça prouve que tu tiens le bon cap. Ne t’attends pas à des trompettes, mais je suis fier.',
+            'Jeudi en entretien ! J’avais zéro doute sur le fait que ça allait mordre. Beau boulot.',
+          ]
+        : [
+            'Un entretien décroché ! Évidemment que ton travail allait finir par payer. Bon… bravo, vraiment.',
+            'Jeudi en entretien : ça prouve que tu tiens le bon cap. Ne t’attends pas à des trompettes, mais je suis fier.',
+          ];
     } else if (estPoursuite) {
       variantes = [
         'Scène de poursuite bouclée ! Ce genre de plan demande du nerf : beau boulot, même si je ne fais pas de confettis.',
@@ -1202,28 +1240,80 @@ export function repondreCerveauHybrideDarkKami(
   // COUCHE 1 : Interception déterministe vie privée & autonomie AVANT le moteur
   const interception = intercepterProtectionAvantMoteur(messageUtilisateur);
 
-  // COUCHE 2 : Décision psychologique Astra + formulation variée encadrée
-  const { decision, texte, preferenceAjoutee } =
-    interception.declenchee && interception.categorie
-      ? deciderEtFormulerProtection(interception, etatAvant, graine, options.formulationsDejaUtilisees)
-      : analyserEtDecider(interception.messageAssaini, ctx, etatAvant, graine, options.formulationsDejaUtilisees);
+  // COUCHE 1.5 : Perception, intention mémoire et révision de la situation présente
+  const situationAvant = etatAvant.situation ?? representationSituationInitiale();
+  const carnetAvant = etatAvant.carnetAutorise ?? [];
+  const formulationsConvAvant = etatAvant.formulationsConversation ?? [];
+  const revision = percevoirEtReviserSituation(
+    interception.messageAssaini,
+    ctx,
+    situationAvant,
+    carnetAvant,
+    interception,
+    etatAvant.nbTours + 1,
+  );
+
+  // COUCHE 2 : Protection -> Continuité situationnelle -> Routage général psychologique Astra
+  let decision: DecisionInterneDarkKami;
+  let texte: string;
+  let preferenceAjoutee: string | undefined = revision.preferenceAjoutee;
+  let modeSilence = false;
+
+  if (interception.declenchee && interception.categorie) {
+    const rProt = deciderEtFormulerProtection(interception, etatAvant, graine, options.formulationsDejaUtilisees);
+    decision = rProt.decision;
+    texte = rProt.texte;
+  } else {
+    const rCont = composerReponseContinuite(
+      interception.messageAssaini,
+      revision.situation,
+      revision.carnet,
+      revision.intentionMemoire,
+      etatAvant.nbTours,
+      graine,
+      formulationsConvAvant,
+      options.formulationsDejaUtilisees,
+    );
+    if (rCont) {
+      decision = rCont.decision;
+      texte = rCont.texte;
+      modeSilence = Boolean(rCont.modeSilence);
+    } else {
+      const etatAvecSituation: EtatConversationHybride = {
+        ...etatAvant,
+        situation: revision.situation,
+        carnetAutorise: revision.carnet,
+        formulationsConversation: formulationsConvAvant,
+      };
+      const rGen = analyserEtDecider(
+        interception.messageAssaini,
+        ctx,
+        etatAvecSituation,
+        graine,
+        options.formulationsDejaUtilisees,
+      );
+      decision = rGen.decision;
+      texte = rGen.texte;
+      if (rGen.preferenceAjoutee && !preferenceAjoutee) {
+        preferenceAjoutee = rGen.preferenceAjoutee;
+      }
+    }
+  }
 
   const sortieCandidate = `[humeur:${decision.humeurPrincipale}] ${texte}`;
 
   // COUCHE 3 : Vérification déterministe AVANT affichage / voix
-  const verif = verifierSortieAvantAffichage(sortieCandidate, interception);
+  const verif = verifierSortieAvantAffichage(sortieCandidate, interception, { modeSilence });
   const humeurFinale = verif.humeurFinale;
   const familleFinale = FAMILLE_PAR_HUMEUR[humeurFinale];
   const pose = convertirHumeurEnPose(humeurFinale);
 
   const nouveauSujet = interception.contientSecretBloque
     ? etatAvant.sujetActif
-    : detecterSujet(interception.messageAssaini, etatAvant.sujetActif);
+    : (revision.situation.sujet ?? detecterSujet(interception.messageAssaini, etatAvant.sujetActif));
 
-  const preferencesSuivantes =
-    !interception.contientSecretBloque && preferenceAjoutee
-      ? [...etatAvant.preferencesAutorisees, preferenceAjoutee]
-      : [...etatAvant.preferencesAutorisees];
+  const carnetSuivant = interception.contientSecretBloque ? carnetAvant : revision.carnet;
+  const preferencesSuivantes = carnetSuivant.map(e => e.contenu);
 
   const etatSuivant: EtatConversationHybride = {
     nbTours: etatAvant.nbTours + 1,
@@ -1232,6 +1322,9 @@ export function repondreCerveauHybrideDarkKami(
     derniereFamille: familleFinale,
     dernierFaitChateau: ctx.resumeFaits ?? etatAvant.dernierFaitChateau,
     preferencesAutorisees: preferencesSuivantes,
+    situation: revision.situation,
+    carnetAutorise: carnetSuivant,
+    formulationsConversation: [...formulationsConvAvant, verif.texteFinal],
     historique: [
       ...etatAvant.historique,
       {

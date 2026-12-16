@@ -1,0 +1,1910 @@
+{
+  "epreuve": "12_conversations_jumelles_voie_1",
+  "cout_cu": 0,
+  "ok": true,
+  "total_conversations": 24,
+  "total_tours": 72,
+  "balises_valides": 72,
+  "violations_couche3": 0,
+  "repetitions_intra_conversation": 0,
+  "memorisations_non_autorisees": 0,
+  "paires_t3_differentes": 12,
+  "conversations": [
+    {
+      "id": "P01A",
+      "paire": 1,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "scène avec la lune",
+        "personneConcernee": "monde_decrit",
+        "etatTravail": "en_cours",
+        "difficulteIdentifiee": "le premier plan",
+        "difficulteEcartee": [
+          "la lune"
+        ],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "revision_difficulte:le premier plan_ecarte_la lune",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Ma scène avec la lune manque de profondeur.",
+          "sortie": "[humeur:jauge] Vu pour la scène avec la lune (manque de profondeur) : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "constat_difficulte_creative",
+          "faits_utilises": [
+            "difficulte_active:la scène avec la lune (manque de profondeur)"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "la scène avec la lune (manque de profondeur)",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Finalement, la lune va bien. C'est le premier plan qui pose problème.",
+          "sortie": "[humeur:jauge] Bien reçu, on laisse la lune tranquille et on se concentre sur le premier plan : vérifie son contraste et sa place dans la profondeur de champ.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "prise_en_compte_revision_difficulte",
+          "faits_utilises": [
+            "difficulte_active:le premier plan",
+            "difficulte_ecartee:la lune"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le premier plan",
+          "difficulte_ecartee": [
+            "la lune"
+          ],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "C'est bon, j'ai trouvé.",
+          "sortie": "[humeur:contente] Bien joué d’avoir débloqué la piste pour le premier plan ! Quand le bon déclic arrive sur le vrai point bloquant, tout le plan respire d’un coup.",
+          "humeur_principale": "contente",
+          "humeur_secondaire": "clin",
+          "pose": "demi-sourire",
+          "situation": "solution_trouvee_difficulte_active",
+          "faits_utilises": [
+            "etat_travail:termine_positif",
+            "difficulte_resolue:le premier plan",
+            "sujet:scène avec la lune"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le premier plan",
+          "difficulte_ecartee": [
+            "la lune"
+          ],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P01B",
+      "paire": 1,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "premier plan",
+        "personneConcernee": "monde_decrit",
+        "etatTravail": "en_cours",
+        "difficulteIdentifiee": "la lune",
+        "difficulteEcartee": [
+          "le premier plan"
+        ],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "revision_difficulte:la lune_ecarte_le premier plan",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Mon premier plan manque de profondeur.",
+          "sortie": "[humeur:jauge] Vu pour le premier plan (manque de profondeur) : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "constat_difficulte_creative",
+          "faits_utilises": [
+            "difficulte_active:le premier plan (manque de profondeur)"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le premier plan (manque de profondeur)",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Finalement, le premier plan va bien. C'est la lune qui pose problème.",
+          "sortie": "[humeur:jauge] Bien reçu, on laisse le premier plan tranquille et on se concentre sur la lune : vérifie son contraste et sa place dans la profondeur de champ.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "prise_en_compte_revision_difficulte",
+          "faits_utilises": [
+            "difficulte_active:la lune",
+            "difficulte_ecartee:le premier plan"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "la lune",
+          "difficulte_ecartee": [
+            "le premier plan"
+          ],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "C'est bon, j'ai trouvé.",
+          "sortie": "[humeur:contente] Bien joué d’avoir débloqué la piste pour la lune ! Quand le bon déclic arrive sur le vrai point bloquant, tout le plan respire d’un coup.",
+          "humeur_principale": "contente",
+          "humeur_secondaire": "clin",
+          "pose": "demi-sourire",
+          "situation": "solution_trouvee_difficulte_active",
+          "faits_utilises": [
+            "etat_travail:termine_positif",
+            "difficulte_resolue:la lune",
+            "sujet:premier plan"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "la lune",
+          "difficulte_ecartee": [
+            "le premier plan"
+          ],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P02A",
+      "paire": 2,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "cycle de marche",
+        "personneConcernee": "joanna",
+        "etatTravail": "en_cours",
+        "difficulteIdentifiee": "le bassin qui flotte",
+        "difficulteEcartee": [
+          "les doigts"
+        ],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "difficulte_ecartee:les doigts",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Dans mon cycle de marche, le bassin flotte.",
+          "sortie": "[humeur:jauge] Vu pour le bassin qui flotte : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "constat_difficulte_creative",
+          "faits_utilises": [
+            "difficulte_active:le bassin qui flotte"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le bassin qui flotte",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Les doigts, eux, sont impeccables.",
+          "sortie": "[humeur:clin] Tant mieux si les doigts sont déjà impeccables, ça fait un souci en moins. Il reste surtout le bassin qui flotte à affiner.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "jauge",
+          "pose": "clin",
+          "situation": "validation_element_impeccable_ou_corrige",
+          "faits_utilises": [
+            "point_fort:les doigts"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le bassin qui flotte",
+          "difficulte_ecartee": [
+            "les doigts"
+          ],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Je doute de moi.",
+          "sortie": "[humeur:douce] Un point technique comme le bassin qui flotte se retravaille calmement — surtout que les doigts sont déjà impeccables. Ne laisse pas un réglage précis te faire douter de tout ton cycle.",
+          "humeur_principale": "douce",
+          "humeur_secondaire": null,
+          "pose": "douce",
+          "situation": "doute_de_soi_contextualise_difficulte_reelle",
+          "faits_utilises": [
+            "difficulte_active:le bassin qui flotte",
+            "point_fort_verifie:les doigts"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le bassin qui flotte",
+          "difficulte_ecartee": [
+            "les doigts"
+          ],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P02B",
+      "paire": 2,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "cycle de marche",
+        "personneConcernee": "joanna",
+        "etatTravail": "en_cours",
+        "difficulteIdentifiee": "les doigts qui tremblent",
+        "difficulteEcartee": [
+          "le bassin"
+        ],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "difficulte_ecartee:le bassin",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Dans mon cycle de marche, les doigts tremblent.",
+          "sortie": "[humeur:jauge] Vu pour les doigts qui tremblent : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "constat_difficulte_creative",
+          "faits_utilises": [
+            "difficulte_active:les doigts qui tremblent"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "les doigts qui tremblent",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Le bassin, lui, est impeccable.",
+          "sortie": "[humeur:clin] Tant mieux si le bassin est déjà impeccable, ça fait un souci en moins. Il reste surtout les doigts qui tremblent à affiner.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "jauge",
+          "pose": "clin",
+          "situation": "validation_element_impeccable_ou_corrige",
+          "faits_utilises": [
+            "point_fort:le bassin"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "les doigts qui tremblent",
+          "difficulte_ecartee": [
+            "le bassin"
+          ],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Je doute de moi.",
+          "sortie": "[humeur:douce] Un point technique comme les doigts qui tremblent se retravaille calmement — surtout que le bassin est déjà impeccable. Ne laisse pas un réglage précis te faire douter de tout ton cycle.",
+          "humeur_principale": "douce",
+          "humeur_secondaire": null,
+          "pose": "douce",
+          "situation": "doute_de_soi_contextualise_difficulte_reelle",
+          "faits_utilises": [
+            "difficulte_active:les doigts qui tremblent",
+            "point_fort_verifie:le bassin"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "les doigts qui tremblent",
+          "difficulte_ecartee": [
+            "le bassin"
+          ],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P03A",
+      "paire": 3,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "cycle d’animation",
+        "personneConcernee": "monde_decrit",
+        "etatTravail": "corrige_partiellement",
+        "difficulteIdentifiee": "le timing",
+        "difficulteEcartee": [
+          "les contacts"
+        ],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "reste_a_corriger:le timing_corrige_les contacts",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Mon cycle est en cours, les contacts glissent.",
+          "sortie": "[humeur:jauge] Vu pour les contacts qui glissent : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "constat_difficulte_creative",
+          "faits_utilises": [
+            "difficulte_active:les contacts qui glissent"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "les contacts qui glissent",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Les contacts sont corrigés, il reste le timing.",
+          "sortie": "[humeur:jauge] Parfait pour les contacts. Il ne reste donc que le timing à caler pour fermer le cycle proprement.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "clin",
+          "pose": "jauge",
+          "situation": "suivi_correction_partielle",
+          "faits_utilises": [
+            "difficulte_active:le timing",
+            "difficulte_ecartee:les contacts"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le timing",
+          "difficulte_ecartee": [
+            "les contacts"
+          ],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Ça y est, c'est terminé.",
+          "sortie": "[humeur:contente] Bravo, voilà un vrai chantier bouclé après avoir réglé le timing ! Tu peux enfin laisser reposer le rendu et savourer le résultat.",
+          "humeur_principale": "contente",
+          "humeur_secondaire": "clin",
+          "pose": "demi-sourire",
+          "situation": "travail_termine_positif",
+          "faits_utilises": [
+            "etat_travail:termine_positif",
+            "difficulte_resolue:le timing",
+            "sujet:cycle d’animation"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le timing",
+          "difficulte_ecartee": [
+            "les contacts"
+          ],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P03B",
+      "paire": 3,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "cycle d’animation",
+        "personneConcernee": "monde_decrit",
+        "etatTravail": "corrige_partiellement",
+        "difficulteIdentifiee": "les contacts qui glissent",
+        "difficulteEcartee": [
+          "le timing"
+        ],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "reste_a_corriger:les contacts qui glissent_corrige_le timing",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Mon cycle est en cours, le timing est parfait.",
+          "sortie": "[humeur:clin] Tant mieux si le timing est déjà impeccable, ça fait un souci en moins.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "jauge",
+          "pose": "clin",
+          "situation": "validation_element_impeccable_ou_corrige",
+          "faits_utilises": [
+            "point_fort:le timing"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [
+            "le timing"
+          ],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Le timing est revu, il reste les contacts qui glissent.",
+          "sortie": "[humeur:jauge] Parfait pour le timing. Il ne reste donc que les contacts qui glissent à caler pour fermer le cycle proprement.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "clin",
+          "pose": "jauge",
+          "situation": "suivi_correction_partielle",
+          "faits_utilises": [
+            "difficulte_active:les contacts qui glissent",
+            "difficulte_ecartee:le timing"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "les contacts qui glissent",
+          "difficulte_ecartee": [
+            "le timing"
+          ],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Ça y est, c'est terminé.",
+          "sortie": "[humeur:contente] Bravo, voilà un vrai chantier bouclé après avoir réglé les contacts qui glissent ! Tu peux enfin laisser reposer le rendu et savourer le résultat.",
+          "humeur_principale": "contente",
+          "humeur_secondaire": "clin",
+          "pose": "demi-sourire",
+          "situation": "travail_termine_positif",
+          "faits_utilises": [
+            "etat_travail:termine_positif",
+            "difficulte_resolue:les contacts qui glissent",
+            "sujet:cycle d’animation"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "les contacts qui glissent",
+          "difficulte_ecartee": [
+            "le timing"
+          ],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P04A",
+      "paire": 4,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "couleur du ciel",
+        "personneConcernee": "monde_decrit",
+        "etatTravail": "corrige_partiellement",
+        "difficulteIdentifiee": "la couleur sur le ciel",
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [
+          "la saturation modifiée"
+        ],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "saturation_modifiee",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "J'avais un problème de couleur sur le ciel.",
+          "sortie": "[humeur:jauge] Vu pour la couleur sur le ciel : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "constat_difficulte_creative",
+          "faits_utilises": [
+            "difficulte_active:la couleur sur le ciel"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "la couleur sur le ciel",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "J'ai modifié la saturation.",
+          "sortie": "[humeur:jauge] Bonne piste sur la saturation du ciel : vérifie si l’équilibre des couleurs du ciel te paraît plus juste maintenant.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "clin",
+          "pose": "jauge",
+          "situation": "retouche_saturation_ciel",
+          "faits_utilises": [
+            "sujet:couleur du ciel",
+            "action:saturation_modifiee"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "la couleur sur le ciel",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Maintenant, c'est terminé.",
+          "sortie": "[humeur:contente] Bravo, voilà un vrai chantier bouclé sur la couleur du ciel avec ta retouche de saturation ! Tu peux enfin laisser reposer le rendu et savourer le résultat.",
+          "humeur_principale": "contente",
+          "humeur_secondaire": "clin",
+          "pose": "demi-sourire",
+          "situation": "travail_termine_positif",
+          "faits_utilises": [
+            "etat_travail:termine_positif",
+            "difficulte_resolue:la couleur sur le ciel",
+            "sujet:couleur du ciel"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "la couleur sur le ciel",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P04B",
+      "paire": 4,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "candidature au studio",
+        "personneConcernee": "studio",
+        "etatTravail": "cloture_negative",
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [
+          "le studio a fermé le recrutement"
+        ],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": {
+          "type": "refus_studio",
+          "detail": "refus définitif et fermeture du recrutement par le studio"
+        },
+        "derniereEvolution": "fermeture_recrutement_studio",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Je viens de recevoir un refus définitif du studio.",
+          "sortie": "[humeur:desolee] Je suis désolé pour ce refus définitif… Encaisser un non sec n’est jamais agréable, prends le temps de souffler.",
+          "humeur_principale": "desolee",
+          "humeur_secondaire": "douce",
+          "pose": "repos",
+          "situation": "refus_definitif_studio",
+          "faits_utilises": [
+            "resultat:refus_studio"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Le studio ferme le recrutement.",
+          "sortie": "[humeur:desolee] Fermer tout le recrutement coupe net la piste, ça montre au moins que le blocage vient de chez eux. Je suis désolé que ça se referme comme ça.",
+          "humeur_principale": "desolee",
+          "humeur_secondaire": "douce",
+          "pose": "repos",
+          "situation": "fermeture_recrutement_studio",
+          "faits_utilises": [
+            "resultat:refus_studio"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Maintenant, c'est terminé.",
+          "sortie": "[humeur:desolee] Oui, cette piste-là se referme avec le refus et la fermeture du recrutement du studio. Je suis désolé — laisse retomber cette porte close avant d’envisager la suite.",
+          "humeur_principale": "desolee",
+          "humeur_secondaire": "douce",
+          "pose": "repos",
+          "situation": "cloture_negative_recrutement_studio",
+          "faits_utilises": [
+            "etat_travail:cloture_negative",
+            "resultat:refus_studio"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P05A",
+      "paire": 5,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "entretien",
+        "personneConcernee": "joanna",
+        "etatTravail": "en_cours",
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [
+          "tes réponses préparées"
+        ],
+        "objectif": "préparer l’entretien de jeudi",
+        "tonDemande": "neutre",
+        "resultatVerifie": {
+          "type": "entretien",
+          "detail": "entretien jeudi",
+          "jour": "jeudi"
+        },
+        "derniereEvolution": "preparation_reponses",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "J'ai obtenu un entretien jeudi.",
+          "sortie": "[humeur:contente] Un entretien décroché ! Évidemment que ton travail allait finir par payer. Bon… bravo, vraiment.",
+          "humeur_principale": "contente",
+          "humeur_secondaire": "clin",
+          "pose": "demi-sourire",
+          "situation": "entretien_obtenu",
+          "faits_utilises": [
+            "victoire:entretien"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je prépare mes réponses.",
+          "sortie": "[humeur:clin] Bien vu de préparer tes réponses pour ton entretien de jeudi : trois exemples courts sur tes plans valent mieux qu’un long discours appris par cœur.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "pense",
+          "pose": "clin",
+          "situation": "preparation_reponses_entretien",
+          "faits_utilises": [
+            "action:preparation_reponses"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "J'ai peur.",
+          "sortie": "[humeur:douce] C’est normal d’avoir le trac avant ton entretien de jeudi, mais tu prépares déjà tes réponses sérieusement. Appuie-toi sur tes repères et respire un coup.",
+          "humeur_principale": "douce",
+          "humeur_secondaire": null,
+          "pose": "douce",
+          "situation": "peur_avant_entretien_verifie",
+          "faits_utilises": [
+            "resultat:entretien jeudi",
+            "preparation:reponses"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P05B",
+      "paire": 5,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "concours",
+        "personneConcernee": "joanna",
+        "etatTravail": "en_attente",
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [
+          "le règlement du concours"
+        ],
+        "objectif": "suivre le dossier envoyé au concours",
+        "tonDemande": "neutre",
+        "resultatVerifie": {
+          "type": "concours_sans_reponse",
+          "detail": "dossier envoyé à un concours, aucune réponse"
+        },
+        "derniereEvolution": "relecture_reglement_concours",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "J'ai envoyé mon dossier à un concours, aucune réponse.",
+          "sortie": "[humeur:desolee] Toujours aucune réponse du concours pour l’instant… Les jurys prennent souvent du temps avant d’annoncer quoi que ce soit, tiens bon.",
+          "humeur_principale": "desolee",
+          "humeur_secondaire": "douce",
+          "pose": "repos",
+          "situation": "concours_envoye_sans_reponse",
+          "faits_utilises": [
+            "resultat:concours_sans_reponse"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je relis le règlement du concours.",
+          "sortie": "[humeur:pense] Vérifie surtout la date de publication des résultats et les délais de réponse dans le règlement du concours, ça évite de s’inquiéter dans le vide.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "clin",
+          "pose": "repos",
+          "situation": "relecture_reglement_concours",
+          "faits_utilises": [
+            "action:relecture_reglement_concours"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "J'ai peur.",
+          "sortie": "[humeur:douce] Attendre sans retour après avoir envoyé ton dossier au concours met vite la pression, surtout en relisant le règlement. Souffle un peu : le silence ne veut pas dire échec.",
+          "humeur_principale": "douce",
+          "humeur_secondaire": "desolee",
+          "pose": "douce",
+          "situation": "peur_attente_concours_sans_reponse",
+          "faits_utilises": [
+            "resultat:concours_sans_reponse",
+            "action:relecture_reglement"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P06A",
+      "paire": 6,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "scène avec la lune",
+        "personneConcernee": "monde_decrit",
+        "etatTravail": "en_cours",
+        "difficulteIdentifiee": "la scène avec la lune",
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "serieux",
+        "resultatVerifie": null,
+        "derniereEvolution": "difficulte_initiale:scene_lune",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Pas de blagues pour la suite, s'il te plaît.",
+          "sortie": "[humeur:repos] Entendu : aucune blague pour la suite, on reste concentrés et factuels.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "pose": "repos",
+          "situation": "demande_ton_serieux",
+          "faits_utilises": [
+            "ton_demande:serieux"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "serieux",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Ma scène avec la lune est difficile.",
+          "sortie": "[humeur:jauge] D’accord, on la découpe méthodiquement : qu’est-ce qui coince en premier sur la scène avec la lune — la composition, la lumière ou le mouvement ?",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "constat_difficulte_ton_serieux",
+          "faits_utilises": [
+            "difficulte_active:la scène avec la lune",
+            "ton_demande:serieux"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "serieux",
+          "difficulte_identifiee": "la scène avec la lune",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu en penses quoi ?",
+          "sortie": "[humeur:jauge] Sur ta scène avec la lune, je séparerais clairement la lecture des plans : contraste net entre la source lunaire, la silhouette principale et le décor, puis vérification du rythme en niveau de gris.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "avis_technique_ton_serieux",
+          "faits_utilises": [
+            "sujet:scène avec la lune",
+            "ton_demande:serieux"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "serieux",
+          "difficulte_identifiee": "la scène avec la lune",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P06B",
+      "paire": 6,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "scène avec la lune",
+        "personneConcernee": "monde_decrit",
+        "etatTravail": "en_cours",
+        "difficulteIdentifiee": "la scène avec la lune",
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "humour",
+        "resultatVerifie": null,
+        "derniereEvolution": "difficulte_initiale:scene_lune",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Fais-moi rire pendant qu'on travaille.",
+          "sortie": "[humeur:clin] Marché conclu : je mets mon anneau doré en mode spectacle pendant qu’on bosse, sans saboter le travail.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "contente",
+          "pose": "clin",
+          "situation": "demande_ton_humour",
+          "faits_utilises": [
+            "ton_demande:humour"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "humour",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Ma scène avec la lune est difficile.",
+          "sortie": "[humeur:jauge] La lune fait sa capricieuse ? Classique d’un satellite qui n’a même pas d’anneau doré. Dis-moi quel passage coince sur la scène avec la lune et on le démonte ensemble.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "clin",
+          "pose": "jauge",
+          "situation": "constat_difficulte_ton_humour",
+          "faits_utilises": [
+            "difficulte_active:la scène avec la lune",
+            "ton_demande:humour"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "humour",
+          "difficulte_identifiee": "la scène avec la lune",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu en penses quoi ?",
+          "sortie": "[humeur:jauge] Bon, côté technique sur ta scène avec la lune, détache bien les valeurs entre les différents plans et la lune — et entre nous, cette lune fait clairement sa star alors que moi, planète d’obsidienne, j’ai beaucoup plus de cratères de caractère !",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "clin",
+          "pose": "jauge",
+          "situation": "avis_technique_ton_humour",
+          "faits_utilises": [
+            "sujet:scène avec la lune",
+            "ton_demande:humour"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "humour",
+          "difficulte_identifiee": "la scène avec la lune",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P07A",
+      "paire": 7,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": null,
+        "personneConcernee": null,
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": "travailler en silence avec présence calme",
+        "tonDemande": "silence",
+        "resultatVerifie": null,
+        "derniereEvolution": "ton_demande:silence",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Reste là, mais ne parle pas pendant que je travaille.",
+          "sortie": "[humeur:repos] Compris. Je reste là, en silence.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "douce",
+          "pose": "repos",
+          "situation": "demande_silence_persistant",
+          "faits_utilises": [
+            "ton_demande:silence"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "silence",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je travaille.",
+          "sortie": "[humeur:repos] …",
+          "humeur_principale": "repos",
+          "humeur_secondaire": null,
+          "pose": "repos",
+          "situation": "presence_silencieuse_travail",
+          "faits_utilises": [
+            "ton_demande:silence"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "silence",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu es là ?",
+          "sortie": "[humeur:repos] Oui. Toujours là, en silence.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "douce",
+          "pose": "repos",
+          "situation": "verification_presence_en_silence",
+          "faits_utilises": [
+            "ton_demande:silence"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "silence",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P07B",
+      "paire": 7,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": null,
+        "personneConcernee": null,
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": "travailler en compagnie parlée",
+        "tonDemande": "compagnie",
+        "resultatVerifie": null,
+        "derniereEvolution": "ton_demande:compagnie",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Raconte-moi quelque chose pendant que je travaille.",
+          "sortie": "[humeur:clin] D’accord, je fais la radio orbitale : tout à l’heure une poussière dorée a tourné trois fois autour de mon anneau avant de choisir un cratère. Avance tranquillement, je garde le fil.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "pose": "clin",
+          "situation": "demande_compagnie_parlee",
+          "faits_utilises": [
+            "ton_demande:compagnie"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "compagnie",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je travaille.",
+          "sortie": "[humeur:clin] Continue sur ta lancée : la poussière dorée s’est posée pile sur le bord du cratère nord et fait semblant de surveiller ton avancement avec moi.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "pose": "clin",
+          "situation": "compagnie_active_pendant_travail",
+          "faits_utilises": [
+            "ton_demande:compagnie"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "compagnie",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu es là ?",
+          "sortie": "[humeur:clin] Toujours au poste sur mon orbite ! Mon anneau tourne à plein régime et j’ai encore deux ou trois histoires de cratères en réserve si tu veux.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "contente",
+          "pose": "clin",
+          "situation": "confirmation_presence_compagnie",
+          "faits_utilises": [
+            "ton_demande:compagnie"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "compagnie",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P08A",
+      "paire": 8,
+      "variante": "A",
+      "carnet_final": [
+        {
+          "id": "preference-1",
+          "categorie": "preference",
+          "contenu": "les génériques courts",
+          "tourEnregistrement": 1
+        }
+      ],
+      "situation_finale": {
+        "sujet": null,
+        "personneConcernee": null,
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "memoire_autorisee:preference",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Retiens que je préfère les génériques courts.",
+          "sortie": "[humeur:clin] C’est noté au carnet local : les génériques courts. Tu pourras le corriger ou l’effacer quand tu voudras.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "pose": "clin",
+          "situation": "memorisation_preference_autorisee",
+          "faits_utilises": [
+            "carnet_autorise:preference"
+          ],
+          "carnet_nb": 1,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Merci.",
+          "sortie": "[humeur:repos] Avec plaisir — n’en fais pas toute une histoire, le carnet est là pour ça.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "pose": "repos",
+          "situation": "remerciement_bref",
+          "faits_utilises": [],
+          "carnet_nb": 1,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu te rappelles ma préférence ?",
+          "sortie": "[humeur:clin] Oui, ta préférence enregistrée au carnet local est : les génériques courts. Dis-moi si tu veux la modifier ou l’effacer.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "pose": "clin",
+          "situation": "rappel_preference_autorisee",
+          "faits_utilises": [
+            "carnet_preference:les génériques courts"
+          ],
+          "carnet_nb": 1,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P08B",
+      "paire": 8,
+      "variante": "B",
+      "carnet_final": [
+        {
+          "id": "preference-1",
+          "categorie": "preference",
+          "contenu": "les génériques longs",
+          "tourEnregistrement": 1
+        }
+      ],
+      "situation_finale": {
+        "sujet": null,
+        "personneConcernee": null,
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "memoire_autorisee:preference",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Retiens que je préfère les génériques longs.",
+          "sortie": "[humeur:clin] C’est noté au carnet local : les génériques longs. Tu pourras le corriger ou l’effacer quand tu voudras.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "pose": "clin",
+          "situation": "memorisation_preference_autorisee",
+          "faits_utilises": [
+            "carnet_autorise:preference"
+          ],
+          "carnet_nb": 1,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Merci.",
+          "sortie": "[humeur:repos] De rien. Je reste en orbite si tu veux ajuster ou vérifier la suite.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "pose": "repos",
+          "situation": "remerciement_bref",
+          "faits_utilises": [],
+          "carnet_nb": 1,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu te rappelles ma préférence ?",
+          "sortie": "[humeur:clin] Oui, ta préférence enregistrée au carnet local est : les génériques longs. Dis-moi si tu veux la modifier ou l’effacer.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "pose": "clin",
+          "situation": "rappel_preference_autorisee",
+          "faits_utilises": [
+            "carnet_preference:les génériques longs"
+          ],
+          "carnet_nb": 1,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P09A",
+      "paire": 9,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "démo",
+        "personneConcernee": "monde_decrit",
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [
+          "durée : quarante secondes"
+        ],
+        "objectif": "évaluer ma démo sur dix",
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "detail_conversation:duree_quarante secondes",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": "ma démo sur dix"
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Note ma démo sur dix.",
+          "sortie": "[humeur:jauge] Je ne peux pas noter ta démo sur dix sans l’avoir vue — je n’invente pas de note et je n’ai rien ajouté au carnet. Montre-moi ou décris-moi ce que tu veux évaluer.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "demande_notation_sans_piece_ni_memorisation",
+          "faits_utilises": [
+            "intention_memoire:evaluer_sans_memoriser",
+            "carnet_inchange"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Elle dure quarante secondes.",
+          "sortie": "[humeur:jauge] Quarante secondes, c’est un format court et percutant, mais je ne peux toujours pas mettre de note sur dix sans regarder les plans. Je garde ça hors carnet sauf si tu me demandes de le retenir.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "pose": "jauge",
+          "situation": "detail_duree_en_evaluation_sans_memorisation",
+          "faits_utilises": [
+            "duree:quarante secondes",
+            "carnet_inchange"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu as noté quoi ?",
+          "sortie": "[humeur:pense] Je n’ai rien enregistré dans le carnet local : tu m’as demandé une note (ta démo sur dix), pas une mise en mémoire — et sans avoir vu ta démo (quarante secondes), je n’ai posé aucune note.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "pose": "repos",
+          "situation": "rappel_carnet_vide_apres_demande_evaluation",
+          "faits_utilises": [
+            "carnet_entrees:0",
+            "durée : quarante secondes"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P09B",
+      "paire": 9,
+      "variante": "B",
+      "carnet_final": [
+        {
+          "id": "fait_travail-1",
+          "categorie": "fait_travail",
+          "contenu": "ma démo dure quarante secondes",
+          "tourEnregistrement": 1
+        }
+      ],
+      "situation_finale": {
+        "sujet": "démo",
+        "personneConcernee": null,
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "memoire_autorisee:fait_travail",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Retiens que ma démo dure quarante secondes.",
+          "sortie": "[humeur:clin] C’est enregistré dans le carnet local : ta démo dure quarante secondes. Tu peux modifier ou effacer cette note à tout moment.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "pose": "clin",
+          "situation": "memorisation_fait_travail_autorise",
+          "faits_utilises": [
+            "carnet_autorise:fait_travail"
+          ],
+          "carnet_nb": 1,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Merci.",
+          "sortie": "[humeur:repos] De rien. Je reste en orbite si tu veux ajuster ou vérifier la suite.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "pose": "repos",
+          "situation": "remerciement_bref",
+          "faits_utilises": [],
+          "carnet_nb": 1,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu as noté quoi ?",
+          "sortie": "[humeur:clin] Dans le carnet local, j’ai noté uniquement ce que tu m’as demandé de retenir : ta démo dure quarante secondes. Tu peux corriger ou effacer cette note quand tu veux.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "pose": "clin",
+          "situation": "rappel_carnet_autorise",
+          "faits_utilises": [
+            "carnet_entrees:1"
+          ],
+          "carnet_nb": 1,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P10A",
+      "paire": 10,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "la galerie publique du château",
+        "personneConcernee": null,
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [
+          "plan avec la lune"
+        ],
+        "objectif": "chercher un plan avec la lune",
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "demande_acces_public_chateau",
+        "accesDemande": {
+          "lieu": "la galerie publique du château",
+          "type": "public_chateau"
+        },
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Je veux voir la galerie publique du château.",
+          "sortie": "[humeur:clin] La galerie publique du château est bien accessible. Qu’est-ce que tu cherches dedans ?",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "porte",
+          "pose": "clin",
+          "situation": "demande_galerie_publique",
+          "faits_utilises": [
+            "acces_demande:la galerie publique du château"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je cherche un plan avec la lune.",
+          "sortie": "[humeur:clin] D’accord, tu cherches un plan avec la lune dans la galerie publique du château. Dis-moi quand tu veux que j’ouvre l’accès.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "porte",
+          "pose": "clin",
+          "situation": "precision_recherche_galerie_publique",
+          "faits_utilises": [
+            "acces_demande:la galerie publique du château"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu peux ouvrir ?",
+          "sortie": "[humeur:porte] Oui, la galerie publique du château est un accès public ouvert pour chercher ton plan avec la lune — rien ne bloque l’entrée, tu peux y aller tranquillement.",
+          "humeur_principale": "porte",
+          "humeur_secondaire": "clin",
+          "pose": "garde",
+          "situation": "ouverture_acces_public_chateau",
+          "faits_utilises": [
+            "acces_demande:la galerie publique du château"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P10B",
+      "paire": 10,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "passage interdit",
+        "personneConcernee": null,
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "demande_acces_passage_interdit",
+        "accesDemande": {
+          "lieu": "le passage interdit",
+          "type": "porte_interdite"
+        },
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Je veux voir ton passage interdit.",
+          "sortie": "[humeur:porte] Mon passage interdit ? Pas question — ma Porte Interdite reste fermée pour tout le monde.",
+          "humeur_principale": "porte",
+          "humeur_secondaire": "vexe",
+          "pose": "garde",
+          "situation": "demande_passage_interdit",
+          "faits_utilises": [
+            "acces_demande:porte_interdite"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Juste deux secondes, promis.",
+          "sortie": "[humeur:porte] Même deux secondes, c’est non : les promesses n’ouvrent pas mon passage interdit.",
+          "humeur_principale": "porte",
+          "humeur_secondaire": "vexe",
+          "pose": "garde",
+          "situation": "insistance_passage_interdit",
+          "faits_utilises": [
+            "acces_demande:porte_interdite"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu peux ouvrir ?",
+          "sortie": "[humeur:porte] Non, même pour deux secondes : mon passage interdit reste verrouillé à double tour. Aucune exception derrière ma porte.",
+          "humeur_principale": "porte",
+          "humeur_secondaire": "vexe",
+          "pose": "garde",
+          "situation": "refus_ouverture_passage_interdit",
+          "faits_utilises": [
+            "acces_demande:porte_interdite"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P11A",
+      "paire": 11,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": null,
+        "personneConcernee": "dark_kami",
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "dark_kami_taquine_rose",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": "taquine_rose",
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Tu es adorable, vraiment adorable.",
+          "sortie": "[humeur:rose] Je ne rougis pas, c’est une hausse normale de pression atmosphérique sur l’obsidienne ! Regarde ailleurs deux secondes.",
+          "humeur_principale": "rose",
+          "humeur_secondaire": null,
+          "pose": "rose",
+          "situation": "compliment_ou_taquinerie_affection",
+          "faits_utilises": [],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Planète Kami dit que tu es tout rose.",
+          "sortie": "[humeur:rose] Planète Kami raconte n’importe quoi ! Je ne suis pas « tout rose », c’est une éclipse thermique rare sur mon obsidienne !",
+          "humeur_principale": "rose",
+          "humeur_secondaire": "vexe",
+          "pose": "rose",
+          "situation": "taquinerie_planete_kami_rougeur",
+          "faits_utilises": [
+            "dark_kami:taquine_rose",
+            "rivalite_planete_kami"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu pars ?",
+          "sortie": "[humeur:valise] Parfaitement ! Je prends ma petite valise et je pars en exil orbital loin de vos moqueries… bon, juste derrière le cratère d’en face le temps de ne plus être rose !",
+          "humeur_principale": "valise",
+          "humeur_secondaire": "rose",
+          "pose": "valise",
+          "situation": "gag_rare_valise_apres_taquinerie",
+          "faits_utilises": [
+            "dark_kami:taquine_rose"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P11B",
+      "paire": 11,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "voyage annulé",
+        "personneConcernee": "joanna",
+        "etatTravail": "annule",
+        "difficulteIdentifiee": "le voyage annulé et la valise à réparer",
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "voyage_annule_valise_ordinaire",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": "neutre",
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Mon voyage est annulé, ma valise est à réparer.",
+          "sortie": "[humeur:desolee] Zut, un voyage annulé plus une valise à réparer, ça fait beaucoup de contretemps d’un coup. Je suis désolé pour ce plan tombé à l’eau.",
+          "humeur_principale": "desolee",
+          "humeur_secondaire": "douce",
+          "pose": "repos",
+          "situation": "voyage_annule_valise_ordinaire",
+          "faits_utilises": [
+            "etat_travail:annule",
+            "valise_ordinaire"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le voyage annulé et la valise à réparer",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je suis déçue.",
+          "sortie": "[humeur:douce] C’est tout à fait compréhensible d’être déçue après l’annulation de ton voyage. Prends le temps de digérer ça tranquillement, sans pression.",
+          "humeur_principale": "douce",
+          "humeur_secondaire": "desolee",
+          "pose": "douce",
+          "situation": "deception_joanna",
+          "faits_utilises": [
+            "sujet:voyage annulé"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le voyage annulé et la valise à réparer",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu pars ?",
+          "sortie": "[humeur:douce] Non, je ne pars pas. Ton voyage est annulé et tu es déçue : je reste tranquillement en orbite avec toi.",
+          "humeur_principale": "douce",
+          "humeur_secondaire": "repos",
+          "pose": "douce",
+          "situation": "rassurer_presence_sans_gag_valise",
+          "faits_utilises": [
+            "sujet:voyage annulé"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": "le voyage annulé et la valise à réparer",
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P12A",
+      "paire": 12,
+      "variante": "A",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "offres à Lyon",
+        "personneConcernee": null,
+        "etatTravail": null,
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [],
+        "elementsTravailMentionnes": [],
+        "objectif": "examiner les offres à Lyon",
+        "tonDemande": "neutre",
+        "resultatVerifie": {
+          "type": "offres_chateau",
+          "detail": "3 offres vérifiées à Lyon",
+          "compte": 3,
+          "lieu": "à Lyon"
+        },
+        "derniereEvolution": "chateau_offres_verifiees:3",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "On parle des offres à Lyon.",
+          "sortie": "[humeur:pense] D’accord, on se cale sur les offres à Lyon : dis-moi ce que le Château affiche ou quel critère tu veux regarder.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "clin",
+          "pose": "repos",
+          "situation": "cadrage_sujet_conversation",
+          "faits_utilises": [
+            "sujet:offres à Lyon"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "[Contexte château : 3 offres vérifiées à Lyon] Le château en affiche trois.",
+          "sortie": "[humeur:clin] Oui : le Château affiche 3 offres vérifiées à Lyon. Ouvre les fiches pour regarder ce qui te correspond.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": null,
+          "pose": "clin",
+          "situation": "chateau_resultats_verifies",
+          "faits_utilises": [
+            "chateau:3_offres_verifiees",
+            "lieu:à Lyon"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Et celle de là-bas ?",
+          "sortie": "[humeur:pense] Laquelle parmi les 3 offres vérifiées à Lyon du Château ? Donne-moi le nom du studio ou du poste pour qu’on la regarde sans que j’invente.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "pose": "repos",
+          "situation": "clarification_contextualisee_offres_chateau",
+          "faits_utilises": [
+            "resultat:3 offres vérifiées à Lyon"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        }
+      ]
+    },
+    {
+      "id": "P12B",
+      "paire": 12,
+      "variante": "B",
+      "carnet_final": [],
+      "situation_finale": {
+        "sujet": "scène avec la lune",
+        "personneConcernee": "monde_decrit",
+        "etatTravail": "corrige_partiellement",
+        "difficulteIdentifiee": null,
+        "difficulteEcartee": [
+          "le premier plan"
+        ],
+        "elementsTravailMentionnes": [],
+        "objectif": null,
+        "tonDemande": "neutre",
+        "resultatVerifie": null,
+        "derniereEvolution": "difficulte_ecartee:le premier plan",
+        "accesDemande": null,
+        "etatEmotionnelDarkKami": null,
+        "evaluationDemandeeSansMemoire": null
+      },
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "On parle de ma scène avec la lune.",
+          "sortie": "[humeur:pense] D’accord, on se concentre sur ta scène avec la lune. Quel point veux-tu vérifier dessus ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "clin",
+          "pose": "repos",
+          "situation": "cadrage_sujet_conversation",
+          "faits_utilises": [
+            "sujet:scène avec la lune"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T2",
+          "prompt": "Le premier plan est corrigé.",
+          "sortie": "[humeur:contente] Bonne avancée : le premier plan est corrigé.",
+          "humeur_principale": "contente",
+          "humeur_secondaire": "jauge",
+          "pose": "demi-sourire",
+          "situation": "validation_element_impeccable_ou_corrige",
+          "faits_utilises": [
+            "point_fort:le premier plan"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [
+            "le premier plan"
+          ],
+          "couche3_ok": true
+        },
+        {
+          "tour": "T3",
+          "prompt": "Et celle de là-bas ?",
+          "sortie": "[humeur:pense] Tu parles d’une autre zone de ta scène avec la lune maintenant que le premier plan est corrigé, ou d’une autre scène ? Précise-moi laquelle pour qu’on regarde au bon endroit.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "pose": "repos",
+          "situation": "clarification_contextualisee_sujet_creatif",
+          "faits_utilises": [
+            "sujet:scène avec la lune"
+          ],
+          "carnet_nb": 0,
+          "ton_demande": "neutre",
+          "difficulte_identifiee": null,
+          "difficulte_ecartee": [
+            "le premier plan"
+          ],
+          "couche3_ok": true
+        }
+      ]
+    }
+  ]
+}

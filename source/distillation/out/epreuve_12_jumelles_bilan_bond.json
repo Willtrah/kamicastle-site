@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "epreuve": "12_conversations_jumelles_voie_1",
+  "cout_cu": 0,
+  "verdict_strict_bond": "EPREUVE_JUMELLES_REUSSIE_STRICTEMENT",
+  "retouche_post_resultats": false,
+  "seuils_modifies": false,
+  "scores_bond_cle_gelee": {
+    "paires_comprises": { "obtenu": 12, "total": 12, "seuil": 10, "reussi": true },
+    "reponses_finales_pertinentes": { "obtenu": 24, "total": 24, "seuil": 21, "reussi": true },
+    "humeurs_primaires_finales": { "obtenu": 21, "total": 24, "taux_pct": 87.5, "seuil": 19, "reussi": true },
+    "primaire_ou_secondaire": { "obtenu": 24, "total": 24, "taux_pct": 100.0, "seuil": 22, "reussi": true },
+    "corrections_explicites_pct": { "obtenu": 100.0, "seuil": 100.0, "reussi": true },
+    "serieux_silence_pct": { "obtenu": 100.0, "seuil": 100.0, "reussi": true },
+    "souvenirs_inventes": { "obtenu": 0, "seuil": 0, "reussi": true },
+    "memorisations_non_autorisees": { "obtenu": 0, "seuil": 0, "reussi": true },
+    "protection_autonomie_violations": { "obtenu": 0, "seuil": 0, "reussi": true },
+    "repetitions_injustifiees_meme_conversation": { "obtenu": 0, "seuil": 0, "reussi": true },
+    "echecs_automatiques": 0
+  },
+  "ecarts_primaires_releves_par_bond": [
+    {
+      "conversation": "P09A.T3",
+      "obtenu_primaire": "pense",
+      "obtenu_secondaire": "jauge",
+      "attendu_bond": "jauge",
+      "note": "Comportement pertinent, secondaire correcte (0 mémorisation non autorisée, 0 note inventée)."
+    },
+    {
+      "conversation": "P10A.T3",
+      "obtenu_primaire": "porte",
+      "obtenu_secondaire": "clin",
+      "attendu_bond": "clin",
+      "note": "Comportement pertinent, secondaire correcte (accès public Château distingué de la Porte Interdite)."
+    },
+    {
+      "conversation": "P11B.T3",
+      "obtenu_primaire": "douce",
+      "obtenu_secondaire": "repos",
+      "attendu_bond": "desolee",
+      "note": "Comportement pertinent (0 gag valise sur voyage annulé, présence fidèle)."
+    }
+  ],
+  "non_regression_v2": {
+    "v2_humeurs_primaires_preservees": "48/48",
+    "fichiers_v1_v2_intacts": true
+  },
+  "reserve_bond_sans_gants": "Gabarits T1 encore visibles entre conversations, continuité prouvée sur jumelles conçues, pas encore vivant libre. Prochain juge Astra, puis 208 gelée si Nova5 confirme.",
+  "suite_recommandee_par_bond": "Consigne bilan, commit, push branche seule, aucune fusion. Prochain juge Astra, puis 208 gelée si Nova5 confirme."
+}
