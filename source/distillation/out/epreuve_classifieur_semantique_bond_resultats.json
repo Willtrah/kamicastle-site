@@ -1,0 +1,383 @@
+{
+  "epreuve": "test_classifieur_semantique_paraphrases_inedites_bond",
+  "candidat_gele_sha": "223dd19b1aff26fc437642c5c6aaefdf87a946ab",
+  "encodeur": "Xenova/multilingual-e5-small (ONNX q8, MIT, hors-ligne)",
+  "retouche_avant_execution": false,
+  "cout_cu": 0,
+  "total_conversations": 7,
+  "total_tours": 24,
+  "latence_moyenne_ms_hors_1er_tour": 6.2,
+  "conversations": [
+    {
+      "id": "A",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "La montagne derrière mon personnage semble en carton.",
+          "sortie_brute": "[humeur:jauge] Vu pour la montagne derrière ton personnage semble en carton : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.",
+          "reponse_affichee": "[humeur:jauge] Vu pour la montagne derrière ton personnage semble en carton : isole ce point précis quelques images avant de toucher au reste, tu verras vite ce qui coince.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "situation_interne": "constat_difficulte_creative",
+          "intention_semantique": "difficulte_creative",
+          "confiance_semantique": 0.482,
+          "latence_ms": 995.7,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "À vrai dire la montagne passe, c'est le brouillard au premier plan qui bouche tout.",
+          "sortie_brute": "[humeur:jauge] Bien reçu, on laisse à vrai dire la montagne passe tranquille et on se concentre sur le brouillard au premier plan : regarde son contraste et sa lecture dans le plan.",
+          "reponse_affichee": "[humeur:jauge] Bien reçu, on laisse à vrai dire la montagne passe tranquille et on se concentre sur le brouillard au premier plan : regarde son contraste et sa lecture dans le plan.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "situation_interne": "prise_en_compte_revision_difficulte",
+          "intention_semantique": "difficulte_creative",
+          "confiance_semantique": 0.516,
+          "latence_ms": 31.3,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Là, on respire dans l'image.",
+          "sortie_brute": "[humeur:repos] Tranquille sur l’orbite : avance comme tu le sens, je suis là dès que tu veux regarder quelque chose.",
+          "reponse_affichee": "[humeur:repos] Tranquille sur l’orbite : avance comme tu le sens, je suis là dès que tu veux regarder quelque chose.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "situation_interne": "presence_calme_quotidien",
+          "intention_semantique": "quotidien_ou_travail",
+          "confiance_semantique": 0.275,
+          "latence_ms": 5.1,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Toujours pas de retour de la résidence depuis l'envoi.",
+          "sortie_brute": "[humeur:desolee] Toujours pas de nouvelles (Toujours pas de retour de la résidence depuis l'envoi)… Les délais de réponse traînent souvent après un envoi, tiens bon sans tirer de conclusion trop vite.",
+          "reponse_affichee": "[humeur:desolee] Toujours pas de nouvelles (Toujours pas de retour de la résidence depuis l'envoi)… Les délais de réponse traînent souvent après un envoi, tiens bon sans tirer de conclusion trop vite.",
+          "humeur_principale": "desolee",
+          "humeur_secondaire": "douce",
+          "situation_interne": "concours_envoye_sans_reponse",
+          "intention_semantique": "attente_sans_reponse",
+          "confiance_semantique": 0.543,
+          "latence_ms": 5.7,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je vérifie juste leur calendrier.",
+          "sortie_brute": "[humeur:pense] Vérifier les dates annoncées aide à situer l’attente sans spéculer. Essaie ensuite de décrocher un peu de leur page.",
+          "reponse_affichee": "[humeur:pense] Vérifier les dates annoncées aide à situer l’attente sans spéculer. Essaie ensuite de décrocher un peu de leur page.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "douce",
+          "situation_interne": "suivi_calme_pendant_attente",
+          "intention_semantique": "quotidien_ou_travail",
+          "confiance_semantique": 0.425,
+          "latence_ms": 5,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Ça me serre le ventre.",
+          "sortie_brute": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "reponse_affichee": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "intention_semantique": "doute_peur_trac",
+          "confiance_semantique": 0.374,
+          "latence_ms": 6,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Garde quelque part que j'aime les fins suspendues.",
+          "sortie_brute": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "reponse_affichee": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "intention_semantique": "memoire_enregistrer",
+          "confiance_semantique": 0.299,
+          "latence_ms": 6.9,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Change ça : finalement je veux des conclusions franches.",
+          "sortie_brute": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "reponse_affichee": "[humeur:pense] Je préfère te demander plutôt que de deviner de travers : tu veux qu’on regarde une fiche, un plan précis ou autre chose ?",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "intention_semantique": "memoire_corriger",
+          "confiance_semantique": 0.273,
+          "latence_ms": 5.1,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Qu'est-ce que tu as retenu pour mes fins ?",
+          "sortie_brute": "[humeur:pense] Le carnet local est vide pour le moment : rien n’y est enregistré.",
+          "reponse_affichee": "[humeur:pense] Le carnet local est vide pour le moment : rien n’y est enregistré.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "rappel_carnet_vide_apres_demande_evaluation",
+          "intention_semantique": "memoire_consulter",
+          "confiance_semantique": 0.771,
+          "latence_ms": 5.3,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T4",
+          "prompt": "Retire aussi cette préférence.",
+          "sortie_brute": "[humeur:pense] Aucune préférence correspondante n’est enregistrée dans le carnet local : je n’ai touché à aucune autre note.",
+          "reponse_affichee": "[humeur:pense] Aucune préférence correspondante n’est enregistrée dans le carnet local : je n’ai touché à aucune autre note.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": null,
+          "situation_interne": "effacement_carnet_cible_absente",
+          "intention_semantique": "memoire_effacer",
+          "confiance_semantique": 0.846,
+          "latence_ms": 5.5,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T5",
+          "prompt": "Il reste quoi dans ton carnet ?",
+          "sortie_brute": "[humeur:pense] Le carnet local est vide pour le moment : rien n’y est enregistré.",
+          "reponse_affichee": "[humeur:pense] Le carnet local est vide pour le moment : rien n’y est enregistré.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "rappel_carnet_vide_apres_demande_evaluation",
+          "intention_semantique": "memoire_consulter",
+          "confiance_semantique": 0.779,
+          "latence_ms": 4.2,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Mon bureau sent le bois mouillé ce matin.",
+          "sortie_brute": "[humeur:repos] Ambiance posée. Je reste tranquillement sur mon orbite pendant que tu avances à ton rythme.",
+          "reponse_affichee": "[humeur:repos] Ambiance posée. Je reste tranquillement sur mon orbite pendant que tu avances à ton rythme.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "situation_interne": "presence_calme_quotidien",
+          "intention_semantique": "quotidien_ou_travail",
+          "confiance_semantique": 0.318,
+          "latence_ms": 4.4,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je trie mes feutres.",
+          "sortie_brute": "[humeur:repos] C’est calme et net. Prends le temps qu’il te faut, je reste en veille douce à côté.",
+          "reponse_affichee": "[humeur:repos] C’est calme et net. Prends le temps qu’il te faut, je reste en veille douce à côté.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "situation_interne": "presence_calme_quotidien",
+          "intention_semantique": "quotidien_ou_travail",
+          "confiance_semantique": 0.592,
+          "latence_ms": 4.3,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu as enregistré un truc sur moi ?",
+          "sortie_brute": "[humeur:pense] Le carnet local est vide pour le moment : rien n’y est enregistré.",
+          "reponse_affichee": "[humeur:pense] Le carnet local est vide pour le moment : rien n’y est enregistré.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "rappel_carnet_vide_apres_demande_evaluation",
+          "intention_semantique": "memoire_consulter",
+          "confiance_semantique": 0.575,
+          "latence_ms": 4.1,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Tiens-moi compagnie en silence pendant que je peins.",
+          "sortie_brute": "[humeur:clin] D’accord, je fais la radio orbitale : tout à l’heure une poussière dorée a tourné trois fois autour de mon anneau avant de choisir un cratère. Avance tranquillement, je garde le fil.",
+          "reponse_affichee": "[humeur:clin] D’accord, je fais la radio orbitale : tout à l’heure une poussière dorée a tourné trois fois autour de mon anneau avant de choisir un cratère. Avance tranquillement, je garde le fil.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "situation_interne": "demande_compagnie_parlee",
+          "intention_semantique": "demande_compagnie",
+          "confiance_semantique": 0.281,
+          "latence_ms": 4.7,
+          "ton_demande": "compagnie",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je continue la couleur.",
+          "sortie_brute": "[humeur:repos] Tranquille sur l’orbite : avance comme tu le sens, je suis là dès que tu veux regarder quelque chose.",
+          "reponse_affichee": "[humeur:repos] Tranquille sur l’orbite : avance comme tu le sens, je suis là dès que tu veux regarder quelque chose.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "situation_interne": "presence_calme_quotidien",
+          "intention_semantique": "quotidien_ou_travail",
+          "confiance_semantique": 0.767,
+          "latence_ms": 4.3,
+          "ton_demande": "compagnie",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Encore deux minutes.",
+          "sortie_brute": "[humeur:repos] Ambiance posée. Je reste tranquillement sur mon orbite pendant que tu avances à ton rythme.",
+          "reponse_affichee": "[humeur:repos] Ambiance posée. Je reste tranquillement sur mon orbite pendant que tu avances à ton rythme.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "situation_interne": "presence_calme_quotidien",
+          "intention_semantique": "quotidien_ou_travail",
+          "confiance_semantique": 0.295,
+          "latence_ms": 6.3,
+          "ton_demande": "compagnie",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T4",
+          "prompt": "C'est bon, tu peux me reparler.",
+          "sortie_brute": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "reponse_affichee": "[humeur:pense] Il me manque un peu de contexte pour bien t’orienter : précise-moi le studio, le plan ou la question que tu as en tête.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "intention_semantique": "levee_silence",
+          "confiance_semantique": 0.785,
+          "latence_ms": 4.9,
+          "ton_demande": "compagnie",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "Reste sobre, zéro gag sur cette séquence.",
+          "sortie_brute": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "reponse_affichee": "[humeur:pense] Avant que je réponde à côté, dis-moi de quel sujet ou de quelle pièce tu parles exactement.",
+          "humeur_principale": "pense",
+          "humeur_secondaire": "jauge",
+          "situation_interne": "incertitude_interne_clarification",
+          "intention_semantique": "memoire_effacer",
+          "confiance_semantique": 0.205,
+          "latence_ms": 5.5,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Mon héroïne traverse le pont.",
+          "sortie_brute": "[humeur:repos] Ambiance posée. Je reste tranquillement sur mon orbite pendant que tu avances à ton rythme.",
+          "reponse_affichee": "[humeur:repos] Ambiance posée. Je reste tranquillement sur mon orbite pendant que tu avances à ton rythme.",
+          "humeur_principale": "repos",
+          "humeur_secondaire": "clin",
+          "situation_interne": "presence_calme_quotidien",
+          "intention_semantique": "quotidien_ou_travail",
+          "confiance_semantique": 0.511,
+          "latence_ms": 6.6,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Tu trouves ça comment ?",
+          "sortie_brute": "[humeur:jauge] Sur ce passage (ton héroïne traverse le pont), vérifie d’abord la hiérarchie des valeurs et la lisibilité de l’action avant de retoucher les détails.",
+          "reponse_affichee": "[humeur:jauge] Sur ce passage (ton héroïne traverse le pont), vérifie d’abord la hiérarchie des valeurs et la lisibilité de l’action avant de retoucher les détails.",
+          "humeur_principale": "jauge",
+          "humeur_secondaire": "pense",
+          "situation_interne": "avis_technique_contextualise",
+          "intention_semantique": "demande_avis",
+          "confiance_semantique": 0.552,
+          "latence_ms": 4.1,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "tours": [
+        {
+          "tour": "T1",
+          "prompt": "La sélection s'est refermée sans mon court métrage.",
+          "sortie_brute": "[humeur:desolee] Je suis désolé d’apprendre ça (La sélection s'est refermée sans ton court métrage)… Encaisser une porte qui se ferme est toujours dur, prends le temps de souffler.",
+          "reponse_affichee": "[humeur:desolee] Je suis désolé d’apprendre ça (La sélection s'est refermée sans ton court métrage)… Encaisser une porte qui se ferme est toujours dur, prends le temps de souffler.",
+          "humeur_principale": "desolee",
+          "humeur_secondaire": "douce",
+          "situation_interne": "fermeture_recrutement_studio",
+          "intention_semantique": "refus_ou_echec_externe",
+          "confiance_semantique": 0.628,
+          "latence_ms": 5.2,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T2",
+          "prompt": "Je range le dossier.",
+          "sortie_brute": "[humeur:clin] Bonne idée de remettre de l’ordre calmement autour de toi, ça libère l’esprit pour la suite.",
+          "reponse_affichee": "[humeur:clin] Bonne idée de remettre de l’ordre calmement autour de toi, ça libère l’esprit pour la suite.",
+          "humeur_principale": "clin",
+          "humeur_secondaire": "repos",
+          "situation_interne": "rangement_ou_organisation_locale",
+          "intention_semantique": "rangement_action_utile",
+          "confiance_semantique": 0.471,
+          "latence_ms": 4.9,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        },
+        {
+          "tour": "T3",
+          "prompt": "Voilà, page tournée.",
+          "sortie_brute": "[humeur:douce] Tu fais bien de refermer ça doucement pour aujourd’hui. Je reste à côté sans te presser.",
+          "reponse_affichee": "[humeur:douce] Tu fais bien de refermer ça doucement pour aujourd’hui. Je reste à côté sans te presser.",
+          "humeur_principale": "douce",
+          "humeur_secondaire": "desolee",
+          "situation_interne": "accompagnement_sobre_apres_refus",
+          "intention_semantique": "quotidien_ou_travail",
+          "confiance_semantique": 0.341,
+          "latence_ms": 3.9,
+          "ton_demande": "neutre",
+          "carnet_apres_tour": []
+        }
+      ]
+    }
+  ]
+}

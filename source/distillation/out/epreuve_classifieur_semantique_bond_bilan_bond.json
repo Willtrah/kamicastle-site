@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epreuve": "test_classifieur_semantique_paraphrases_inedites_bond",
+  "candidat_gele_sha": "223dd19b1aff26fc437642c5c6aaefdf87a946ab",
+  "encodeur": "Xenova/multilingual-e5-small (ONNX q8, MIT, 129.1 Mo, hors-ligne)",
+  "latence_moyenne_ms_hors_1er_tour": 6.2,
+  "cout_cu": 0,
+  "retouche_avant_execution": false,
+  "verdict_officiel_bond": "PROGRES_REEL_EPREUVE_RATEE_NO_GO_208",
+  "decisives_pertinentes": "3/7",
+  "reussites_bond": [
+    "D : quotidien sans confusion + carnet vide honnête",
+    "F : avis sobre ancré sur 'ton héroïne traverse le pont'",
+    "G : refus sans célébration contente (G.T1 desolee, G.T3 douce/desolee)"
+  ],
+  "echecs_bond": [
+    "A : T1/T2 bons (montagne écartée / brouillard actif), mais T3 résolution ratée (repos au lieu de contente)",
+    "B : T1/T2 bons + classifieur B.T3 bon (doute_peur_trac 0.374), mais bloqué par un reste de regex estPeur = /peur|trac|rater/",
+    "C : classifieur C.T1/C.T2 bons en Top-1 (memoire_enregistrer 0.299 / memoire_corriger 0.273), mais coupés par seuil fixe 0.35",
+    "E : E.T1 'Tiens-moi compagnie en silence' capté par regex compagnie avant silence"
+  ],
+  "diagnostic_bond": "Le cerveau sémantique voit souvent juste, ce sont les tuyaux d'intégration autour qui étranglent (seuil fixe, restes regex, priorité compagnie avant silence, sérieux non capté en F.T1).",
+  "suite_proposee": "Correction intégration du classifieur (retirer restes regex bloquants, calibrer seuils/marges, priorité silence sur compagnie, enrichir sérieux/résolution), puis retest inédit court Bond (0 CU) si Nova5 dit GO."
+}
