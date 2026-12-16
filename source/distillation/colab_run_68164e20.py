@@ -29,6 +29,7 @@ from pathlib import Path
 os.environ["USE_TF"] = "0"
 os.environ["TRANSFORMERS_NO_TF"] = "1"
 os.environ["USE_FLAX"] = "0"
+os.environ["USE_JAX"] = "0"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 import torch
@@ -121,6 +122,12 @@ def main() -> int:
             raise SystemExit(f"REFUS SHA-256 {rel}: exp={exp} got={got}")
         dest.write_bytes(data)
     print("STAGE1_SHA256_OK: 12/12", flush=True)
+
+    # Retirer les paquets optionnels préinstallés Colab incompatibles avec huggingface-hub 0.36.2
+    subprocess.run(
+        [sys.executable, "-m", "pip", "uninstall", "-y", "-q", "diffusers", "timm", "sentence-transformers"],
+        check=False,
+    )
 
     # Ne pas rétrograder `protobuf` (Colab 2026 utilise protobuf 6.x) et utiliser les wheels binaires cp313
     pkgs = [
