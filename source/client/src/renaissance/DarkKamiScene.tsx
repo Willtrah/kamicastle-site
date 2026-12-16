@@ -213,13 +213,15 @@ function convertirHumeurEnPose(h: HumeurCerveau): PoseDark {
  * Rig vectoriel papier-découpé de Dark Kami (intégration de l'art de scène Claude Code PR #100 · f711243887
  * dans la palette canonique Obsidienne Nocturne & Or d'Éclipse de DARK_KAMI_BIBLE.md).
  */
-function VisageDarkKami({
+export function VisageDarkKami({
+  etiquette,
   pose,
   parle,
   enFuite,
   viseeCss,
   onCliquer,
 }: {
+  etiquette?: string;
   pose: PoseDark;
   parle: boolean;
   enFuite: boolean;
@@ -235,8 +237,8 @@ function VisageDarkKami({
       type="button"
       className="dk-planete-scene-btn"
       onClick={onCliquer}
-      aria-label={enFuite ? 'Rappeler Dark Kami' : 'Taquiner ou réveiller Dark Kami'}
-      title={enFuite ? 'Rappeler Dark Kami' : pose === 'dort' ? 'Réveiller Dark Kami' : 'Interagir avec Dark Kami'}
+      aria-label={etiquette ?? (enFuite ? 'Rappeler Dark Kami' : 'Taquiner ou réveiller Dark Kami')}
+      title={etiquette ?? (enFuite ? 'Rappeler Dark Kami' : pose === 'dort' ? 'Réveiller Dark Kami' : 'Interagir avec Dark Kami')}
     >
       <svg
         className="dk-visage-svg"
@@ -997,6 +999,7 @@ export function DarkKamiScene({
         </div>
 
         <div className="dk-panel-col">
+          <a className="dk-lien-local" href="#dark-kami">Parler à Dark Kami <small>Local · 8b71b26 ↗</small></a>
           <div className="dk-tabs" role="tablist" aria-label="Outils de Dark Kami">
             <button type="button" role="tab" aria-selected={onglet === 'dialogue'} className={onglet === 'dialogue' ? 'is-active' : ''} onClick={() => setOnglet('dialogue')}>
               Dialogue
