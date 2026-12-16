@@ -36,7 +36,20 @@ try {
 } catch { /* stockage indisponible : App démarre tout de même en Nuit */ }
 // Préférence avant le premier rendu : identique à App, aucun flash de thème.
 try{document.documentElement.dataset.theme=localStorage.getItem('kami-cosmos-v5')==='light'?'light':'dark';}catch{document.documentElement.dataset.theme='dark';}
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><ErreurApplication><StudioProvider><App/></StudioProvider></ErreurApplication></React.StrictMode>);
+const DiscussionLocale = React.lazy(() => import('./renaissance/DialogueLocal'));
+function EntreeKami() {
+  const [dialogue, changer] = React.useState(() => location.hash === '#dark-kami');
+  React.useEffect(() => {
+    const suivre = () => changer(location.hash === '#dark-kami');
+    window.addEventListener('hashchange', suivre);
+    suivre();
+    return () => window.removeEventListener('hashchange', suivre);
+  }, []);
+  return dialogue
+    ? <React.Suspense fallback={<p role="status">Ouverture de Dark Kami…</p>}><DiscussionLocale /></React.Suspense>
+    : <StudioProvider><App/></StudioProvider>;
+}
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><ErreurApplication><EntreeKami/></ErreurApplication></React.StrictMode>);
 
 // Mode hors-ligne : le site s'installe sur le téléphone et reste consultable sans réseau
 // (dernières annonces reçues comprises). La chambre et les envois restent en ligne uniquement.

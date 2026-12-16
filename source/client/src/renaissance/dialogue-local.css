@@ -1,0 +1,385 @@
+.dk-local {
+  --or: #ffe0a2;
+  --lune: #acf5ff;
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #faf6ff;
+  background: #070718;
+  color-scheme: dark;
+  font:
+    500 16px/1.45 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+  padding: max(16px, env(safe-area-inset-top)) clamp(15px, 4vw, 82px) max(20px, env(safe-area-inset-bottom));
+}
+.dk-local::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 24% 43%, #416cbc35, transparent 52%),
+    linear-gradient(90deg, #09081836, #08051cbb),
+    linear-gradient(0deg, #07041dec, transparent 55%, #050617b0),
+    url('/media/ciel.webp') center/cover;
+}
+.dk-local > header,
+.dk-local-outils,
+.dk-local-aide,
+.dk-local-confirm,
+.dk-local form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dk-local > header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  width: min(100%, 1380px);
+  align-self: center;
+}
+.dk-local > header span,
+.dk-local-nom span {
+  text-transform: uppercase;
+  letter-spacing: 0.38em;
+  font-weight: 800;
+  font-size: 0.81rem;
+  color: var(--or);
+}
+.dk-local button:not(.dk-planete-scene-btn),
+.dk-local > header a {
+  border-radius: 12px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: #0d0e25b3;
+  color: #fff4db;
+  border: 1px solid #e6deff45;
+  font: inherit;
+  font-weight: 650;
+  font-size: 0.91rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.dk-local > header button {
+  justify-self: end;
+}
+.dk-local > header a {
+  justify-self: start;
+}
+.dk-local :is(button, a, textarea):focus-visible {
+  outline: 2px solid var(--lune);
+  outline-offset: 3px;
+}
+.dk-local button:not(.dk-planete-scene-btn):enabled:hover,
+.dk-local > header a:hover {
+  border-color: var(--or);
+}
+.dk-local button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dk-local-univers {
+  width: min(100%, 1330px);
+  align-self: center;
+  flex: 1;
+  min-height: 480px;
+  display: grid;
+  grid-template-columns: 45fr 55fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 78px);
+  padding: 4vh 0;
+}
+.dk-local-orbite {
+  text-align: center;
+  isolation: isolate;
+}
+.dk-local-astre {
+  position: relative;
+  width: min(100%, 60vh, 570px);
+  aspect-ratio: 300/245;
+  margin: auto;
+  filter: drop-shadow(0 0 42px #78ceff40);
+}
+.dk-local-astre::before,
+.dk-local-astre::after {
+  content: '';
+  position: absolute;
+  inset: -1% 6%;
+  border: 1px solid #fdd79570;
+  border-radius: 50%;
+  box-shadow: inset 0 0 50px #c099ff17;
+  z-index: -1;
+  transform: rotate(-30deg);
+}
+.dk-local-astre::after {
+  transform: rotate(44deg);
+  border-color: #9aeaff52;
+  inset: -2% 5%;
+}
+.dk-local-nom h1,
+.dk-local-debut h2 {
+  color: #fff1d2;
+  font:
+    italic 500 clamp(54px, 6.6vw, 104px) / 1.07 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  margin: 12px 0;
+  text-shadow: 0 6px 44px #caa3ff40;
+}
+.dk-local-salon {
+  min-width: 0;
+  height: min(100%, 860px);
+  border: 1px solid #d6ceff44;
+  border-radius: 30px;
+  background: linear-gradient(145deg, #191630dc, #08091cf7 72%);
+  box-shadow:
+    0 24px 80px #0404156b,
+    inset 0 1px #feefdd20;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(18px, 2.1vw, 32px);
+}
+.dk-local-outils {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f5e1ff20;
+}
+.dk-local-etat {
+  color: var(--lune);
+  font-size: 0.92em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dk-local-etat::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: currentColor;
+  box-shadow: 0 0 16px currentColor;
+}
+.dk-local[data-moteur='erreur'] .dk-local-etat,
+.dk-local[data-moteur='repli'] .dk-local-etat,
+.dk-local [role='alert'] {
+  color: #ffcbab;
+}
+.dk-local-confirm,
+.dk-local [role='alert'] {
+  margin-top: 12px;
+  font-size: 0.94rem;
+}
+.dk-local-debut {
+  margin: auto;
+  max-width: 380px;
+  color: #d4cfe4;
+  text-align: center;
+  padding: 18px 0;
+}
+.dk-local-debut > span {
+  font-size: 30px;
+  color: var(--or);
+}
+.dk-local-debut h2 {
+  font-size: clamp(27px, 3vw, 47px);
+  letter-spacing: -0.035em;
+  margin: 6px 0 16px;
+}
+.dk-local-debut p {
+  margin: 8px 0;
+}
+.dk-local-debut p:last-child {
+  font-size: 0.84em;
+  color: var(--lune);
+}
+.dk-local-fil {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  list-style: none;
+  padding: 16px 6px 6px;
+  margin: 0;
+  scrollbar-color: #86789c transparent;
+}
+.dk-local-fil:empty {
+  display: none;
+}
+.dk-local-fil li {
+  width: fit-content;
+  max-width: 91%;
+  border-radius: 4px 20px 20px;
+  padding: 14px 18px;
+  margin: 0 0 16px;
+  background: #36517b45;
+  border: 1px solid #90def42e;
+  overflow-wrap: anywhere;
+}
+.dk-local-fil li[data-auteur='Toi'] {
+  margin-left: auto;
+  background: #69477c57;
+  border-color: #ffc1e22e;
+  border-radius: 20px 4px 20px 20px;
+}
+.dk-local-fil strong {
+  color: var(--lune);
+  font-size: 0.84em;
+}
+.dk-local-fil [data-auteur='Toi'] strong {
+  color: var(--or);
+}
+.dk-local-fil p {
+  margin: 4px 0 0;
+  color: #fffbfb;
+  white-space: pre-wrap;
+}
+.dk-local-aide {
+  font-size: 0.82rem;
+  color: #c6c1de;
+  padding: 12px 3px;
+}
+.dk-local-aide > span:last-child {
+  white-space: nowrap;
+}
+.dk-local form {
+  border: 1px solid #efe1ff48;
+  border-radius: 19px;
+  padding: 9px 10px 9px 16px;
+  background: #05071c9c;
+}
+.dk-local form:focus-within {
+  border-color: var(--lune);
+}
+.dk-local form textarea {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  color: white;
+  resize: none;
+  font: inherit;
+  font-size: 16px;
+  box-shadow: none;
+  padding: 4px 0;
+  border: none;
+  outline: none;
+}
+.dk-local form textarea::placeholder {
+  color: #b4aec8;
+}
+.dk-local form button[type='submit'] {
+  background: linear-gradient(120deg, #ffdfa4, #ffb4bc);
+  color: #171025;
+  gap: 8px;
+  border: none;
+}
+@media (max-width: 780px) {
+  .dk-local {
+    padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+  }
+  .dk-local > header span {
+    font-size: 0.68rem;
+  }
+  .dk-local > header a,
+  .dk-local button:not(.dk-planete-scene-btn) {
+    font-size: 0.8rem;
+    padding: 8px 10px;
+  }
+  .dk-local-univers {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 425px;
+    gap: 12px;
+    padding: 10px 0 0;
+  }
+  .dk-local-orbite {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    align-items: center;
+  }
+  .dk-local-astre {
+    width: clamp(72px, 19dvh, 160px);
+    margin: 0;
+  }
+  .dk-local-nom h1 {
+    font-size: clamp(32px, 8vw, 52px);
+    margin: 0;
+  }
+  .dk-local-nom span {
+    font-size: 0.64rem;
+    letter-spacing: 0.21em;
+  }
+  .dk-local-salon {
+    padding: 12px;
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    border-radius: 22px;
+  }
+  .dk-local-outils {
+    padding-bottom: 9px;
+  }
+  .dk-local-etat,
+  .dk-local-confirm {
+    font-size: 0.8rem;
+  }
+  .dk-local-confirm {
+    gap: 4px;
+  }
+  .dk-local-debut {
+    font-size: 0.92em;
+    padding: 8px;
+  }
+  .dk-local-aide {
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+  .dk-local form {
+    gap: 4px;
+    padding: 6px 6px 6px 10px;
+  }
+  .dk-local form button span {
+    display: none;
+  }
+}
+@media (max-height: 590px) {
+  .dk-local-debut > span,
+  .dk-local-orbite {
+    display: none;
+  }
+  .dk-local-univers {
+    display: flex;
+    align-items: stretch;
+    min-height: 340px;
+    padding: 6px 0;
+  }
+  .dk-local-salon {
+    flex: 1;
+    height: auto;
+    padding: 10px;
+  }
+  .dk-local-debut {
+    font-size: 0.88rem;
+    padding: 0;
+  }
+  .dk-local-debut h2 {
+    font-size: 24px;
+    margin: 4px 0;
+  }
+  .dk-local-aide,
+  .dk-local-outils {
+    padding: 5px 0;
+  }
+}

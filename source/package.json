@@ -6,7 +6,7 @@
   "description": "Veille emploi privée de Joanna Albert : trouve, trie, note et présente les offres. Ne postule jamais.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/preparer-dark-local.mjs",
     "preview": "vite preview",
     "check": "tsc --noEmit",
     "test": "vitest run",
@@ -20,6 +20,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@huggingface/transformers": "3.8.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "three": "0.170.0",
@@ -39,6 +40,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "0.170.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "esbuild": "0.28.2",
     "html-entities": "^2.6.0",
     "jsdom": "^29.1.1",
     "lighthouse": "^13.5.0",

@@ -1161,3 +1161,6 @@ html[data-theme] .shell .dk-scene-card .dk-voix-tiroir :is(button, select):focus
   color: #fff6e4;
   font-weight: 700;
 }
+
+.dk-scene-card a.dk-lien-local{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(95deg,#223653,#251e46);color:#cef8ff;border:1px solid #a7ebf66e;border-radius:14px;padding:12px 16px;margin:8px 0 12px;font-weight:750;text-decoration:none}
+.dk-scene-card a.dk-lien-local small{color:#ffe0a2;font-size:.77rem}
