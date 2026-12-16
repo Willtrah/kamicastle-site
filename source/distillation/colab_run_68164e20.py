@@ -2,15 +2,13 @@
 """
 Lanceur Colab T4 auditable pour le run unique Dark Kami (commit 68164e20).
 
-Garanties exécutables :
-- Vérifie strictement GPU Tesla T4 (refus immédiat sur L4/A100/H100/TPU/CPU) ;
-- Télécharge uniquement les 12 fichiers synthétiques immuables du commit 68164e20
-  et vérifie leurs 12 SHA-256 avant toute exécution ;
-- Installe uniquement les wheels binaires compatibles Python 3.13 sans rétrograder
-  `protobuf` (Colab 2026) et désactive TensorFlow/Flax (`USE_TF=0`, `TRANSFORMERS_NO_TF=1`) ;
-- Coupe-circuit budget automatique à 2,75 CU cumulés (plafond dur 3,00 CU) ;
-- Exécute dans l'ordre : dry-run -> train.py (366 steps) -> eval LoRA (208/208)
-  -> export ONNX q4f16 -> eval ONNX q4f16 (208/208) + parité -> archives zip.
+Architecture sobre et fiable :
+- GPU T4 Colab : uniquement ce qui utilise le GPU -> vérif T4, 12/12 SHA-256 commit 68164e20,
+  dry-run, entraînement LoRA SmolLM2-135M-Instruct (366 steps), évaluation LoRA 208/208 sur
+  gold_200_candidat.jsonl, et empaquetage de l'adaptateur LoRA + preuves complètes (~15 Mo).
+- Export ONNX q4f16 et évaluation parité ONNX (100 % CPU) exécutés ensuite en local sous
+  Python 3.11 avec les versions exactes de requirements-train.txt (0 CU Colab).
+- Coupe-circuit budget automatique à 2,75 CU cumulés (plafond dur 3,00 CU).
 """
 
 from __future__ import annotations
@@ -38,10 +36,9 @@ WS = Path("/content/workspace")
 SRC = WS / "source"
 OUT = SRC / "distillation/out"
 LORA_DIR = OUT / "models/dark-kami-lora"
-ONNX_DIR = OUT / "models/dark-kami-q4f16"
 WS.mkdir(parents=True, exist_ok=True)
 
-PRIOR_CU = 1.39
+PRIOR_CU = 1.49
 RATE_CU_H = 1.32
 SOFT_CUTOFF_CU = 2.75
 t_session = time.perf_counter()
@@ -73,7 +70,7 @@ def write_status(name: str, payload: dict) -> None:
 
 
 def main() -> int:
-    # ── STAGE 1 : Garde-fou T4 + 12 fichiers commit 68164e20 + deps cp313 + dry-run ──
+    # ── STAGE 1 : Garde-fou T4 + 12 fichiers commit 68164e20 + deps train/eval + dry-run ──
     if not torch.cuda.is_available():
         raise SystemExit("REFUS: no CUDA GPU")
     gpu_name = torch.cuda.get_device_name(0)
@@ -123,48 +120,34 @@ def main() -> int:
         dest.write_bytes(data)
     print("STAGE1_SHA256_OK: 12/12", flush=True)
 
-    # Retirer les paquets optionnels préinstallés Colab incompatibles avec huggingface-hub 0.36.2
-    subprocess.run(
-        [sys.executable, "-m", "pip", "uninstall", "-y", "-q", "diffusers", "timm", "sentence-transformers"],
-        check=False,
-    )
-
-    # Ne pas rétrograder `protobuf` (Colab 2026 utilise protobuf 6.x) et utiliser les wheels binaires cp313
+    # Installer uniquement les paquets GPU train/eval LoRA (sans toucher protobuf 6.x ni optimum/onnx)
     pkgs = [
         "transformers==4.49.0",
         "peft==0.14.0",
         "accelerate==1.4.0",
         "datasets==3.3.2",
-        "onnx==1.18.0",
-        "onnxruntime==1.20.1",
-        "optimum==1.27.0",
-        "onnxscript==0.2.2",
         "safetensors==0.5.3",
         "sentencepiece==0.2.1",
     ]
     subprocess.check_call(
-        [sys.executable, "-m", "pip", "install", "-q", "--only-binary=onnx,sentencepiece,onnxruntime,safetensors", *pkgs]
+        [sys.executable, "-m", "pip", "install", "-q", "--only-binary=sentencepiece,safetensors", *pkgs]
     )
 
     import accelerate
-    import google.protobuf
-    import onnx
-    import onnxruntime
-    import optimum
+    import datasets
     import peft
+    import safetensors
+    import sentencepiece
     import transformers
-    from onnxruntime.quantization.matmul_4bits_quantizer import MatMul4BitsQuantizer  # noqa: F401
-    from optimum.exporters.onnx import main_export  # noqa: F401
 
     vers = {
         "torch": torch.__version__,
         "transformers": transformers.__version__,
         "peft": peft.__version__,
         "accelerate": accelerate.__version__,
-        "onnx": onnx.__version__,
-        "onnxruntime": onnxruntime.__version__,
-        "optimum": optimum.__version__,
-        "protobuf": google.protobuf.__version__,
+        "datasets": datasets.__version__,
+        "safetensors": safetensors.__version__,
+        "sentencepiece": sentencepiece.__version__,
     }
     print("STAGE1_VERSIONS:", json.dumps(vers), flush=True)
 
@@ -278,105 +261,7 @@ def main() -> int:
     )
     print("STAGE3_DONE", flush=True)
 
-    # ── STAGE 4 : Export ONNX q4f16 + Preuve chargement ORT ──
-    check_budget("stage4_start")
-    r4 = subprocess.run(
-        [
-            sys.executable,
-            "distillation/export_onnx.py",
-            "--adapter",
-            "distillation/out/models/dark-kami-lora/adapter",
-            "--output-dir",
-            str(ONNX_DIR),
-            "--training-mode",
-            "colab-full",
-        ],
-        cwd=str(SRC),
-        text=True,
-        capture_output=True,
-        env=os.environ.copy(),
-    )
-    print("STAGE4_STDOUT:", r4.stdout, flush=True)
-    if r4.stderr:
-        print("STAGE4_STDERR_TAIL:", r4.stderr[-2000:], flush=True)
-    if r4.returncode != 0:
-        raise SystemExit(f"EXPORT_ONNX_FAILED rc={r4.returncode}")
-    manifest = json.loads((ONNX_DIR / "manifest.json").read_text(encoding="utf-8"))
-    onnx_tree = {p.relative_to(ONNX_DIR).as_posix(): p.stat().st_size for p in sorted(ONNX_DIR.rglob("*")) if p.is_file()}
-    write_status(
-        "stage4_export",
-        {
-            "ok": True,
-            "manifest": manifest,
-            "onnx_tree_bytes": onnx_tree,
-            "est_cum_cu": check_budget("stage4_done"),
-        },
-    )
-    print("STAGE4_DONE", flush=True)
-
-    # ── STAGE 5 : Évaluation complète ONNX q4f16 (208/208) + Parité ──
-    check_budget("stage5_start")
-    onnx_rep_path = OUT / "eval_onnx_q4f16_gold_candidat_report.json"
-    onnx_turns_path = OUT / "eval_onnx_q4f16_gold_candidat_turns.jsonl"
-    r5 = subprocess.run(
-        [
-            sys.executable,
-            "distillation/eval_model_gold.py",
-            "--backend",
-            "onnx",
-            "--model-path",
-            "distillation/out/models/dark-kami-q4f16",
-            "--gold",
-            "distillation/out/gold_200_candidat.jsonl",
-            "--gold-sha256",
-            gold_sha,
-            "--criteres",
-            "distillation/criteres_acceptation_gold.json",
-            "--out-report",
-            str(onnx_rep_path),
-            "--out-turns",
-            str(onnx_turns_path),
-        ],
-        cwd=str(SRC),
-        text=True,
-        capture_output=True,
-        env=os.environ.copy(),
-    )
-    print("STAGE5_STDOUT:", r5.stdout, flush=True)
-    if r5.stderr:
-        print("STAGE5_STDERR_TAIL:", r5.stderr[-1500:], flush=True)
-    if r5.returncode != 0:
-        raise SystemExit(f"EVAL_ONNX_FAILED rc={r5.returncode}")
-    onnx_rep = json.loads(onnx_rep_path.read_text(encoding="utf-8"))
-    prim_l = lora_rep["metriques"]["taux_accord_humeur_primaire"]
-    prim_o = onnx_rep["metriques"]["taux_accord_humeur_primaire"]
-    chute_p = round(prim_l - prim_o, 4)
-    parite = {
-        "ok": chute_p <= 0.03,
-        "seuil_chute_max": 0.03,
-        "accord_primaire_lora": prim_l,
-        "accord_primaire_onnx_q4f16": prim_o,
-        "chute_accord_primaire": chute_p,
-        "accord_multi_lora": lora_rep["metriques"]["taux_accord_humeur_multi_label"],
-        "accord_multi_onnx_q4f16": onnx_rep["metriques"]["taux_accord_humeur_multi_label"],
-        "verdict_lora": lora_rep["verdict_criteres"]["verdict"],
-        "verdict_onnx_q4f16": onnx_rep["verdict_criteres"]["verdict"],
-    }
-    (OUT / "parite_lora_vs_onnx_q4f16.json").write_text(json.dumps(parite, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    write_status(
-        "stage5_parity",
-        {
-            "ok": True,
-            "onnx_metriques": onnx_rep["metriques"],
-            "onnx_metriques_par_humeur": onnx_rep["metriques_par_humeur"],
-            "onnx_verdict_criteres": onnx_rep["verdict_criteres"],
-            "parite": parite,
-            "est_cum_cu": check_budget("stage5_done"),
-        },
-    )
-    print("STAGE5_DONE:", json.dumps(parite), flush=True)
-
-    # ── STAGE 6 : Empaquetage archives preuves + poids ──
+    # ── STAGE 4 : Empaquetage léger (adaptateur LoRA + toutes les preuves Colab) ──
     t_end_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
     total_s = round(time.perf_counter() - t_session, 2)
     last_ts = (LORA_DIR / ckpts[-1] / "trainer_state.json") if ckpts and (LORA_DIR / ckpts[-1] / "trainer_state.json").is_file() else None
@@ -392,11 +277,10 @@ def main() -> int:
         "runtime_info": rt_info,
         "versions": vers,
         "checkpoints": ckpts,
-        "onnx_tree_bytes": onnx_tree,
     }
     (OUT / "colab_session_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    preuves_zip = Path("/content/dark_kami_preuves_68164e20.zip")
+    bundle_zip = Path("/content/dark_kami_colab_lora_et_preuves_68164e20.zip")
     pfiles = [
         (WS / "runtime_info.json", "runtime_info.json"),
         (OUT / "colab_session_summary.json", "colab_session_summary.json"),
@@ -406,40 +290,30 @@ def main() -> int:
         (LORA_DIR / "train_stdout.log", "train_stdout.log"),
         (lora_rep_path, "eval_lora_gold_candidat_report.json"),
         (lora_turns_path, "eval_lora_gold_candidat_turns.jsonl"),
-        (onnx_rep_path, "eval_onnx_q4f16_gold_candidat_report.json"),
-        (onnx_turns_path, "eval_onnx_q4f16_gold_candidat_turns.jsonl"),
-        (OUT / "parite_lora_vs_onnx_q4f16.json", "parite_lora_vs_onnx_q4f16.json"),
-        (OUT / "export_report.json", "export_report.json"),
-        (ONNX_DIR / "manifest.json", "onnx_meta/manifest.json"),
     ]
     if last_ts:
         pfiles.append((last_ts, "trainer_state.json"))
-    for fn in ("config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "vocab.json", "merges.txt"):
-        if (ONNX_DIR / fn).is_file():
-            pfiles.append((ONNX_DIR / fn, f"onnx_meta/{fn}"))
 
-    with zipfile.ZipFile(preuves_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+    with zipfile.ZipFile(bundle_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for sp, an in pfiles:
             if sp.is_file():
                 zf.write(sp, an)
-
-    weights_zip = Path("/content/dark_kami_weights_68164e20.zip")
-    with zipfile.ZipFile(weights_zip, "w", compression=zipfile.ZIP_STORED) as zf:
-        for p in sorted(ONNX_DIR.rglob("*")):
+        adapter_dir = LORA_DIR / "adapter"
+        for p in sorted(adapter_dir.rglob("*")):
             if p.is_file():
-                zf.write(p, f"dark-kami-q4f16/{p.relative_to(ONNX_DIR).as_posix()}")
-        for p in sorted((LORA_DIR / "adapter").rglob("*")):
-            if p.is_file():
-                zf.write(p, f"dark-kami-lora-adapter/{p.relative_to(LORA_DIR / 'adapter').as_posix()}")
+                zf.write(p, f"adapter/{p.relative_to(adapter_dir).as_posix()}")
 
     done_payload = {
         "ok": True,
         "summary": summary,
-        "preuves_zip": {"path": str(preuves_zip), "bytes": preuves_zip.stat().st_size, "sha256": sha256_file(preuves_zip)},
-        "weights_zip": {"path": str(weights_zip), "bytes": weights_zip.stat().st_size, "sha256": sha256_file(weights_zip)},
+        "bundle_zip": {
+            "path": str(bundle_zip),
+            "bytes": bundle_zip.stat().st_size,
+            "sha256": sha256_file(bundle_zip),
+        },
     }
     write_status("DONE", done_payload)
-    print("ALL_STAGES_COMPLETE:", json.dumps(done_payload, ensure_ascii=False), flush=True)
+    print("ALL_COLAB_STAGES_COMPLETE:", json.dumps(done_payload, ensure_ascii=False), flush=True)
     return 0
 
 
