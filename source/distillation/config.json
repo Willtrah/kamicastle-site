@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "cwd_canonique": "source",
   "dossier_distillation": "distillation",
   "dossier_sortie": "distillation/out",
@@ -24,10 +24,13 @@
     "douce"
   ],
   "quotas": {
-    "min_par_humeur": 300,
-    "max_par_humeur": 560,
-    "min_tours_train": 4500,
-    "ratio_val": 0.12,
+    "option_corpus": "option_1_diversifiee",
+    "min_par_humeur": 220,
+    "max_par_humeur": 310,
+    "min_tours_train": 3200,
+    "ratio_val": 0.15,
+    "max_occurrences_reponse_train": 2,
+    "max_doublon_textuel_val_train": 0,
     "longueur_reponse_min": 10,
     "longueur_reponse_max": 360
   },

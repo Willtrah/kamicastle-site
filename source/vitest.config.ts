@@ -17,7 +17,7 @@ export default defineConfig({
   },
   test: {
     root,
-    include: ["collector/**/*.test.ts", "shared/**/*.test.ts", "client/src/**/*.test.{ts,tsx}"],
+    include: ["collector/**/*.test.ts", "shared/**/*.test.ts", "client/src/**/*.test.{ts,tsx}", "distillation/**/*.test.ts"],
     environment: "node",
   },
 });

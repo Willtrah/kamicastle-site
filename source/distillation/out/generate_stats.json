@@ -1,38 +1,44 @@
 {
   "ok": true,
-  "cwd": "/home/antigravity/kami-neon-refonte/source",
   "profil_charge": "Camille Atelier",
   "nb_offres_synthetiques": 24,
   "origine_catalogue": "exemple",
   "noyau_sha256": "b126707976e32e1cea691a23680fe326c9412edc5b334b0f1dbad006e7257af5",
-  "raw_sha256": "1eb0811e93490828e6c3163cc4609fcb08c410d18c058862f14457eea2a2f1dc",
-  "conversations_brutes": 3210,
-  "tours_assistant_bruts": 6230,
+  "gold_actuel_sha256_intact": "4e2ec38b18553d73536ccfe7d7b77b3b97785668aaddee9ecd148b4f06ae8874",
+  "raw_sha256": "3091bb9db4774c21a5041ea56aa9c29d8f4bc660a828b8d090ce16f4c83e568f",
+  "pool_split_amont": {
+    "ratio_val_configure": 0.15,
+    "reponses_canon_pool_train": 1729,
+    "reponses_canon_pool_val": 299,
+    "total_reponses_canon_uniques": 2028,
+    "part_train_pct": 85.26,
+    "part_val_pct": 14.74
+  },
+  "conversations_brutes": 2482,
+  "tours_assistant_bruts": 4462,
   "par_source": {
     "professeur-mono": 138,
     "professeur-multi": 160,
-    "canon-multi": 1768,
-    "canon-mono": 1144
+    "canon-multi": 1092,
+    "canon-mono": 1092
   },
   "par_humeur_brut": {
-    "repos": 424,
-    "contente": 467,
-    "jauge": 530,
-    "pense": 424,
-    "desolee": 424,
-    "rose": 438,
-    "porte": 438,
-    "vexe": 447,
-    "clin": 940,
-    "dort": 424,
-    "teleporte": 425,
-    "valise": 424,
-    "douce": 425
+    "repos": 288,
+    "contente": 330,
+    "jauge": 395,
+    "pense": 288,
+    "desolee": 288,
+    "rose": 302,
+    "porte": 302,
+    "vexe": 311,
+    "clin": 804,
+    "dort": 288,
+    "teleporte": 289,
+    "valise": 288,
+    "douce": 289
   },
-  "gold_tours": 208,
   "sorties": {
     "raw": "distillation/out/raw_corpus.jsonl",
-    "gold": "distillation/out/gold_200.jsonl",
     "noyau": "distillation/out/noyau.txt"
   }
 }

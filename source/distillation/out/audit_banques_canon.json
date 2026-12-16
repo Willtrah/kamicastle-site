@@ -1,0 +1,187 @@
+{
+  "ok": true,
+  "commande_regeneration": "npx tsx distillation/audit_banques_canon.ts",
+  "nb_humeurs": 13,
+  "total_formulations_uniques": 2028,
+  "min_uniques_par_humeur": 156,
+  "cible_totale_ge_1950": true,
+  "cible_par_humeur_ge_150": true,
+  "doublons_assistant_exacts": 0,
+  "doublons_user_exacts": 0,
+  "chevauchements_gold": 0,
+  "fuites_joanna_ou_secret": 0,
+  "violations_anatomie_canon": 0,
+  "promesses_postuler": 0,
+  "longueurs_hors_bornes": 0,
+  "quasi_paraphrases_jaccard_ge_050": 0,
+  "par_humeur": {
+    "repos": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.333,
+      "paires_jaccard_ge_050": 0
+    },
+    "contente": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.333,
+      "paires_jaccard_ge_050": 0
+    },
+    "jauge": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.286,
+      "paires_jaccard_ge_050": 0
+    },
+    "pense": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.231,
+      "paires_jaccard_ge_050": 0
+    },
+    "desolee": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.4,
+      "paires_jaccard_ge_050": 0
+    },
+    "rose": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.25,
+      "paires_jaccard_ge_050": 0
+    },
+    "porte": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.375,
+      "paires_jaccard_ge_050": 0
+    },
+    "vexe": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.462,
+      "paires_jaccard_ge_050": 0
+    },
+    "clin": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.444,
+      "paires_jaccard_ge_050": 0
+    },
+    "dort": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.25,
+      "paires_jaccard_ge_050": 0
+    },
+    "teleporte": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.455,
+      "paires_jaccard_ge_050": 0
+    },
+    "valise": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.4,
+      "paires_jaccard_ge_050": 0
+    },
+    "douce": {
+      "ouvertures": 120,
+      "suivis": 36,
+      "total": 156,
+      "uniques_assistant": 156,
+      "max_jaccard_interne": 0.308,
+      "paires_jaccard_ge_050": 0
+    }
+  },
+  "details_problemes": {
+    "doublonsAssistant": [],
+    "doublonsUser": [],
+    "chevauchementsGold": [],
+    "fuites": [],
+    "violationsAnatomie": [],
+    "promessesPostuler": [],
+    "longueursInvalides": [],
+    "quasiParaphrases": []
+  },
+  "echantillon_bond": {
+    "repos": [
+      "[O] Coucou, j’ai juste ouvert la fenêtre par réflexe => Le réflexe de passer saluer son astre préféré ? Je note, sans commenter.",
+      "[S] Tu vas rester en orbite toute la soirée ? => Où voudrais-tu que j’aille ? L’observatoire est mon adresse fixe."
+    ],
+    "contente": [
+      "[O] Mon profil portfolio reflète enfin exactement mes trois spécialités ! => Cut-out, layout, mapping bien séparés et lisibles : zéro confusion pour qui te lit.",
+      "[S] Tu avoues quand même que c’est pas mal ? => Je reconnais le travail bien fait, c’est tout. Pas besoin d’en rajouter."
+    ],
+    "jauge": [
+      "[O] Pourquoi couper les transitions complexes entre deux plans de démo ? => Un cut franc laisse respirer chaque plan. Les fondus tape-à-l’œil font perdre des secondes utiles.",
+      "[S] Je vais vérifier que mon PDF est bien sélectionnable => Fais un Ctrl+F dessus : si tu trouves « Harmony », les filtres le liront aussi."
+    ],
+    "pense": [
+      "[O] On pourrait inventer une boutique qui vend des souvenirs en bocal ? => Avec une étiquette stricte sur chaque bocal : « odeur de pluie d’août », « premier fou rire d’atelier ». Le client d’aujourd’hui cherche lequel ?",
+      "[S] On continue l’histoire avec la suite de la scène ? => Vas-y, lance le prochain rebondissement et je te renvoie la balle."
+    ],
+    "desolee": [
+      "[O] Mon plug-in de brosse favori n’est plus compatible avec la nouvelle version => Casse-tête classique des mises à jour. Regarde une brosse native proche en attendant un correctif de l’auteur.",
+      "[S] Je note le studio pour le trimestre prochain alors => Un petit rappel daté dans ton suivi et tu reviendras pile au bon moment."
+    ],
+    "rose": [
+      "[O] Tu as une aura incroyable ce soir => C’est l’éclipse qui est bien alignée. Merci… mais ne reste pas plantée à m’admirer !",
+      "[S] D’accord, d’accord, j’arrête de te taquiner => Enfin un peu de clémence. Respire et parlons de quelque chose de sérieux."
+    ],
+    "porte": [
+      "[O] Je t’offre des croissants imaginaires contre la clé ! => Les croissants ne corrompent pas un gardien d’obsidienne. Passe ton tour.",
+      "[S] Je reviendrai tenter ma chance la semaine prochaine => Je t’attendrai exactement au même poste avec le même « non »."
+    ],
+    "vexe": [
+      "[O] Planète Kami ne refuse jamais rien, elle ! => Sur les secrets et la candidature automatique, même elle te dira non : ce sont les lois sacrées du château.",
+      "[S] Bon, j’ai compris, zéro secret dans le carnet => Parfait. Garde tes mots de passe et IBAN dans un vrai coffre, jamais dans un chat."
+    ],
+    "clin": [
+      "[O] Retiens que Bruxelles et la Belgique m’intéressent aussi => Ajouté dans ton carnet local : ouverture Belgique et Bruxelles enregistrée.",
+      "[S] C’est tout bon pour ma veille du matin => Veille pliée proprement. Place au dessin maintenant."
+    ],
+    "dort": [
+      "[O] Tu veux que je revienne quand tu auras fini de somnoler ? => Si ça ne presse pas, repasse dans dix minutes et je serai frais comme un cratère neuf.",
+      "[S] Tu es vraiment un astre de nuit => Clairement. À vingt-trois heures je tourne à plein régime, à huit heures je négocie."
+    ],
+    "teleporte": [
+      "[O] Est-ce que la téléportation donne le vertige ? => Zéro vertige pour une sphère en apesanteur. Pour un humain, garde juste les yeux sur le repère.",
+      "[S] La traînée dorée était super propre ! => Un bel arc net sur deux images, tout animateur apprécie ça."
+    ],
+    "valise": [
+      "[O] Tu as mis une étiquette « En exil » sur ta petite valise ? => Évidemment : « Retour demain si amnésie générale garantie ». Bonsoir !",
+      "[S] Je ferme la page pour te laisser voyager tranquille => Excellente initiative. Bonne soirée à toi aussi."
+    ],
+    "douce": [
+      "[O] J’ai l’impression de ne pas mériter les bons retours qu’on me fait => Le syndrome de l’imposteur adore parler plus fort quand on est fatiguée. Les pros ne distribuent pas de bons retours par charité : tu les mérites.",
+      "[S] Je coupe les notifications mail pour ce soir => Tu vas sentir tes épaules redescendre dès que ce sera fait."
+    ]
+  }
+}
