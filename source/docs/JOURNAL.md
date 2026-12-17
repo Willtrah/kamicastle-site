@@ -1,5 +1,26 @@
 # JOURNAL DE PASSATION
 
+## 17 décembre 2026 — Astra, Codex GPT-6 — Dialogue génératif de Kami et Dark Kami
+
+Branche locale `feat/planetes-generatives` depuis `e26492e`. La PR #152 avait publié le classifieur de 8b71b26. Son parcours est conservé sous `#dark-kami-e5`. Les salons `#dark-kami` et `#kami` utilisent le même modèle avec deux personnalités. La session ne transmet au modèle ni carnet, ni profil, ni commande interceptée. Aucun outil d’action. L’ancienne gestion des erreurs du worker empêchait le contrôle TypeScript local, les deux gestionnaires utilisent maintenant la même fonction sans paramètre.
+
+Essais qualitatifs en français avec des conversations fictives sur un PC de 16 Go et GTX 1650. La version installée de Qwen 3 a produit du raisonnement en anglais. Qwen 3 Instruct, Qwen 3.5, Ministral 3, Gemma 4 E2B et E4B ont été essayés. Les consignes ont évolué entre essais. Ce ne sont ni un classement statistique ni une validation des épreuves de Bond. Gemma 4 E4B retenu pour la correction du sujet et la formulation. Six générations de développement, 54,3 s chargement compris puis 8,1 à 11,0 s. E2B conservé en option rapide. Aucune installation globale, aucun service au démarrage, aucune ouverture sur le réseau. Les deux modèles locaux prennent ensemble environ 11,2 Go.
+
+Vérifications sur le build local avec le navigateur intégré. Changement de planète, fiction et correction du lampion, vent remplacé par la brume à l’encre noire, refus d’une candidature, silence et reprise dans les deux salons, note, consultation et effacement. Après correction, la limite à une phrase est respectée sur le dessin. Les enregistrements vocaux ne couvrent pas les répliques inédites.
+
+| Vérification | Mesure ou limite |
+|---|---|
+| Tests | npm run check, npm run build et npm run test réussis. 409 tests dont 19 de dialogue. Un test Node supplémentaire de la passerelle réussi. |
+| Affichage | 390 × 844 et 1440 × 900 en navigateur intégré. Aucun téléphone physique testé. |
+| Commande d’envoi | Hauteur de 44 px aux deux tailles. Après réduction à 390 × 715, 469 px défilés sur 795 px avec 326 px visibles. |
+| Poids | Module de dialogue chargé à la demande, 32,30 ko gzip. Entrée Vite 128,97 ko gzip hors dépendances. |
+| Mouvement | La planète rose respecte la préférence de mouvement réduit. |
+| Lisibilité | Clavier et défilement vérifiés. Contraste, CLS, Lighthouse et les deux palettes non certifiés. |
+| Décoration | Suppression de l’étoile décorative au-dessus de l’invitation. |
+| Confidentialité | Service à écoute locale, requêtes d’inférence sans identifiants, pas d’API d’IA externe. |
+
+Restent la validation sur les appareils visés, le choix d’un hébergement si nécessaire et la décision de publication. Les épreuves gelées et le corpus de développement restent hors de cette branche.
+
 ## 16 décembre 2026 — Codex — Le château habité
 
 Branche `codex/archipel-vivant`, base `27c183b`. [Carnet de recette et limites](ARCHIPEL_VIVANT.md). Les tours deviennent des entrées en relief. Le Nexus accueille deux planètes et une naissance persistante. L’aura du duel suit les offres. Le Bureau retrouve sa photographie et une composition exclusive. La bibliothèque 3D demeure réservée à la BÊTA. Les choix du dock et de Postuler restent à arbitrer par Nova5 avant toute fusion.

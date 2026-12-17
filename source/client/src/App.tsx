@@ -1151,8 +1151,7 @@ export default function App() {
     {arene&&nexus&&accueil&&<Suspense fallback={<p role="status">Entrée dans le Nexus…</p>}>
       <SelectionNexus fermer={()=>ouvrirArene(null)} entrer={q=>allerScene(q==='kami'?'kami':'dark-kami')}
         discuter={sceneMode==='chateau-vivant'?q=>{
-          if(q==='dark') location.hash='dark-kami';
-          else window.dispatchEvent(new CustomEvent('kami:parler',{detail:q}));
+          location.hash=q==='dark'?'dark-kami':'kami';
         }:undefined}
         contexte={passage.current} pause={decorPause} joute={arene==='joute'&&!masse}
         son={soundOn} regler={v=>{setStudioSoundEnabled(v);setSoundOn(v)}}/>

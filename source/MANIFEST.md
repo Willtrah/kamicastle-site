@@ -1,5 +1,28 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Deux planètes en conversation · 17 décembre 2026
+
+| Chemin | Intervention |
+|---|---|
+| `client/src/main.tsx` | Ouverture des deux salons et maintien du parcours E5 séparé. |
+| `client/src/App.tsx` | Routage des boutons de discussion du Nexus. |
+| `client/src/components/PlaneteKami.tsx` | Accès depuis la scène rose sans modifier la recherche. |
+| `client/src/renaissance/DarkKamiScene.tsx` | Accès à la discussion libre depuis la scène indigo. |
+| `client/src/renaissance/DialogueLocal.tsx` | Correction du gestionnaire d’erreur TypeScript du worker E5. |
+| `client/src/renaissance/DialoguePlanetes.tsx` | Un fil éphémère par salon, silence, état du moteur et effacement. |
+| `client/src/renaissance/KamiEnOrbite.tsx` | Portrait rose issu de la scène 3D du Nexus. |
+| `client/src/renaissance/dialogue-planetes.css` | Présentation des salons et disposition mobile. |
+| `client/src/renaissance/liaison-planetes.ts` | Connexion contrôlée au PC local. |
+| `shared/renaissance/dialogue-planetes.ts` | Protection, continuité, limites du contexte et validation des répliques. |
+| `shared/renaissance/dialogue-planetes.test.ts` | Essais sur les deux personnalités avec des messages fictifs. |
+| `scripts/maison-planetes.mjs` | Serveur local sur la boucle IPv4, ressources autorisées, requêtes bornées. |
+| `scripts/maison-planetes.test.mjs` | Contrôles des origines et du protocole. |
+| `scripts/modele-planetes.mjs` | Personnalités et paramètres de génération. |
+| `scripts/lancer-planetes.mjs` | Lancement volontaire et préchauffage local. |
+| `Planetes.cmd` | Point d’entrée Windows, modes standard et rapide. |
+| `docs/MAISON_PLANETES.md` | Accès, installation, fonctionnement et limites. |
+| `docs/JOURNAL.md` | Mesures locales et vérifications du 17 décembre. |
+
 ## L’archipel vivant · 16 décembre 2026
 
 | Chemin | Intervention |

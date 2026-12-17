@@ -999,7 +999,7 @@ export function DarkKamiScene({
         </div>
 
         <div className="dk-panel-col">
-          <a className="dk-lien-local" href="#dark-kami">Parler à Dark Kami <small>Local · 8b71b26 ↗</small></a>
+          <a className="dk-lien-local" href="#dark-kami">Parler à Dark Kami <small>Discussion locale ↗</small></a>
           <div className="dk-tabs" role="tablist" aria-label="Outils de Dark Kami">
             <button type="button" role="tab" aria-selected={onglet === 'dialogue'} className={onglet === 'dialogue' ? 'is-active' : ''} onClick={() => setOnglet('dialogue')}>
               Dialogue
