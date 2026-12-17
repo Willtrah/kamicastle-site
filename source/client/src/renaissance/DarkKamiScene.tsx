@@ -1,5 +1,5 @@
 import { isStudioSoundEnabled } from '../utils/sound';
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   analyserPhraseCvDarkKami,
   etatDiscoursInitial,
@@ -30,6 +30,7 @@ import {
 import { texteDark } from '../../../shared/renaissance/repliques-dark';
 import { CarnetMemoirePlanete } from './CarnetMemoirePlanete';
 import { CassePlanetesJeu } from './CassePlanetesJeu';
+import { PlaneteEnOrbite } from './PlaneteEnOrbite';
 import './dark-kami.css';
 import './eclipse.css';
 
@@ -209,10 +210,7 @@ function convertirHumeurEnPose(h: HumeurCerveau): PoseDark {
   }
 }
 
-/**
- * Rig vectoriel papier-découpé de Dark Kami (intégration de l'art de scène Claude Code PR #100 · f711243887
- * dans la palette canonique Obsidienne Nocturne & Or d'Éclipse de DARK_KAMI_BIBLE.md).
- */
+/** Le même astre couronné que dans le Versus, avec les interactions du salon. */
 export function VisageDarkKami({
   etiquette,
   pose,
@@ -228,9 +226,6 @@ export function VisageDarkKami({
   viseeCss: string;
   onCliquer: () => void;
 }) {
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const grad = (nom: string) => `url(#${uid}-${nom})`;
-  const rose = pose === 'rose';
 
   return (
     <button
@@ -240,90 +235,15 @@ export function VisageDarkKami({
       aria-label={etiquette ?? (enFuite ? 'Rappeler Dark Kami' : 'Taquiner ou réveiller Dark Kami')}
       title={etiquette ?? (enFuite ? 'Rappeler Dark Kami' : pose === 'dort' ? 'Réveiller Dark Kami' : 'Interagir avec Dark Kami')}
     >
-      <svg
-        className="dk-visage-svg"
-        viewBox="0 0 300 245"
+      <div
+        className="dk-visage-svg dk-visage-nexus"
         data-pose={pose}
         data-parle={parle ? 'oui' : 'non'}
-        style={{ '--dk-visee': viseeCss } as React.CSSProperties}
+        style={{ transform: viseeCss }}
         aria-hidden="true"
       >
-
-        <defs>
-          <radialGradient id={uid+'-corps'} cx=".37" cy=".29" r=".75">
-            <stop stopColor={rose?'#ffcdcf':'#43496a'} />
-            <stop offset=".44" stopColor={rose?'#ff839c':'#16172d'}/>
-            <stop offset=".8" stopColor={rose?'#ce3569':'#060719'}/>
-            <stop offset=".96" stopColor={rose?'#ff9baf':'#184960'}/>
-            <stop offset="1" stopColor="#91f3f6"/>
-          </radialGradient>
-          <linearGradient id={uid+'-or'} x2=".95" y2=".3">
-           {['#d98d49','#fff6c1','#b3702f','#fff1a7','#e29846','#ffffd7'].map((col,i)=><stop key={col} offset={i/5} stopColor={col}/>)}
-          </linearGradient>
-          <linearGradient id={uid+'-iris'} x2="0" y2="1">
-           <stop stopColor="#020512"/><stop offset=".51" stopColor="#0d193a"/><stop offset=".83" stopColor="#27e7ee"/><stop offset="1" stopColor="#defffe"/>
-          </linearGradient>
-          <radialGradient id={uid+'-fard'}><stop stopColor="#ff829e"/><stop offset="1" stopColor="#f0567d" stopOpacity="0"/></radialGradient>
-          <path id={uid+'-etoile'} d="M0 -10Q0 0 8 0Q0 0 0 10Q0 0 -8 0Q0 0 0 -10"/>
-        </defs>
-        <ellipse cx="149" cy="228" rx="60" ry="7" fill="#06041e" opacity=".56"/>
-        <g className="dk-flotte"><g className="dk-bascule">
-         <g transform="rotate(-17 150 135)" fill="none" stroke={grad('or')}>
-           <ellipse cx="150" cy="135" rx="133" ry="31" strokeWidth="7"/>
-           <ellipse cx="150" cy="135" rx="142" ry="37" strokeWidth="1.2"/>
-         </g>
-         <circle cx="150" cy="117" r="95" fill={grad('corps')} stroke={grad('or')} strokeWidth="2"/>
-         <g fill="#070722" stroke="#8475a9" strokeWidth=".8" opacity=".58">
-           <ellipse cx="92" cy="65" rx="8" ry="5" transform="rotate(-38 92 65)"/>
-           <ellipse cx="124" cy="58" rx="4" ry="3"/>
-           <ellipse cx="211" cy="68" rx="6" ry="4" transform="rotate(42 211 68)"/>
-           <ellipse cx="190" cy="184" rx="10" ry="5" transform="rotate(-31 190 184)"/>
-           <ellipse cx="178" cy="180" rx="3" ry="2"/>
-           <ellipse cx="78" cy="145" rx="4" ry="7" transform="rotate(-27 78 145)"/>
-         </g>
-         <path d="M69 94Q84 36 151 29Q90 50 69 94" fill="#ffe2b0" opacity=".5"/>
-         <path d="M219 62Q254 111 222 162" fill="none" stroke="#81fbff" opacity=".42" strokeWidth="2"/>
-         <ellipse cx="109" cy="50" rx="12" ry="4" fill="white" opacity=".52" transform="rotate(-31 109 50)"/>
-         <path d="M144 40a13 13 0 1 0 20 12q-19 6-20-12" fill={grad('or')}/>
-         <use href={'#'+uid+'-etoile'} transform="translate(157 44) scale(.64)" fill="#fff5c3"/>
-         <g style={{transform:viseeCss}}>
-         {[0,1].map(i=>{
-           const x=i?191:109;
-           const ferme=pose==='dort'||pose==='baille'||(pose==='clin'&&i===1);
-           return <g key={i}>
-           <ellipse cx={x+(i?10:-10)} cy="141" rx="23" ry="12" fill={grad('fard')} opacity={rose?1:.52}/>
-           {ferme?<path d={i?'M174 122Q192 109 207 121':'M92 121Q109 109 126 122'} stroke="#fff1d2" fill="none" strokeWidth="6" strokeLinecap="round"/>:
-           <g style={{transformOrigin:x+'px 116px'}} className={'dk-oeil oeil-'+i}>
-             <ellipse cx={x} cy="115" rx="19" ry="26" fill="#020315" stroke="#645976" strokeWidth="1.5"/>
-             <ellipse cx={x} cy="117" rx="15" ry="22" fill={grad('iris')}/>
-             <ellipse cx={x} cy="113" rx="9" ry="16" fill="#070923"/>
-             <circle cx={x-7} cy="104" r="6" fill="#fffffb"/>
-             <circle cx={x+8} cy="116" r="2.8" fill="#ecffff"/>
-             <path d={i?'M208 109l7-7':'M91 109l-7-7'} stroke="#07051c" strokeWidth="5" strokeLinecap="round"/>
-           </g>}
-           </g>;
-         })}
-         <g className="dk-sourcils" fill="none" stroke={grad('or')} strokeWidth="7" strokeLinecap="round">
-           <path className="sourcil-g" d="M87 82Q99 81 126 94"/>
-           <path className="sourcil-d" d="M174 91Q189 76 211 81"/>
-         </g>
-         {parle||pose==='baille'?<ellipse className="dk-chant" cx="151" cy="146" rx="10" ry="9" fill="#ff9f9e" stroke="#fff3cf" strokeWidth="3"/>:
-           <path d={pose==='dort'?'M143 146Q150 143 157 146':'M137 142Q149 154 165 137'} stroke="#fff1ce" strokeWidth="5" strokeLinecap="round" fill="none"/>}
-         </g>
-         <g transform="rotate(-17 150 135)" fill="none" stroke={grad('or')}>
-           <path d="M17 135A133 31 0 0 0 283 135" strokeWidth="9"/>
-           <path d="M8 135A142 37 0 0 0 292 135" strokeWidth="1.4"/>
-         </g>
-         <g fill="#ffefa1">
-           <path d="M70 187v27" stroke="#ffe590"/>
-           <use href={'#'+uid+'-etoile'} transform="translate(70 211) scale(1.35)"/>
-           <use href={'#'+uid+'-etoile'} transform="translate(274 96) scale(1.4)"/>
-           <use href={'#'+uid+'-etoile'} transform="translate(47 140) scale(.94)"/>
-         </g>
-         {pose==='dort'&&<text x="223" y="45" fill="#fbe6ab" fontSize="21">z Z</text>}
-         {(enFuite||pose==='valise')&&<g stroke="#ffdfa1" fill="#874933" strokeWidth="3"><rect x="203" y="150" width="32" height="19" rx="5"/><rect x="185" y="160" width="68" height="46" rx="7"/><path d="M200 160v46m38-46v46"/></g>}
-        </g></g>
-      </svg>
+        <PlaneteEnOrbite genre="dark" anime={parle} attente={false} pose={pose} />
+      </div>
     </button>
   );
 }

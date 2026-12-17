@@ -424,6 +424,13 @@ html[data-theme] .shell .dk-scene-card .dk-voix-tiroir :is(button, select):focus
   overflow: visible;
 }
 
+.dk-visage-nexus > canvas,
+.dk-visage-nexus > .dk-portrait-repli {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* ── Rig facial & Poses expressives (Claude Code PR #100 adapté Obsidienne & Or) ── */
 .dk-flotte {
   animation: dk-flotte 6.6s ease-in-out infinite;

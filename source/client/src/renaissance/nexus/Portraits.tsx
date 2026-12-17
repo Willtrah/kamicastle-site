@@ -128,13 +128,16 @@ export function astre(genre: 'kami' | 'dark' | 'super') {
   }
   return {
     corps,
-    anime(t: number, enVoix: boolean, focus: boolean, force: boolean) {
+    anime(t: number, enVoix: boolean, focus: boolean, force: boolean, pose = '') {
       sphere.uniforms.phase!.value = t * 0.35;
       const a = t * 0.56 + (rose ? 0 : 3);
       lune.position.set(1.4 * Math.cos(a), 1.4 * Math.sin(a), 0);
       face.rotation.y = (rose ? 0.21 : sombre ? -0.21 : 0) + 0.07 * Math.sin(a);
       corps.rotation.z = (rose ? -1 : 1) * (0.05 + 0.055 * Math.sin(t * 1.7) + (force ? 0.13 : 0));
-      for (const o of yeux) o.scale.y = !supernova && (t + (rose ? 2 : 0)) % 4.54 > 4.4 ? 0.12 : 1;
+      yeux.forEach((o, i) => {
+        const ferme = pose === 'dort' || pose === 'baille' || (pose === 'clin' && i === 1);
+        o.scale.y = ferme || (!supernova && (t + (rose ? 2 : 0)) % 4.54 > 4.4) ? 0.12 : 1;
+      });
       bouche.scale.y = enVoix ? 0.06 + 0.05 * Math.sin(t * 25) : 0.03;
       langue.visible = enVoix;
       orbite.rotation.x = 1.84 + 0.04 * Math.cos(t * 1.6) + (focus ? 0.035 : 0);
