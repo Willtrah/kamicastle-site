@@ -1412,6 +1412,7 @@ function Planete({ offres, depuisVisite, onBasculerDarkKami, onNaviguerChateau }
         <span>{iles.length} offres{nbNeuves > 0 ? <>, dont <b>{nbNeuves} nouvelle{nbNeuves > 1 ? 's' : ''} en rose</b></> : ' à découvrir'}</span>
       </div>
       <div className="kami-fil-actions">
+        <a href="#kami" className="kami-fil-bouton">Discussion libre ↗</a>
         <button
           type="button"
           className="kami-fil-bouton kami-carnet-bouton"

@@ -79,10 +79,11 @@ export default function DialogueLocal() {
   function creerMoteur() {
     const w = new Worker('/modeles/dark-8b71b26.js', { type: 'module', name: 'Dark Kami 8b71b26' });
     moteur.current = w;
-    w.onerror = () => {
+    const interrompre = () => {
       if (moteur.current === w) echec();
     };
-    w.onmessageerror = w.onerror;
+    w.onerror = interrompre;
+    w.onmessageerror = interrompre;
     w.onmessage = ({ data: r }: { data: SortieLocale }) => {
       if (moteur.current !== w) return;
       if (r.type === 'charge') {
