@@ -1,5 +1,22 @@
 # JOURNAL DE PASSATION
 
+## 17 décembre 2026 — Codex — Dark Kami du Versus dans les discussions
+
+Demande du propriétaire à partir de deux captures : reprendre dans le chat la planète bleue couronnée du Versus. Branche `fix/dark-kami-portrait-versus` depuis `2f0809f`. Arbre propre au départ ; les anciennes réservations du journal sont antérieures aux reprises terminées et ne concernent pas cette branche isolée.
+
+`VisageDarkKami` utilise maintenant le même constructeur 3D `astre('dark')` que le Nexus : sphère bleue, couronne dorée, anneaux, sourcils et petits yeux clairs. Suppression du second dessin SVG obsidienne, de ses cratères, de son croissant frontal et de ses étoiles pendantes. Le composant commun sert au théâtre historique et aux deux salons Dark ; le clic, le suivi du pointeur, les clignements, le sommeil et le signal de parole restent raccordés. La scène rose passe par le même composant mutualisé. Le cadrage orthographique suit les proportions du conteneur. Repli vectoriel bleu couronné sans WebGL ; arrêt et libération du rendu lors d’une perte de contexte. Aucune nouvelle dépendance.
+
+| Contrôle | Constat |
+| --- | --- |
+| Vérifications | `npm run check`, `npm run build` et `npm run test -- --maxWorkers=2 --testTimeout=20000` réussis ; 409 tests dans 51 fichiers. |
+| Visuel mobile et ordinateur | Non validé : le Chromium local est incomplet, et le navigateur distant ne peut pas ouvrir l’aperçu local. Pas de capture finale ni de mesure des cibles tactiles. |
+| Mouvement réduit | Temps figé et rendu seulement après changement d’état ou de taille ; clignement automatique arrêté. Contrôle du code, sans mesure navigateur. |
+| Contraste, stabilité et performance | Non mesurés dans cette passe. Police et commandes conservées ; ratio de pixels plafonné à 1,7 et rendu limité à 25 images/s. |
+| Confidentialité | Aucun nouveau service, média externe, candidature ou changement de dialogue. |
+| Test du miroir | Retrait des cratères et du croissant frontal de l’ancien portrait. |
+
+Reste : contrôle visuel sur mobile et ordinateur, puis fusion et publication. Aucune publication en production dans cette passe.
+
 ## 17 décembre 2026 — Astra, Codex GPT-6 — Dialogue génératif de Kami et Dark Kami
 
 Branche locale `feat/planetes-generatives` depuis `e26492e`. La PR #152 avait publié le classifieur de 8b71b26. Son parcours est conservé sous `#dark-kami-e5`. Les salons `#dark-kami` et `#kami` utilisent le même modèle avec deux personnalités. La session ne transmet au modèle ni carnet, ni profil, ni commande interceptée. Aucun outil d’action. L’ancienne gestion des erreurs du worker empêchait le contrôle TypeScript local, les deux gestionnaires utilisent maintenant la même fonction sans paramètre.

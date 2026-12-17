@@ -1,5 +1,16 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## Portrait Dark Kami du Versus · 17 décembre 2026
+
+| Chemin | Intervention |
+|---|---|
+| `client/src/renaissance/PlaneteEnOrbite.tsx` | Rendu 3D partagé des portraits du Nexus, cadrage proportionnel, mouvement réduit et repli bleu couronné. |
+| `client/src/renaissance/KamiEnOrbite.tsx` | Adaptateur du portrait rose vers le rendu partagé. |
+| `client/src/renaissance/DarkKamiScene.tsx` | Remplacement du dessin SVG par le modèle du Versus dans tous les usages de VisageDarkKami. |
+| `client/src/renaissance/nexus/Portraits.tsx` | Prise en compte du sommeil et du clin d’œil dans le rig commun. |
+| `client/src/renaissance/dark-kami.css` | Dimensions du canevas et du repli dans le théâtre et les discussions. |
+| `docs/JOURNAL.md` | Vérifications et limites de la correction. |
+
 ## Deux planètes en conversation · 17 décembre 2026
 
 | Chemin | Intervention |
