@@ -126,7 +126,7 @@ export class Plasma {
                 this.choc = Math.max(this.choc, Math.min(1, v / 2));
                 if (chauffe) {
                   this.efforts += v / this.masse;
-                  if (this.pression === 1 && a.camp !== b.camp && entreAxe < RAYON) this.fusion = true;
+                  if (maintien && this.pression === 1 && a.camp !== b.camp && entreAxe < RAYON) this.fusion = true;
                 }
               }
             }

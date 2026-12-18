@@ -421,3 +421,7 @@ dialog.nx {
     }
   }
 }
+
+.nx .nx-edition {width:min(100%,520px);margin:14px auto;color:#ffdea3;font-size:1rem}
+.nx .nx-edition input {display:block;width:100%;margin:8px 0;padding:10px;background:#111426;color:white;border:1px solid #dcb875;border-radius:8px}
+.nx .nx-edition summary{cursor:pointer;padding:12px}

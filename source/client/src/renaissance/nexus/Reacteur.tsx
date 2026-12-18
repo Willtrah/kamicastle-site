@@ -194,7 +194,7 @@ export function Reacteur(props: CommandeReacteur) {
             vibration = t + 530 - p * 285;
           }
         }
-        if (plasma.fusion) {
+        if (plasma.fusion && c.actif) {
           son?.fermer();
           son = undefined;
           c.onNaissance(plasma.masse);

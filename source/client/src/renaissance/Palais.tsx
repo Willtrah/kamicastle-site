@@ -1,9 +1,11 @@
-import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { noms, plan, type Monde, type Seuil } from './dimensions';
 import { Signe } from './Boussole';
 import type { Visite } from './visite';
 import { GLYPHES } from '../v2/ambiance/RaccourcisDimensions';
 import './palais.css';
+import { useCompagnon } from './nexus/compagnon';
+import { NexusReacteurHz } from './NexusReacteurHz';
 import { CielPrive } from './CielPrive';
 import { carillon, Embleme } from './Passerelle';
 import { useMasse } from './nexus/naissance';
@@ -40,8 +42,7 @@ export function Palais({
   ouvrir,
   pause,
   habiter,
-  children,
-  film,
+  dialoguer,
   second,
   associer,
 }: {
@@ -50,8 +51,7 @@ export function Palais({
   ouvrir: (id: Seuil) => void;
   pause: boolean;
   habiter: () => void;
-  children: ReactNode;
-  film: () => void;
+  dialoguer: (q: 'kami' | 'dark') => void;
   second: Monde | null;
   associer: (m: Monde | null) => void;
 }) {
@@ -60,6 +60,14 @@ export function Palais({
     cible = useRef(ouvrir);
   cible.current = ouvrir;
   const masse = useMasse();
+  const compagnon = useCompagnon();
+  const astre = monde === 'nexus' ? (masse ? 'super' : compagnon) : null;
+  const retrouver = useRef(habiter);
+  retrouver.current = () => {
+    agrandir(false);
+    if (astre && astre !== 'super') dialoguer(astre);
+    else habiter();
+  };
   const [passage, reveler] = useState<Monde | null>(null);
   const delai = useRef(0),
     sortie = useRef(0);
@@ -82,8 +90,8 @@ export function Palais({
     reveler(destination);
     delai.current = window.setTimeout(() => {
       action();
-      sortie.current = window.setTimeout(() => reveler(null), 450);
-    }, 390);
+      sortie.current = window.setTimeout(() => reveler(null), 125);
+    }, 85);
   };
   const [vol, setVol] = useState<Seuil | null>(null);
   const [repli, setRepli] = useState(false),
@@ -239,11 +247,8 @@ export function Palais({
             replier,
             false,
             chargement.signal,
-            !!masse,
-            () => {
-              agrandir(false);
-              habiter();
-            },
+            astre,
+            () => retrouver.current(),
           );
           if (fini) {
             visite.detruire();
@@ -262,7 +267,7 @@ export function Palais({
       moteur.current?.detruire();
       moteur.current = null;
     };
-  }, [monde, second, papier, masse]);
+  }, [monde, second, papier, astre]);
   useEffect(() => {
     if (!large && !vol) return;
     const echap = (e: KeyboardEvent) => {
@@ -280,7 +285,7 @@ export function Palais({
     : repli
       ? 'Choisir une porte'
       : large
-        ? 'Touche une tour'
+        ? papier ? 'Tourner à 360°' : 'Glisse · Pince'
         : 'Glisse à 360°';
   // Le bouton Papier ouvre directement les vues Higgsfield du château de nuit.
   function choisirPapier(actif: boolean) {
@@ -385,40 +390,39 @@ export function Palais({
           key={papier ? 'papier' : 'palais'}
           ref={ref}
           className="pc-maquette"
+          tabIndex={papier ? -1 : 0}
+          onKeyDown={(e) => {
+            if (papier || vol) return;
+            const m = moteur.current;
+            switch (e.key) {
+              case 'ArrowLeft': m?.tourner(-1); break;
+              case 'ArrowRight': m?.tourner(1); break;
+              case 'ArrowUp': m?.incliner?.(1); break;
+              case 'ArrowDown': m?.incliner?.(-1); break;
+              case '+': case '=': m?.zoom?.(1); break;
+              case '-': m?.zoom?.(-1); break;
+              case 'Home': m?.tourner(0); break;
+              default: return;
+            }
+            e.preventDefault();
+          }}
           aria-label={
             nom +
-            '. Glisse pour tourner, touche une tour pour entrer. Les portes sont aussi accessibles juste après.'
+            '. Glisse pour tourner, touche une tour pour entrer. Les portes sont aussi accessibles juste après.' +
+            (papier ? '' : ' Utilise les flèches, plus et moins pour le zoom, Début pour recentrer.')
           }
         />
         {repli && <div className="pc-repli" aria-hidden />}
         {!vol && (
           <nav className="kc-portes" aria-label="Portes du château">
-            <svg className="pc-traces" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-              {plan.slice(0, 5).map(([id, , , c], i) => (
-                <path
-                  key={id}
-                  stroke={c}
-                  vectorEffect="non-scaling-stroke"
-                  fill="none"
-                  d={
-                    'M' +
-                    [250, 370, 500, 630, 750][i] +
-                    ' 525 L' +
-                    (100 + 200 * i) +
-                    ' ' +
-                    [630, 700, 745, 700, 630][i]
-                  }
-                />
-              ))}
-            </svg>
-            {plan.slice(0, 5).map(([id, , , c], i) => (
+            {plan.slice(0, 5).map(([id, , , c]) => (
               <button
                 type="button"
                 key={id}
                 data-porte={id}
                 data-visible={survol === id}
                 title={usages[id]}
-                style={{ left: 10 + 20 * i + '%', top: [65, 72, 76, 72, 65][i] + '%', color: c }}
+                style={{ color: c }}
                 aria-label={portes[id]}
                 onFocus={() => surligner(id)}
                 onBlur={() => surligner(null)}
@@ -457,6 +461,7 @@ export function Palais({
         )}
         {!vol && (
           <div className="pc-pilote">
+            {!papier && <button type="button" aria-label="Éloigner le château" onClick={() => moteur.current?.zoom?.(-1)}>−</button>}
             <button type="button" aria-label="Tourner à gauche" onClick={() => moteur.current?.tourner(-1)}>
               <Signe nom="aller" />
             </button>
@@ -470,11 +475,12 @@ export function Palais({
             <button type="button" aria-label="Tourner à droite" onClick={() => moteur.current?.tourner(1)}>
               <Signe nom="aller" />
             </button>
+            {!papier && <button type="button" aria-label="Rapprocher le château" onClick={() => moteur.current?.zoom?.(1)}>+</button>}
           </div>
         )}
         {vol && (
           <>
-            <div className="pc-lumiere" />
+            <div className="pc-lumiere" style={{ background: 'radial-gradient(closest-side, #fffdf1, ' + plan.find(([id]) => id === vol)?.[3] + ')' }} />
             <button autoFocus className="pc-passer" type="button" onClick={() => moteur.current?.passer()}>
               Entrer · {portes[vol]} <Signe nom="aller" />
             </button>
@@ -515,9 +521,6 @@ export function Palais({
           <Signe nom="scenes" />
           {second ? 'Délier' : 'Fusion'}
         </button>
-        <button type="button" onClick={film} aria-label="Voir le film de Carbon">
-          <Signe nom="film" />
-        </button>
       </div>
       {composition && (
         <div className="pc-allier" role="group" aria-label="Architecture secondaire">
@@ -551,7 +554,18 @@ export function Palais({
           )}
         </div>
       )}
-      {children}
+      <div className="pc-decouvrir">
+        <a href="#emeraude">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M2 9l5-6h10l5 6-10 12zM2 9h20M12 21 8 9l4-6 4 6z" />
+          </svg>
+          Chambre d’Émeraude <small>Explorer en 3D</small>
+        </a>
+        {astre && astre !== 'super' && (
+          <button type="button" onClick={() => retrouver.current()}>Parler à {astre === 'dark' ? 'Dark Kami' : 'Kami'}</button>
+        )}
+      </div>
+      {monde === 'nexus' && <NexusReacteurHz pause={pause} />}
     </div>
   );
 }

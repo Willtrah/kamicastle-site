@@ -142,3 +142,11 @@
     min-height: 312px;
   }
 }
+
+.salon-planetes .dk-local-astre .portrait-vs{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;padding:0;cursor:pointer;z-index:2;display:block}
+.portrait-vs .nx-portraits,.portrait-vs .nx-plat{display:block;width:100%;height:100%}
+.portrait-vs .nx-plat{display:grid;place-items:center}
+.portrait-vs .nx-plat span{display:grid;place-items:center;width:56%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 16%,white,#494481 35%,#29234a 65%,cyan);font-size:clamp(1rem,3vw,3rem);box-shadow:0 0 32px #96e5ff80}
+.portrait-vs .nx-plat span[data-qui=kami]{background:radial-gradient(circle at 30% 16%,white,#ffaac7,#dc628b);color:#441132}
+.dk-local-fil a.piste-guide{display:block;border:1px solid #ffe4bb55;background:#08142990;color:#ffe4bb;padding:.6rem .8rem;border-radius:12px;margin-top:.4rem;font-size:.92em;line-height:1.35;text-decoration:none}
+.dk-local-fil a.piste-guide:hover{background:#37475b}

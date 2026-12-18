@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { useEffect, useRef, useState } from 'react';
 type Etat = {
+  solo?: 'kami' | 'dark';
   pression: number;
   masse: number;
   parle: string | null;
@@ -146,7 +147,8 @@ export function Portraits(etat: Etat) {
     courant = useRef(etat);
   courant.current = etat;
   const [repli, setRepli] = useState(false);
-  const seul = !!etat.masse;
+  const seul = !!etat.masse || !!etat.solo;
+  const unique = etat.solo ?? 'super';
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
@@ -160,7 +162,7 @@ export function Portraits(etat: Etat) {
     const scene = new T.Scene(),
       camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 1000);
     camera.position.z = 500;
-    const astres = seul ? [astre('super')] : [astre('kami'), astre('dark')];
+    const astres = seul ? [astre(unique)] : [astre('kami'), astre('dark')];
     for (const a of astres) scene.add(a.corps);
     let w = 0,
       h = 0,
@@ -194,7 +196,7 @@ export function Portraits(etat: Etat) {
       if (fixe && cle === id) return;
       cle = fixe ? id : '';
       astres.forEach((a, i) => {
-        const qui = seul ? 'super' : i ? 'dark' : 'kami',
+        const qui = seul ? unique : i ? 'dark' : 'kami',
           parle = e.parle === qui,
           focus = e.choix === qui;
         const r =
@@ -229,10 +231,10 @@ export function Portraits(etat: Etat) {
       });
       renderer.dispose();
     };
-  }, [seul]);
+  }, [seul, unique]);
   return repli ? (
     <div className="nx-plat" aria-hidden>
-      {(seul ? ['super'] : ['kami', 'dark']).map((a, i) => (
+      {(seul ? [unique] : ['kami', 'dark']).map((a, i) => (
         <span
           key={a}
           data-qui={a}

@@ -1,0 +1,398 @@
+import * as T from 'three';
+import {
+  bloc,
+  boule,
+  cercle,
+  forme,
+  groupe,
+  plat,
+  souder,
+  tau,
+  tore,
+  trait,
+  tube,
+  type Piece,
+  type Tint,
+} from './genesis-formes';
+
+const jade = 0x246463,
+  or = 0xe7ac56,
+  foret = 0x11383f,
+  creme = 0xaac5b2,
+  orClair = 0xfde19d,
+  ardoise = 0x182942;
+export const lieux = [
+  { nom: 'Bibliothèque', a: 0, teinte: 0x96ffe4 },
+  { nom: 'Pavillon d’ambre', a: -0.985, teinte: 0xffbd71 },
+  { nom: 'Pavillon de rose', a: 0.985, teinte: 0xffa5aa },
+  { nom: 'Pavillon de lune', a: Math.PI, teinte: 0xb6acff },
+].map((l) => ({ ...l, x: Math.sin(l.a) * 9.44, z: -Math.cos(l.a) * 9.44 }));
+
+function halo(
+  texture: T.Texture,
+  p: Piece,
+  color: number,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  opacity = 0.72,
+) {
+  const m = new T.Sprite(
+    new T.SpriteMaterial({
+      map: texture,
+      color,
+      opacity,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  m.position.set(x, y, z);
+  m.scale.setScalar(r);
+  p.add(m);
+  return m;
+}
+function textureLueur() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d')!,
+    gr = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, '#ffffff');
+  gr.addColorStop(0.15, '#ffffff9e');
+  gr.addColorStop(0.41, '#ffffff40');
+  gr.addColorStop(1, '#ffffff00');
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, 64, 64);
+  return new T.CanvasTexture(c);
+}
+function arcade(p: Piece, c: Tint, x: number, y: number, z: number, r: number, h: number, d: number) {
+  for (const s of [-1, 1]) tube(p, c, x + s * r, y + h / 2, z, d, d, h, 8);
+  forme(p, new T.TorusGeometry(r, d, 6, 24, Math.PI), c, x, y + h, z);
+}
+function rayons(p: Piece, n: number, r: number, faire: (f: T.Group, i: number) => void) {
+  for (let i = 0; i < n; i++) {
+    const a = (i * tau) / n,
+      gr = groupe(p, Math.sin(a) * r, 0, Math.cos(a) * r);
+    gr.rotation.y = a;
+    faire(gr, i);
+  }
+}
+function kiosque(p: Piece, texture: T.Texture, color: number, lib: boolean, indice: number) {
+  const l = plat(color),
+    b = plat(0xffdb82),
+    M = plat(0xfff0c4);
+  const r = lib ? 3.7 : 2.55;
+  tube(p, foret, 0, 0.137, 0, r + 0.12, r + 0.5, 0.26, 24);
+  tube(p, or, 0, 0.303, 0, r + 0.17, r + 0.22, 0.072, 24);
+  tube(p, ardoise, 0, 2.1, 0, r - 0.11, r - 0.11, 3.55, 24);
+  rayons(p, 16, r - 0.08, (d, i) => {
+    if (i === 0 || i === 1 || i === 15) return;
+    tube(d, jade, 0.03, 2, 0, 0.12, 0.19, 3.6, 8);
+    tube(d, or, 0.03, 3.54, 0, 0.182, 0.128, 0.19, 8);
+    const x = lib ? 0.69 : 0.47;
+    bloc(d, i % 3 === 0 ? l : b, x, 2, -0.088, lib ? 0.5 : 0.35, 1.52, 0.045).rotation.y = 0.206;
+    bloc(d, foret, x, 2, -0.046, 0.043, 1.54, 0.043);
+    bloc(d, foret, x, 2.32, -0.035, 0.54, 0.07, 0.07);
+  });
+  tube(p, jade, 0, 3.95, 0, r + 0.21, r, 0.27, 24);
+  tube(p, or, 0, 4.11, 0, r + 0.26, r + 0.22, 0.07, 24);
+  tube(p, foret, 0, 4.43, 0, r - 0.8, r + 0.46, 0.55, 24);
+  const step = lib ? 2.3 : 1.55,
+    base = lib ? 6.75 : 5.19;
+  if (lib) {
+    tube(p, foret, 0, 5.25, 0, r - 0.82, r - 0.82, 1.2, 24);
+    rayons(p, 20, r - 0.82, (d, i) => {
+      bloc(d, i % 4 ? b : l, 0, 5.265, 0, 0.57, 0.86, 0.036);
+      bloc(d, jade, 0, 5.27, 0.03, 0.067, 0.88, 0.054);
+      tube(d, or, 0.397, 5.27, 0, 0.036, 0.068, 1.18, 7);
+    });
+    tube(p, or, 0, 5.88, 0, r - 0.76, r - 0.74, 0.12, 24);
+    tube(p, jade, 0, 6.11, 0, r - 1.42, r - 0.67, 0.39, 24);
+    for (const s of [-1, 1]) {
+      const tour = groupe(p, s * (r - 0.48), 0, 1.31);
+      tube(tour, jade, 0, 2.57, 0, 0.67, 0.85, 5, 8);
+      tube(tour, or, 0, 5.1, 0, 0.79, 0.69, 0.19, 8);
+      tube(tour, l, 0, 5.69, 0, 0.49, 0.5, 1.02, 8);
+      rayons(tour, 8, 0.52, (d) => tube(d, foret, 0, 5.67, 0, 0.045, 0.054, 1.12, 6));
+      tube(tour, foret, 0, 7.27, 0, 0.045, 0.89, 2.21, 8);
+      boule(tour, b, 0, 8.4, 0, 0.11);
+      halo(texture, tour, 0xffd697, 0, 8.41, 0, 1.22);
+    }
+  }
+  const dome = groupe(p, 0, base - 0.5);
+  if (indice === 2) {
+    tube(dome, 0x56384c, 0, 0.85, 0, 0.04, 1.94, 1.98, 12);
+  } else {
+    boule(dome, lib ? 0x277875 : 0x354c67, 0, 0, 0, step, step * 0.94, step);
+    for (let i = 0; i < 6; i++) tore(dome, or, 0, 0, 0, step, 0.035).rotation.y = (i * Math.PI) / 6;
+  }
+  cercle(dome, or, 0, 0.035, 0, step + 0.03, 0.099);
+  tube(dome, or, 0, step + 0.26, 0, 0.015, 0.1, 1.04);
+  boule(dome, M, 0, step + 0.82, 0, 0.145);
+  halo(texture, dome, 0xffd697, 0, step + 0.82, 0, 2.1);
+  if (lib) {
+    tore(dome, plat(0xffd58f), 0, step + 1.32, 0, 0.54, 0.033);
+    tome(dome, l, 0, step + 1.32, 0, 0.234);
+  }
+  const facade = groupe(p, 0, 0, r + 0.116);
+  for (let i = 0; i < 4; i++)
+    bloc(facade, i % 2 ? creme : jade, 0, i * 0.083 + 0.04, 0.41 - 0.21 * i, 3.19 - 0.145 * i, 0.084, 0.79);
+  bloc(facade, foret, 0, 1.93, -0.185, 2.6, 3.21, 0.39);
+  bloc(facade, l, 0, 1.26, 0.033, 1.92, 2.11, 0.07);
+  boule(facade, l, 0, 2.3, 0.011, 0.975, 0.957, 0.071);
+  for (let i = -2; i <= 2; i++) bloc(facade, jade, i * 0.356, 1.31, 0.082, 0.041, 1.99, 0.052);
+  for (let i = 0; i < 6; i++)
+    bloc(facade, foret, 0, 2.339, 0.089, 0.044, 1.89, 0.046).rotation.z = (i * Math.PI) / 6;
+  bloc(facade, or, 0, 2.339, 0.122, 2, 0.068, 0.04);
+  tore(facade, or, 0, 2.339, 0.122, 0.52, 0.057);
+  arcade(facade, or, 0, 0.219, 0.164, 1, 2.11, 0.079);
+  arcade(facade, creme, 0, 0.219, 0.095, 1.19, 2.11, 0.065);
+  for (const s of [-1, 1]) {
+    tube(facade, jade, s * 1.377, 1.95, 0.016, 0.149, 0.22, 3.467);
+    tube(facade, or, s * 1.377, 3.55, 0.016, 0.27, 0.15, 0.23);
+    boule(facade, b, s * 1.377, 1.68, 0.275, 0.127, 0.252, 0.129);
+    halo(texture, facade, 0xffbc53, s * 1.377, 1.68, 0.388, 1.92);
+  }
+  tore(facade, or, 0, 3.97, 0.086, 0.588, 0.11);
+  boule(facade, foret, 0, 3.97, 0.072, 0.571, 0.571, 0.115);
+  tome(facade, M, 0, 3.97, 0.227, 0.28);
+  halo(texture, facade, color, 0, 2, 0.55, 4.46, 0.51);
+}
+function tome(p: Piece, c: Tint, x: number, y: number, z: number, r: number) {
+  const m = forme(p, new T.OctahedronGeometry(r), c, x, y, z);
+  m.scale.y = 1.5;
+}
+function astres(p: Piece, lueur: T.Texture, alea: () => number) {
+  const fond = new T.ShaderMaterial({
+    uniforms: { t: { value: 0 } },
+    depthWrite: false,
+    side: T.BackSide,
+    vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec3 v;uniform float t;
+   void main(){
+    vec3 n=normalize(v);float h=n.y;float a=atan(n.z,n.x);
+    vec3 c=mix(vec3(.69,.85,.77),vec3(.09,.38,.43),smoothstep(.0,.17,h));
+    c=mix(c,vec3(.026,.06,.20),smoothstep(.11,.48,h));
+    c=mix(c,vec3(.017,.024,.10),smoothstep(.45,1.,h));
+    float l=h-.36-.08*sin(4.*a+t)-.07*cos(3.*a-.41*t);
+    float bands=.7+.11*sin(39.*a+l)+.06*sin(214.*a+.5*t);
+    c+=mix(vec3(.05,.71,.40),vec3(.3,.15,.44),.5+.5*cos(3.*a))*bands*exp(-abs(l)*9.)*smoothstep(-.044,.01,l);
+    c+=vec3(.56,.28,.15)*pow(max(0.,dot(n,normalize(vec3(-.72,.1,-1.)))),12.);
+    gl_FragColor=vec4(c,1.);
+   }`,
+  });
+  const sky = forme(p, new T.SphereGeometry(123, 36, 22), fond);
+  sky.renderOrder = -5;
+  const luna = plat(0xfff1cc);
+  luna.fog = false;
+  boule(p, luna, -38, 30, -82, 8.7);
+  halo(lueur, p, 0xffdfb1, -38, 30, -81, 62);
+  const points = [];
+  for (let i = 0; i < 1600; i++) {
+    const a = alea() * tau,
+      r = 70;
+    points.push(Math.cos(a) * r, 3 + alea() * 76, Math.sin(a) * r);
+  }
+  const ciel = new T.BufferGeometry();
+  ciel.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+  p.add(new T.Points(ciel, new T.PointsMaterial({ color: 0xffffcd, size: 0.145, fog: false })));
+  return fond;
+}
+export function construireDecor(scene: T.Scene) {
+  let seed = 21;
+  const alea = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const lumiere = textureLueur();
+  const ensemble = groupe(scene),
+    fixe = groupe(ensemble);
+  const haloOr = plat(0xffdc87),
+    veille = plat(0xa6ffe8),
+    orbe = plat(0xffebb2);
+  scene.fog = new T.FogExp2(0x64999c, 0.021);
+  const ciel = astres(ensemble, lumiere, alea);
+  const jour = new T.HemisphereLight(0xfff3cf, 0x927c9c, 1.82);
+  const soleil = new T.DirectionalLight(0xffd493, 2.04);
+  soleil.position.set(-11, 14, 9);
+  const lune = new T.DirectionalLight(0x74ffe3, 1.4);
+  lune.position.set(1, 6, -11);
+  scene.add(jour, soleil, lune);
+  // Une cour en marqueterie de jade, sur une mer de nuages.
+  tube(fixe, foret, 0, -0.52, 0, 12.77, 12.31, 1, 72);
+  for (let r = 1; r < 13; r++) {
+    const n = 6 * r;
+    for (let i = 0; i < n; i++) {
+      const geo = new T.RingGeometry(r - 1 + 0.012, r - 0.012, 4, 1, (i * tau) / n + 0.002, tau / n - 0.004);
+      const v = [0x3e766f, 0x417574, 0x43786e, 0x4c8276][Math.floor(alea() * 4)]!;
+      forme(fixe, geo, v).rotation.x = -Math.PI * 0.5;
+    }
+  }
+  for (const r of [1.35, 1.51, 3.15, 3.43, 6.26, 6.41, 9.24, 9.36, 12.25, 12.67])
+    cercle(fixe, orClair, 0, 0.012, 0, r, 0.024, 96);
+  rayons(fixe, 12, 0, (g, i) => {
+    const taille = i % 3 ? 2.14 : 3.17;
+    for (const s of [-1, 1])
+      trait(
+        g,
+        orClair,
+        0.017,
+        [s * 0.23, 0.017, 0.95],
+        [s * 0.158, 0.017, taille * 0.745],
+        [0, 0.017, taille],
+      );
+  });
+  rayons(fixe, 96, 6.32, (g, i) =>
+    bloc(g, i % 4 ? or : orClair, 0, 0.017, 0, 0.048, 0.019, i % 4 ? 0.078 : 0.245),
+  );
+  rayons(fixe, 16, 10.96, (g, i) => {
+    if (i === 0 || i === 8 || i === 5 || i === 6 || i === 10 || i === 11) return;
+    tube(g, foret, 0, 0.354, 0, 0.26, 0.4, 0.7, 8);
+    tube(g, or, 0, 0.737, 0, 0.31, 0.26, 0.11, 8);
+    tome(g, haloOr, 0, 1.058, 0, 0.182);
+    halo(lumiere, g, 0xffac41, 0, 1.06, 0, 1.86);
+    if (i % 2 === 0) tore(g, or, 0, 1.05, 0, 0.34, 0.029);
+  });
+  const sites = lieux.map((lieu, i) => {
+    const arc = groupe(ensemble, Math.sin(lieu.a) * 14.87, 0, -Math.cos(lieu.a) * 14.87);
+    arc.rotation.y = -lieu.a;
+    const r = i === 0 ? 3.7 : 2.55;
+    const autel = groupe(arc, 0, 0, 3.7 - r);
+    kiosque(autel, lumiere, lieu.teinte, i === 0, i);
+    souder(arc);
+    const chemin = groupe(fixe);
+    chemin.rotation.y = -lieu.a;
+    for (const s of [-1, 1]) {
+      bloc(chemin, orClair, s * 0.826, 0.018, -7.026, 0.03, 0.016, 7.45);
+      for (let j = 0; j < 4; j++)
+        bloc(chemin, veille, s * 0.826, 0.03, -(3.9 + j * 2), 0.121, 0.023, 0.121).rotation.y = Math.PI / 4;
+    }
+    return arc;
+  });
+  // Reliefs en strates et grandes arches suspendues.
+  rayons(fixe, 52, 45, (g, i) => {
+    const h = 7 + alea() * 24;
+    tube(g, i % 2 ? 0x173b58 : 0x385b6c, 0, h * 0.5 - 13, alea() * 19, alea() * 3, 8 + alea() * 9, h, 7);
+  });
+  rayons(fixe, 24, 24.5, (gr, i) => {
+    const g = groupe(gr, 0, -4, 0);
+    arcade(g, i % 3 ? jade : foret, 0, 0, 0, 3.16, 9, 0.32);
+    arcade(g, orClair, 0, 0.05, 0.22, 3.16, 9, 0.044);
+    if (i % 2 === 0) {
+      bloc(g, or, 0, 10.8, 0, 0.064, 3.1, 0.064);
+      tome(g, orbe, 0, 9.23, 0, 0.245);
+      halo(lumiere, g, 0xffda73, 0, 9.3, 0, 2.76);
+    }
+  });
+  rayons(fixe, 33, 21, (g, i) => {
+    const r = 0.55 + alea() * 1.34;
+    tube(g, foret, 0, -3.22, 0, r + 0.2, 0.06, 5 + alea() * 2, 6);
+    for (let j = 0; j < 4; j++)
+      tube(g, i % 3 ? 0x1e5d60 : 0x36726a, 0, 0.45 + j * 1.36, 0, 0.042, r * 1.33 - j * 0.22, 3.74, 7);
+  });
+  souder(fixe);
+  const motes = [],
+    mats = new T.PointsMaterial({
+      color: 0xffedb5,
+      size: 0.16,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      map: lumiere,
+      depthWrite: false,
+    });
+  for (let i = 0; i < 570; i++) motes.push((alea() - 0.5) * 36, alea() * 8 + 0.4, (alea() - 0.5) * 36);
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(motes, 3));
+  const lucioles = new T.Points(geo, mats);
+  ensemble.add(lucioles);
+  const boussole = groupe(ensemble);
+  for (let i = 0; i < 3; i++) {
+    const pendule = tore(boussole, i === 1 ? veille : haloOr, 0, 0, 0, 0.48 - i * 0.08, 0.018, 32);
+    pendule.rotation.y = (tau / 3) * i;
+    pendule.rotation.x = i;
+  }
+  tome(boussole, veille, 0, 0, 0, 0.139);
+  halo(lumiere, boussole, 0x7affce, 0, 0, 0, 1.64);
+  return {
+    ensemble,
+    sites,
+    lumiere,
+    animer(t: number) {
+      boussole.rotation.y = t * 0.66;
+      boussole.position.y = 1.28 + 0.112 * Math.sin(1.7 * t);
+      lucioles.rotation.y = t * 0.026;
+      lucioles.position.y = 0.23 * Math.sin(t * 0.6);
+      ciel.uniforms.t!.value = t * 0.1;
+    },
+  };
+}
+
+// L’intérieur, hors champ jusqu’au passage de la porte, ne charge aucune image.
+export function salle(scene: T.Scene, texture: T.Texture) {
+  const salle = groupe(scene),
+    fixe = groupe(salle);
+  const b = plat(0xffcb71),
+    l = plat(0x9fffe8),
+    livres = [0x75254a, 0xe29d4c, 0x337278, 0x244254, 0x52847a, 0x895034];
+  tube(fixe, ardoise, 0, 3.8, 0, 13, 13, 8, 36);
+  // Demi-cercle de bibliothèques liées par des ogives de laiton.
+  for (let i = -3; i <= 3; i++) {
+    const g = groupe(fixe, Math.sin(0.52 * i) * 5, 0, -Math.cos(0.52 * i) * 5);
+    g.rotation.y = -0.52 * i;
+    bloc(g, 0x321f30, 0, 2.52, 0, 2.72, 5.51, 0.25);
+    for (const s of [-1, 1]) tube(g, or, 1.3 * s, 2.624, 0.2, 0.09, 0.13, 5.33, 9);
+    if (i === 0) {
+      bloc(g, l, 0, 2.08, 0.18, 2.26, 3.94, 0.04);
+      boule(g, l, 0, 4, 0.19, 1.14, 1.14, 0.051);
+      for (let j = -2; j <= 2; j++) bloc(g, foret, j * 0.436, 2.01, 0.26, 0.061, 4.12, 0.06);
+      arcade(g, or, 0, 0, 0.24, 1.123, 4, 0.069);
+      tore(g, or, 0, 3.984, 0.285, 0.8, 0.059);
+      halo(texture, g, 0x76ffc9, 0, 3.54, 0.56, 5.53, 0.81);
+    } else {
+      for (let j = 0; j < 7; j++) {
+        bloc(g, or, 0, 0.29 + j * 0.64, 0.22, 2.51, 0.069, 0.48);
+        for (let k = 0; k < 11; k++) {
+          const x = -1.07 + k * 0.214;
+          const h = 0.41 + Math.sin(k * 2 - j + i) * 0.093;
+          bloc(
+            g,
+            livres[Math.abs(i * 11 + j + 3 * k) % 6]!,
+            x,
+            0.33 + 0.64 * j + h * 0.5,
+            0.248,
+            0.197,
+            h,
+            0.323,
+          );
+          bloc(g, orClair, x, 0.43 + 0.64 * j, 0.416, 0.167, 0.019, 0.016);
+        }
+      }
+      arcade(g, or, 0, 0, 0.385, 1.24, 4, 0.081);
+      tome(g, b, 0, 4.758, 0.456, 0.194);
+      halo(texture, g, 0xffbb60, 0, 4.76, 0.477, 2);
+    }
+  }
+  tube(fixe, jade, 0, -0.076, 0, 7, 7, 0.15, 48);
+  for (const r of [1, 1.24, 3.09, 3.22, 4.81]) cercle(fixe, orClair, 0, 0, 0, r, 0.028);
+  for (const s of [-1, 1]) {
+    const pup = groupe(fixe, s * 1.79, 0, -1.7);
+    tube(pup, jade, 0, 0.65, 0, 0.161, 0.31, 1.27);
+    tube(pup, or, 0, 1.34, 0, 0.47, 0.23, 0.19);
+    boule(pup, b, 0, 1.74, 0, 0.139, 0.41, 0.141);
+    halo(texture, pup, 0xffad43, 0, 1.75, 0, 2.83);
+  }
+  const lutrin = groupe(fixe, 0, 0, -1.938);
+  tube(lutrin, foret, 0, 0.55, 0, 0.454, 0.682, 1.069);
+  tube(lutrin, or, 0, 1.116, 0, 1, 0.727, 0.17);
+  for (const s of [-1, 1])
+    bloc(lutrin, orClair, s * 0.364, 1.386, 0, 0.727, 0.109, 0.887).rotation.z = s * 0.189;
+  souder(fixe);
+  const livre = groupe(salle, 0, 2.01, -1.97);
+  tore(livre, b, 0, 0, 0, 0.46, 0.017);
+  tore(livre, l, 0, 0, 0, 0.33, 0.017);
+  tome(livre, l, 0, 0, 0, 0.163);
+  halo(texture, livre, 0x9bffb5, 0, 0, 0, 1.4);
+  salle.visible = false;
+  return { salle, livre };
+}

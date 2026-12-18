@@ -1,9 +1,8 @@
-import type { Seuil } from './dimensions';
+import { plan, type Seuil } from './dimensions';
 import type { Visite } from './visite';
 
 const NB_VUES = 72;
-const NB_DEPLIAGE = 34;
-const CADENCE_MS = 1000 / 12;
+
 const CLE_DEPLIE = 'kami-ancien-papier-deplie-v1';
 
 const PORTES_ZONES: ReadonlyArray<{ id: Seuil; x: number; y: number; r: number }> = [
@@ -64,17 +63,27 @@ export async function installerAncienPapier(
 
   const baseUrl = `${import.meta.env.BASE_URL}media/beta/chateau-nuit/`;
   const vues: (HTMLImageElement | undefined)[] = new Array(NB_VUES);
-  const depliage: (HTMLImageElement | undefined)[] = new Array(NB_DEPLIAGE);
+  // Les deux plans proviennent des négatifs Higgsfield 1080p. Ils ne bloquent jamais l'entrée.
+  const clip = (nom: string) => {
+    const v = document.createElement('video');
+    v.muted = v.playsInline = true;
+    v.preload = 'auto';
+    v.src = baseUrl + nom + '-hd.mp4';
+    return v;
+  };
+  const seuil = clip('seuil');
+  const pliage = !pause() && !dejaDeplie() && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? clip('pliage') : null;
   const reduit = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
   let mort = false;
   let vue = 0;
-  let phaseDepliage: number | null = null;
+  let depliage = Boolean(pliage);
   let glisse: { x: number; vueDepart: number; bouge: boolean } | null = null;
   let porteEnCours: Seuil | null = null;
   let plongee: { id: Seuil; x: number; y: number; debut: number; duree: number } | null = null;
   let timerPorte = 0;
-  let timerDeplie = 0;
+
   let raf = 0;
   let rectImage = { dx: 0, dy: 0, dw: 1, dh: 1 };
 
@@ -90,27 +99,34 @@ export async function installerAncienPapier(
       canvas.height = ph;
     }
 
-    const img =
-      phaseDepliage !== null
-        ? depliage[phaseDepliage] ?? vues[0]
-        : vues[vue] ?? vues[0];
-    if (!img || !img.naturalWidth) return;
-
+    const anim = depliage && pliage && !pliage.paused && pliage.readyState >= 2 ? pliage : null;
+    const face = vues[vue] ?? vues[0];
+    const img = anim ?? face;
+    if (!img || !face) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-
-    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-    const dw = img.naturalWidth * scale;
-    const dh = img.naturalHeight * scale;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    // La tour, les mobiles et le socle doivent tenir sur la hauteur, même en plein écran paysage.
+    const largeur = anim?.videoWidth ?? face.naturalWidth;
+    const hauteur = anim?.videoHeight ?? face.naturalHeight;
+    const scale = Math.min(h / hauteur, w / (largeur * .64));
+    const dw = largeur * scale;
+    const dh = hauteur * scale;
     const dx = (w - dw) / 2;
     const dy = (h - dh) / 2;
     rectImage = { dx, dy, dw, dh };
+    if (anim) planifierDessin();
+    // Les marges panoramiques prolongent l'obscurité de l'atelier.
+    ctx.fillStyle = '#090511';
+    ctx.fillRect(0, 0, w, h);
 
     if (plongee) {
       const brut = Math.max(0, Math.min(1, (performance.now() - plongee.debut) / plongee.duree));
       // Courbe fluide : accélération douce vers le seuil de la porte puis fondu lumineux chaud.
-      const e = brut < 0.5 ? 2 * brut * brut : 1 - Math.pow(-2 * brut + 2, 2) / 2;
-      const zoom = 1 + 2.35 * e;
+      const t = Math.min(1, brut / .66);
+      const e = t * t * (3 - 2 * t);
+      const zoom = 1 + 3.2 * e;
       const cibleX = dx + dw * plongee.x;
       const cibleY = dy + dh * plongee.y;
       ctx.save();
@@ -120,11 +136,20 @@ export async function installerAncienPapier(
       ctx.drawImage(img, dx, dy, dw, dh);
       ctx.restore();
 
-      // Halo doré de lanterne rayonnant depuis la porte choisie.
+      // Raccord avec le battant de papier filmé puis le blanc de la traversée.
+      const raccord = Math.min(1, Math.max(0, (brut - .53) / .12));
+      if (raccord && seuil.readyState >= 2 && seuil.currentTime > 0) {
+        const largeur = Math.max(w, h * 16 / 9);
+        ctx.globalAlpha = raccord;
+        ctx.drawImage(seuil, (w - largeur) / 2, (h - largeur * 9 / 16) / 2, largeur, largeur * 9 / 16);
+        ctx.globalAlpha = 1;
+      }
+      const couleur = plan.find(([id]) => id === plongee?.id)?.[3] ?? '#ffdda1';
+      // Chaque porte restitue sa propre teinte avant la lumière finale.
       const rayon = Math.max(w, h) * (0.18 + 0.92 * e);
       const grad = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, rayon);
-      grad.addColorStop(0, `rgba(255, 245, 205, ${0.15 + 0.85 * e * e})`);
-      grad.addColorStop(0.45, `rgba(243, 198, 122, ${0.08 + 0.65 * e * e})`);
+      grad.addColorStop(0, `rgba(255, 245, 205, ${0.76 * e * e * (1-raccord) + raccord * .2})`);
+      grad.addColorStop(0.45, couleur + Math.round(100 * e).toString(16).padStart(2, '0'));
       grad.addColorStop(1, `rgba(16, 12, 25, ${0.1 + 0.55 * e})`);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
@@ -150,6 +175,7 @@ export async function installerAncienPapier(
         const cible = porteEnCours;
         plongee = null;
         porteEnCours = null;
+        planifierDessin();
         if (cible) arrivee(cible);
       }
       return;
@@ -166,7 +192,7 @@ export async function installerAncienPapier(
     });
   };
 
-  const estFace = () => phaseDepliage === null && (vue <= 2 || vue >= NB_VUES - 2);
+  const estFace = () => !depliage && (vue <= 2 || vue >= NB_VUES - 2);
 
   const porteSousPointeur = (clientX: number, clientY: number): Seuil | null => {
     if (!estFace()) return null;
@@ -180,15 +206,11 @@ export async function installerAncienPapier(
   };
 
   const arreterDepliage = () => {
-    if (timerDeplie) {
-      window.clearInterval(timerDeplie);
-      timerDeplie = 0;
-    }
-    if (phaseDepliage !== null) {
-      phaseDepliage = null;
-      marquerDeplie();
-      planifierDessin();
-    }
+    if (!depliage) return;
+    depliage = false;
+    pliage?.pause();
+    marquerDeplie();
+    planifierDessin();
   };
 
   const franchir = (id: Seuil) => {
@@ -204,8 +226,14 @@ export async function installerAncienPapier(
       return;
     }
     vue = 0;
+    if (seuil.readyState >= 2) {
+      seuil.currentTime = 0;
+      // L'appel de lecture vient du geste de l'utilisateur.
+      seuil.playbackRate = .55;
+      void seuil.play().catch(() => {});
+    }
     const zone = PORTES_ZONES.find((p) => p.id === id) ?? { x: 0.5, y: 0.62 };
-    plongee = { id, x: zone.x, y: zone.y, debut: performance.now(), duree: 760 };
+    plongee = { id, x: zone.x, y: zone.y, debut: performance.now(), duree: 1270 };
     planifierDessin();
     // Garde-fou : garantit l'ouverture même si l'onglet passe en arrière-plan.
     timerPorte = window.setTimeout(() => {
@@ -215,11 +243,20 @@ export async function installerAncienPapier(
       plongee = null;
       porteEnCours = null;
       arrivee(cible);
-    }, 950);
+    }, 1540);
   };
 
   const ctrl = new AbortController();
   const opts = { signal: ctrl.signal };
+  const liberer = () => {
+    for (const clip of [pliage, seuil]) {
+      if (!clip) continue;
+      clip.pause();
+      clip.removeAttribute('src');
+      clip.load();
+    }
+  };
+  ctrl.signal.addEventListener('abort', liberer, { once: true });
 
   canvas.addEventListener(
     'pointerdown',
@@ -290,7 +327,8 @@ export async function installerAncienPapier(
   ro?.observe(canvas);
 
   try {
-    const face = await chargerImage(`${baseUrl}orbite/${nomFrame(0)}`);
+    const face = await chargerImage(baseUrl + 'face-hd.webp')
+      .catch(() => chargerImage(baseUrl + 'orbite/' + nomFrame(0)));
     if (mort || signal?.aborted) throw new Error('aborted');
     vues[0] = face;
     dessiner();
@@ -301,50 +339,25 @@ export async function installerAncienPapier(
     throw err;
   }
 
-  // Préchargement progressif des 71 autres vues d'orbite en arrière-plan
+  // Alterner les deux directions pour que le tout premier geste fonctionne dans chaque sens.
   void (async () => {
     for (let i = 1; i < NB_VUES; i++) {
       if (mort || signal?.aborted) return;
+      const n = i % 2 ? (i + 1) / 2 : NB_VUES - i / 2;
       try {
-        vues[i] = await chargerImage(`${baseUrl}orbite/${nomFrame(i)}`);
+        vues[n] = await chargerImage(baseUrl + 'orbite/' + nomFrame(n));
+        if (n === vue) planifierDessin();
       } catch {
-        /* vue optionnelle */
+        /* Le visage HD reste disponible. */
       }
     }
   })();
-
-  // Dépliage d'entrée à 12 ips une fois par session (hors pause / mouvement réduit)
-  if (!reduit && !pause() && !dejaDeplie()) {
-    void (async () => {
-      try {
-        const premiere = await chargerImage(`${baseUrl}deplie/${nomFrame(0)}`);
-        if (mort || signal?.aborted) return;
-        depliage[0] = premiere;
-        phaseDepliage = 0;
-        planifierDessin();
-        for (let i = 1; i < NB_DEPLIAGE; i++) {
-          if (mort || signal?.aborted) return;
-          depliage[i] = await chargerImage(`${baseUrl}deplie/${nomFrame(i)}`);
-        }
-        if (mort || signal?.aborted) return;
-        let idx = 0;
-        timerDeplie = window.setInterval(() => {
-          if (mort) {
-            arreterDepliage();
-            return;
-          }
-          idx += 1;
-          if (idx >= NB_DEPLIAGE) {
-            arreterDepliage();
-            return;
-          }
-          phaseDepliage = idx;
-          planifierDessin();
-        }, CADENCE_MS);
-      } catch {
-        arreterDepliage();
-      }
-    })();
+  if (pliage) {
+    pliage.addEventListener('ended', arreterDepliage, opts);
+    pliage.addEventListener('playing', planifierDessin, opts);
+    const garde = window.setTimeout(arreterDepliage, 2700);
+    ctrl.signal.addEventListener('abort', () => clearTimeout(garde), { once: true });
+    void pliage.play().catch(arreterDepliage);
   }
 
   return {
@@ -368,6 +381,9 @@ export async function installerAncienPapier(
       }
       const cible = porteEnCours;
       porteEnCours = null;
+      plongee = null;
+      seuil.pause();
+      planifierDessin();
       if (cible && !mort) arrivee(cible);
     },
     detruire() {
@@ -375,7 +391,6 @@ export async function installerAncienPapier(
       ctrl.abort();
       ro?.disconnect();
       if (raf) cancelAnimationFrame(raf);
-      if (timerDeplie) window.clearInterval(timerDeplie);
       if (timerPorte) window.clearTimeout(timerPorte);
       canvas.style.cursor = '';
     },

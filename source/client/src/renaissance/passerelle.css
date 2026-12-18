@@ -3,61 +3,59 @@ body:has(#contenu[data-ciel='true']) .couches-avant .eden-sakura-avant {
   mask-image: linear-gradient(transparent 8%, black 22%, #0007 38%, transparent 57%);
   opacity: 0.65;
 }
-/* Les légendes suivent les tours dans la projection. Le texte seul capte le geste. */
+/* Une rangée stable garde les cinq noms accessibles pendant les rotations. */
 #contenu .pc-palais[data-immersif='false'] .pc-horizon {
   height: clamp(420px, calc(100svh - 285px), 720px);
 }
 #contenu .pc-palais[data-traversee='false'] .pc-maquette {
-  height: calc(100% - 88px);
+  height: calc(100% - 104px);
   top: 4px;
 }
-#contenu .pc-palais[data-traversee='false'] .pc-horizon .kc-portes {
-  position: absolute;
-  inset: 0;
-  display: block;
-  padding: 0;
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  z-index: 1;
-  pointer-events: none;
-  background: none;
-  border: 0;
+#contenu .pc-palais[data-papier=false] .pc-maquette {
+  touch-action: none;
 }
-#contenu .pc-palais .pc-horizon .kc-portes::before {
-  display: none;
+#contenu .pc-palais[data-papier=true] .pc-maquette {
+  border-radius: 22px;
 }
-#contenu .pc-palais .pc-horizon .kc-portes .pc-traces {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.9;
-  stroke-width: 1.3;
-  filter: drop-shadow(0 1px 2px #0e0a1c);
+#contenu .pc-palais[data-papier=true] .pc-lumiere {
+  animation: pc-sortie-papier 1.27s both;
 }
-#contenu .pc-palais .pc-horizon .kc-portes button {
+@keyframes pc-sortie-papier {
+  0%, 85% { opacity:0 }
+  100% { opacity:1 }
+}
+#contenu .pc-palais[data-traversee=false] .pc-horizon .kc-portes {
   position: absolute;
-  translate: -50% -50%;
+  bottom: 56px;
+  inset-inline:0;
   display: grid;
-  place-items: center;
-  min-height: 44px;
-  width: 20%;
-  max-width: 139px;
-  min-width: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding:0;
+  margin:0 auto;
+  width: min(100%, 730px);
+  height: 44px;
+  max-width:none;
+  z-index: 1;
   background: none;
-  font:
-    500 clamp(0.95rem, 1.52vw, 1.4rem) / 1.2 'Instrument Serif',
-    serif;
-  letter-spacing: 0.015em;
-  text-shadow: none;
-  pointer-events: auto;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  box-shadow: none;
-  overflow: visible;
+  border:0;
+}
+#contenu .pc-palais .pc-horizon .kc-portes::before,
+#contenu .pc-palais .pc-horizon .kc-portes button::before { display:none; }
+#contenu .pc-palais .pc-horizon .kc-portes button {
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-height:44px;
+  min-width:0;
+  background:none;
+  font:500 clamp(.95rem,1.52vw,1.4rem)/1.2 'Instrument Serif',serif;
+  letter-spacing:.015em;
+  text-shadow:none;
+  border:0;
+  margin:0;
+  padding:0;
+  box-shadow:none;
+  overflow:visible;
 }
 #contenu .pc-palais .pc-horizon .kc-portes b {
   font-weight: 400;
@@ -67,19 +65,7 @@ body:has(#contenu[data-ciel='true']) .couches-avant .eden-sakura-avant {
   position: relative;
   box-shadow: 0 6px 12px #07092190;
   white-space: nowrap;
-  clip-path: polygon(5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%, 0 50%);
-}
-#contenu .pc-palais .pc-horizon .kc-portes button:before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: calc(50% - 3px);
-  width: 6px;
-  height: 6px;
-  rotate: 45deg;
-  background: currentColor;
-  box-shadow: 0 0 7px 1px currentColor;
-  z-index: 1;
+  border-radius:6px;
 }
 #contenu .pc-palais .pc-horizon .kc-portes button:is(:hover, [data-visible='true'], :focus-visible) b {
   background: #ffebb9;
@@ -90,7 +76,7 @@ body:has(#contenu[data-ciel='true']) .couches-avant .eden-sakura-avant {
   outline-offset: -1px;
 }
 #contenu .pc-palais .pc-horizon .pc-guide {
-  bottom: 8px;
+  bottom: 110px;
   left: 8px;
   transform: none;
   width: auto;
@@ -98,7 +84,7 @@ body:has(#contenu[data-ciel='true']) .couches-avant .eden-sakura-avant {
 }
 #contenu .pc-palais .pc-commandes {
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 1fr auto auto;
   gap: 7px;
   align-items: center;
   margin-top: 8px;
@@ -158,10 +144,10 @@ body:has(#contenu[data-ciel='true']) .couches-avant .eden-sakura-avant {
   z-index: 12000;
   display: grid;
   place-items: center;
-  pointer-events: all;
+  pointer-events: none;
   color: #fff4da;
   background: radial-gradient(circle, #fff6c2, #4c2258 45%, #0b0b20 75%);
-  animation: pc-percee 0.85s both;
+  animation: pc-percee 0.21s both;
 }
 #contenu .pc-seuil[data-destination='glace'] {
   background: radial-gradient(circle, #e9fcff, #2186b4 60%, #0b1539);
@@ -176,7 +162,7 @@ body:has(#contenu[data-ciel='true']) .couches-avant .eden-sakura-avant {
   color: #130e2f;
   width: 36vmin;
   height: auto;
-  animation: pc-franchir 0.85s both;
+  animation: pc-franchir 0.21s both;
 }
 @keyframes pc-percee {
   0% {
@@ -226,11 +212,8 @@ body:has(#contenu[data-ciel='true']) .couches-avant .eden-sakura-avant {
   #contenu .pc-palais .pc-horizon .kc-portes b {
     padding: 5px 7px;
   }
-  #contenu .pc-palais .pc-horizon .kc-portes button:before {
-    top: 3px;
-  }
   #contenu .pc-palais[data-traversee='false'] .pc-maquette {
-    height: calc(100% - 80px);
+    height: calc(100% - 100px);
   }
 }
 @media (max-width: 370px) {
@@ -252,11 +235,9 @@ body:has(#contenu[data-ciel='true']) .couches-avant .eden-sakura-avant {
     height: clamp(243px, 41svh, 300px);
   }
   #contenu .pc-palais[data-traversee='false'] .pc-maquette {
-    height: calc(100% - 52px);
+    height: calc(100% - 90px);
   }
-  #contenu .pc-palais .pc-horizon .kc-portes button {
-    top: 67% !important;
-  }
+  #contenu .pc-palais[data-traversee=false] .pc-horizon .kc-portes {bottom:46px;}
   #contenu .pc-palais .pc-pilote,
   #contenu .pc-palais .pc-deployer {
     bottom: 1px;
@@ -266,4 +247,44 @@ body:has(#contenu[data-ciel='true']) .couches-avant .eden-sakura-avant {
   #contenu .pc-seuil {
     display: none;
   }
+}
+
+#contenu .pc-palais .pc-decouvrir {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:10px auto 0;
+  max-width:660px;
+}
+#contenu .pc-palais .pc-decouvrir a,
+#contenu .pc-palais .pc-decouvrir button {
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:8px 14px;
+  flex:1 1 auto;
+  color:#c8fff0;
+  border:1px solid #6be9be64;
+  border-radius:15px;
+  font:600 .94rem var(--kc-texte);
+  background:linear-gradient(115deg,#113e38eb,#0c1525ec);
+}
+#contenu .pc-palais .pc-decouvrir button {
+  color:var(--eclat);background:var(--fond); border-color:#9cbeee55;
+}
+#contenu .pc-palais .pc-decouvrir a:hover,
+#contenu .pc-palais .pc-decouvrir button:hover { border-color:currentColor; }
+.pc-decouvrir small { color:#b9efd2; font-size:.78rem; }
+#contenu .pc-palais[data-immersif=true] :is(.pc-decouvrir,.nx-hz) {display:none;}
+#contenu .pc-palais .pc-pilote button[aria-label="Tourner à gauche"] svg {transform: rotate(180deg)}
+@media(max-width:440px) {
+  #contenu .pc-palais .pc-pilote button {min-width:36px;padding:0 6px;}
+  #contenu .pc-palais .pc-pilote button:not(:has(svg)) {font-size:.76rem}
+  #contenu .pc-palais .pc-pilote {max-width:calc(100% - 90px);}
+}
+@media(max-width:350px) {
+  #contenu .pc-palais .pc-pilote button:has(svg) {display:none;}
+  .pc-decouvrir small {display:none;}
 }

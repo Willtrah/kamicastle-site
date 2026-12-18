@@ -1305,3 +1305,20 @@ Procédure cron : docs/INSTALLATION_CRON_SUPER_KAMI.md. Ne pas relancer des cand
 18 décembre 2026 · Astra (GPT-6) · Paris renvoyait 502 sur le site. Gemma sans réflexion étendue, origine conservée, diagnostic numérique sans contenu. Check et build OK, 411 tests réussis à trois workers après expiration d'un test Studio. Conversation à vérifier après publication.
 
 18 décembre 2026 · Astra GPT-6 · Kami et Dark Kami ouvrent chaque fil sur Paris en production. Choix local avant envoi et secours automatique. Check, build et 411 tests réussis. Vérification publiée à suivre.
+
+## 18 décembre 2026 · Astra · Chambre d’Émeraude, Nexus et Prospecteur
+
+Le parcours connecté relie le château au salon unique par planète, à la bibliothèque et aux trois pavillons d’offres classées. L’entrée publique conserve l’énigme. Avatar Genesis stylisé, géométrie articulée construite en mémoire. Aucun original photographique. Le papier reprend les séquences du château existant. L’enseigne de Super Kami se personnalise sur l’appareil.
+
+Le guide lit les offres sur l’appareil. Les messages ordinaires utilisent Paris avec secours local. La joute présente une offre, la fusion des personnages exige un maintien volontaire. Le réacteur des fréquences est distinct. Le Prospecteur complète les API par lecture publique de Jobotropo, Socialpoint et NaturalMotion. Essai local sur 64 fiches, 9 pistes et 5 après rapprochement du catalogue. Examen manuel et ajout local, aucune candidature. Premier dépôt serveur à vérifier après publication.
+
+Contrôles locaux réussis avec Node 22, TypeScript, 418 tests en 54 fichiers (2 workers, délai 18 s après expiration isolée dans Studio) et build.
+
+| Contrôle | Constat |
+|---|---|
+| Rendu | Chromium en 390 × 844 et 1440 × 840, marche, bibliothèque et pavillons sans exception. Plan sans WebGL en 320 × 680. Appareil physique à vérifier. |
+| Clavier et geste | Déplacement, accès aux livres, transfert vers une fiche, maintien manuel de fusion et édition locale exercés. |
+| Poids | Module index de production 130,74 ko gzip. Three chargé à part. |
+| Miroir | Retrait des lignes de repérage des portes et du bouton de projection redondant. |
+| Confidentialité | Aucun profil dans la collecte. Le lot hors web est relu par une route protégée. Conversation libre sur Paris, guide et carnet locaux. |
+| Audit restant | Pas de score Lighthouse, CLS ou conformité AA exhaustive revendiqués. |
