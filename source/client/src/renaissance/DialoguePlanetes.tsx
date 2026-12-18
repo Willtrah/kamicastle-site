@@ -3,7 +3,7 @@ import { creerFil, type Planete, type Source } from '../../../shared/renaissance
 import type { PoseDark } from '../../../shared/renaissance/noyau-dark-kami';
 import { VisageDarkKami } from './DarkKamiScene';
 import { KamiEnOrbite } from './KamiEnOrbite';
-import { surLePC, verifierPC, genererPC } from './liaison-planetes';
+import { surLePC, verifierPC, genererPC, parisDisponible, paris, genererParis } from './liaison-planetes';
 import { arreterVoixKami, parlerReponseDarkKami, jouerCarillonKawaii } from '../utils/voix-kami';
 import { isStudioSoundEnabled, setStudioSoundEnabled } from '../utils/sound';
 import './dialogue-local.css';
@@ -101,6 +101,8 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
   function effacer() {
     sortir();
     cerveau.current = creerFil(planete);
+    if (modele === paris) connecter('');
+    indisponible(false);
     maj([]);
     ecrire('');
     patienter(false);
@@ -143,7 +145,7 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
         modele
           ? (demande, signal) => {
               ajouter(brut);
-              return genererPC(demande, signal);
+              return (modele === paris ? genererParis : genererPC)(demande, signal);
             }
           : undefined,
         ctrl.signal,
@@ -264,8 +266,12 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
                   : 'Même une toute petite idée. On peut commencer par une couleur.'}
               </p>
               <p>
-                {modele ? 'Le modèle tourne sur ce PC.' : 'Le mode léger répond sans téléchargement.'} Chaque
-                planète a son propre fil, effacé en quittant la discussion.
+                {modele === paris
+                  ? 'Tes messages libres sont traités à Paris par Scaleway. Aucun détail personnel.'
+                  : modele
+                    ? 'Le modèle tourne sur ce PC.'
+                    : 'Le mode léger répond sans téléchargement.'}{' '}
+                Chaque planète a son propre fil, effacé en quittant la discussion.
               </p>
             </div>
           )}
@@ -278,15 +284,31 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
             ))}
           </ol>
           {incident && <p role="alert">Réponse interrompue. Réessaie ou ouvre un nouveau fil.</p>}
+          {parisDisponible && !modele && !test && !dialogue.length && (
+            <div className="choix-pc">
+              <button
+                type="button"
+                disabled={attente}
+                onClick={() => {
+                  cerveau.current = creerFil(planete);
+                  connecter(paris);
+                }}
+              >
+                Activer Paris
+              </button>
+              <small>
+                Scaleway reçoit les messages libres et leur contexte. N’écris aucune donnée personnelle. Le
+                carnet reste ici.
+              </small>
+            </div>
+          )}
           {!modele && !test && (
             <div className="choix-pc">
               <button type="button" disabled={attente} onClick={() => sonder(true)}>
                 Relier ce PC
               </button>
               <small>
-                {absent
-                  ? 'Lance Planetes.cmd sur le PC où tu lis cette page.'
-                  : 'Pour la conversation libre, ouvre ce salon sur le PC équipé du modèle.'}
+                {absent ? 'Mode local. Nouveau fil pour réessayer Paris.' : 'Alternative locale avec Ollama.'}
               </small>
               {dark && (
                 <a href="#dark-kami-e5" title="Ancienne version · 151 Mio">
@@ -304,7 +326,9 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
                     ? 'Le réveil du modèle peut prendre une minute.'
                     : 'Réponse en cours…'
                   : modele
-                    ? 'Modèle sur ce PC'
+                    ? modele === paris
+                      ? 'Paris · carnet local'
+                      : 'Modèle sur ce PC'
                     : 'Carnet de session'}
             </span>
             <span>

@@ -1,5 +1,14 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## 18 décembre 2026 — Salons Paris
+
+| Chemin | Intervention |
+|---|---|
+| client/public/planete/paris.php | Proxy privé sans outil, rôles fixes et limitation par visiteur. |
+| client/src/renaissance/DialoguePlanetes.tsx | Activation de Paris dans un fil neuf. |
+| client/src/renaissance/liaison-planetes.ts | Appel même origine. |
+| client/src/renaissance/liaison-planetes.test.ts | Isolation des tours et repli 429. |
+
 ## Deux planètes en conversation · 17 décembre 2026
 
 | Chemin | Intervention |
