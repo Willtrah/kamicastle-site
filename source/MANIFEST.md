@@ -576,3 +576,5 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 | client/src/renaissance/EchoStudioPanneau.tsx (+ css), BriefDock.tsx (+ css, test), FicheOffre.tsx (+ fiche.css, test), studio/Atelier.tsx, App.tsx | Raccord KAMI ORIGINAL fiche → Atelier (Table lumineuse / Pose clé) avec reprise après rechargement, dessin intact, retour fiche ou `#offres` |
 
 - client/public/planete/paris.php et client/src/renaissance/liaison-planetes{,.test}.ts — réponse courte Gemma, origine et diagnostic.
+
+- client/src/renaissance/DialoguePlanetes.tsx — Paris par défaut à chaque nouveau fil sur le domaine du château.

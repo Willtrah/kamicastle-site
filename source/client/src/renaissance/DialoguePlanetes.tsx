@@ -20,7 +20,7 @@ const origine: Record<Source, string> = {
 export default function DialoguePlanetes({ planete }: { planete: Planete }) {
   const dark = planete === 'dark',
     nom = dark ? 'Dark Kami' : 'Kami';
-  const [modele, connecter] = useState('');
+  const [modele, connecter] = useState(parisDisponible ? paris : '');
   const [test, sonder] = useState(surLePC);
   const [absent, indisponible] = useState(false);
   const [dialogue, maj] = useState<Ligne[]>([]);
@@ -101,7 +101,7 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
   function effacer() {
     sortir();
     cerveau.current = creerFil(planete);
-    if (modele === paris) connecter('');
+    if (parisDisponible) connecter(paris);
     indisponible(false);
     maj([]);
     ecrire('');
@@ -284,21 +284,22 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
             ))}
           </ol>
           {incident && <p role="alert">Réponse interrompue. Réessaie ou ouvre un nouveau fil.</p>}
-          {parisDisponible && !modele && !test && !dialogue.length && (
+          {parisDisponible && (!modele || modele === paris) && !test && !dialogue.length && (
             <div className="choix-pc">
               <button
                 type="button"
                 disabled={attente}
                 onClick={() => {
                   cerveau.current = creerFil(planete);
-                  connecter(paris);
+                  connecter(modele === paris ? '' : paris);
                 }}
               >
-                Activer Paris
+                {modele === paris ? 'Rester en local' : 'Activer Paris'}
               </button>
               <small>
-                Scaleway reçoit les messages libres et leur contexte. N’écris aucune donnée personnelle. Le
-                carnet reste ici.
+                {modele === paris
+                  ? 'Le carnet reste sur cet appareil.'
+                  : 'Paris transmet les messages libres et leur contexte à Scaleway.'}
               </small>
             </div>
           )}
