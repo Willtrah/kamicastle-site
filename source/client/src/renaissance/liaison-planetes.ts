@@ -25,3 +25,23 @@ export const genererPC: Generer = async (d, signal) => {
   if (typeof r?.texte !== 'string') throw Error('Réponse vide');
   return r.texte;
 };
+
+export const parisDisponible = location.origin === 'https://kamicastle.art';
+export const paris = 'Paris · Gemma 4 26B';
+export const genererParis: Generer = async (d, signal) => {
+  if (!parisDisponible) throw Error('Paris indisponible');
+  const r = await fetch('/planete/paris.php', {
+    method: 'POST',
+    credentials: 'same-origin',
+    cache: 'no-store',
+    redirect: 'error',
+    referrerPolicy: 'no-referrer',
+    headers: { 'Content-Type': 'application/json', 'X-Kami-Paris': '1' },
+    body: JSON.stringify(d),
+    signal,
+  });
+  if (!r.ok) throw Error('Paris indisponible');
+  const data = await r.json();
+  if (typeof data.texte !== 'string') throw Error('Réponse vide');
+  return data.texte;
+};
