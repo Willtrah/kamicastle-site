@@ -1303,3 +1303,5 @@ Procédure cron : docs/INSTALLATION_CRON_SUPER_KAMI.md. Ne pas relancer des cand
 - Le vérificateur GitHub du premier commit a réussi, y compris « Historique PHP — syntaxe et conservation » (run 47010272188). Prochaine passe : Antigravity raccorde le geste « Commencer », la reprise et le retour à l’offre dans le parcours existant. La candidature reste une action manuelle indépendante.
 
 18 décembre 2026 · Astra (GPT-6) · Paris renvoyait 502 sur le site. Gemma sans réflexion étendue, origine conservée, diagnostic numérique sans contenu. Check et build OK, 411 tests réussis à trois workers après expiration d'un test Studio. Conversation à vérifier après publication.
+
+18 décembre 2026 · Astra GPT-6 · Kami et Dark Kami ouvrent chaque fil sur Paris en production. Choix local avant envoi et secours automatique. Check, build et 411 tests réussis. Vérification publiée à suivre.
