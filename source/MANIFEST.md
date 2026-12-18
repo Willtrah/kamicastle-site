@@ -578,3 +578,54 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/public/planete/paris.php et client/src/renaissance/liaison-planetes{,.test}.ts — réponse courte Gemma, origine et diagnostic.
 
 - client/src/renaissance/DialoguePlanetes.tsx — Paris par défaut à chaque nouveau fil sur le domaine du château.
+
+## Archipel · 18 décembre 2026
+
+- client/public/media/beta/chateau-nuit/face-hd.webp — Papier original en HD.
+- client/public/media/beta/chateau-nuit/pliage-hd.mp4 — Papier original en HD.
+- client/public/media/beta/chateau-nuit/seuil-hd.mp4 — Papier original en HD.
+- client/public/planete/paris.php — Personnalité du salon.
+- client/public/veille/prospecteur.php — Pistes publiques à valider.
+- client/src/App.tsx — Navigation et présentation du château.
+- client/src/main.tsx — Navigation et présentation du château.
+- client/src/prospecteur/Prospecteur.tsx — Pistes publiques à valider.
+- client/src/prospecteur/prospecteur.css — Pistes publiques à valider.
+- client/src/renaissance/Arcade.tsx — Jeux de Dark Kami.
+- client/src/renaissance/DialoguePlanetes.tsx — Salon des planètes.
+- client/src/renaissance/Genesis.tsx — Chambre d’Émeraude en 3D.
+- client/src/renaissance/NexusReacteurHz.tsx — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/Palais.tsx — Navigation et présentation du château.
+- client/src/renaissance/TroneChateauVivant.tsx — Navigation et présentation du château.
+- client/src/renaissance/ancien-papier.ts — Navigation et présentation du château.
+- client/src/renaissance/arcade.css — Jeux de Dark Kami.
+- client/src/renaissance/dialogue-planetes.css — Salon des planètes.
+- client/src/renaissance/genesis-decor.ts — Chambre d’Émeraude en 3D.
+- client/src/renaissance/genesis-formes.ts — Chambre d’Émeraude en 3D.
+- client/src/renaissance/genesis-joanna.ts — Chambre d’Émeraude en 3D.
+- client/src/renaissance/genesis-monde.ts — Chambre d’Émeraude en 3D.
+- client/src/renaissance/genesis.css — Chambre d’Émeraude en 3D.
+- client/src/renaissance/guide.test.ts — Lecture locale des rubriques et offres.
+- client/src/renaissance/guide.ts — Lecture locale des rubriques et offres.
+- client/src/renaissance/nexus-reacteur.css — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/Joute.tsx — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/Portraits.tsx — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/Reacteur.tsx — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/Selection.tsx — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/compagnon.ts — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/joute.css — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/plasma.test.ts — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/plasma.ts — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/prises.json — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/scenarioMetier.ts — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/nexus/selection.css — Joute, compagnon, réacteur et fusion manuelle.
+- client/src/renaissance/passerelle.css — Navigation et présentation du château.
+- client/src/renaissance/visite.ts — Navigation et présentation du château.
+- collector/prospecteur/fiches.ts — Pistes publiques à valider.
+- collector/prospecteur/lot.ts — Pistes publiques à valider.
+- collector/prospecteur/prospecteur.test.ts — Pistes publiques à valider.
+- collector/prospecteur/run.ts — Pistes publiques à valider.
+- collector/prospecteur/semantique.ts — Pistes publiques à valider.
+- collector/prospecteur/sources.ts — Pistes publiques à valider.
+- shared/renaissance/dialogue-planetes.ts — Salon des planètes.
+- client/public/audio/nexus/*.mp3 — 16 prises pour les trois ouvertures et les répliques de la joute.
+- ../.github/workflows/prospecteur.yml — collecte quotidienne et dépôt privé vérifié.

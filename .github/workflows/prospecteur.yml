@@ -1,0 +1,143 @@
+name: Prospecteur du Nexus
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 5 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: prospecteur-kami
+  cancel-in-progress: false
+
+jobs:
+  collecter:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tester les contrats du lot
+        run: |
+          npm ci --no-fund --no-audit
+          php -l client/public/veille/prospecteur.php
+          npx vitest run collector/prospecteur
+          npx playwright install --with-deps chromium
+      - name: Préparer E5 avec les empreintes du château
+        run: |
+          node scripts/preparer-dark-local.mjs || echo "::warning::Modèle local incomplet, repli par métier si nécessaire."
+      - name: Lire les pages publiques autorisées
+        run: |
+          npx tsx collector/prospecteur/run.ts "$RUNNER_TEMP/prospecteur.json"
+      # Le lot ne contient que des extraits de fiches publiques. Aucun profil ni catalogue du site.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pistes-publiques
+          path: ${{ runner.temp }}/prospecteur.json
+          if-no-files-found: error
+          retention-days: 1
+
+  deposer:
+    needs: collecter
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      # Job neuf sans checkout. Aucun programme fourni par le lot n'est exécuté.
+      - uses: actions/download-artifact@v4
+        with:
+          name: pistes-publiques
+          path: ${{ runner.temp }}/lot
+      - name: Exiger le verrou du domaine sur le lecteur du lot
+        run: |
+          set -euo pipefail
+          for essai in 1 2 3; do
+            h=$(mktemp)
+            code=$(curl -sS --max-time 20 --proto '=https' -D "$h" -o /dev/null -w '%{http_code}' \
+              -H 'Cache-Control: no-cache' -H 'X-Kami-Prospecteur: 1' \
+              "https://kamicastle.art/veille/prospecteur.php?controle=$GITHUB_RUN_ID-$RANDOM") || code=0
+            if [[ "$code" == 401 ]] && grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$' "$h"; then
+              echo "Accès anonyme refusé par la porte du château."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Dépôt suspendu. Protection du lecteur non confirmée."
+          exit 1
+      - name: Déposer et relire le lot privé sans toucher au catalogue
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, re, urllib.parse, urllib.request
+          from pathlib import Path, PurePosixPath
+
+          chemin = Path(os.environ['RUNNER_TEMP']) / 'lot' / 'prospecteur.json'
+          if chemin.is_symlink() or not chemin.is_file() or chemin.stat().st_size > 262144:
+              raise SystemExit('Fichier du lot refusé.')
+          lot = json.loads(chemin.read_text(encoding='utf-8'))
+          if (set(lot) != {'genereLe','sources','moteur','pistes'}
+              or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z', lot['genereLe'])
+              or lot['moteur'] not in ('E5','lexical')
+              or not any(not s['indisponible'] for s in lot['sources'])
+              or not isinstance(lot['pistes'],list) or len(lot['pistes']) > 40):
+              raise SystemExit('Lot non valide.')
+          for p in lot['pistes']:
+              o = p['offre']
+              if (o['origine'] != 'reelle' or not o['id'].startswith('eclaireur-') or
+                  not re.fullmatch(r'https://(?:www\.jobotropo\.com/jobs/\d+|job-boards\.greenhouse\.io/(?:spcareers|nmcareers)/jobs/\d+)',o['urlOrigine'])):
+                  raise SystemExit('Source imprévue.')
+          contenu = json.dumps(lot,ensure_ascii=True,separators=(',',':'),allow_nan=False)
+          if len(contenu) > 262144:
+              raise SystemExit('Lot trop volumineux.')
+
+          class SansRedirection(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+          client = urllib.request.build_opener(SansRedirection())
+          compte='jaunbxbm'
+          def api(action, **params):
+              req=urllib.request.Request('https://server702.web-hosting.com:2083/execute/'+action,
+                  data=urllib.parse.urlencode(params).encode(),
+                  headers={'Authorization':'cpanel '+compte+':'+os.environ['CPANEL_TOKEN']})
+              try:
+                  with client.open(req, timeout=25) as rep:
+                      resultat=json.load(rep)
+              except Exception:
+                  raise SystemExit('Appel cPanel impossible pour '+action) from None
+              resultat=resultat.get('result',resultat)
+              if resultat.get('status') != 1:
+                  raise SystemExit('cPanel a refusé '+action)
+              return resultat['data']
+
+          base=PurePosixPath('/home') / compte
+          prive=base/'kami_prive'/'veille'
+          domaines=api('DomainInfo/list_domains')
+          noms={domaines['main_domain'],*domaines['addon_domains'],*domaines['sub_domains'],*domaines['parked_domains']}
+          if 'kamicastle.art' not in noms:
+              raise SystemExit('Domaine non reconnu.')
+          for nom in noms:
+              racine=PurePosixPath(api('DomainInfo/single_domain_data',domain=nom)['documentroot'])
+              if (not racine.is_relative_to(base) or '..' in racine.parts
+                  or prive.is_relative_to(racine) or racine.is_relative_to(prive)
+                  or (nom=='kamicastle.art' and racine!=base/'kami-chateau-genesis')):
+                  raise SystemExit('Emplacement privé non confirmé.')
+
+          nom='prospecteur-'+str(int(os.environ['GITHUB_RUN_NUMBER']) % 2)+'.json'
+          fichier=dict(dir=str(prive),file=nom,from_charset='UTF-8',to_charset='UTF-8')
+          api('Fileman/save_file_content', **fichier, content=contenu, fallback=0)
+          lu=api('Fileman/get_file_content', **fichier)
+          if lu.get('content','').strip() != contenu:
+              raise SystemExit('Le lot relu ne correspond pas au dépôt.')
+          print('Lot privé relu et vérifié.',len(lot['pistes']),'pistes avant dédoublonnage sur appareil.')
+          PY

@@ -3,6 +3,8 @@ import { noms, ouvrirPartie, prochaine, type Geste } from './moteurJoute';
 import type { Camp } from './repliques';
 import { declamer, etatVoix } from './voixJoute';
 import './joute.css';
+import { fiche, correspond, catalogueActif } from '../guide';
+import { scenarioMetier } from './scenarioMetier';
 
 type Props = {
   choix: Camp;
@@ -10,27 +12,44 @@ type Props = {
   son: boolean;
   pause: boolean;
   onParle: (qui: Camp | null, humeur: string) => void;
-  onChoc: () => void;
+  fermer: () => void;
+  offres: readonly import('../../../../shared/types').OffreAnalysee[];
   onSortir: () => void;
   pression: number;
 };
 
 // Mémoire de la visite uniquement. Les textes et les actions ne quittent jamais l'appareil.
 let memoire: number[] = [];
-const ouvrir = (camp: Camp, contexte: string) =>
-  prochaine(ouvrirPartie(camp, contexte, new Date().getHours(), memoire), 'suite', 0);
+const ouvrir = (contexte: string) =>
+  prochaine(ouvrirPartie('kami', contexte, new Date().getHours(), memoire), 'suite', 0);
 
 export function Joute(props: Props) {
-  const { choix, contexte, son, pause, onSortir } = props;
-  const [partie, jouer] = useState(() => ouvrir(choix, contexte));
+  const { contexte, son, pause, onSortir } = props;
+  const [numero, changer] = useState(() => {
+    try {
+      return Number(sessionStorage.getItem('joute-metier')) || 0;
+    } catch {
+      return 0;
+    }
+  });
+  const scenario = scenarioMetier(numero);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('joute-metier', String(numero + 1));
+    } catch {}
+  }, [numero]);
+  const [partie, jouer] = useState(() => ouvrir(contexte));
   const [sourdine, taire] = useState(false);
   const [cache, masquer] = useState(() => document.hidden);
   const [pose, poser] = useState<'souffle' | 'parle' | 'attente'>('souffle');
   const [etat, decrire] = useState(() => etatVoix(son));
   const actions = useRef(props);
-  const deja = useRef<typeof partie | null>(null);
+
   const score = partie.points;
-  const courante = partie.courante!;
+  const courante = scenario.ligne(partie.courante!, partie.tour, !!partie.vainqueur);
+  const piste = props.offres
+    .filter((o) => catalogueActif(o) && correspond(o, scenario.metier(courante.camp)))
+    .sort((a, b) => b.analyse.score - a.analyse.score)[0];
   const vainqueur = partie.vainqueur;
   const arret = pause || sourdine || cache;
   const parle = pose === 'parle' && !arret;
@@ -51,7 +70,7 @@ export function Joute(props: Props) {
   useEffect(() => {
     memoire = partie.memoire;
     if (arret) return;
-    const derniere = partie.courante!;
+    const derniere = courante;
     let nettoyer: (() => void) | undefined;
     let suite: ReturnType<typeof setTimeout>;
     let ferme = false;
@@ -82,10 +101,6 @@ export function Joute(props: Props) {
           if (ferme) return;
           poser('parle');
           actions.current.onParle(derniere.camp, derniere.humeur);
-          if (deja.current !== partie && partie.dernierChoc === partie.tour && !partie.vainqueur) {
-            deja.current = partie;
-            actions.current.onChoc();
-          }
         },
       );
     }, attendre);
@@ -102,10 +117,10 @@ export function Joute(props: Props) {
   const decalage = parle ? (courante.camp === 'kami' ? 1 : -1) * partie.force * 1.4 : 0;
   const plus = parle && !vainqueur ? ' +' + partie.force : '';
   const rejouer = () => {
-    deja.current = null;
+    changer((n) => n + 1);
     poser('souffle');
     taire(false);
-    jouer(ouvrir(choix, contexte));
+    jouer(ouvrir(contexte));
   };
   return (
     <section
@@ -137,6 +152,11 @@ export function Joute(props: Props) {
         </strong>
         <span>{suspendu ? '…' : courante.texte}</span>
       </div>
+      {piste && (
+        <a className="nj-piste" href={fiche(piste).href} onClick={props.fermer}>
+          {noms[courante.camp]} défend · {fiche(piste).nom}
+        </a>
+      )}
       <div className="nj-son" title={etat}>
         {arret ? 'Joute en pause' : suspendu ? 'Silence…' : etat}
       </div>

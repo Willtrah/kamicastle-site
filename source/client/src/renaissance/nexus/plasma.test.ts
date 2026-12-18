@@ -93,7 +93,7 @@ describe('Plasma du Nexus', () => {
     expect(normal.etat.collisions).toBe(fige);
   });
 
-  it('les impulsions d’une joute ne remplacent pas les calculs des collisions', () => {
+  it('les impulsions seules ne fusionnent jamais les planètes, même à pression maximale', () => {
     const etat = exemple();
     let tours = 0;
     for (let i = 0; i < 3000 && !etat.fusion; i++) {
@@ -103,8 +103,9 @@ describe('Plasma du Nexus', () => {
       }
       etat.avancer(i * 16.67, false);
     }
+    expect(etat.fusion).toBe(false);
+    expect(tours).toBe(13);
+    for(let i=3000;i<6000&&!etat.fusion;i++) etat.avancer(i*16.67,true);
     expect(etat.fusion).toBe(true);
-    expect(tours).toBeGreaterThanOrEqual(6);
-    expect(tours).toBeLessThanOrEqual(10);
   });
 });

@@ -1,15 +1,18 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react';
 import { creerFil, type Planete, type Source } from '../../../shared/renaissance/dialogue-planetes';
 import type { PoseDark } from '../../../shared/renaissance/noyau-dark-kami';
-import { VisageDarkKami } from './DarkKamiScene';
-import { KamiEnOrbite } from './KamiEnOrbite';
+import { Portraits } from './nexus/Portraits';
+import type { OffreAnalysee } from '../../../shared/types';
+import { guide, type Lien } from './guide';
+import { Arcade } from './Arcade';
+import { selectionnerCompagnon } from './nexus/compagnon';
 import { surLePC, verifierPC, genererPC, parisDisponible, paris, genererParis } from './liaison-planetes';
 import { arreterVoixKami, parlerReponseDarkKami, jouerCarillonKawaii } from '../utils/voix-kami';
 import { isStudioSoundEnabled, setStudioSoundEnabled } from '../utils/sound';
 import './dialogue-local.css';
 import './dialogue-planetes.css';
 
-type Ligne = { auteur: string; texte: string };
+type Ligne = { auteur: string; texte: string; liens?: Lien[] };
 const origine: Record<Source, string> = {
   modele: 'Réponse du modèle',
   filtre: 'Réponse écartée · réflexes locaux',
@@ -17,7 +20,13 @@ const origine: Record<Source, string> = {
   secours: 'Modèle indisponible · réflexes locaux',
   reflexe: 'Réflexes locaux',
 };
-export default function DialoguePlanetes({ planete }: { planete: Planete }) {
+export default function DialoguePlanetes({
+  planete,
+  offres,
+}: {
+  planete: Planete;
+  offres: readonly OffreAnalysee[];
+}) {
   const dark = planete === 'dark',
     nom = dark ? 'Dark Kami' : 'Kami';
   const [modele, connecter] = useState(parisDisponible ? paris : '');
@@ -35,7 +44,19 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
   const [parle, voix] = useState(false);
   const [long, prevoir] = useState(false);
   const [incident, alerter] = useState(false);
-  const cerveau = useRef(creerFil(planete)),
+  const catalogue = useRef(offres),
+    liens = useRef<Lien[]>([]);
+  catalogue.current = offres;
+  useEffect(() => selectionnerCompagnon(planete), [planete]);
+  function nouveau() {
+    const lire = guide(planete, () => catalogue.current);
+    return creerFil(planete, (q) => {
+      const rep = lire(q);
+      liens.current = rep?.liens ?? [];
+      return rep?.texte;
+    });
+  }
+  const cerveau = useRef(nouveau()),
     operation = useRef<AbortController | null>(null);
   const zone = useRef<HTMLTextAreaElement>(null),
     fil = useRef<HTMLOListElement>(null);
@@ -100,7 +121,7 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
   }, []);
   function effacer() {
     sortir();
-    cerveau.current = creerFil(planete);
+    cerveau.current = nouveau();
     if (parisDisponible) connecter(paris);
     indisponible(false);
     maj([]);
@@ -140,6 +161,7 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
     }, 4500);
     const timer = setTimeout(() => ctrl.abort(), 110000);
     try {
+      liens.current = [];
       const r = await cerveau.current(
         brut,
         modele
@@ -161,7 +183,8 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
       compter(r.notes);
       taire(r.silence);
       if (r.texte && !r.silence && r.texte !== '…') {
-        maj((d) => [...d, { auteur: nom, texte: r.texte }]);
+        const pistes = liens.current;
+        maj((d) => [...d, { auteur: nom, texte: r.texte, liens: pistes }]);
         if (sonVoulu.current && isStudioSoundEnabled()) {
           if (dark) parlerReponseDarkKami(r.texte, { onEtat: (e) => voix(e.etat === 'parle') });
           else jouerCarillonKawaii(2);
@@ -185,7 +208,9 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
         ? 'Le modèle travaille encore…'
         : 'Réflexion…'
       : source && source !== 'modele'
-        ? origine[source]
+        ? source === 'reflexe' && dialogue.at(-1)?.liens?.length
+          ? 'Guide du château · local'
+          : origine[source]
         : modele || 'Sur cet appareil';
   return (
     <main className="dk-local salon-planetes" data-planete={planete} data-moteur={source || 'depart'}>
@@ -213,29 +238,27 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
       <div className="dk-local-univers">
         <section className="dk-local-orbite" aria-label={nom}>
           <div className="dk-local-astre">
-            {dark ? (
-              <VisageDarkKami
-                etiquette="Écrire à Dark Kami"
-                pose={attente ? 'ecoute' : pose}
-                parle={parle}
-                enFuite={false}
-                viseeCss="translate(0px,0px)"
-                onCliquer={() => zone.current?.focus()}
+            <button
+              type="button"
+              className="portrait-vs"
+              aria-label={'Écrire à ' + nom}
+              onClick={() => zone.current?.focus()}
+            >
+              <Portraits
+                solo={planete}
+                choix={planete}
+                parle={parle || attente ? planete : null}
+                humeur={pose}
+                masse={0}
+                pression={0}
+                pause={silence}
               />
-            ) : (
-              <button
-                className="rose-en-orbite"
-                type="button"
-                aria-label="Écrire à Kami"
-                onClick={() => zone.current?.focus()}
-              >
-                <KamiEnOrbite anime={parle} attente={attente} />
-              </button>
-            )}
+            </button>
           </div>
           <div className="dk-local-nom">
             <h1>{nom}</h1>
             <span>{dark ? 'Éclipse' : 'Aurore'}</span>
+            {dark && <Arcade />}
           </div>
         </section>
         <section className="dk-local-salon" aria-label={'Conversation avec ' + nom}>
@@ -271,7 +294,7 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
                   : modele
                     ? 'Le modèle tourne sur ce PC.'
                     : 'Le mode léger répond sans téléchargement.'}{' '}
-                Chaque planète a son propre fil, effacé en quittant la discussion.
+                Demande-moi les offres ou une visite du château. Le fil s’efface en quittant le salon.
               </p>
             </div>
           )}
@@ -280,6 +303,11 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
               <li data-auteur={l.auteur} key={i}>
                 <strong>{l.auteur}</strong>
                 <p>{l.texte}</p>
+                {l.liens?.map((v) => (
+                  <a className="piste-guide" key={v.href} href={v.href}>
+                    {v.nom}
+                  </a>
+                ))}
               </li>
             ))}
           </ol>
@@ -290,7 +318,7 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
                 type="button"
                 disabled={attente}
                 onClick={() => {
-                  cerveau.current = creerFil(planete);
+                  cerveau.current = nouveau();
                   connecter(modele === paris ? '' : paris);
                 }}
               >
@@ -298,12 +326,12 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
               </button>
               <small>
                 {modele === paris
-                  ? 'Le carnet reste sur cet appareil.'
+                  ? 'Le carnet et les recherches restent ici.'
                   : 'Paris transmet les messages libres et leur contexte à Scaleway.'}
               </small>
             </div>
           )}
-          {!modele && !test && (
+          {!modele && !test && surLePC && (
             <div className="choix-pc">
               <button type="button" disabled={attente} onClick={() => sonder(true)}>
                 Relier ce PC
@@ -311,11 +339,6 @@ export default function DialoguePlanetes({ planete }: { planete: Planete }) {
               <small>
                 {absent ? 'Mode local. Nouveau fil pour réessayer Paris.' : 'Alternative locale avec Ollama.'}
               </small>
-              {dark && (
-                <a href="#dark-kami-e5" title="Ancienne version · 151 Mio">
-                  E5 · 151 Mio
-                </a>
-              )}
             </div>
           )}
           <div className="dk-local-aide" role="status">

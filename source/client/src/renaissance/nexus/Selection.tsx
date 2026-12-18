@@ -1,3 +1,5 @@
+import { selectionnerCompagnon, useCompagnon } from './compagnon';
+import type { OffreAnalysee } from '../../../../shared/types';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Reacteur } from './Reacteur';
@@ -14,6 +16,10 @@ type Qui = 'kami' | 'dark';
 const noms = { kami: 'Planète Kami', dark: 'Dark Kami' };
 export default function Selection({
   fermer,
+  offres,
+  editer,
+  enseigne,
+  renommer,
   entrer,
   discuter,
   son,
@@ -22,6 +28,10 @@ export default function Selection({
   contexte,
   joute,
 }: {
+  offres: readonly OffreAnalysee[];
+  editer?: () => void;
+  enseigne: string;
+  renommer: (nom: string) => void;
   fermer: () => void;
   entrer: (q: Qui) => void;
   discuter?: (q: Qui) => void;
@@ -31,18 +41,19 @@ export default function Selection({
   contexte: Monde;
   joute: boolean;
 }) {
+  const [titre, saisir] = useState(enseigne);
   const ref = useRef<HTMLDialogElement>(null),
     stop = useRef<() => void>(() => {}),
     sortie = useRef(0);
   const masse = useMasse(),
     aura = useAura();
-  const [choix, choisir] = useState<Qui>(joute ? 'dark' : 'kami');
+  const compagnon = useCompagnon();
+  const [choix, choisir] = useState<Qui>(compagnon ?? (joute ? 'dark' : 'kami'));
   const [avance, montrer] = useState<Qui | null>(null);
   const [parle, dire] = useState<Qui | 'super' | null>(null),
     [humeur, poser] = useState('');
   const [pression, mesurer] = useState(0),
-    [charge, maintenir] = useState(false),
-    [impulsion, pousser] = useState(0);
+    [charge, maintenir] = useState(false);
   const [duel, confronter] = useState(joute),
     [confirme, confirmer] = useState(false);
   const [phrase, afficher] = useState(''),
@@ -94,6 +105,7 @@ export default function Selection({
   }, [masse, nee]);
   const selection = (q: Qui) => {
     stop.current();
+    selectionnerCompagnon(q);
     choisir(q);
     montrer(null);
     dire(q);
@@ -113,12 +125,14 @@ export default function Selection({
     sortie.current = window.setTimeout(
       () => {
         fermer();
+        selectionnerCompagnon(choix);
         action(choix);
       },
       calme() ? 0 : 420,
     );
   };
   const naissance = (m: number) => {
+    if (!charge) return;
     if (!inscrire(m))
       avertir('Stockage indisponible. Cette naissance ne survivra pas à la fermeture de la page.');
     naitre(true);
@@ -172,7 +186,7 @@ export default function Selection({
               actif={charge}
               pause={pause}
               son={son}
-              impulsion={impulsion}
+              impulsion={0}
               onNaissance={naissance}
               onPression={mesurer}
             />
@@ -224,6 +238,29 @@ export default function Selection({
             <a className="nx-primaire" href="#chambre" onClick={fermer}>
               Rejoindre la Chambre
             </a>
+            <details className="nx-edition">
+              <summary>Modifier le site</summary>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  renommer(titre.trim() || 'Kami Castle');
+                }}
+              >
+                <label>
+                  Enseigne du château sur cet appareil
+                  <input maxLength={22} value={titre} onChange={(e) => saisir(e.target.value)} />
+                </label>
+                <button>Appliquer</button>
+                <button type="button" onClick={() => renommer('Kami Castle')}>
+                  Rétablir
+                </button>
+              </form>
+              {editer && (
+                <button type="button" onClick={editer}>
+                  Éditer les contenus du site
+                </button>
+              )}
+            </details>
             {confirme ? (
               <>
                 <p>Rendre leurs orbites à Kami et Dark Kami et effacer cette fusion sur ce navigateur ?</p>
@@ -252,6 +289,7 @@ export default function Selection({
           <>
             {duel ? (
               <Joute
+                fermer={fermer}
                 choix={choix}
                 contexte={aura.size ? 'aura' : contexte}
                 son={son}
@@ -260,7 +298,7 @@ export default function Selection({
                   dire(q);
                   poser(h);
                 }}
-                onChoc={() => pousser((n) => n + 1)}
+                offres={offres}
                 onSortir={() => {
                   confronter(false);
                   dire(null);
@@ -294,7 +332,7 @@ export default function Selection({
                 </div>
                 <div className="nx-actions">
                   <button className="nx-primaire" onClick={() => traverserVers(entrer)}>
-                    Entrer chez {noms[choix]} ›
+                    Voyager avec {noms[choix]}
                   </button>
                   {discuter && <button onClick={() => traverserVers(discuter)}>Discussion</button>}
                   <button
@@ -330,9 +368,6 @@ export default function Selection({
               }}
               onKeyUp={() => maintenir(false)}
               onBlur={() => maintenir(false)}
-              onClick={(e) => {
-                if (!e.detail) pousser((n) => n + 1);
-              }}
             >
               <i style={{ transform: 'scaleX(' + pression + ')' }} />
               <svg

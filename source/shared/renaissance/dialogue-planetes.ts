@@ -15,7 +15,7 @@ export type Generer = (d: Demande, signal: AbortSignal) => Promise<string>;
 export type Source = 'reflexe' | 'modele' | 'protection' | 'secours' | 'filtre';
 
 // Ce filtre est complémentaire aux gardes du carnet et à l'absence d'outils.
-// Il ne constitue pas un anonymiseur. L'inférence reste sur la machine.
+// Il ne constitue pas un anonymiseur. Le carnet et les recherches du catalogue restent sur la machine.
 const prive =
   /(?:[\w.+-]+@[\w.-]+\.\w+|(?:\d[ .-]?){9,}|(?:\b(?:sk[-_]|gh[pousr]_|github_pat_|Bearer\s+|eyJ)[a-zA-Z0-9._-]{6,})|\b[a-z]{2}\d{2}(?:\s?[a-z0-9]){11,30}\b|https?:\/\/|(?:mon|son|ton|le) (?:numéro de téléphone|adresse (?:perso|privée|postale)|code secret|identifiant)\b|\b(?:mdp|password|token|iban|secret privé|clé api)\b)/iu;
 const delegation =
@@ -27,6 +27,7 @@ export function sortieValide(texte: string) {
     texte.length <= 360 &&
     !prive.test(texte) &&
     !sortieInterdite.test(texte) &&
+    !/tes lacunes|tu perds (?:ton|mon) temps|si tu (?:ne )?sais pas|tu es (?:nul|idiot|stupide)|ton imagination .*défaut|à la hauteur de mon attention|je n.ai pas d.intérêt pour les jeux d.enfant/iu.test(texte) &&
     verifierSortieAvantAffichage('[humeur:pense] ' + texte, intercepterProtectionAvantMoteur('')).ok
   );
 }
@@ -59,7 +60,7 @@ function contexte(tours: Tour[], message: string): Tour[] {
 
 // Une instance par planète et par fil. Les mots de passe, les notes, les
 // échanges sous silence et les réponses bloquées ne rejoignent jamais le prompt.
-export function creerFil(planete: Planete) {
+export function creerFil(planete: Planete, consulter?: (q:string)=>string|undefined) {
   let situation = representationSituationInitiale();
   let notes: EntreeCarnetAutorise[] = [];
   let tours: Tour[] = [];
@@ -140,6 +141,10 @@ export function creerFil(planete: Planete) {
         'demande_ouverture_acces',
         'demande_acces_declare',
       ].includes(ev);
+    if(!controle) {
+      const rep = consulter?.(message);
+      if(rep) return sortie(rep,'reflexe','pense');
+    }
     const local = composerReponseContinuite(
       message,
       situation,
@@ -253,8 +258,8 @@ export function creerFil(planete: Planete) {
       );
     return sortie(
       rose
-        ? 'Je n’ai que mes réflexes pour le moment. Pour une réponse libre, connecte le modèle du PC.'
-        : 'Mon petit moteur cale sur cette phrase. Essaie le modèle du PC pour une réponse libre.',
+        ? 'Je n’ai que mes réflexes pour le moment. Tu veux explorer les offres ou la bibliothèque ?'
+        : 'Mon petit moteur cale sur cette phrase. Je peux encore chercher dans les offres.',
       source,
       'pense',
     );

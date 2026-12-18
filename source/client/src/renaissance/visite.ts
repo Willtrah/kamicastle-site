@@ -1,11 +1,14 @@
 import * as T from 'three';
 import { dprScene, niveauGraphique } from '../utils/sobriete';
 import { batir } from './architecture';
+import { BORNE_HZ, frequenceLocale } from './NexusReacteurHz';
 import { astre } from './nexus/Portraits';
 import type { Monde, Seuil } from './dimensions';
 
 export interface Visite {
   tourner: (direction: number) => void;
+  incliner?: (direction: number) => void;
+  zoom?: (direction: number) => void;
   eclairer: (id: Seuil | null) => void;
   deployer: (ouvert: boolean) => void;
   franchir: (id: Seuil) => void;
@@ -27,7 +30,7 @@ export async function installer(
   perte: () => void,
   papier: boolean,
   signal: AbortSignal,
-  fusion: boolean,
+  compagnon: 'kami' | 'dark' | 'super' | null,
   retrouver: () => void,
 ): Promise<Visite> {
   const modele = await batir(monde, second, papier, signal);
@@ -41,21 +44,37 @@ export async function installer(
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(30, 1, 0.026, 110);
   scene.add(modele.racine, modele.galerie);
-  // Après sa naissance la planète habite aussi la maquette. La toucher rouvre sa salle.
-  const superKami = monde === 'nexus' && fusion ? astre('super') : null;
-  if (superKami) {
-    superKami.corps.scale.setScalar(0.78);
-    modele.racine.add(superKami.corps);
+  // La silhouette du sélecteur reste dans l’orbite de la citadelle.
+  const habitant = monde === 'nexus' && compagnon ? astre(compagnon) : null;
+  if (habitant) {
+    habitant.corps.scale.setScalar(0.78);
+    modele.racine.add(habitant.corps);
   }
   const reduit = matchMedia('(prefers-reduced-motion: reduce)');
   const ctrl = new AbortController(),
     options = { signal: ctrl.signal };
+  let frequence = monde === 'nexus' ? frequenceLocale() : 0;
+  // Deux rubans harmoniques autour du socle, indépendants de la masse du compagnon.
+  const rubans = monde === 'nexus' ? ['#ff98ba','#71eeff'].map((couleur) => {
+    const chemin = new T.BufferGeometry();
+    chemin.setAttribute('position', new T.BufferAttribute(new Float32Array(192 * 3), 3));
+    const fil = new T.LineLoop(chemin, new T.LineBasicMaterial({
+      color: couleur, transparent: true, opacity: .8, depthWrite: false,
+    }));
+    fil.frustumCulled = false;
+    scene.add(fil);
+    return fil;
+  }) : [];
+  window.addEventListener('kami:frequence', (ev) => {
+    frequence = (ev as CustomEvent<number>).detail;
+    reveil();
+  }, options);
   let finPassage = 0;
   let repere: Seuil | null = null;
   let separation = 0,
     cible = 0,
     defilement = 0;
-  // La molette garde sa fonction de défilement. Le parallaxe suit la page
+  // Le parallaxe suit la page
   // uniquement quand le château est encore dans le champ.
   const cadrer = () => {
     const suivant = Math.min(1, Math.max(0, window.scrollY / Math.max(1, canvas.clientHeight)));
@@ -81,6 +100,19 @@ export async function installer(
     base = 0,
     x = 0,
     y = 0;
+  const doigts = new Map<number, {x: number; y: number}>();
+  let inclinaison = 0, departVertical = 0, facteur = 1, ecart = 0, multi = false, glisse = false;
+  const incliner = (a: number) => { inclinaison = T.MathUtils.clamp(a, -1.66, 1.40); };
+  const zoomer = (f: number) => {
+    if (vol) return;
+    facteur = T.MathUtils.clamp(f, .45, 4.2);
+    entree = false;
+    reveil();
+  };
+  const pince = () => {
+    const [a,b] = Array.from(doigts.values());
+    return a && b ? Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) : 0;
+  };
   const attente = new T.Vector3(),
     regard = new T.Vector3();
   const dimensions = () => {
@@ -106,7 +138,7 @@ export async function installer(
       if (intersection.object instanceof T.Sprite) continue;
       let m: T.Object3D | null = intersection.object;
       while (m && !m.userData.id) {
-        if (m === superKami?.corps) {
+        if (m === habitant?.corps) {
           surAstre = true;
           return null;
         }
@@ -118,41 +150,6 @@ export async function installer(
     return null;
   };
   let veille = 0;
-  let projection = '';
-  function relier() {
-    const cadre = canvas.parentElement;
-    if (!cadre || !cadre.clientHeight) return;
-    const boutons = cadre.querySelectorAll<HTMLButtonElement>('.kc-portes button');
-    const fils = cadre.querySelectorAll<SVGPathElement>('.pc-traces path');
-    if (boutons.length !== 5 || fils.length !== 5) return;
-    const positions = modele.pieces
-      .slice(1)
-      .map((g, i) => {
-        const v = g.localToWorld(new T.Vector3(0, 0.27, 1.12)).project(camera);
-        return {
-          i,
-          x: Math.round((v.x + 1) * 500),
-          y: Math.round(
-            ((((1 - v.y) * canvas.clientHeight) / 2 + canvas.offsetTop) / cadre.clientHeight) * 1000,
-          ),
-        };
-      })
-      .sort((a, b) => a.x - b.x);
-    const court = innerHeight <= 700 && innerWidth <= 900;
-    const lignes = positions.map(({ i, x, y }, rang) => {
-      const u = 100 + rang * 200;
-      const v = court ? 670 : [665, 728, 772, 728, 665][rang]!;
-      return { i, u, v, d: 'M' + x + ' ' + y + ' L' + u + ' ' + (v - 14000 / cadre.clientHeight) };
-    });
-    const cle = JSON.stringify(lignes);
-    if (cle === projection) return;
-    projection = cle;
-    for (const { i, u, v, d } of lignes) {
-      boutons[i]!.style.left = u / 10 + '%';
-      boutons[i]!.style.top = v / 10 + '%';
-      fils[i]!.setAttribute('d', d);
-    }
-  }
   function rendu(t: number) {
     clearTimeout(veille);
     raf = 0;
@@ -202,9 +199,14 @@ export async function installer(
     relief += ((fixe ? 0 : visee) - relief) * (1 - Math.exp(-dt / 145));
     const plongee = fixe || vol || canvas.closest('[data-immersif=true]') ? 0 : lisser(defilement);
     const hauteur = (monde === 'bureau' ? 2.1 : 2.86) + ouverture * 1.02 - 1.95 * plongee;
-    const distance =
+    const recul =
       Math.max(22.7 + ouverture * 2.7, (26.8 + ouverture * 5.7) / camera.aspect) * (1 - 0.27 * plongee);
-    attente.set(Math.sin(az) * distance, hauteur + 3.33 + relief + 3.7 * plongee, Math.cos(az) * distance);
+    const retour = vol ? 1 - lisser(tr / .32) : 1;
+    const elevation = Math.atan2(3.33 + relief + 3.7 * plongee, recul);
+    const latitude = T.MathUtils.clamp(elevation + inclinaison * retour, -1.54, 1.54);
+    const distance = Math.min(87, Math.max(9.1, Math.hypot(recul, 3.33) / (1 + (facteur - 1) * retour)));
+    const rayon = distance * Math.cos(latitude);
+    attente.set(Math.sin(az) * rayon, hauteur + distance * Math.sin(latitude), Math.cos(az) * rayon);
     regard.set(0, hauteur, 0);
     camera.fov = 30;
     for (const [i, p] of modele.portes.entries()) {
@@ -250,18 +252,33 @@ export async function installer(
     camera.position.copy(attente);
     camera.lookAt(regard);
     camera.updateProjectionMatrix();
-    if (superKami) {
+    if (habitant) {
       const temps = fixe ? 0 : t / 1000;
-      superKami.corps.position.set(
-        -4.18 + 0.42 * Math.sin(temps * 0.52),
-        5.24 + 0.17 * Math.cos(temps * 1.7),
-        1.37,
+      habitant.corps.position.set(
+        -3.72 + 0.48 * Math.sin(temps * 0.52),
+        6.26 + ouverture * 1.02 + 0.19 * Math.cos(temps * 1.7),
+        1.32,
       );
-      superKami.anime(temps, false, surAstre, false);
+      habitant.corps.visible = !vol;
+      habitant.corps.rotation.y = az;
+      habitant.anime(temps, false, surAstre, false);
+    }
+    for (const [k, fil] of rubans.entries()) {
+      fil.visible = !vol && frequence > 0;
+      if (!fil.visible) continue;
+      const coords = fil.geometry.getAttribute('position');
+      const h = Math.sqrt(frequence / BORNE_HZ);
+      const phase = fixe ? 0 : (1 + h * 2) * t * .001;
+      for (let i=0; i<coords.count; i++) {
+        const a = i * Math.PI * 2 / coords.count;
+        const onde = Math.sin(a * (4 + Math.round(8 * h)) + phase + k * Math.PI);
+        const r = 5.88 + .5 * h * onde;
+        coords.setXYZ(i, r * Math.cos(a), -.42 + (.07 + .42 * h) * onde, r * Math.sin(a));
+      }
+      coords.needsUpdate = true;
     }
     modele.veiller(fixe ? 0 : t, repere);
     renderer.render(scene, camera);
-    if (!vol) relier();
     if (vol && tr >= 1) {
       passer();
       return;
@@ -306,7 +323,6 @@ export async function installer(
       arrivee(id);
       return;
     }
-    projection = '';
     ancre = Math.atan2(Math.sin(angle), Math.cos(angle));
     modele.apercevoir(id);
     vol = id;
@@ -324,56 +340,66 @@ export async function installer(
   const taille = new ResizeObserver(dimensions);
   taille.observe(canvas);
   cadence.observe(canvas);
-  canvas.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (vol || !e.isPrimary || e.button !== 0) return;
+  canvas.addEventListener('wheel', (e) => {
+    if (vol || (!canvas.closest('[data-immersif=true]') && !e.shiftKey && document.activeElement !== canvas)) return;
+    e.preventDefault();
+    zoomer(facteur * Math.exp(-T.MathUtils.clamp(e.deltaY || e.deltaX, -160, 160) * .0017));
+  }, { ...options, passive: false });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (vol || e.button !== 0 || doigts.size >= 2) return;
+    doigts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    canvas.setPointerCapture(e.pointerId);
+    if (doigts.size === 1) {
       doigt = e.pointerId;
       x = e.clientX;
       y = e.clientY;
-      base = angle;
-      but = angle;
-      canvas.setPointerCapture(e.pointerId);
-      reveil();
-    },
-    options,
-  );
-  canvas.addEventListener(
-    'pointermove',
-    (e) => {
-      if (vol) return;
-      if (doigt === e.pointerId) {
-        if (Math.abs(e.clientX - x) > 5) but = base - ((e.clientX - x) * Math.PI * 1.7) / canvas.clientWidth;
-        reveil();
-      } else if (e.pointerType === 'mouse') {
-        survole(trouver(e));
-        visee = (0.5 - e.offsetY / canvas.clientHeight) * 1.65;
-        reveil();
+      base = but = angle;
+      departVertical = inclinaison;
+      multi = glisse = false;
+    } else {
+      multi = true;
+      ecart = pince();
+    }
+    reveil();
+  }, options);
+  canvas.addEventListener('pointermove', (e) => {
+    if (vol) return;
+    if (doigts.has(e.pointerId)) {
+      doigts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if (doigts.size === 2) {
+        const d = pince();
+        if (ecart) zoomer(facteur * d / ecart);
+        ecart = d;
+      } else if (doigt === e.pointerId && !multi) {
+        if (Math.hypot(e.clientX - x, e.clientY - y) > 6) glisse = true;
+        if (glisse) {
+          survole(null);
+          but = base - ((e.clientX - x) * Math.PI * 1.7) / canvas.clientWidth;
+          incliner(departVertical + ((e.clientY - y) * Math.PI) / canvas.clientHeight);
+        }
       }
-    },
-    options,
-  );
-  canvas.addEventListener(
-    'pointerup',
-    (e) => {
-      if (e.pointerId !== doigt) return;
+      reveil();
+    } else if (e.pointerType === 'mouse') {
+      survole(trouver(e));
+      visee = (0.5 - e.offsetY / canvas.clientHeight) * 1.65;
+      reveil();
+    }
+  }, options);
+  const relacher = (e: PointerEvent) => {
+    if (!doigts.delete(e.pointerId)) return;
+    if (e.pointerId === doigt) {
       doigt = null;
-      if (Math.hypot(e.clientX - x, e.clientY - y) < 9) {
+      if (e.type === 'pointerup' && !vol && !multi && !glisse && Math.hypot(e.clientX - x, e.clientY - y) < 9) {
         const id = trouver(e);
         if (surAstre) retrouver();
         else if (id) franchir(id);
       }
-      reveil();
-    },
-    options,
-  );
-  canvas.addEventListener(
-    'pointercancel',
-    () => {
-      doigt = null;
-    },
-    options,
-  );
+    }
+    reveil();
+  };
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+    canvas.addEventListener(type, relacher, options);
+  }
   canvas.addEventListener(
     'pointerleave',
     () => {
@@ -404,6 +430,10 @@ export async function installer(
     cancelAnimationFrame(raf);
     taille.disconnect();
     cadence.disconnect();
+    for (const fil of rubans) {
+      fil.geometry.dispose();
+      fil.material.dispose();
+    }
     modele.liberer();
     renderer.dispose();
   }
@@ -419,8 +449,13 @@ export async function installer(
       repere = id;
       reveil();
     },
+    zoom: (d) => zoomer(facteur * Math.pow(1.23, d)),
+    incliner: (d) => {
+      if (!vol) { incliner(inclinaison + d * Math.PI / 10); reveil(); }
+    },
     tourner: (d) => {
       if (!vol) {
+        if (!d) { facteur = 1; incliner(0); }
         but = d ? but + (d * Math.PI) / 4 : Math.round(angle / (Math.PI * 2)) * Math.PI * 2;
         reveil();
       }
