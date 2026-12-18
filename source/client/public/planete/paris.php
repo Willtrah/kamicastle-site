@@ -71,12 +71,12 @@ curl_setopt_array($ch,[
     CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,
     CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>32,
     CURLOPT_HTTPHEADER=>['Content-Type: application/json','Authorization: Bearer '.$key],
-    CURLOPT_POSTFIELDS=>json_encode(['model'=>'gemma-4-26b-a4b-it','messages'=>$messages,'stream'=>false,'temperature'=>0.56,'max_tokens'=>320])
+    CURLOPT_POSTFIELDS=>json_encode(['model'=>'gemma-4-26b-a4b-it','messages'=>$messages,'stream'=>false,'temperature'=>0.56,'reasoning_effort'=>'none','max_tokens'=>512])
 ]);
 $raw=curl_exec($ch);
 $code=curl_getinfo($ch,CURLINFO_HTTP_CODE);
-if($code!==200)resultatParis($code===429?429:502);
+if($code!==200)resultatParis($code===429?429:502,['amont'=>(int)$code,'transport'=>curl_errno($ch)]);
 $choice=json_decode($raw,true)['choices'][0]??[];
 $out=$choice['message']['content']??null;
-if(($choice['finish_reason']??'')!=='stop'||!is_string($out)||!trim($out)||strlen($out)>1440||strpos($out,$key)!==false)resultatParis(502);
+if(($choice['finish_reason']??'')!=='stop'||!is_string($out)||!trim($out)||strlen($out)>1440||strpos($out,$key)!==false)resultatParis(502,['cause'=>(($choice['finish_reason']??'')==='length'?'longueur':'format')]);
 resultatParis(200,['texte'=>trim($out)]);

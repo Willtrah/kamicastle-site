@@ -26,6 +26,7 @@ it('Paris reçoit uniquement les tours libres du salon actif', async () => {
   await fil('Décris une lune.', genererParis, new AbortController().signal);
   const [url, init] = fetcher.mock.calls[0]!;
   expect(url).toBe('/planete/paris.php');
+  expect(init.referrerPolicy).toBe('same-origin');
   expect(JSON.parse(String(init.body))).toEqual({
     planete: 'kami',
     sobre: false,

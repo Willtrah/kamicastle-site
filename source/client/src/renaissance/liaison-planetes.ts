@@ -35,7 +35,7 @@ export const genererParis: Generer = async (d, signal) => {
     credentials: 'same-origin',
     cache: 'no-store',
     redirect: 'error',
-    referrerPolicy: 'no-referrer',
+    referrerPolicy: 'same-origin',
     headers: { 'Content-Type': 'application/json', 'X-Kami-Paris': '1' },
     body: JSON.stringify(d),
     signal,
