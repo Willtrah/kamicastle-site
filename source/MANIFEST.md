@@ -605,6 +605,8 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/src/renaissance/genesis-monde.ts — Chambre d’Émeraude en 3D.
 - client/src/renaissance/genesis-planetes.ts — Dark Kami et Planète Kami dans la Chambre, rencontre ouvrant le chat.
 - client/src/renaissance/genesis-planetes.test.ts — Test des deux planètes Genesis.
+- client/public/data/bibliotheque.json — 402 mini-livres sourcés du catalogue reels/skills, chargés à la demande par la bibliothèque Genesis.
+- client/src/renaissance/genesis-bibliotheque.test.ts — Test du catalogue bibliothèque sourcé.
 - client/src/renaissance/genesis.css — Chambre d’Émeraude en 3D.
 - client/src/renaissance/guide.test.ts — Lecture locale des rubriques et offres.
 - client/src/renaissance/guide.ts — Lecture locale des rubriques et offres.

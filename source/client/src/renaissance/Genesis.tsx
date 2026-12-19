@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LIBELLE_CONTRAT,
-  LIBELLE_SPECIALITE,
   type OffreAnalysee,
   type Specialite,
 } from '../../../shared/types';
@@ -9,59 +8,135 @@ import { lieux } from './genesis-decor';
 import { mondeGenesis } from './genesis-monde';
 import './genesis.css';
 
-const livres: { titre: string; specialite: Specialite; extrait: string; exercice: string }[] = [
-  {
-    titre: 'Le geste suspendu',
-    specialite: 'cut_out_2d',
-    extrait:
-      'Quand le bras s’arrête, la manche finit son trajet. Ce petit décalage donne du poids à une marionnette de papier.',
-    exercice:
-      'Dans ton plan, arrête la main en premier. Décale la manche de deux images, puis le ruban de quatre. Compare les silhouettes.',
-  },
-  {
-    titre: 'L’ombre du personnage',
-    specialite: 'layout_posing',
-    extrait:
-      'Même vue de très loin, une pose peut raconter une décision. L’espace entre deux bras ou entre les genoux dessine une seconde forme.',
-    exercice:
-      'Remplis ta pose de noir. Si la main disparaît contre la poitrine, change son angle et regarde la silhouette à la taille d’un timbre.',
-  },
-  {
-    titre: 'La lumière a du relief',
-    specialite: 'video_mapping',
-    extrait:
-      'Un angle de façade peut devenir la charnière d’un livre. Le décor semble bouger lorsque le trait projeté épouse exactement ses arêtes.',
-    exercice:
-      'Dessine la façade en filaire, depuis le point de vue du public. Commence par un seul trait qui suit une corniche puis bascule au coin du mur.',
-  },
-];
+type MiniLivre = {
+  id: string;
+  titre: string;
+  resume: string;
+  source: string;
+  usage: string;
+  statut: string;
+  categorie: string;
+  mots: string;
+};
+const CATEGORIES = ['Tout', 'Skills curatés', 'Animation & image', 'Web & interface', 'Skills & agents', 'IA & outils'];
+const PAR_PAGE = 8;
 function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
-  const [page, lire] = useState(0);
-  const livre = livres[page]!;
-  const selection = offres.find((o) => o.analyse.specialites.includes(livre.specialite));
+  const [catalogue, poserCatalogue] = useState<MiniLivre[] | null>(null);
+  const [erreur, poserErreur] = useState(false);
+  const [recherche, chercher] = useState('');
+  const [categorie, filtrer] = useState('Tout');
+  const [page, paginer] = useState(0);
+  const [ouvert, ouvrirLivre] = useState<MiniLivre | null>(null);
+  useEffect(() => {
+    const c = new AbortController();
+    fetch(`${import.meta.env.BASE_URL}data/bibliotheque.json`, { signal: c.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error('bibliotheque');
+        return r.json() as Promise<{ livres: MiniLivre[] }>;
+      })
+      .then((j) => poserCatalogue(j.livres))
+      .catch(() => {
+        if (!c.signal.aborted) poserErreur(true);
+      });
+    return () => c.abort();
+  }, []);
+  const resultats = useMemo(() => {
+    if (!catalogue) return [];
+    const q = recherche.trim().toLocaleLowerCase('fr');
+    return catalogue.filter(
+      (l) =>
+        (categorie === 'Tout' || l.categorie === categorie) &&
+        (!q || `${l.titre} ${l.resume} ${l.mots} ${l.usage}`.toLocaleLowerCase('fr').includes(q)),
+    );
+  }, [catalogue, recherche, categorie]);
+  const pages = Math.max(1, Math.ceil(resultats.length / PAR_PAGE));
+  const pageSure = Math.min(page, pages - 1);
+  const visibles = resultats.slice(pageSure * PAR_PAGE, pageSure * PAR_PAGE + PAR_PAGE);
+  const selection = offres[0];
+  if (ouvert)
+    return (
+      <>
+        <small>Bibliothèque · {ouvert.categorie}</small>
+        <h2 id="gen-titre">{ouvert.titre}</h2>
+        <article className="gen-feuille">
+          <p>{ouvert.resume}</p>
+          <h3>Usage dans le château</h3>
+          <p>{ouvert.usage}</p>
+          <h3>Source</h3>
+          <p>{ouvert.source}</p>
+          <p>{ouvert.statut}</p>
+        </article>
+        <button type="button" onClick={() => ouvrirLivre(null)}>
+          ‹ Retour aux rayons
+        </button>
+      </>
+    );
   return (
     <>
       <small>
-        Bibliothèque · {page + 1} / {livres.length}
+        Bibliothèque · {catalogue ? `${catalogue.length} mini-livres sourcés` : 'ouverture des rayons…'}
       </small>
-      <h2 id="gen-titre">{livre.titre}</h2>
-      <div className="gen-volumes" role="group" aria-label="Choisir un livre">
-        {livres.map((c, i) => (
-          <button type="button" key={c.titre} aria-pressed={i === page} onClick={() => lire(i)}>
-            {LIBELLE_SPECIALITE[c.specialite]}
+      <h2 id="gen-titre">Les trésors des reels</h2>
+      <label className="gen-recherche">
+        Rechercher un skill, un outil, un mot-clé
+        <input
+          type="search"
+          value={recherche}
+          onChange={(e) => {
+            chercher(e.target.value);
+            paginer(0);
+          }}
+          placeholder="three.js, rig, prompt…"
+        />
+      </label>
+      <div className="gen-volumes" role="group" aria-label="Filtrer la bibliothèque">
+        {CATEGORIES.map((c) => (
+          <button
+            type="button"
+            key={c}
+            aria-pressed={categorie === c}
+            onClick={() => {
+              filtrer(c);
+              paginer(0);
+            }}
+          >
+            {c}
           </button>
         ))}
       </div>
-      <article className="gen-feuille" key={page}>
-        <p>{livre.extrait}</p>
-        <h3>À essayer dans l’atelier</h3>
-        <p>{livre.exercice}</p>
-        {selection && (
-          <a href={'#offre/' + encodeURIComponent(selection.id)}>
-            Dans ce métier · {selection.titre} chez {selection.entreprise}
-          </a>
-        )}
-      </article>
+      {erreur && <p>Le catalogue n’a pas pu s’ouvrir. Reviens dans la cour puis réessaie.</p>}
+      {!catalogue && !erreur && <p>Chargement léger du catalogue réel…</p>}
+      {catalogue && (
+        <>
+          <p>
+            {resultats.length} résultat{resultats.length > 1 ? 's' : ''} · page {pageSure + 1} / {pages}
+          </p>
+          <div className="gen-rayons">
+            {visibles.map((l) => (
+              <button type="button" key={l.id} onClick={() => ouvrirLivre(l)}>
+                <span>
+                  {l.titre}
+                  <em>{l.categorie} · {l.statut}</em>
+                </span>
+              </button>
+            ))}
+            {visibles.length === 0 && <p>Aucun livre pour cette recherche. Essaie un mot plus court.</p>}
+          </div>
+          <div className="gen-pagination">
+            <button type="button" disabled={pageSure === 0} onClick={() => paginer(pageSure - 1)}>
+              ‹ Précédent
+            </button>
+            <button type="button" disabled={pageSure >= pages - 1} onClick={() => paginer(pageSure + 1)}>
+              Suivant ›
+            </button>
+          </div>
+        </>
+      )}
+      {selection && (
+        <a className="gen-action" href={'#offre/' + encodeURIComponent(selection.id)}>
+          Offre du moment · {selection.titre} chez {selection.entreprise}
+        </a>
+      )}
       <a className="gen-action" href="#atelier/table">
         Ouvrir la table lumineuse
       </a>
@@ -230,7 +305,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             <button key={site.nom} type="button" onClick={() => aller(i)}>
               <span>
                 {nom(i)}
-                <em>{i === 0 ? 'Trois livres d’atelier' : (choix[i - 1]?.titre ?? 'En attente d’offre')}</em>
+                <em>{i === 0 ? '402 mini-livres sourcés' : (choix[i - 1]?.titre ?? 'En attente d’offre')}</em>
               </span>
               {choix[i - 1] && <b>{choix[i - 1]!.analyse.score}%</b>}
             </button>

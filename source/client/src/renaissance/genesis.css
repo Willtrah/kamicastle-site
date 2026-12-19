@@ -405,3 +405,10 @@
     max-height: 94dvh;
   }
 }
+.gen-recherche { display:flex; flex-direction:column; gap:6px; font-size:14px; color:#a6d9cd; }
+.gen-recherche input { min-height:44px; border-radius:12px; border:1px solid var(--gen-line); background:#071e29; color:var(--gen-ink); padding:10px 14px; font-size:16px; }
+.gen-rayons { display:flex; flex-direction:column; gap:8px; }
+.genesis .gen-rayons button { text-align:left; justify-content:flex-start; border-radius:12px; padding:11px 14px; }
+.gen-rayons em { display:block; color:#a6d9cd; font-size:13px; font-style:normal; margin-top:2px; }
+.gen-pagination { display:flex; justify-content:space-between; gap:10px; }
+.genesis .gen-pagination button:disabled { opacity:.4; cursor:default; }

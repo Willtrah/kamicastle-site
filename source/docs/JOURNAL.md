@@ -1,5 +1,9 @@
 # JOURNAL DE PASSATION
 
+## 19 décembre 2026 — Bond — Bibliothèque Genesis remplie
+
+La bibliothèque Genesis n'affiche plus trois mini-livres codés en dur. Elle charge à la demande `data/bibliotheque.json` : 402 mini-livres sourcés extraits du vrai corpus sauvegarde (catalogue.csv 701 lignes + BIBLIOTHEQUE_SKILLS.md), dont 12 skills curatés et 390 fiches reels cataloguées avec titre, résumé texte écran, source, usage/mots-clés et statut/score. Recherche, filtres par catégorie et pagination 8 par page, cibles tactiles 44 px. Aucun livre inventé ; les fiches sans mots-clés du catalogue (301 lignes) ne sont pas présentées comme livres. Joanna, planètes, Chambre unifiée et Paris inchangés.
+
 ## 19 décembre 2026 — Bond — Une seule Chambre d’Émeraude
 
 Décision Nova5 : l’ancienne Chambre anneaux/hirondelle disparaît comme lieu de référence ; la Chambre Genesis devient l’unique Chambre d’Émeraude. Dark Kami et Planète Kami, sphères kawaii à visage et anneau doré, vivent dans la cour Genesis. Approcher ou toucher une planète ouvre directement son chat du salon unifié, Paris par défaut et secours local inchangés. Retour du chat vers la Chambre avec position de Joanna conservée en session. L’ancienne Chambre publique vit dans la porte serveur hors dépôt, exclue du déploiement : son retrait exige une intervention serveur séparée, signalée à Nova5.
