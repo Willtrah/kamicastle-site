@@ -3,6 +3,13 @@ import hashlib, json, os, re, urllib.parse, urllib.request
 from pathlib import Path, PurePosixPath
 
 lignes=[]
+import atexit
+def _resume():
+    resume=os.environ.get('GITHUB_STEP_SUMMARY')
+    if resume and lignes:
+        with open(resume,'a',encoding='utf-8') as f:
+            f.write('```text\n'+'\n'.join(lignes)+'\n```\n')
+atexit.register(_resume)
 def diag(*args):
     ligne=' '.join(str(a) for a in args)
     lignes.append(ligne)
@@ -48,7 +55,3 @@ for i, ligne in enumerate(texte.splitlines(), 1):
         diag('DIAG ligne', i, squelette.strip()[:220])
 diag('DIAG fin, aucune écriture serveur.')
 
-resume=os.environ.get('GITHUB_STEP_SUMMARY')
-if resume:
-    with open(resume,'a',encoding='utf-8') as f:
-        f.write('```text\n'+'\n'.join(lignes)+'\n```\n')
