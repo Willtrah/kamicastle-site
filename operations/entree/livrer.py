@@ -45,8 +45,7 @@ texte = contenu.decode('utf-8', 'replace')
 diag('DIAG taille', len(contenu), 'sha256', hashlib.sha256(contenu).hexdigest()[:16])
 for mot in ['emeraude','destination','arrivee','Location','header(','session','mot','seuil-celeste','hirondelle','anneau','Lune','Plume']:
     pass
-hits=[(i,l.strip()) for i,l in enumerate(texte.splitlines(),1) if any(x in l for x in ('$chambre','$admis','$passage','arrivee','destination'))]
-for j in range(0,min(len(hits),24),3):
-    diag('DIAG cond', ' | '.join(f'{i}:{l[:170]}' for i,l in hits[j:j+3]))
+for j in range(0,12,3):
+    diag('DIAG tete', ' | '.join(f'{i}:{l.strip()[:170]}' for i,l in enumerate(texte.splitlines(),1) if j < i <= j+3))
 diag('DIAG fin, aucune écriture serveur.')
 
