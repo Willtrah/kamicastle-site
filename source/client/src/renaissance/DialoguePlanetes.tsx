@@ -100,7 +100,13 @@ export default function DialoguePlanetes({
     };
   }, [test]);
   useEffect(() => {
-    if (fil.current) fil.current.scrollTop = fil.current.scrollHeight;
+    const liste = fil.current;
+    if (!liste) return;
+    // Sur téléphone, une réponse avec plusieurs fiches peut dépasser la hauteur du fil.
+    const reponse = liste.lastElementChild;
+    if (reponse && reponse.clientHeight > liste.clientHeight) {
+      liste.scrollTop += reponse.getBoundingClientRect().top - liste.getBoundingClientRect().top;
+    } else liste.scrollTop = liste.scrollHeight;
   }, [dialogue]);
   useEffect(() => {
     const liste = fil.current;
