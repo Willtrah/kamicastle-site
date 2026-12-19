@@ -207,6 +207,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [portrait, poser] = useState(false),
     [son, reglerSon] = useState(() => musiqueActivee(window.localStorage)),
     [batiment, ouvrirBatiment] = useState(-1),
+    [pret, poserPret] = useState(false),
     [exploration, poserExploration] = useState<EtatExploration>({
       vol: false, boost: 0, eclats: 0, queteFinie: false, batimentProche: -1, nuageProche: false, message: '',
     });
@@ -256,7 +257,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         (planete) => {
           location.hash = planete === 'dark' ? 'dark-kami' : 'kami';
         },
-        poserExploration,
+        (etat) => { poserExploration(etat); poserPret(true); },
         (i) => {
           ouvrirBatiment(i);
           montrer(false);
@@ -351,6 +352,12 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         aria-label="Joanna commence à pied dans le quartier d’Émeraude. Clique sur le sol pour marcher, touche le nuage magique pour monter dessus, traverse les anneaux dorés pour accélérer. Glisse pour tourner la caméra."
       />
       <div className="gen-vignette" />
+      {!pret && !erreur && (
+        <div className="gen-poster" role="status">
+          <strong>Ouverture de la Chambre d’Émeraude…</strong>
+          <span>Joanna arrive à pied, le nuage magique l’attend au quai.</span>
+        </div>
+      )}
       <header>
         <a href="#today" aria-label="Retour au château">
           ‹ <span>Château</span>
@@ -441,7 +448,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       )}
       {!erreur && (
         <div className="gen-outils">
-          <button type="button" onClick={() => moteur.current?.nuage()}>
+          <button type="button" className={exploration.vol ? '' : 'gen-invite-nuage'} onClick={() => moteur.current?.nuage()}>
             {exploration.vol ? 'Atterrir' : 'Nuage'}
           </button>
           {exploration.vol && (
