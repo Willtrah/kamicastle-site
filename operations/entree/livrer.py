@@ -14,6 +14,7 @@ def diag(*args):
     ligne=' '.join(str(a) for a in args)
     lignes.append(ligne)
     print(ligne)
+    print('::notice title=DIAG::'+ligne.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
 def exiger(ok, raison):
     if not ok: raise RuntimeError(raison)
 
