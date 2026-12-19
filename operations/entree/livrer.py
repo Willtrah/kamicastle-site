@@ -45,14 +45,8 @@ texte = contenu.decode('utf-8', 'replace')
 diag('DIAG taille', len(contenu), 'sha256', hashlib.sha256(contenu).hexdigest()[:16])
 for mot in ['emeraude','destination','arrivee','Location','header(','session','mot','seuil-celeste','hirondelle','anneau','Lune','Plume']:
     pass
-# Structure des lignes contenant emeraude/destination : numéros + squelette sans chaînes
 for i, ligne in enumerate(texte.splitlines(), 1):
-    bas = ligne.lower()
-    if 'emeraude' in bas or 'destination' in bas:
-        squelette = re.sub(r"'[^']*'", "'S'", ligne)
-        squelette = re.sub(r'"[^"]*"', '"S"', squelette)
-        squelette = re.sub(r'[A-Za-zÀ-ÿ]{4,}', lambda x: x.group(0) if x.group(0).lower() in
-            ('emeraude','destination','arrivee','value','name','input','hidden','form','action','method','post','get','href','button','class','type','submit','header','location','session','isset','echo','print','exit','die','if','else','elseif','switch','case','break','return','function') else 'W', squelette)
-        diag('DIAG ligne', i, squelette.strip()[:220])
+    if 190 <= i <= 215:
+        diag('DIAG bloc', i, ligne.strip()[:300])
 diag('DIAG fin, aucune écriture serveur.')
 
