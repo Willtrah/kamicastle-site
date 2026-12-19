@@ -44,7 +44,7 @@ contenu = api('Fileman/get_file_content', dir=prive, file='page.php',
 texte = contenu.decode('utf-8', 'replace')
 diag('DIAG taille', len(contenu), 'sha256', hashlib.sha256(contenu).hexdigest()[:16])
 for mot in ['emeraude','destination','arrivee','Location','header(','session','mot','seuil-celeste','hirondelle','anneau','Lune','Plume']:
-    diag('DIAG compte', mot, texte.lower().count(mot.lower()))
+    pass
 # Structure des lignes contenant emeraude/destination : numéros + squelette sans chaînes
 for i, ligne in enumerate(texte.splitlines(), 1):
     bas = ligne.lower()
