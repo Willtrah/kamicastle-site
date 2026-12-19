@@ -5,7 +5,8 @@ import {
   type Specialite,
 } from '../../../shared/types';
 import { lieux } from './genesis-decor';
-import { mondeGenesis } from './genesis-monde';
+import { mondeGenesis, type EtatExploration } from './genesis-monde';
+import { batimentsGenesis } from './genesis-exploration';
 import {
   demarrerMusiqueChambre,
   memoriserMusique,
@@ -204,7 +205,11 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [erreur, echec] = useState(false),
     [menu, montrer] = useState(false),
     [portrait, poser] = useState(false),
-    [son, reglerSon] = useState(() => musiqueActivee(window.localStorage));
+    [son, reglerSon] = useState(() => musiqueActivee(window.localStorage)),
+    [batiment, ouvrirBatiment] = useState(-1),
+    [exploration, poserExploration] = useState<EtatExploration>({
+      vol: false, boost: 0, eclats: 0, queteFinie: false, batimentProche: -1, nuageProche: false, message: '',
+    });
   const musique = useRef<MusiqueChambre | null>(null);
   const sonRef = useRef(son);
   sonRef.current = son;
@@ -251,6 +256,11 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         (planete) => {
           location.hash = planete === 'dark' ? 'dark-kami' : 'kami';
         },
+        poserExploration,
+        (i) => {
+          ouvrirBatiment(i);
+          montrer(false);
+        },
       );
     } catch {
       echec(true);
@@ -296,12 +306,32 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   }
   useEffect(() => {
     const dialog = fenetre.current;
-    if (visite !== -1) dialog?.showModal();
+    if (visite !== -1 || batiment !== -1) dialog?.showModal();
     else dialog?.close();
-  }, [visite]);
+  }, [visite, batiment]);
   function fermer() {
     ouvrir(-1);
+    ouvrirBatiment(-1);
     moteur.current?.sortir();
+  }
+  function allerBatiment(i: number) {
+    montrer(false);
+    poser(false);
+    if (erreur || !moteur.current) ouvrirBatiment(i);
+    else moteur.current.visiterBatiment(i);
+  }
+  function actionBatiment() {
+    const info = batimentsGenesis[batiment];
+    if (!info) return;
+    if (info.id === 'quai-nuage') {
+      ouvrirBatiment(-1);
+      moteur.current?.nuage();
+    } else if (info.id === 'garde-robe') moteur.current?.changerAura();
+    else if (info.id === 'maisons-livres') {
+      ouvrirBatiment(-1);
+      aller(0);
+    } else if (info.href) location.hash = info.href;
+    else fermer();
   }
   function aller(i: number) {
     montrer(false);
@@ -318,7 +348,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       <canvas
         ref={canvas}
         tabIndex={0}
-        aria-label="Joanna dans la cour. Clique sur le sol ou utilise les flèches pour marcher. Glisse pour tourner la caméra."
+        aria-label="Joanna commence à pied dans le quartier d’Émeraude. Clique sur le sol pour marcher, touche le nuage magique pour monter dessus, traverse les anneaux dorés pour accélérer. Glisse pour tourner la caméra."
       />
       <div className="gen-vignette" />
       <header>
@@ -378,6 +408,11 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               {choix[i - 1] && <b>{choix[i - 1]!.analyse.score}%</b>}
             </button>
           ))}
+          {batimentsGenesis.map((info, i) => (
+            <button key={info.id} type="button" onClick={() => allerBatiment(i)}>
+              <span>{info.nom}<em>{info.detail}</em></span>
+            </button>
+          ))}
           <a href="#kami">
             <span>
               Planète Kami
@@ -390,7 +425,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               <em>Marcher jusqu’à lui ou le toucher ouvre son chat</em>
             </span>
           </a>
-          <p>Les trois studios les mieux classés du catalogue actuel occupent les pavillons.</p>
+          <p>Les trois studios les mieux classés occupent les pavillons. Le quartier ajoute observatoire, atelier, marché, tour, jardin, garde-robe, porte, maisons des livres et quai du nuage.</p>
           <a href="#offres">Toutes les offres</a>
         </nav>
       )}
@@ -398,7 +433,29 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         <span ref={manche} />
       </div>
       {!erreur && (
+        <div className="gen-quete" role="status" aria-live="polite">
+          <strong>{exploration.queteFinie ? 'Couronne des trois éclats' : `Quête · ${exploration.eclats}/3 éclats`}</strong>
+          <span>{exploration.vol ? `Sur le nuage${exploration.boost ? ` · Boost ${exploration.boost}` : ''}` : 'À pied · touche le nuage pour voler'}</span>
+          {exploration.message && <em>{exploration.message}</em>}
+        </div>
+      )}
+      {!erreur && (
         <div className="gen-outils">
+          <button type="button" onClick={() => moteur.current?.nuage()}>
+            {exploration.vol ? 'Atterrir' : 'Nuage'}
+          </button>
+          {exploration.vol && (
+            <>
+              <button type="button" aria-label="Monter dans les airs"
+                onPointerDown={() => moteur.current?.vertical(1)}
+                onPointerUp={() => moteur.current?.vertical(0)}
+                onPointerLeave={() => moteur.current?.vertical(0)}>↑</button>
+              <button type="button" aria-label="Descendre dans les airs"
+                onPointerDown={() => moteur.current?.vertical(-1)}
+                onPointerUp={() => moteur.current?.vertical(0)}
+                onPointerLeave={() => moteur.current?.vertical(0)}>↓</button>
+            </>
+          )}
           <button type="button" aria-label="Pivoter la caméra" onClick={() => moteur.current?.tourner()}>
             ↻
           </button>
@@ -418,11 +475,15 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       )}
       {!erreur && (
         <div className="gen-aide" role="status">
-          {pres === -1 ? (
+          {exploration.batimentProche !== -1 && !exploration.vol ? (
+            <button className="gen-action" type="button" onClick={() => ouvrirBatiment(exploration.batimentProche)}>
+              Entrer · {batimentsGenesis[exploration.batimentProche]!.nom}
+            </button>
+          ) : pres === -1 ? (
             <>
-              <strong>Touche le sol pour marcher</strong>
-              <span>Glisse pour tourner · Pince pour zoomer · Approche une planète pour lui parler</span>
-              <em>Flèches ou ZQSD · Maj pour courir · Molette pour zoomer</em>
+              <strong>{exploration.vol ? 'Traverse le centre des anneaux dorés' : 'Touche le sol pour marcher, le nuage pour voler'}</strong>
+              <span>{exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Approche une planète pour lui parler'}</span>
+              <em>Flèches ou ZQSD · N nuage · E entrer · Espace monter · F descendre</em>
             </>
           ) : (
             <button className="gen-action" type="button" onClick={() => aller(pres)}>
@@ -442,7 +503,19 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         <button className="gen-retour" type="button" aria-label="Retour dans la cour" onClick={fermer}>
           ‹ Cour
         </button>
-        {visite === 0 ? (
+        {batiment !== -1 && batimentsGenesis[batiment] ? (
+          <>
+            <small>Quartier d’Émeraude</small>
+            <h2 id="gen-titre">{batimentsGenesis[batiment]!.nom}</h2>
+            <article className="gen-feuille">
+              <p>{batimentsGenesis[batiment]!.detail}</p>
+              <p>Quête des éclats : {exploration.eclats} sur 3{exploration.queteFinie ? ' · couronne obtenue' : ''}.</p>
+            </article>
+            <button className="gen-action" type="button" onClick={actionBatiment}>
+              {batimentsGenesis[batiment]!.action}
+            </button>
+          </>
+        ) : visite === 0 ? (
           <Livre offres={classement} />
         ) : visite > 0 ? (
           <Affiche offre={choix[visite - 1]} />

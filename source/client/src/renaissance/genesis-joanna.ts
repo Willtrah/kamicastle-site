@@ -192,12 +192,12 @@ export function joannaGenesis(parent: Piece) {
     angle = 0;
   return {
     node,
-    animer(delta: number, t: number, vitesse: number) {
+    animer(delta: number, t: number, vitesse: number, vol = false) {
       allure = T.MathUtils.damp(allure, Math.min(vitesse / 2.5, 1), 12, delta);
       const course = T.MathUtils.clamp((vitesse - 2.5) / 3, 0, 1);
       phase += delta * (7.4 + 4.25 * course) * allure;
       const bal = Math.sin(phase) * allure;
-      bassin.position.y = 0.811 + Math.abs(bal) * 0.042 + Math.sin(2 * t) * 0.005;
+      bassin.position.y = 0.811 + (vol ? 0.22 : Math.abs(bal) * 0.042) + Math.sin(2 * t) * 0.005;
       buste.rotation.set(0.086 * allure + 0.135 * course, -0.125 * bal, 0.028 * bal);
       tete.rotation.set(
         -0.05 * allure + Math.sin(t * 2) * 0.018,
@@ -211,10 +211,10 @@ export function joannaGenesis(parent: Piece) {
       angle += elan * Math.min(delta, 0.05);
       coeur.rotation.z = angle;
       for (const { s, jambe, genou, bras, coude } of membres) {
-        jambe.rotation.x = bal * s * T.MathUtils.degToRad((48 + 30 * course) / 2) - allure * 0.09;
-        genou.rotation.x = (0.68 + 0.54 * course) * Math.max(0, s * Math.cos(phase)) * allure;
-        bras.rotation.x = -s * bal * (0.46 + 0.28 * course);
-        bras.rotation.z = s * (0.157 + 0.034 * Math.sin(t * 2) + course * 0.13);
+        jambe.rotation.x = vol ? -0.55 - s * 0.12 : bal * s * T.MathUtils.degToRad((48 + 30 * course) / 2) - allure * 0.09;
+        genou.rotation.x = vol ? 0.95 : (0.68 + 0.54 * course) * Math.max(0, s * Math.cos(phase)) * allure;
+        bras.rotation.x = vol ? -0.35 : -s * bal * (0.46 + 0.28 * course);
+        bras.rotation.z = s * (vol ? 0.95 : 0.157 + 0.034 * Math.sin(t * 2) + course * 0.13);
         coude.rotation.x = -0.14 - allure * (0.34 + course * 0.72);
       }
     },
