@@ -1340,3 +1340,12 @@ Contrôles locaux réussis avec Node 22, TypeScript, 418 tests en 54 fichiers (2
 
 - Après publication de la PR 158, réponses réelles de Paris pour les deux planètes, quatre liens du guide par salon, la bibliothèque et trois pavillons disponibles. Collecte E5 du 19 décembre, 64 annonces sur trois sources, 9 pistes dont 4 rapprochements possibles et 5 nouvelles après chargement du catalogue. Le Prospecteur attend désormais la fin de la lecture du catalogue avant d'ouvrir la sélection. Une longue réponse s'ouvre au début de la liste de liens.
 - Contrôles sur Chromium en 390 × 844 et 1440 × 900, thèmes clair et sombre, réduction des animations. 28 captures, débordement horizontal du document 0 px, 0 exception JS, CLS maximal observé 0,00054. Sur 4 écrans mobiles mesurés dans les deux thèmes, aucun échec axe sur les contrôles ciblés. Affichage de l'aide sur fond sombre, contraste mesuré 14,99 pour 1 contre 3,81. Hauteur minimale des portes et du lien des offres portée à 44 px. Aucun téléphone physique utilisé.
+
+
+## 19 décembre 2026 · Bond · Quartier d’Émeraude, nuage et anneaux
+
+- Joanna commence toujours à pied. Le nuage magique est visible au quai : un toucher/clic dessus (ou le bouton Nuage, ou N à proximité) la fait monter ; vol tactile/clavier/souris, altitude par boutons ↑/↓, Espace/R et F, atterrissage doux par bouton, N ou toucher du nuage.
+- Six anneaux dorés dans les airs : traverser leur centre ajoute un boost cumulatif jusqu’à 5, avec aura, son léger et message ; un niveau décroît toutes les quatre secondes sans nouvel anneau. Planète Kami et Dark Kami escortent Joanna en vol puis reviennent à leur place ; leur chat par approche reste au sol, le toucher direct reste actif.
+- Quartier beaucoup plus dense et fonctionnel : observatoire des offres, atelier de l’Agent Ninja, marché des studios, tour des planètes, jardin/fontaine, garde-robe d’aura, porte des dimensions, maisons des livres et quai du nuage, en plus de la bibliothèque 402 et des trois pavillons studios. Chaque bâtiment s’ouvre au toucher, à proximité ou depuis le Plan, avec action réelle.
+- Première quête : retrouver les trois éclats d’émeraude (fontaine, bibliothèque, ciel), progression locale sur l’appareil, couronne visible en récompense. Bibliothèque, musique médiévale, pavillons et seuil Genesis préservés.
+- Contrôles : types TypeScript réussis, tests Genesis ciblés réussis, build de production réussi. Capture navigateur et téléphone physique restent à valider par Nova5 après publication.

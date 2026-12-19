@@ -428,3 +428,19 @@
 .gen-rayons em { display:block; color:#a6d9cd; font-size:13px; font-style:normal; margin-top:2px; }
 .gen-pagination { display:flex; justify-content:space-between; gap:10px; }
 .genesis .gen-pagination button:disabled { opacity:.4; cursor:default; }
+.gen-quete { position:absolute; z-index:3; top:max(92px,calc(env(safe-area-inset-top) + 76px)); left:3vw; max-width:min(340px,72vw); padding:10px 13px; border:1px solid var(--gen-line); border-radius:14px; background:#041324d9; box-shadow:0 6px 25px #00111535; pointer-events:none; }
+.gen-quete strong,.gen-quete span,.gen-quete em { display:block; }
+.gen-quete strong { color:#ffdc93; font-size:14px; letter-spacing:.04em; }
+.gen-quete span { font-size:14px; }
+.gen-quete em { margin-top:4px; color:#a6ffe8; font-size:13px; font-style:normal; line-height:1.35; }
+.gen-outils { flex-wrap:wrap; justify-content:flex-end; max-width:min(330px,58vw); }
+@media (max-width:760px) {
+  .gen-quete { top:max(82px,calc(env(safe-area-inset-top) + 68px)); left:14px; max-width:62vw; padding:8px 10px; }
+  .gen-quete em { display:none; }
+  .gen-outils { max-width:42vw; }
+}
+
+.genesis .gen-outils button:first-child { width:auto; padding:10px 14px; font:inherit; }
+.genesis .gen-outils button[aria-label='Pivoter la caméra'] { width:44px; padding:0; font:500 26px/1 system-ui; }
+.genesis .gen-outils button[aria-label^='Monter'],.genesis .gen-outils button[aria-label^='Descendre'] { width:44px; padding:0; }
+@media (max-width:760px) { .gen-aide { width:min(52vw,230px); left:51%; } }

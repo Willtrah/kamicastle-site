@@ -610,6 +610,9 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/public/data/bibliotheque.json — 402 mini-livres sourcés du catalogue reels/skills, chargés à la demande par la bibliothèque Genesis.
 - client/src/renaissance/genesis-bibliotheque.test.ts — Test du catalogue bibliothèque sourcé.
 - client/src/renaissance/genesis.css — Chambre d’Émeraude en 3D.
+- client/src/renaissance/genesis-exploration.ts — Quartier Genesis : bâtiments fonctionnels, anneaux de boost cumulatifs, quête des trois éclats et progression locale.
+- client/src/renaissance/genesis-exploration.test.ts — Tests bâtiments, traversée centrale des anneaux, boost/décroissance et progression.
+- client/src/renaissance/genesis-quartier.ts — Géométrie fusionnée du quartier, nuage magique visible, anneaux aériens et éclats.
 - client/src/renaissance/guide.test.ts — Lecture locale des rubriques et offres.
 - client/src/renaissance/guide.ts — Lecture locale des rubriques et offres.
 - client/src/renaissance/nexus-reacteur.css — Joute, compagnon, réacteur et fusion manuelle.

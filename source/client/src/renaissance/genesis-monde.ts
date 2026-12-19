@@ -3,6 +3,29 @@ import { joannaGenesis } from './genesis-joanna';
 import { cercle, forme, groupe, liberer, plat } from './genesis-formes';
 import { construireDecor, lieux, salle } from './genesis-decor';
 import { animerPlanetes, planetesGenesis, type PlaneteGenesis } from './genesis-planetes';
+import { quartierGenesis } from './genesis-quartier';
+import {
+  ajouterEclat,
+  anneauxGenesis,
+  batimentsGenesis,
+  boostApresAnneau,
+  eclatsGenesis,
+  lireProgression,
+  multiplicateurBoost,
+  queteTerminee,
+  traverseAnneau,
+  type ProgressionGenesis,
+} from './genesis-exploration';
+
+export type EtatExploration = {
+  vol: boolean;
+  boost: number;
+  eclats: number;
+  queteFinie: boolean;
+  batimentProche: number;
+  nuageProche: boolean;
+  message: string;
+};
 
 const limiter = T.MathUtils.clamp;
 const angleVers = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -19,6 +42,11 @@ const commandes = [
   'ArrowRight',
   'ShiftLeft',
   'ShiftRight',
+  'Space',
+  'KeyR',
+  'KeyF',
+  'PageUp',
+  'PageDown',
 ];
 
 export function mondeGenesis(
@@ -29,6 +57,8 @@ export function mondeGenesis(
   proche: (i: number) => void,
   erreur: () => void,
   rencontre: (planete: PlaneteGenesis) => void = () => {},
+  exploration: (etat: EtatExploration) => void = () => {},
+  ouvrirBatiment: (i: number) => void = () => {},
 ) {
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
@@ -40,6 +70,23 @@ export function mondeGenesis(
   const joueur = joannaGenesis(monde),
     perso = joueur.node;
   const astres = planetesGenesis(cour.ensemble);
+  const quartier = quartierGenesis(cour.ensemble);
+  const maisonsAstres = astres.map((a) => ({ x: a.x, z: a.z }));
+  let progression: ProgressionGenesis = lireProgression(null);
+  try { progression = lireProgression(localStorage.getItem('genesis-exploration')); } catch { /* mémoire locale indisponible */ }
+  quartier.eclats.forEach((node, i) => { node.visible = !progression.eclats.includes(eclatsGenesis[i]!.id); });
+  const couleursAura = [0x7affce, 0xffa5aa, 0x8fd8ff, 0xfde19d];
+  const aura = new T.Mesh(
+    new T.TorusGeometry(0.72, 0.045, 8, 40),
+    new T.MeshBasicMaterial({ color: couleursAura[progression.aura], transparent: true, opacity: 0.55 }),
+  );
+  aura.rotation.x = Math.PI / 2;
+  aura.position.y = 0.18;
+  const couronne = new T.Mesh(new T.TorusGeometry(0.34, 0.045, 8, 32), new T.MeshBasicMaterial({ color: 0xf2c14e }));
+  couronne.rotation.x = Math.PI / 2.25;
+  couronne.position.y = 2.02;
+  couronne.visible = queteTerminee(progression);
+  perso.add(aura, couronne);
   perso.position.set(0, 0, 5.63);
   try {
     const gardee = JSON.parse(sessionStorage.getItem('genesis-position') ?? 'null') as
@@ -89,6 +136,56 @@ export function mondeGenesis(
     image = 0,
     actif = true,
     portrait = false;
+  let vol = false,
+    atterrissage = false,
+    altitude = 0,
+    boost = 0,
+    boostAge = 0,
+    batimentProche = -1,
+    batimentCible = -1,
+    verticalBouton = 0,
+    message = '';
+  const anneauRepos = new Map<number, number>();
+  const avant = new T.Vector3();
+  function publier() {
+    exploration({
+      vol,
+      boost,
+      eclats: progression.eclats.length,
+      queteFinie: queteTerminee(progression),
+      batimentProche,
+      nuageProche: !vol && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4,
+      message,
+    });
+  }
+  function sauverProgression() {
+    try { localStorage.setItem('genesis-exploration', JSON.stringify(progression)); } catch { /* choix de session seulement */ }
+  }
+  function chime(niveau: number) {
+    try {
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.frequency.value = 620 + niveau * 90;
+      gain.gain.setValueAtTime(0.045, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.36);
+      osc.onended = () => void ctx.close();
+    } catch { /* retour visuel seulement */ }
+  }
+  function monterNuage() {
+    if (vol) return;
+    vol = true; atterrissage = false; altitude = 2.55; cible = null; lieu = -1; batimentCible = -1;
+    message = 'Joanna est sur le nuage. Traverse le centre des anneaux dorés pour accélérer.';
+    publier();
+  }
+  function atterrir() {
+    if (!vol) return;
+    atterrissage = true; altitude = 0; boost = 0;
+    message = 'Atterrissage en douceur…';
+    publier();
+  }
   const ajuster = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
@@ -125,6 +222,7 @@ export function mondeGenesis(
     etiquettes.forEach((el) => {
       el.hidden = true;
     });
+    publier();
   }
   function entrer(i: number) {
     rentrer(i);
@@ -159,6 +257,22 @@ export function mondeGenesis(
       entrer(i);
     }
   }
+  function visiterBatiment(i: number) {
+    const b = batimentsGenesis[i];
+    if (!b) return;
+    canvas.focus({ preventScroll: true });
+    interaction = true;
+    const distanceBatiment = Math.hypot(b.x - perso.position.x, b.z - perso.position.z);
+    if (distanceBatiment < 2.7 || sobre) {
+      if (sobre) perso.position.set(b.x * 0.82, perso.position.y, b.z * 0.82);
+      ouvrirBatiment(i);
+      return;
+    }
+    batimentCible = i;
+    lieu = -1;
+    cible = new T.Vector3(b.x * 0.82, 0, b.z * 0.82);
+    repere.position.copy(cible);
+  }
   function auSol(x: number, y: number) {
     const r = canvas.getBoundingClientRect();
     rayon.setFromCamera(
@@ -169,6 +283,21 @@ export function mondeGenesis(
     const idAstre = toucheAstre?.object.userData.planeteGenesis as PlaneteGenesis | undefined;
     if (idAstre) {
       rencontrer(idAstre);
+      return;
+    }
+    if (rayon.intersectObject(quartier.nuage, true)[0]) {
+      if (vol) atterrir();
+      else if (Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
+      else {
+        cible = new T.Vector3(quartier.nuage.position.x, 0, quartier.nuage.position.z);
+        batimentCible = 8; lieu = -1; repere.position.copy(cible);
+      }
+      return;
+    }
+    const toucheBatiment = rayon.intersectObjects(quartier.sites, true)[0];
+    const indiceBatiment = toucheBatiment?.object.userData.batimentGenesis as number | undefined;
+    if (indiceBatiment !== undefined) {
+      visiterBatiment(indiceBatiment);
       return;
     }
     // Les murs et la porte sont aussi des zones de visite.
@@ -235,8 +364,15 @@ export function mondeGenesis(
   function touche(e: KeyboardEvent) {
     if (interieur !== -1 || e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement)
       return;
-    if (e.code === 'KeyE' && voisin !== -1 && !e.repeat) {
-      entrer(voisin);
+    if (e.code === 'KeyN' && !e.repeat && e.type === 'keydown') {
+      if (vol) atterrir();
+      else if (Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
+      return;
+    }
+    if (e.code === 'KeyE' && !e.repeat && e.type === 'keydown') {
+      if (!vol && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4) monterNuage();
+      else if (batimentProche !== -1) ouvrirBatiment(batimentProche);
+      else if (voisin !== -1) entrer(voisin);
       return;
     }
     if (!commandes.includes(e.code)) return;
@@ -285,6 +421,7 @@ export function mondeGenesis(
   base.addEventListener('lostpointercapture', arret, options);
   const toucheParmi = (...cle: string[]) => Number(cle.some((c) => clavier.has(c)));
   function avancer(dt: number) {
+    avant.copy(perso.position);
     direction
       .set(
         toucheParmi('KeyD', 'ArrowRight') - toucheParmi('KeyQ', 'KeyA', 'ArrowLeft'),
@@ -295,19 +432,23 @@ export function mondeGenesis(
     if (direction.length() > 0.12) {
       cible = null;
       lieu = -1;
-      vitesse = stick.length() > 0.8 || toucheParmi('ShiftLeft', 'ShiftRight') ? 5.5 : 2.5;
+      batimentCible = -1;
+      vitesse = (vol ? 4.1 : stick.length() > 0.8 || toucheParmi('ShiftLeft', 'ShiftRight') ? 5.5 : 2.5) * multiplicateurBoost(boost);
       direction.rotateAround(new T.Vector2(), -yaw);
     } else if (cible) {
       direction.set(cible.x - perso.position.x, cible.z - perso.position.z);
       if (direction.length() < 0.075) {
-        perso.position.copy(cible);
+        perso.position.x = cible.x;
+        perso.position.z = cible.z;
         cible = null;
-        if (lieu !== -1) {
+        if (batimentCible === 8 && !vol) { batimentCible = -1; monterNuage(); }
+        else if (batimentCible !== -1) { const b = batimentCible; batimentCible = -1; ouvrirBatiment(b); }
+        else if (lieu !== -1) {
           yaw = -lieux[lieu]!.a;
           entrer(lieu);
           return;
         }
-      } else vitesse = Math.min(direction.length() / dt, direction.length() > 1.4 ? 5.5 : 2.5);
+      } else vitesse = Math.min(direction.length() / dt, (vol ? 4.1 : direction.length() > 1.4 ? 5.5 : 2.5) * multiplicateurBoost(boost));
     }
     if (vitesse > 0) {
       direction.normalize();
@@ -315,8 +456,72 @@ export function mondeGenesis(
         angleVers(perso.rotation.y, Math.atan2(direction.x, direction.y)) * (1 - Math.exp(-dt * 13));
       perso.position.x += direction.x * vitesse * dt;
       perso.position.z += direction.y * vitesse * dt;
-      perso.position.clampLength(0, 10.19);
+      const rayonMax = vol ? 11.35 : 10.19;
+      const rayonSol = Math.hypot(perso.position.x, perso.position.z);
+      if (rayonSol > rayonMax) {
+        perso.position.x *= rayonMax / rayonSol;
+        perso.position.z *= rayonMax / rayonSol;
+      }
     }
+    if (vol) {
+      const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton;
+      if (!atterrissage && montee) altitude = limiter(altitude + montee * dt * 2.2, 1.45, 5.35);
+      perso.position.y = T.MathUtils.damp(perso.position.y, altitude, atterrissage ? 2.4 : 3.2, dt);
+      quartier.nuage.position.set(perso.position.x, perso.position.y + 0.22, perso.position.z);
+      if (atterrissage && perso.position.y < 0.06) {
+        perso.position.y = 0; vol = false; atterrissage = false;
+        message = 'Joanna est redescendue à pied. Le nuage attend ici.';
+        publier();
+      }
+    } else {
+      perso.position.y = 0;
+      quartier.nuage.position.y = 0.62 + (sobre ? 0 : 0.08 * Math.sin(temps * 1.6));
+    }
+    // Anneaux : centre traversé = boost cumulatif, puis décroissance.
+    if (vol && !atterrissage) {
+      anneauxGenesis.forEach((anneau, i) => {
+        if ((anneauRepos.get(i) ?? 0) > temps) return;
+        if (traverseAnneau(avant, perso.position, anneau)) {
+          boost = boostApresAnneau(boost);
+          boostAge = 0;
+          anneauRepos.set(i, temps + 2.5);
+          message = boost >= 5 ? 'Boost maximal. Les planètes peinent à suivre.' : `Anneau traversé : boost ${boost}. Encore un anneau pour accélérer davantage.`;
+          chime(boost);
+          publier();
+        }
+      });
+    }
+    if (boost > 0) {
+      boostAge += dt;
+      if (boostAge >= 4) { boost -= 1; boostAge = 0; publier(); }
+    }
+    aura.scale.setScalar(1 + boost * 0.16 + (sobre ? 0 : 0.05 * Math.sin(temps * 5)));
+    (aura.material as T.MeshBasicMaterial).opacity = 0.42 + boost * 0.1;
+    quartier.anneaux.forEach((node, i) => {
+      const actifAnneau = (anneauRepos.get(i) ?? 0) > temps;
+      node.scale.setScalar(actifAnneau ? 1.14 : 1 + (sobre ? 0 : 0.025 * Math.sin(temps * 2 + i)));
+      node.rotation.z = sobre ? 0 : temps * 0.12 * (i % 2 ? -1 : 1);
+    });
+    quartier.eclats.forEach((node, i) => {
+      if (!node.visible) return;
+      node.rotation.y = sobre ? 0 : temps * 1.4 + i;
+      node.position.y = eclatsGenesis[i]!.y + (sobre ? 0 : 0.12 * Math.sin(temps * 2 + i * 2));
+      if (perso.position.distanceTo(node.position) < 1.3) {
+        progression = ajouterEclat(progression, eclatsGenesis[i]!.id);
+        node.visible = false;
+        sauverProgression();
+        couronne.visible = queteTerminee(progression);
+        message = queteTerminee(progression)
+          ? 'Quête terminée : Joanna porte la couronne des trois éclats.'
+          : `${eclatsGenesis[i]!.nom} trouvé : ${progression.eclats.length} sur 3.`;
+        chime(3 + progression.eclats.length);
+        publier();
+      }
+    });
+    const procheBatiment = batimentsGenesis.findIndex(
+      (b) => Math.hypot(b.x - perso.position.x, b.z - perso.position.z) < 2.7,
+    );
+    if (procheBatiment !== batimentProche) { batimentProche = procheBatiment; publier(); }
     const i = lieux.findIndex((l) => Math.hypot(l.x - perso.position.x, l.z - perso.position.z) < 1.86);
     if (i !== voisin) {
       voisin = i;
@@ -325,7 +530,7 @@ export function mondeGenesis(
     const astreProche = astres.find(
       (a) => Math.hypot(a.x - perso.position.x, a.z - perso.position.z) < 1.55,
     );
-    if (astreProche && astreArme !== astreProche.id) {
+    if (!vol && astreProche && astreArme !== astreProche.id) {
       astreArme = astreProche.id;
       rencontrer(astreProche.id);
       return;
@@ -335,16 +540,16 @@ export function mondeGenesis(
     repere.scale.setScalar(1 + Math.sin(temps * 6) * 0.11);
     ombre.position.x = perso.position.x;
     ombre.position.z = perso.position.z;
-    joueur.animer(dt, temps, vitesse);
+    joueur.animer(dt, temps, vitesse, vol);
   }
   function cadrer(dt: number) {
     suivi.lerp(perso.position, sobre ? 1 : 1 - Math.exp(-dt * 12));
     camera.position.set(
       suivi.x + Math.sin(yaw) * Math.cos(tilt) * distance,
-      1.14 + distance * Math.sin(tilt),
+      suivi.y + 1.14 + distance * Math.sin(tilt),
       suivi.z + Math.cos(yaw) * Math.cos(tilt) * distance,
     );
-    camera.lookAt(suivi.x, 1.12 + distance * 0.024, suivi.z);
+    camera.lookAt(suivi.x, suivi.y + 1.12 + distance * 0.024, suivi.z);
     camera.updateMatrixWorld();
     lieux.forEach((l, i) => {
       const site = cour.sites[i]!,
@@ -379,6 +584,20 @@ export function mondeGenesis(
       cadrer(dt);
       cour.animer(temps);
       animerPlanetes(astres, temps, sobre);
+      astres.forEach((astre, i) => {
+        const maison = maisonsAstres[i]!;
+        const cote = i === 0 ? -1 : 1;
+        const cibleAstre = vol
+          ? new T.Vector3(
+              perso.position.x + Math.cos(perso.rotation.y) * cote * 2.15,
+              Math.max(0, perso.position.y - 0.65),
+              perso.position.z - Math.sin(perso.rotation.y) * cote * 2.15,
+            )
+          : new T.Vector3(maison.x, 0, maison.z);
+        astre.node.position.lerp(cibleAstre, sobre ? 1 : 1 - Math.exp(-dt * (vol ? 2.6 : 1.8)));
+        astre.x = astre.node.position.x;
+        astre.z = astre.node.position.z;
+      });
     }
     if (interieur !== -1) {
       decor.livre.rotation.y = temps * 0.69;
@@ -388,8 +607,24 @@ export function mondeGenesis(
     moteur.render(monde, camera);
   }
   image = requestAnimationFrame(frame);
+  publier();
   return {
     visiter: rendreVisite,
+    visiterBatiment,
+    nuage: () => {
+      if (vol) atterrir();
+      else if (Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
+      else visiterBatiment(8);
+    },
+    atterrir,
+    vertical: (directionVerticale: number) => { verticalBouton = directionVerticale; },
+    changerAura: () => {
+      progression = { ...progression, aura: (progression.aura + 1) % couleursAura.length };
+      (aura.material as T.MeshBasicMaterial).color.setHex(couleursAura[progression.aura]!);
+      sauverProgression();
+      message = 'Nouvelle aura choisie dans la garde-robe.';
+      publier();
+    },
     sortir: () => rentrer(-1),
     tourner: () => {
       interaction = true;
