@@ -63,6 +63,9 @@ export function mondeGenesis(
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
   const moteur = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power', alpha: false });
+  moteur.outputColorSpace = T.SRGBColorSpace;
+  moteur.toneMapping = T.ACESFilmicToneMapping;
+  moteur.toneMappingExposure = 1.08;
   const monde = new T.Scene(),
     camera = new T.PerspectiveCamera(54, 1, 0.045, 160);
   const cour = construireDecor(monde),
@@ -118,6 +121,7 @@ export function mondeGenesis(
     point = new T.Vector3(),
     suivi = perso.position.clone();
   const doigts = new Map<number, T.Vector2>();
+  const consommes = new Set<number>();
   let yaw = 0,
     tilt = 0.142,
     distance = 6.45,
@@ -131,6 +135,7 @@ export function mondeGenesis(
     debutPinch = 0,
     baseDistance = 0,
     interaction = false;
+  let visibleEcran = true;
   let temps = 0,
     dernier = 0,
     image = 0,
@@ -189,7 +194,7 @@ export function mondeGenesis(
   const ajuster = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
-    moteur.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.4 : 1.75));
+    moteur.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.3 : 1.75));
     moteur.setSize(w, h, false);
     camera.aspect = w / h;
     portrait = camera.aspect < 0.86;
@@ -198,6 +203,8 @@ export function mondeGenesis(
   };
   const dimension = new ResizeObserver(ajuster);
   dimension.observe(canvas);
+  const visibilite = new IntersectionObserver(([entree]) => { visibleEcran = !!entree?.isIntersecting; });
+  visibilite.observe(canvas);
   ajuster();
 
   function vider() {
@@ -331,6 +338,22 @@ export function mondeGenesis(
     canvas.setPointerCapture(e.pointerId);
     doigts.set(e.pointerId, new T.Vector2(e.clientX, e.clientY));
     glisse = doigts.size > 1;
+    if (doigts.size === 1) {
+      const r = canvas.getBoundingClientRect();
+      rayon.setFromCamera(
+        new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2),
+        camera,
+      );
+      const interactif =
+        rayon.intersectObjects(astres.map((a) => a.node), true)[0] ||
+        rayon.intersectObject(quartier.nuage, true)[0] ||
+        rayon.intersectObjects(quartier.sites, true)[0];
+      if (interactif) {
+        consommes.add(e.pointerId);
+        auSol(e.clientX, e.clientY);
+        return;
+      }
+    }
     departX = e.clientX;
     departY = e.clientY;
     if (doigts.size === 2) {
@@ -340,6 +363,7 @@ export function mondeGenesis(
     }
   }
   function glisser(e: PointerEvent) {
+    if (consommes.has(e.pointerId)) return;
     const d = doigts.get(e.pointerId);
     if (!d) return;
     const dx = e.clientX - d.x,
@@ -359,6 +383,7 @@ export function mondeGenesis(
   function relacher(e: PointerEvent) {
     if (!doigts.has(e.pointerId)) return;
     doigts.delete(e.pointerId);
+    if (consommes.delete(e.pointerId)) return;
     if (!glisse && e.type === 'pointerup' && interieur === -1) auSol(e.clientX, e.clientY);
   }
   function touche(e: KeyboardEvent) {
@@ -574,7 +599,7 @@ export function mondeGenesis(
   function frame(instant: number) {
     if (!actif) return;
     image = requestAnimationFrame(frame);
-    if (document.hidden || ((mobile || sobre) && instant - dernier < 30)) return;
+    if (document.hidden || !visibleEcran || ((mobile || sobre) && instant - dernier < 30)) return;
     const dt = limiter((instant - dernier) * 0.001, 0.001, 0.2);
     dernier = instant;
     if (!sobre) temps += dt;
@@ -647,6 +672,7 @@ export function mondeGenesis(
       cancelAnimationFrame(image);
       controle.abort();
       dimension.disconnect();
+      visibilite.disconnect();
       liberer(monde);
       moteur.dispose();
     },
