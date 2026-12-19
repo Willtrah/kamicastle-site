@@ -48,9 +48,7 @@ chargeur = api('Fileman/get_file_content', dir=prive, file='porte.php',
 diag('DIAG taille', len(contenu), 'sha256', hashlib.sha256(contenu).hexdigest()[:16])
 for mot in ['emeraude','destination','arrivee','Location','header(','session','mot','seuil-celeste','hirondelle','anneau','Lune','Plume']:
     pass
-hits=[(i,l.strip()) for i,l in enumerate(chargeur.splitlines(),1) if any(x in l for x in ('destination','arrivee','chambre','include','require','header(','Location','page.php'))]
-diag('DIAG chargeur lignes', len(chargeur.splitlines()), 'hits', len(hits))
-for j in range(0,min(len(hits),21),3):
-    diag('DIAG chargeur', ' | '.join(f"{i}:{re.sub(r'[^A-Za-z0-9_.$=<>!?/:#@()\[\]{};,&+*-]', ' ', l)[:170]}" for i,l in hits[j:j+3]))
+for j in range(70,96,3):
+    diag('DIAG porte', ' | '.join(f'{i}:{l.strip()[:170]}' for i,l in enumerate(chargeur.splitlines(),1) if j < i <= j+3))
 diag('DIAG fin, aucune écriture serveur.')
 
