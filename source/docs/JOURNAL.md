@@ -2,7 +2,7 @@
 
 ## 19 décembre 2026 — Bond — Musique médiévale de la Chambre
 
-Demande Nova5 : ambiance médiévale discrète dans la Chambre d’Émeraude Genesis, Joanna aimant ce délire. Boucle originale générée en WebAudio sur l’appareil (luth pincé, harpe douce, flûte lointaine, aucun échantillon externe, volume 0,045), démarrage à la première interaction pour respecter l’autoplay mobile, icône son 44 px en haut de la Chambre pour couper/rallumer, choix mémorisé sur l’appareil, arrêt fondu à la sortie. Bibliothèque 402 livres, Joanna, planètes/chat direct, Chambre unifiée et Paris inchangés. Types OK, build OK, suite 421/422 au premier passage (timeout connu CandidaturesGroupe, 12/12 seul ensuite), 2 tests musique ajoutés.
+Demande Nova5 : ambiance médiévale discrète dans la Chambre d’Émeraude Genesis, Joanna aimant ce délire. Boucle originale générée en WebAudio sur l’appareil (luth pincé, harpe douce, flûte lointaine, aucun échantillon externe, volume 0,045), démarrage à la première interaction pour respecter l’autoplay mobile, icône son 44 px en haut de la Chambre pour couper/rallumer, choix mémorisé sur l’appareil, arrêt fondu à la sortie. Bibliothèque 402 livres, Joanna, planètes/chat direct, Chambre unifiée et Paris inchangés. Types OK, build OK, première publication FTPS échouée en 21 s après build réussi, republication relancée. Suite 421/422 au premier passage (timeout connu CandidaturesGroupe, 12/12 seul ensuite), 2 tests musique ajoutés.
 
 ## 19 décembre 2026 — Bond — Bibliothèque Genesis remplie
 
