@@ -1322,3 +1322,8 @@ Contrôles locaux réussis avec Node 22, TypeScript, 418 tests en 54 fichiers (2
 | Miroir | Retrait des lignes de repérage des portes et du bouton de projection redondant. |
 | Confidentialité | Aucun profil dans la collecte. Le lot hors web est relu par une route protégée. Conversation libre sur Paris, guide et carnet locaux. |
 | Audit restant | Pas de score Lighthouse, CLS ou conformité AA exhaustive revendiqués. |
+
+19 décembre 2026 · Astra · Confort tactile et comparaison du lot
+
+- Après publication de la PR 158, réponses réelles de Paris pour les deux planètes, quatre liens du guide par salon, la bibliothèque et trois pavillons disponibles. Collecte E5 du 19 décembre, 64 annonces sur trois sources, 9 pistes dont 4 rapprochements possibles et 5 nouvelles après chargement du catalogue. Le Prospecteur attend désormais la fin de la lecture du catalogue avant d'ouvrir la sélection. Une longue réponse s'ouvre au début de la liste de liens.
+- Contrôles sur Chromium en 390 × 844 et 1440 × 900, thèmes clair et sombre, réduction des animations. 28 captures, débordement horizontal du document 0 px, 0 exception JS, CLS maximal observé 0,00054. Sur 4 écrans mobiles mesurés dans les deux thèmes, aucun échec axe sur les contrôles ciblés. Affichage de l'aide sur fond sombre, contraste mesuré 14,99 pour 1 contre 3,81. Hauteur minimale des portes et du lien des offres portée à 44 px. Aucun téléphone physique utilisé.

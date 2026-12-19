@@ -285,6 +285,8 @@ export default function App() {
   useEffect(()=>{if(edenAvant.current&&!eden)arreterVoixKamiSi('eden-bienvenue');edenAvant.current=eden;},[eden]);
   const [offresVeille,setOffresVeille]=useState<Offre[]|null>(null);
   const veilleRecue=useRef(false);
+  // Une collecte partielle peut arriver avant le catalogue complet du château.
+  const [lectureCatalogueFinie,finLectureCatalogue]=useState(false);
   const [historique,setHistorique]=useState<Offre[]>([]);
   // L'accueil immersif ne lit aucune archive. Attendre la première sortie de
   // cette vue pour ne pas analyser deux catalogues pendant le montage 3D.
@@ -320,7 +322,7 @@ export default function App() {
       }else{
         setDataError('Fichier des offres absent ou invalide. Seuls les exemples et imports locaux restent consultables.');
       }
-    });
+    }).finally(()=>{if(!c.signal.aborted)finLectureCatalogue(true);});
     void fetch(`${import.meta.env.BASE_URL}data/sources_status.json`,{signal:c.signal,cache:'no-store'}).then(async r=>{
       if(r.status===401)throw Error('auth');
       if(!r.ok)throw Error('sources');
@@ -975,7 +977,11 @@ export default function App() {
       )}
       {panorama&&<div className="kc-actualiser"><VeilleLigne vue={veille} actualiser={actualiserVeille}/></div>}
       </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementProspecteur?' dans le lot Prospecteur publié':seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{(seulementFrance||seulementProspecteur)&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres actives ({toutes.length})</a>}{page==='offres'&&!seulementProspecteur&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
-      {seulementProspecteur&&!demo&&<Prospecteur catalogue={offresOriginales} importer={lot=>enregistrer(lot.reduce((e,o)=>avecImport(e,o),local))}/>}
+      {seulementProspecteur&&!demo&&(
+        !lectureCatalogueFinie ? <p role="status">Comparaison des pistes avec le catalogue…</p> :
+        !donnees&&!offresVeille ? <p role="alert">Catalogue indisponible. Recharge la page pour comparer les pistes avant de les ajouter.</p> :
+        <Prospecteur catalogue={offresOriginales} importer={lot=>enregistrer(lot.reduce((e,o)=>avecImport(e,o),local))}/>
+      )}
       {seulementProspecteur&&(
         <section className="cg-prospecteur-bandeau" role="status" aria-label="Statut du lot Prospecteur du Nexus">
           <div>
