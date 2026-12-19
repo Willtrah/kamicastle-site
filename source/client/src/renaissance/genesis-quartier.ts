@@ -123,5 +123,32 @@ export function quartierGenesis(parent: Piece) {
     return node;
   });
 
-  return { ensemble, sites, nuage, anneaux, eclats };
+  // Messager aérien non bloquant : montgolfière et corbeau tournent haut,
+  // en périphérie. Seul un clic explicite ouvre la dernière trouvaille.
+  const messager = groupe(ensemble, 6.4, 5.15, -5.4);
+  messager.name = 'Corbeau messager';
+  const ballon = groupe(messager, 0, 0.72, 0);
+  boule(ballon, 0x7a2e4f, 0, 0, 0, 0.78, 0.92, 0.78);
+  boule(ballon, plat(0xf2c14e), 0, 0.08, 0.72, 0.2, 0.72, 0.08);
+  boule(ballon, plat(0x39f2b6), -0.55, 0.05, 0.48, 0.16, 0.66, 0.08);
+  boule(ballon, plat(0x39f2b6), 0.55, 0.05, 0.48, 0.16, 0.66, 0.08);
+  tore(ballon, plat(or), 0, -0.55, 0, 0.48, 0.035, 32).rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) {
+    const corde = tube(messager, plat(0xfde19d), s * 0.28, -0.12, 0, 0.018, 0.018, 0.72, 5);
+    corde.rotation.z = s * 0.34;
+  }
+  bloc(messager, 0x8a5a33, 0, -0.58, 0, 0.62, 0.42, 0.62);
+  bloc(messager, plat(0xfff6e0), 0.42, -0.38, 0.2, 0.42, 0.3, 0.04).rotation.z = -0.18;
+  const corbeau = groupe(messager, -0.95, 0.28, 0.25);
+  boule(corbeau, 0x17192b, 0, 0, 0, 0.3, 0.22, 0.18);
+  boule(corbeau, 0x17192b, 0.3, 0.14, 0, 0.16);
+  forme(corbeau, new T.ConeGeometry(0.07, 0.28, 6), plat(or), 0.52, 0.12, 0).rotation.z = -Math.PI / 2;
+  const ailesCorbeau = [-1, 1].map((s) => {
+    const aile = groupe(corbeau, -0.02, 0.12, s * 0.12);
+    bloc(aile, plat(0x23263f), -0.12, 0, s * 0.34, 0.52, 0.045, 0.62).rotation.y = s * 0.18;
+    return aile;
+  });
+  messager.traverse((o) => { o.userData.messagerGenesis = true; });
+
+  return { ensemble, sites, nuage, anneaux, eclats, messager, ailesCorbeau };
 }

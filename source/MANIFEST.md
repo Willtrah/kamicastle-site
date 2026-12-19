@@ -605,7 +605,7 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/src/renaissance/genesis-formes.ts — Chambre d’Émeraude en 3D.
 - client/src/renaissance/genesis-joanna.ts — Chambre d’Émeraude en 3D.
 - client/src/renaissance/genesis-monde.ts — Chambre d’Émeraude en 3D.
-- client/src/renaissance/genesis-planetes.ts — Dark Kami et Planète Kami dans la Chambre, rencontre ouvrant le chat.
+- client/src/renaissance/genesis-planetes.ts — Dark Kami et Planète Kami dans la Chambre, interaction explicite seulement.
 - client/src/renaissance/genesis-planetes.test.ts — Test des deux planètes Genesis.
 - client/public/data/bibliotheque.json — 402 mini-livres sourcés du catalogue reels/skills, chargés à la demande par la bibliothèque Genesis.
 - client/src/renaissance/genesis-bibliotheque.test.ts — Test du catalogue bibliothèque sourcé.
@@ -614,7 +614,9 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/src/renaissance/genesis-exploration.test.ts — Tests bâtiments, traversée centrale des anneaux, boost/décroissance et progression.
 - client/src/renaissance/genesis-concepts.ts — Grands livres concepts de la bibliothèque Genesis, vitrine Joanna reliée aux skills sources des 402 mini-livres.
 - client/src/renaissance/genesis-concepts.test.ts — Tests vitrine concepts et liaison aux skills sources.
-- client/src/renaissance/genesis-quartier.ts — Géométrie fusionnée du quartier, nuage magique visible, anneaux aériens et éclats.
+- client/src/renaissance/genesis-quartier.ts — Géométrie fusionnée du quartier, nuage magique visible, anneaux aériens, éclats et corbeau messager en montgolfière.
+- client/src/renaissance/genesis-interaction.ts — Interaction explicite planètes, retour exact après chat, dernière trouvaille réelle et trajectoire du messager.
+- client/src/renaissance/genesis-interaction.test.ts — Régressions contact libre, retour position, trouvaille Ninja/catalogue et messager non bloquant.
 - client/src/renaissance/guide.test.ts — Lecture locale des rubriques et offres.
 - client/src/renaissance/guide.ts — Lecture locale des rubriques et offres.
 - client/src/renaissance/nexus-reacteur.css — Joute, compagnon, réacteur et fusion manuelle.

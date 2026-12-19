@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LIBELLE_CONTRAT,
+  type Offre,
   type OffreAnalysee,
   type Specialite,
 } from '../../../shared/types';
@@ -8,6 +9,9 @@ import { lieux } from './genesis-decor';
 import { grandsLivres, livresSources, type GrandLivre } from './genesis-concepts';
 import { mondeGenesis, type EtatExploration } from './genesis-monde';
 import { batimentsGenesis } from './genesis-exploration';
+import { derniereTrouvaille } from './genesis-interaction';
+import { comparer, lotSchema } from '../../../collector/prospecteur/lot';
+import { analyseMemo } from '../scores';
 import {
   demarrerMusiqueChambre,
   memoriserMusique,
@@ -250,8 +254,10 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [son, reglerSon] = useState(() => musiqueActivee(window.localStorage)),
     [batiment, ouvrirBatiment] = useState(-1),
     [pret, poserPret] = useState(false),
+    [messagerOuvert, ouvrirMessager] = useState(false),
+    [pistesNinja, poserPistesNinja] = useState<Offre[]>([]),
     [exploration, poserExploration] = useState<EtatExploration>({
-      vol: false, boost: 0, eclats: 0, queteFinie: false, batimentProche: -1, nuageProche: false, message: '',
+      vol: false, boost: 0, eclats: 0, queteFinie: false, batimentProche: -1, nuageProche: false, planeteProche: null, message: '',
     });
   const musique = useRef<MusiqueChambre | null>(null);
   const sonRef = useRef(son);
@@ -280,6 +286,41 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     }
     return resultat;
   }, [classement]);
+  const trouvaille = useMemo(
+    () => derniereTrouvaille(offres, pistesNinja),
+    [offres, pistesNinja],
+  );
+  const trouvailleAnalysee = useMemo(() => {
+    if (!trouvaille) return null;
+    return offres.find((o) => o.id === trouvaille.id) ?? { ...trouvaille, analyse: analyseMemo(trouvaille) };
+  }, [offres, trouvaille]);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    fetch(import.meta.env.BASE_URL + 'veille/prospecteur.php', {
+      signal: ctrl.signal,
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: { 'X-Kami-Prospecteur': '1' },
+      redirect: 'error',
+    })
+      .then(async (r) => {
+        if (!r.ok) throw Error('prospecteur');
+        return lotSchema.parse(await r.json());
+      })
+      .then((lot) => {
+        const { aVoir } = comparer(lot.pistes, [...offres]);
+        poserPistesNinja(aVoir.map((piste) => piste.offre));
+      })
+      .catch(() => poserPistesNinja([]))
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+    // Le relevé Ninja est lu une fois à l’entrée ; le catalogue sert de repli.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (!canvas.current || !plan.current || !manche.current) return;
     const racine = canvas.current;
@@ -302,6 +343,10 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         (etat) => { poserExploration(etat); poserPret(true); },
         (i) => {
           ouvrirBatiment(i);
+          montrer(false);
+        },
+        () => {
+          ouvrirMessager(true);
           montrer(false);
         },
       );
@@ -349,12 +394,13 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   }
   useEffect(() => {
     const dialog = fenetre.current;
-    if (visite !== -1 || batiment !== -1) dialog?.showModal();
+    if (visite !== -1 || batiment !== -1 || messagerOuvert) dialog?.showModal();
     else dialog?.close();
-  }, [visite, batiment]);
+  }, [visite, batiment, messagerOuvert]);
   function fermer() {
     ouvrir(-1);
     ouvrirBatiment(-1);
+    ouvrirMessager(false);
     moteur.current?.sortir();
   }
   function allerBatiment(i: number) {
@@ -462,21 +508,32 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               <span>{info.nom}<em>{info.detail}</em></span>
             </button>
           ))}
-          <a href="#kami">
+          <a href="#kami" onClick={() => moteur.current?.sauverRetour()}>
             <span>
               Planète Kami
-              <em>Marcher jusqu’à elle ou la toucher ouvre son chat</em>
+              <em>Approche-la, puis choisis Interagir pour ouvrir son chat</em>
             </span>
           </a>
-          <a href="#dark-kami">
+          <a href="#dark-kami" onClick={() => moteur.current?.sauverRetour()}>
             <span>
               Dark Kami
-              <em>Marcher jusqu’à lui ou le toucher ouvre son chat</em>
+              <em>Approche-le, puis choisis Interagir pour ouvrir son chat</em>
             </span>
           </a>
           <p>Les trois studios les mieux classés occupent les pavillons. Le quartier ajoute observatoire, atelier, marché, tour, jardin, garde-robe, porte, maisons des livres et quai du nuage.</p>
           <a href="#offres">Toutes les offres</a>
         </nav>
+      )}
+      {!erreur && trouvaille && (
+        <button
+          type="button"
+          className="gen-messager"
+          onClick={() => ouvrirMessager(true)}
+          aria-label={`Corbeau messager : ${trouvaille.entreprise} recrute, ${trouvaille.titre}. Ouvrir le détail`}
+        >
+          <strong>🐦 {trouvaille.entreprise} recrute</strong>
+          <span>Dernière trouvaille · {trouvaille.titre}</span>
+        </button>
       )}
       <div className="gen-manette" aria-hidden="true">
         <span ref={manche} />
@@ -524,15 +581,19 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       )}
       {!erreur && (
         <div className="gen-aide" role="status">
-          {exploration.batimentProche !== -1 && !exploration.vol ? (
+          {exploration.planeteProche ? (
+            <button className="gen-action gen-interagir" type="button" onClick={() => moteur.current?.interagir()}>
+              △ Interagir · {exploration.planeteProche === 'dark' ? 'Dark Kami' : 'Planète Kami'}
+            </button>
+          ) : exploration.batimentProche !== -1 && !exploration.vol ? (
             <button className="gen-action" type="button" onClick={() => ouvrirBatiment(exploration.batimentProche)}>
               Entrer · {batimentsGenesis[exploration.batimentProche]!.nom}
             </button>
           ) : pres === -1 ? (
             <>
               <strong>{exploration.vol ? 'Traverse le centre des anneaux dorés' : 'Touche le sol pour marcher, le nuage pour voler'}</strong>
-              <span>{exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Approche une planète pour lui parler'}</span>
-              <em>Flèches ou ZQSD · N nuage · E entrer · Espace monter · F descendre</em>
+              <span>{exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, choisis Interagir'}</span>
+              <em>Flèches ou ZQSD · N nuage · E interagir/entrer · Espace monter · F descendre</em>
             </>
           ) : (
             <button className="gen-action" type="button" onClick={() => aller(pres)}>
@@ -552,7 +613,21 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         <button className="gen-retour" type="button" aria-label="Retour dans la cour" onClick={fermer}>
           ‹ Cour
         </button>
-        {batiment !== -1 && batimentsGenesis[batiment] ? (
+        {messagerOuvert && trouvailleAnalysee ? (
+          <>
+            <small>Corbeau messager · dernière trouvaille · {trouvailleAnalysee.analyse.score} %</small>
+            <h2 id="gen-titre">{trouvailleAnalysee.entreprise} recrute</h2>
+            <article className="gen-feuille">
+              <h3>{trouvailleAnalysee.titre}</h3>
+              <p>{[trouvailleAnalysee.lieu.ville, trouvailleAnalysee.lieu.pays, LIBELLE_CONTRAT[trouvailleAnalysee.contrat]].filter(Boolean).join(' · ')}</p>
+              <p>{trouvailleAnalysee.description.slice(0, 420).trim()}{trouvailleAnalysee.description.length > 420 ? '…' : ''}</p>
+              <p>Source : {trouvailleAnalysee.sources[0]?.nom ?? 'Catalogue'} · repérée le {new Date(trouvailleAnalysee.dateCollecte).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })}</p>
+            </article>
+            <a className="gen-action" href={trouvailleAnalysee.urlOrigine} target="_blank" rel="noreferrer">
+              Voir l’annonce d’origine ↗
+            </a>
+          </>
+        ) : batiment !== -1 && batimentsGenesis[batiment] ? (
           <>
             <small>Quartier d’Émeraude</small>
             <h2 id="gen-titre">{batimentsGenesis[batiment]!.nom}</h2>

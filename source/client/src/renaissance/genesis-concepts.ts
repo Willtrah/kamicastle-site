@@ -26,7 +26,7 @@ export const grandsLivres: GrandLivre[] = [
     chapitres: [
       { titre: 'Le théâtre', texte: 'On construit d’abord le monde avec des formes simples : sphères pour les planètes, boîtes pour les maisons, anneaux pour les boosts. Plus les formes sont légères et regroupées, plus la visite reste fluide.' },
       { titre: 'La caméra', texte: 'La caméra suit Joanna comme une amie discrète. Elle zoome, tourne et monte avec elle, mais elle ne doit jamais lui voler la vedette ni donner le tournis.' },
-      { titre: 'Le toucher', texte: 'Toucher le nuage, un bâtiment ou une planète doit répondre tout de suite. Le site devine ce que le doigt vise, puis Joanna marche, vole ou ouvre la bonne porte.' },
+      { titre: 'Le toucher', texte: 'Toucher le nuage ou un bâtiment répond tout de suite. Près d’une planète, rien ne se déclenche au contact : le bouton Interagir laisse Joanna décider quand ouvrir le chat.' },
       { titre: 'La magie légère', texte: 'La vraie magie n’est pas d’ajouter toujours plus d’effets. C’est de choisir une belle lumière, une palette courte, des ombres simples et de mettre la scène en pause quand personne ne la regarde.' },
     ],
     retenir: 'Un bon site 3D se visite d’abord avec le doigt, ensuite avec les yeux.',

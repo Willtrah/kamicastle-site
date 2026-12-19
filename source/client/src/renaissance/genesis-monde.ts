@@ -4,6 +4,7 @@ import { cercle, forme, groupe, liberer, plat } from './genesis-formes';
 import { construireDecor, lieux, salle } from './genesis-decor';
 import { animerPlanetes, planetesGenesis, type PlaneteGenesis } from './genesis-planetes';
 import { quartierGenesis } from './genesis-quartier';
+import { lireEtatRetour, planeteAInteragir, positionMessager, type EtatRetourGenesis } from './genesis-interaction';
 import {
   ajouterEclat,
   anneauxGenesis,
@@ -24,6 +25,7 @@ export type EtatExploration = {
   queteFinie: boolean;
   batimentProche: number;
   nuageProche: boolean;
+  planeteProche: PlaneteGenesis | null;
   message: string;
 };
 
@@ -59,6 +61,7 @@ export function mondeGenesis(
   rencontre: (planete: PlaneteGenesis) => void = () => {},
   exploration: (etat: EtatExploration) => void = () => {},
   ouvrirBatiment: (i: number) => void = () => {},
+  ouvrirMessager: () => void = () => {},
 ) {
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
@@ -74,7 +77,6 @@ export function mondeGenesis(
     perso = joueur.node;
   const astres = planetesGenesis(cour.ensemble);
   const quartier = quartierGenesis(cour.ensemble);
-  const maisonsAstres = astres.map((a) => ({ x: a.x, z: a.z }));
   let progression: ProgressionGenesis = lireProgression(null);
   try { progression = lireProgression(localStorage.getItem('genesis-exploration')); } catch { /* mémoire locale indisponible */ }
   quartier.eclats.forEach((node, i) => { node.visible = !progression.eclats.includes(eclatsGenesis[i]!.id); });
@@ -91,14 +93,19 @@ export function mondeGenesis(
   couronne.visible = queteTerminee(progression);
   perso.add(aura, couronne);
   perso.position.set(0, 0, 5.63);
-  try {
-    const gardee = JSON.parse(sessionStorage.getItem('genesis-position') ?? 'null') as
-      | { x: number; z: number }
-      | null;
-    if (gardee && Number.isFinite(gardee.x) && Number.isFinite(gardee.z))
-      perso.position.set(Math.max(-9.5, Math.min(9.5, gardee.x)), 0, Math.max(-9.5, Math.min(9.5, gardee.z)));
-  } catch { /* position par défaut */ }
   perso.rotation.y = Math.PI;
+  let etatRetour: EtatRetourGenesis | null = null;
+  try {
+    etatRetour = lireEtatRetour(sessionStorage.getItem('genesis-position'));
+    if (etatRetour) {
+      perso.position.set(etatRetour.x, etatRetour.y, etatRetour.z);
+      perso.rotation.y = etatRetour.rotationY;
+      quartier.nuage.position.set(etatRetour.nuageX, etatRetour.nuageY, etatRetour.nuageZ);
+      // Restauré une seule fois : une entrée fraîche ne doit pas réinitialiser
+      // ni reprendre un ancien point de la Chambre.
+      sessionStorage.removeItem('genesis-position');
+    }
+  } catch { /* position par défaut */ }
   const ombre = forme(
     monde,
     new T.CircleGeometry(0.554, 32),
@@ -122,9 +129,9 @@ export function mondeGenesis(
     suivi = perso.position.clone();
   const doigts = new Map<number, T.Vector2>();
   const consommes = new Set<number>();
-  let yaw = 0,
-    tilt = 0.142,
-    distance = 6.45,
+  let yaw = etatRetour?.yaw ?? 0,
+    tilt = etatRetour?.tilt ?? 0.142,
+    distance = etatRetour?.distance ?? 6.45,
     cible: T.Vector3 | null = null,
     lieu = -1,
     interieur = -1,
@@ -134,19 +141,20 @@ export function mondeGenesis(
     departY = 0,
     debutPinch = 0,
     baseDistance = 0,
-    interaction = false;
+    interaction = !!etatRetour;
   let visibleEcran = true;
   let temps = 0,
     dernier = 0,
     image = 0,
     actif = true,
     portrait = false;
-  let vol = false,
+  let vol = etatRetour?.vol ?? false,
     atterrissage = false,
-    altitude = 0,
-    boost = 0,
+    altitude = etatRetour?.altitude ?? 0,
+    boost = etatRetour?.boost ?? 0,
     boostAge = 0,
     batimentProche = -1,
+    planeteProche: PlaneteGenesis | null = null,
     batimentCible = -1,
     verticalBouton = 0,
     message = '';
@@ -160,6 +168,7 @@ export function mondeGenesis(
       queteFinie: queteTerminee(progression),
       batimentProche,
       nuageProche: !vol && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4,
+      planeteProche,
       message,
     });
   }
@@ -235,18 +244,31 @@ export function mondeGenesis(
     rentrer(i);
     ouverture(i);
   }
-  // Au retour du chat, Joanna réapparaît près de la planète : ne pas rouvrir
-  // le chat tant qu’elle ne s’en est pas éloignée.
-  let astreArme: PlaneteGenesis | null =
-    astres.find((a) => Math.hypot(a.x - perso.position.x, a.z - perso.position.z) < 1.55)?.id ?? null;
-  function rencontrer(id: PlaneteGenesis) {
+  function sauverRetour() {
     try {
-      sessionStorage.setItem(
-        'genesis-position',
-        JSON.stringify({ x: perso.position.x, z: perso.position.z }),
-      );
+      const etat: EtatRetourGenesis = {
+        x: perso.position.x,
+        y: perso.position.y,
+        z: perso.position.z,
+        rotationY: perso.rotation.y,
+        yaw,
+        tilt,
+        distance,
+        vol,
+        altitude,
+        boost,
+        nuageX: quartier.nuage.position.x,
+        nuageY: quartier.nuage.position.y,
+        nuageZ: quartier.nuage.position.z,
+      };
+      sessionStorage.setItem('genesis-position', JSON.stringify(etat));
       sessionStorage.setItem('genesis-retour', '1');
     } catch { /* retour château par défaut */ }
+  }
+  // Appelé uniquement par un toucher explicite sur la planète, le bouton
+  // « Interagir » ou la touche E quand ce bouton est proposé.
+  function rencontrer(id: PlaneteGenesis) {
+    sauverRetour();
     vider();
     rencontre(id);
   }
@@ -290,6 +312,10 @@ export function mondeGenesis(
     const idAstre = toucheAstre?.object.userData.planeteGenesis as PlaneteGenesis | undefined;
     if (idAstre) {
       rencontrer(idAstre);
+      return;
+    }
+    if (rayon.intersectObject(quartier.messager, true)[0]) {
+      ouvrirMessager();
       return;
     }
     if (rayon.intersectObject(quartier.nuage, true)[0]) {
@@ -346,6 +372,7 @@ export function mondeGenesis(
       );
       const interactif =
         rayon.intersectObjects(astres.map((a) => a.node), true)[0] ||
+        rayon.intersectObject(quartier.messager, true)[0] ||
         rayon.intersectObject(quartier.nuage, true)[0] ||
         rayon.intersectObjects(quartier.sites, true)[0];
       if (interactif) {
@@ -395,7 +422,8 @@ export function mondeGenesis(
       return;
     }
     if (e.code === 'KeyE' && !e.repeat && e.type === 'keydown') {
-      if (!vol && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4) monterNuage();
+      if (planeteProche) rencontrer(planeteProche);
+      else if (!vol && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4) monterNuage();
       else if (batimentProche !== -1) ouvrirBatiment(batimentProche);
       else if (voisin !== -1) entrer(voisin);
       return;
@@ -510,7 +538,7 @@ export function mondeGenesis(
           boost = boostApresAnneau(boost);
           boostAge = 0;
           anneauRepos.set(i, temps + 2.5);
-          message = boost >= 5 ? 'Boost maximal. Les planètes peinent à suivre.' : `Anneau traversé : boost ${boost}. Encore un anneau pour accélérer davantage.`;
+          message = boost >= 5 ? 'Boost maximal sur le nuage.' : `Anneau traversé : boost ${boost}. Encore un anneau pour accélérer davantage.`;
           chime(boost);
           publier();
         }
@@ -552,15 +580,13 @@ export function mondeGenesis(
       voisin = i;
       proche(i);
     }
-    const astreProche = astres.find(
-      (a) => Math.hypot(a.x - perso.position.x, a.z - perso.position.z) < 1.55,
-    );
-    if (!vol && astreProche && astreArme !== astreProche.id) {
-      astreArme = astreProche.id;
-      rencontrer(astreProche.id);
-      return;
+    // Contact libre : approcher ou toucher le sol près d’une planète ne
+    // déclenche rien. On publie seulement le bouton « Interagir ».
+    const astreProche = planeteAInteragir(perso.position, astres);
+    if (astreProche !== planeteProche) {
+      planeteProche = astreProche;
+      publier();
     }
-    if (!astreProche) astreArme = null;
     repere.visible = !!cible;
     repere.scale.setScalar(1 + Math.sin(temps * 6) * 0.11);
     ombre.position.x = perso.position.x;
@@ -608,20 +634,13 @@ export function mondeGenesis(
       avancer(dt);
       cadrer(dt);
       cour.animer(temps);
+      // Les planètes restent chez elles : aucune escorte en vol.
       animerPlanetes(astres, temps, sobre);
-      astres.forEach((astre, i) => {
-        const maison = maisonsAstres[i]!;
-        const cote = i === 0 ? -1 : 1;
-        const cibleAstre = vol
-          ? new T.Vector3(
-              perso.position.x + Math.cos(perso.rotation.y) * cote * 2.15,
-              Math.max(0, perso.position.y - 0.65),
-              perso.position.z - Math.sin(perso.rotation.y) * cote * 2.15,
-            )
-          : new T.Vector3(maison.x, 0, maison.z);
-        astre.node.position.lerp(cibleAstre, sobre ? 1 : 1 - Math.exp(-dt * (vol ? 2.6 : 1.8)));
-        astre.x = astre.node.position.x;
-        astre.z = astre.node.position.z;
+      const messager = positionMessager(temps, sobre);
+      quartier.messager.position.set(messager.x, messager.y, messager.z);
+      quartier.messager.rotation.y = messager.rotationY;
+      quartier.ailesCorbeau.forEach((aile, i) => {
+        aile.rotation.x = (i === 0 ? -1 : 1) * (sobre ? 0.08 : 0.42 * Math.sin(temps * 7));
       });
     }
     if (interieur !== -1) {
@@ -642,6 +661,8 @@ export function mondeGenesis(
       else visiterBatiment(8);
     },
     atterrir,
+    interagir: () => { if (planeteProche) rencontrer(planeteProche); },
+    sauverRetour,
     vertical: (directionVerticale: number) => { verticalBouton = directionVerticale; },
     changerAura: () => {
       progression = { ...progression, aura: (progression.aura + 1) % couleursAura.length };
