@@ -163,6 +163,9 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         },
         approcher,
         () => echec(true),
+        (planete) => {
+          location.hash = planete === 'dark' ? 'dark-kami' : 'kami';
+        },
       );
     } catch {
       echec(true);
@@ -232,6 +235,18 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               {choix[i - 1] && <b>{choix[i - 1]!.analyse.score}%</b>}
             </button>
           ))}
+          <a href="#kami">
+            <span>
+              Planète Kami
+              <em>Marcher jusqu’à elle ou la toucher ouvre son chat</em>
+            </span>
+          </a>
+          <a href="#dark-kami">
+            <span>
+              Dark Kami
+              <em>Marcher jusqu’à lui ou le toucher ouvre son chat</em>
+            </span>
+          </a>
           <p>Les trois studios les mieux classés du catalogue actuel occupent les pavillons.</p>
           <a href="#offres">Toutes les offres</a>
         </nav>
@@ -263,7 +278,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           {pres === -1 ? (
             <>
               <strong>Touche le sol pour marcher</strong>
-              <span>Glisse pour tourner · Pince pour zoomer</span>
+              <span>Glisse pour tourner · Pince pour zoomer · Approche une planète pour lui parler</span>
               <em>Flèches ou ZQSD · Maj pour courir · Molette pour zoomer</em>
             </>
           ) : (

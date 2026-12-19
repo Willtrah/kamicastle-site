@@ -247,7 +247,8 @@
   max-height: calc(100dvh - 122px);
   gap: 10px;
 }
-.genesis .gen-plan button {
+.genesis .gen-plan button,
+.genesis .gen-plan > a {
   text-align: left;
   justify-content: space-between;
   gap: 14px;
