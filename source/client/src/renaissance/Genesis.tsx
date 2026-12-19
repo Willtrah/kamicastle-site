@@ -6,6 +6,12 @@ import {
 } from '../../../shared/types';
 import { lieux } from './genesis-decor';
 import { mondeGenesis } from './genesis-monde';
+import {
+  demarrerMusiqueChambre,
+  memoriserMusique,
+  musiqueActivee,
+  type MusiqueChambre,
+} from './genesis-musique';
 import './genesis.css';
 
 type MiniLivre = {
@@ -197,7 +203,11 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [pres, approcher] = useState(-1),
     [erreur, echec] = useState(false),
     [menu, montrer] = useState(false),
-    [portrait, poser] = useState(false);
+    [portrait, poser] = useState(false),
+    [son, reglerSon] = useState(() => musiqueActivee(window.localStorage));
+  const musique = useRef<MusiqueChambre | null>(null);
+  const sonRef = useRef(son);
+  sonRef.current = son;
   const fenetre = useRef<HTMLDialogElement>(null);
   const classement = useMemo(
     () =>
@@ -252,6 +262,39 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     };
   }, []);
   useEffect(() => {
+    const lancer = () => {
+      if (sonRef.current && !musique.current) musique.current = demarrerMusiqueChambre();
+    };
+    if (!son) {
+      musique.current?.arreter();
+      musique.current = null;
+      return;
+    }
+    window.addEventListener('pointerdown', lancer);
+    window.addEventListener('keydown', lancer);
+    return () => {
+      window.removeEventListener('pointerdown', lancer);
+      window.removeEventListener('keydown', lancer);
+    };
+  }, [son]);
+  useEffect(
+    () => () => {
+      musique.current?.arreter();
+      musique.current = null;
+    },
+    [],
+  );
+  function basculerSon() {
+    const prochain = !son;
+    reglerSon(prochain);
+    memoriserMusique(window.localStorage, prochain);
+    if (prochain && !musique.current) musique.current = demarrerMusiqueChambre();
+    if (!prochain) {
+      musique.current?.arreter();
+      musique.current = null;
+    }
+  }
+  useEffect(() => {
     const dialog = fenetre.current;
     if (visite !== -1) dialog?.showModal();
     else dialog?.close();
@@ -286,9 +329,34 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           <small>La chambre</small>
           <h1>d’Émeraude</h1>
         </div>
-        <button type="button" aria-expanded={menu} onClick={() => montrer(!menu)}>
-          {menu ? 'Fermer' : 'Plan'}
-        </button>
+        <div className="gen-actions">
+          <button
+            type="button"
+            className="gen-son"
+            aria-label={son ? 'Couper la musique médiévale' : 'Rallumer la musique médiévale'}
+            aria-pressed={son}
+            title={son ? 'Couper la musique' : 'Rallumer la musique'}
+            onClick={basculerSon}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none" />
+              {son ? (
+                <>
+                  <path d="M15 9.5a4 4 0 0 1 0 5" />
+                  <path d="M17.5 7a7.5 7.5 0 0 1 0 10" />
+                </>
+              ) : (
+                <>
+                  <path d="m15 9 6 6" />
+                  <path d="m21 9-6 6" />
+                </>
+              )}
+            </svg>
+          </button>
+          <button type="button" aria-expanded={menu} onClick={() => montrer(!menu)}>
+            {menu ? 'Fermer' : 'Plan'}
+          </button>
+        </div>
       </header>
       <div className="gen-portes" ref={plan} aria-hidden={erreur || visite !== -1 || menu}>
         {lieux.map((site, i) => (
