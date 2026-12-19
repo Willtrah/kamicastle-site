@@ -42,7 +42,7 @@ contenu = api('Fileman/get_file_content', dir=prive, file='page.php',
               from_charset='iso-8859-1', to_charset='utf-8',
               update_html_document_encoding=0)['content'].encode('latin1')
 texte = contenu.decode('utf-8', 'replace')
-chargeur = api('Fileman/get_file_content', dir=web, file='porte-kami.php',
+chargeur = api('Fileman/get_file_content', dir=prive, file='porte.php',
               from_charset='iso-8859-1', to_charset='utf-8',
               update_html_document_encoding=0)['content'].encode('latin1').decode('utf-8','replace')
 diag('DIAG taille', len(contenu), 'sha256', hashlib.sha256(contenu).hexdigest()[:16])
