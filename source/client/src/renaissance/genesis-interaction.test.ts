@@ -1,0 +1,83 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import type { Offre } from '../../../shared/types';
+import {
+  derniereTrouvaille,
+  lireEtatRetour,
+  planeteAInteragir,
+  positionMessager,
+  type EtatRetourGenesis,
+} from './genesis-interaction';
+
+const offre = (id: string, entreprise: string, dateCollecte: string, origine: Offre['origine'] = 'reelle'): Offre => ({
+  id,
+  origine,
+  titre: 'Animatrice 2D',
+  entreprise,
+  lieu: { ville: 'Paris', pays: 'France', codePays: 'FR' },
+  teletravail: 'hybride',
+  contrat: 'CDD',
+  dureeLibelle: null,
+  experienceLibelle: null,
+  datePublication: dateCollecte,
+  dateCollecte,
+  description: 'Poste réel',
+  urlOrigine: 'https://example.com/offre',
+  sources: [{ sourceId: 'test', nom: 'Source', url: 'https://example.com/offre', vuLe: dateCollecte }],
+  contacts: [],
+  contactsNote: null,
+});
+
+describe('interaction explicite dans la Chambre', () => {
+  it('signale une planète proche sans ouvrir quoi que ce soit au contact', () => {
+    const astres = [
+      { id: 'kami' as const, x: -4.6, z: 2.4 },
+      { id: 'dark' as const, x: 4.6, z: 2.4 },
+    ];
+    expect(planeteAInteragir({ x: -4.6, z: 2.4 }, astres)).toBe('kami');
+    expect(planeteAInteragir({ x: 4.2, z: 2.4 }, astres)).toBe('dark');
+    expect(planeteAInteragir({ x: 0, z: 5.6 }, astres)).toBeNull();
+  });
+
+  it('ne contient plus ni escorte ni ouverture automatique au contact', () => {
+    const monde = readFileSync(new URL('./genesis-monde.ts', import.meta.url), 'utf8');
+    expect(monde).not.toContain('cibleAstre');
+    expect(monde).not.toContain('astreArme');
+    expect(monde).not.toContain('peinent à suivre');
+    expect(monde).toContain('planeteAInteragir');
+  });
+
+  it('restaure exactement position, orientation, caméra, nuage et vol', () => {
+    const etat: EtatRetourGenesis = {
+      x: 1.25, y: 3.4, z: -2.75, rotationY: 2.1, yaw: -0.7, tilt: 0.42,
+      distance: 7.3, vol: true, altitude: 3.4, boost: 3,
+      nuageX: 1.25, nuageY: 3.62, nuageZ: -2.75,
+    };
+    expect(lireEtatRetour(JSON.stringify(etat))).toEqual(etat);
+    expect(lireEtatRetour('{"x":1,"z":2}')).toBeNull();
+    expect(lireEtatRetour('cassé')).toBeNull();
+  });
+
+  it('choisit la dernière trouvaille Ninja réelle, sinon le catalogue réel', () => {
+    const catalogue = [
+      offre('catalogue-recent', 'Studio Catalogue', '2026-12-19'),
+      offre('exemple', 'Faux Studio', '2026-12-20', 'exemple'),
+    ];
+    const ninja = [
+      offre('eclaireur-ancien', 'Studio Ancien', '2026-12-18'),
+      offre('eclaireur-dernier', 'Studio Ninja', '2026-12-19'),
+    ];
+    expect(derniereTrouvaille(catalogue, ninja)?.entreprise).toBe('Studio Ninja');
+    expect(derniereTrouvaille(catalogue)?.entreprise).toBe('Studio Catalogue');
+    expect(derniereTrouvaille([])).toBeNull();
+  });
+
+  it('fait voler le messager haut, en périphérie et sans contact', () => {
+    const a = positionMessager(0);
+    const b = positionMessager(20);
+    expect(Math.hypot(a.x, a.z)).toBeGreaterThan(8);
+    expect(a.y).toBeGreaterThan(4.7);
+    expect(b).not.toEqual(a);
+    expect(positionMessager(20, true)).toEqual(positionMessager(0, true));
+  });
+});

@@ -35,7 +35,7 @@ export const batimentsGenesis: BatimentGenesis[] = [
   poser('observatoire', 'Observatoire des offres', 'Le télescope suit les nouvelles pistes du catalogue et les studios à surveiller.', 'Voir les offres', -0.5, 0x8fd8ff, '#offres'),
   poser('atelier-ninja', 'Atelier de l’Agent Ninja', 'Ici se préparent les recherches discrètes, les fiches et la table lumineuse.', 'Ouvrir la table lumineuse', 0.5, 0xffc2d4, '#atelier/table'),
   poser('marche-studios', 'Marché des studios', 'Les pavillons mettent en avant les trois studios les mieux classés du moment.', 'Parcourir le catalogue', -1.48, 0xffbd71, '#offres'),
-  poser('tour-planetes', 'Tour des planètes', 'Planète Kami et Dark Kami veillent sur la cour et escortent Joanna en vol.', 'Parler à Planète Kami', 1.48, 0xb6acff, '#kami'),
+  poser('tour-planetes', 'Tour des planètes', 'Planète Kami et Dark Kami veillent sur la cour, chacune chez elle. Approche puis choisis Interagir pour parler.', 'Parler à Planète Kami', 1.48, 0xb6acff, '#kami'),
   poser('jardin-fontaine', 'Jardin de la fontaine', 'Un lieu vivant pour souffler, écouter la musique et chercher un éclat d’émeraude.', 'Chercher près de la fontaine', -2.25, 0x7affce),
   poser('garde-robe', 'Garde-robe d’exploration', 'Change la couleur de l’aura de Joanna. Le choix reste sur cet appareil.', 'Changer l’aura', 2.25, 0xffa5aa),
   poser('porte-dimensions', 'Porte des dimensions', 'Le seuil vers le château et ses autres dimensions.', 'Retourner au château', -2.85, 0xfde19d, '#today'),

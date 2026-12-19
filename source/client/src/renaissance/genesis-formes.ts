@@ -20,7 +20,7 @@ export function forme(p: Piece, geo: T.BufferGeometry, c: Tint, x = 0, y = 0, z 
   return m;
 }
 export function boule(p: Piece, c: Tint, x: number, y: number, z: number, r: number, h = r, d = r) {
-  const m = forme(p, new T.SphereGeometry(1, 14, 10), c, x, y, z);
+  const m = forme(p, new T.SphereGeometry(1, 22, 16), c, x, y, z);
   m.scale.set(r, h, d);
   return m;
 }
@@ -33,7 +33,7 @@ export function tube(
   haut: number,
   bas: number,
   h: number,
-  n = 12,
+  n = 18,
 ) {
   return forme(p, new T.CylinderGeometry(haut, bas, h, n), c, x, y, z);
 }
@@ -42,7 +42,7 @@ export function bloc(p: Piece, c: Tint, x: number, y: number, z: number, l: numb
   return m;
 }
 export function tore(p: Piece, c: Tint, x: number, y: number, z: number, r: number, d: number, n = 64) {
-  return forme(p, new T.TorusGeometry(r, d, 5, n), c, x, y, z);
+  return forme(p, new T.TorusGeometry(r, d, 8, n), c, x, y, z);
 }
 export function cercle(p: Piece, c: Tint, x: number, y: number, z: number, r: number, d: number, n = 64) {
   const m = tore(p, c, x, y, z, r, d, n);
@@ -54,9 +54,9 @@ export function trait(p: Piece, c: Tint, r: number, ...pts: [number, number, num
     p,
     new T.TubeGeometry(
       new T.CatmullRomCurve3(pts.map((v) => new T.Vector3(...v))),
-      pts.length * 3,
+      pts.length * 6,
       r,
-      5,
+      7,
       false,
     ),
     c,

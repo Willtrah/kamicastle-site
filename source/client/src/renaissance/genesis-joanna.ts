@@ -16,7 +16,7 @@ import {
 // Anatomie en unités du monde, origine entre les semelles. Silhouette inspirée de la charte du secteur 10.
 export function joannaGenesis(parent: Piece) {
   const node = groupe(parent),
-    bassin = groupe(node, 0, 0.8),
+    bassin = groupe(node, 0, 0.89),
     buste = groupe(bassin);
   const peau = 0xf4af89,
     cheveux = 0x171424,
@@ -28,6 +28,8 @@ export function joannaGenesis(parent: Piece) {
     cuir = 0x5b3741;
   const lueur = plat(0x9ffff1),
     iris = 0x639886;
+  buste.scale.set(0.94, 1.06, 0.96);
+  buste.name = 'Buste Joanna';
   const robe = groupe(buste);
   tube(robe, nuit, 0, 0.075, 0, 0.175, 0.275, 0.27, 20).scale.z = 0.76;
   tube(robe, nuit, 0, 0.34, 0, 0.238, 0.163, 0.34, 20).scale.z = 0.74;
@@ -51,9 +53,21 @@ export function joannaGenesis(parent: Piece) {
       ).rotation.z = s * 0.62;
     bloc(robe, argent, s * 0.15, 0.381, 0.139, 0.043, 0.039, 0.018).rotation.z = -s * 0.32;
   }
-  // Bandana d’exploration brodé.
-  boule(robe, lagon, 0, 0.52, -0.03, 0.256, 0.068, 0.181);
-  cercle(robe, 0x68b4a1, 0, 0.524, -0.044, 0.238, 0.014, 24).scale.y = 0.742;
+  // Encolure carrée du top noir, clavicules et tatouages végétaux de la charte.
+  boule(robe, peau, 0, 0.485, 0.06, 0.145, 0.055, 0.035);
+  bloc(robe, obsidienne, 0, 0.44, 0.145, 0.3, 0.03, 0.02);
+  for (const s of [-1, 1]) {
+    trait(robe, 0x24352e, 0.006, [s * 0.045, 0.455, 0.15], [s * 0.11, 0.49, 0.145], [s * 0.165, 0.515, 0.12]);
+    for (let i = 0; i < 4; i++) {
+      const feuille = boule(robe, 0x2e4a3e, s * (0.07 + i * 0.03), 0.475 + i * 0.014, 0.15 - i * 0.006, 0.018, 0.009, 0.005);
+      feuille.rotation.z = s * (0.55 + i * 0.12);
+    }
+  }
+  // Fine chaîne et croix argentée au-dessus du cœur noir.
+  trait(robe, argent, 0.004, [-0.1, 0.49, 0.15], [0, 0.42, 0.168], [0.1, 0.49, 0.15]);
+  bloc(robe, argent, 0, 0.4, 0.17, 0.014, 0.07, 0.01);
+  bloc(robe, argent, 0, 0.41, 0.171, 0.045, 0.013, 0.01);
+  // Ras-du-cou de perles ; le bandana passe sur les cheveux, pas en col vert.
   for (let i = 0; i < 15; i++) {
     const a = -1.42 + i * 0.203;
     boule(robe, argent, Math.sin(a) * 0.144, 0.492 - 0.031 * Math.cos(a), 0.024 + 0.147 * Math.cos(a), 0.009);
@@ -100,19 +114,25 @@ export function joannaGenesis(parent: Piece) {
   bloc(cape, lueur, 0, -0.4, -0.014, 0.078, 0.078, 0.015).rotation.z = 0.785;
   souder(cape);
 
-  const tete = groupe(buste, 0, 0.607),
+  const tete = groupe(buste, 0, 0.65),
     portrait = groupe(tete);
+  tete.name = 'Tête Joanna';
+  tete.scale.set(0.84, 0.9, 0.88);
   boule(portrait, peau, 0, 0.214, 0.019, 0.281, 0.305, 0.247);
   boule(portrait, cheveux, 0, 0.248, -0.066, 0.313, 0.348, 0.272);
-  boule(portrait, peau, 0, 0.169, 0.261, 0.015, 0.014, 0.011);
-  trait(portrait, 0xb14d4a, 0.006, [-0.045, 0.102, 0.244], [0, 0.096, 0.247], [0.045, 0.104, 0.244]);
+  // Visage ovale : mâchoire et menton doux, pommettes, nez fin, sourire solaire.
+  trait(portrait, 0xd98d6d, 0.007, [0, 0.205, 0.262], [0.008, 0.155, 0.278], [-0.012, 0.135, 0.262]);
+  boule(portrait, peau, 0, 0.132, 0.27, 0.018, 0.013, 0.012);
+  trait(portrait, 0xa83f47, 0.008, [-0.062, 0.085, 0.235], [-0.025, 0.062, 0.252], [0.025, 0.062, 0.252], [0.062, 0.088, 0.235]);
+  boule(portrait, plat(0xfff8ee), 0, 0.072, 0.248, 0.032, 0.011, 0.006);
   const yeux = groupe(tete, 0, 0.207, 0.257);
   for (const s of [-1, 1]) {
     const oeil = groupe(yeux, s * 0.112, -0.007, -0.009);
     oeil.rotation.y = 0.35 * s;
-    boule(oeil, 0xffeee0, 0, 0, 0, 0.065, 0.05, 0.011);
-    boule(oeil, iris, -s * 0.008, 0, 0.01, 0.039, 0.048, 0.009);
-    boule(oeil, obsidienne, -s * 0.008, 0.005, 0.017, 0.024, 0.038, 0.007);
+    boule(oeil, 0xffeee0, 0, 0, 0, 0.058, 0.04, 0.011);
+    boule(oeil, 0x8a6a3b, -s * 0.008, 0, 0.009, 0.034, 0.04, 0.009);
+    boule(oeil, iris, -s * 0.008, 0, 0.014, 0.027, 0.034, 0.008);
+    boule(oeil, obsidienne, -s * 0.008, 0.004, 0.019, 0.017, 0.028, 0.007);
     boule(oeil, plat(0xfffaf2), -0.013, 0.025, 0.023, 0.011);
     trait(oeil, obsidienne, 0.009, [-s * 0.064, 0.012, 0.012], [0, 0.05, 0.01], [s * 0.079, 0.032, 0.004]);
     trait(
@@ -161,6 +181,18 @@ export function joannaGenesis(parent: Piece) {
     bloc(portrait, argent, s * 0.291, 0.018, 0.15, 0.058, 0.012, 0.014);
     tube(portrait, lueur, s * 0.291, -0.06, 0.15, 0.015, 0.001, 0.109, 4);
   }
+  // Frange légère texturée et bandana brodé sur la chevelure noire jais.
+  for (let i = -4; i <= 4; i++) {
+    const meche = boule(portrait, i % 2 ? 0x211d31 : cheveux, i * 0.05, 0.435 - Math.abs(i) * 0.01, 0.21 - Math.abs(i) * 0.01, 0.032, 0.105 - Math.abs(i) * 0.008, 0.04);
+    meche.rotation.z = i * 0.09;
+    meche.rotation.x = 0.18;
+  }
+  boule(portrait, lagon, 0, 0.49, -0.025, 0.29, 0.075, 0.25);
+  for (let i = -3; i <= 3; i++) boule(portrait, argent, i * 0.065, 0.525 - Math.abs(i) * 0.014, 0.19 - Math.abs(i) * 0.016, 0.011);
+  for (const s of [-1, 1]) {
+    trait(portrait, 0x4a4366, 0.008, [s * 0.16, 0.52, 0.12], [s * 0.27, 0.28, 0.16], [s * 0.29, -0.08, 0.08]);
+    trait(portrait, 0x373149, 0.007, [s * 0.24, 0.48, -0.08], [s * 0.32, 0.18, -0.02], [s * 0.3, -0.22, -0.08]);
+  }
   for (let i = -3; i <= 3; i++)
     boule(portrait, cheveux, i * 0.074, 0.076, -0.206, 0.096, 0.333 - 0.005 * i * i, 0.09).rotation.x = 0.128;
   souder(portrait);
@@ -175,7 +207,7 @@ export function joannaGenesis(parent: Piece) {
     tube(genou, cuir, 0, -0.125, 0, 0.084, 0.085, 0.044);
     tube(genou, argent, 0, -0.146, 0, 0.086, 0.084, 0.012);
     boule(genou, obsidienne, 0, -0.354, 0.036, 0.089, 0.068, 0.149);
-    const bras = groupe(buste, s * 0.222, 0.444),
+    const bras = groupe(buste, s * 0.205, 0.444),
       manche = groupe(bras),
       coude = groupe(bras, 0, -0.294);
     boule(manche, nuit, s * 0.022, -0.074, 0, 0.092, 0.14, 0.112);
@@ -197,7 +229,7 @@ export function joannaGenesis(parent: Piece) {
       const course = T.MathUtils.clamp((vitesse - 2.5) / 3, 0, 1);
       phase += delta * (7.4 + 4.25 * course) * allure;
       const bal = Math.sin(phase) * allure;
-      bassin.position.y = 0.811 + (vol ? 0.22 : Math.abs(bal) * 0.042) + Math.sin(2 * t) * 0.005;
+      bassin.position.y = 0.9 + (vol ? 0.22 : Math.abs(bal) * 0.042) + Math.sin(2 * t) * 0.005;
       buste.rotation.set(0.086 * allure + 0.135 * course, -0.125 * bal, 0.028 * bal);
       tete.rotation.set(
         -0.05 * allure + Math.sin(t * 2) * 0.018,
