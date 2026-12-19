@@ -1,5 +1,10 @@
 # JOURNAL DE PASSATION
 
+## 19 décembre 2026 — Bond — Une seule Chambre d’Émeraude
+
+Décision Nova5 : l’ancienne Chambre anneaux/hirondelle disparaît comme lieu de référence ; la Chambre Genesis devient l’unique Chambre d’Émeraude. Dark Kami et Planète Kami, sphères kawaii à visage et anneau doré, vivent dans la cour Genesis. Approcher ou toucher une planète ouvre directement son chat du salon unifié, Paris par défaut et secours local inchangés. Retour du chat vers la Chambre avec position de Joanna conservée en session. L’ancienne Chambre publique vit dans la porte serveur hors dépôt, exclue du déploiement : son retrait exige une intervention serveur séparée, signalée à Nova5.
+
+
 ## 18 décembre 2026 — Salons Paris
 
 Astra, Codex GPT-6. Raccord depuis 2f0809f. Les salons demandent une activation explicite de Paris sur un fil neuf. Le serveur lit SCW_SECRET_KEY hors du web, fixe Gemma 4 26B, limite à dix requêtes par minute par adresse et transmet au plus 11 messages et 2 450 caractères, sans outil. Les filtres ne garantissent pas la détection de toute donnée personnelle en texte libre. Ne jamais en saisir. Les notes et le silence sont traités sur l’appareil. Types, 411 tests et build réussis. Vérification réelle prévue après déploiement.

@@ -2,6 +2,7 @@ import * as T from 'three';
 import { joannaGenesis } from './genesis-joanna';
 import { cercle, forme, groupe, liberer, plat } from './genesis-formes';
 import { construireDecor, lieux, salle } from './genesis-decor';
+import { animerPlanetes, planetesGenesis, type PlaneteGenesis } from './genesis-planetes';
 
 const limiter = T.MathUtils.clamp;
 const angleVers = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -27,6 +28,7 @@ export function mondeGenesis(
   ouverture: (i: number) => void,
   proche: (i: number) => void,
   erreur: () => void,
+  rencontre: (planete: PlaneteGenesis) => void = () => {},
 ) {
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
@@ -37,7 +39,15 @@ export function mondeGenesis(
     decor = salle(monde, cour.lumiere);
   const joueur = joannaGenesis(monde),
     perso = joueur.node;
+  const astres = planetesGenesis(cour.ensemble);
   perso.position.set(0, 0, 5.63);
+  try {
+    const gardee = JSON.parse(sessionStorage.getItem('genesis-position') ?? 'null') as
+      | { x: number; z: number }
+      | null;
+    if (gardee && Number.isFinite(gardee.x) && Number.isFinite(gardee.z))
+      perso.position.set(Math.max(-9.5, Math.min(9.5, gardee.x)), 0, Math.max(-9.5, Math.min(9.5, gardee.z)));
+  } catch { /* position par défaut */ }
   perso.rotation.y = Math.PI;
   const ombre = forme(
     monde,
@@ -120,6 +130,21 @@ export function mondeGenesis(
     rentrer(i);
     ouverture(i);
   }
+  // Au retour du chat, Joanna réapparaît près de la planète : ne pas rouvrir
+  // le chat tant qu’elle ne s’en est pas éloignée.
+  let astreArme: PlaneteGenesis | null =
+    astres.find((a) => Math.hypot(a.x - perso.position.x, a.z - perso.position.z) < 1.55)?.id ?? null;
+  function rencontrer(id: PlaneteGenesis) {
+    try {
+      sessionStorage.setItem(
+        'genesis-position',
+        JSON.stringify({ x: perso.position.x, z: perso.position.z }),
+      );
+      sessionStorage.setItem('genesis-retour', '1');
+    } catch { /* retour château par défaut */ }
+    vider();
+    rencontre(id);
+  }
   function rendreVisite(i: number) {
     const cibleLieu = lieux[i];
     if (!cibleLieu) return;
@@ -140,6 +165,12 @@ export function mondeGenesis(
       new T.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2),
       camera,
     );
+    const toucheAstre = rayon.intersectObjects(astres.map((a) => a.node), true)[0];
+    const idAstre = toucheAstre?.object.userData.planeteGenesis as PlaneteGenesis | undefined;
+    if (idAstre) {
+      rencontrer(idAstre);
+      return;
+    }
     // Les murs et la porte sont aussi des zones de visite.
     const touche = rayon
       .intersectObjects(cour.sites, true)
@@ -291,6 +322,15 @@ export function mondeGenesis(
       voisin = i;
       proche(i);
     }
+    const astreProche = astres.find(
+      (a) => Math.hypot(a.x - perso.position.x, a.z - perso.position.z) < 1.55,
+    );
+    if (astreProche && astreArme !== astreProche.id) {
+      astreArme = astreProche.id;
+      rencontrer(astreProche.id);
+      return;
+    }
+    if (!astreProche) astreArme = null;
     repere.visible = !!cible;
     repere.scale.setScalar(1 + Math.sin(temps * 6) * 0.11);
     ombre.position.x = perso.position.x;
@@ -338,6 +378,7 @@ export function mondeGenesis(
       avancer(dt);
       cadrer(dt);
       cour.animer(temps);
+      animerPlanetes(astres, temps, sobre);
     }
     if (interieur !== -1) {
       decor.livre.rotation.y = temps * 0.69;

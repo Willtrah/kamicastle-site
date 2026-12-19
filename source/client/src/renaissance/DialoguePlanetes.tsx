@@ -44,6 +44,9 @@ export default function DialoguePlanetes({
   const [parle, voix] = useState(false);
   const [long, prevoir] = useState(false);
   const [incident, alerter] = useState(false);
+  const [depuisChambre] = useState(() => {
+    try { return sessionStorage.getItem('genesis-retour') === '1'; } catch { return false; }
+  });
   const catalogue = useRef(offres),
     liens = useRef<Lien[]>([]);
   catalogue.current = offres;
@@ -221,7 +224,16 @@ export default function DialoguePlanetes({
   return (
     <main className="dk-local salon-planetes" data-planete={planete} data-moteur={source || 'depart'}>
       <header>
-        <a href={surLePC ? 'https://kamicastle.art/#today' : '#today'}>‹ Château</a>
+        {depuisChambre && !surLePC ? (
+          <a
+            href="#emeraude"
+            onClick={() => { try { sessionStorage.removeItem('genesis-retour'); } catch { /* rien */ } }}
+          >
+            ‹ Chambre d’Émeraude
+          </a>
+        ) : (
+          <a href={surLePC ? 'https://kamicastle.art/#today' : '#today'}>‹ Château</a>
+        )}
         <a className="autre-planete" href={dark ? '#kami' : '#dark-kami'}>
           {dark ? '✿ Kami' : '☾ Dark Kami'}
         </a>
