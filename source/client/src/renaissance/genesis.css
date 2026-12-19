@@ -451,3 +451,7 @@
 .genesis .gen-invite-nuage { animation:gen-invite 1.8s ease-in-out infinite; border-color:#ffe8b5; }
 @keyframes gen-invite { 50% { box-shadow:0 0 0 7px #ffde9e33,0 6px 25px #00111535; } }
 @media (prefers-reduced-motion:reduce) { .genesis .gen-invite-nuage { animation:none; } }
+
+.gen-concepts { display:flex; flex-direction:column; gap:8px; }
+.genesis .gen-concepts button { text-align:left; justify-content:flex-start; border-radius:14px; padding:13px 15px; background:linear-gradient(145deg,#194740,#081927); }
+.gen-concepts em { display:block; color:#a6d9cd; font-size:13px; font-style:normal; font-weight:400; margin-top:3px; line-height:1.4; }
