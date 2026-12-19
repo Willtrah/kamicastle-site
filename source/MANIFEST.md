@@ -593,6 +593,8 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/src/renaissance/Arcade.tsx — Jeux de Dark Kami.
 - client/src/renaissance/DialoguePlanetes.tsx — Salon des planètes.
 - client/src/renaissance/Genesis.tsx — Chambre d’Émeraude en 3D.
+- client/src/renaissance/genesis-musique.ts — Musique médiévale originale WebAudio de la Chambre, bouton son persistant.
+- client/src/renaissance/genesis-musique.test.ts — Tests volume discret et choix son mémorisé.
 - client/src/renaissance/NexusReacteurHz.tsx — Joute, compagnon, réacteur et fusion manuelle.
 - client/src/renaissance/Palais.tsx — Navigation et présentation du château.
 - client/src/renaissance/TroneChateauVivant.tsx — Navigation et présentation du château.
