@@ -5,6 +5,7 @@ import {
   type Specialite,
 } from '../../../shared/types';
 import { lieux } from './genesis-decor';
+import { grandsLivres, livresSources, type GrandLivre } from './genesis-concepts';
 import { mondeGenesis, type EtatExploration } from './genesis-monde';
 import { batimentsGenesis } from './genesis-exploration';
 import {
@@ -34,6 +35,7 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
   const [categorie, filtrer] = useState('Tout');
   const [page, paginer] = useState(0);
   const [ouvert, ouvrirLivre] = useState<MiniLivre | null>(null);
+  const [concept, ouvrirConcept] = useState<GrandLivre | null>(null);
   useEffect(() => {
     const c = new AbortController();
     fetch(`${import.meta.env.BASE_URL}data/bibliotheque.json`, { signal: c.signal })
@@ -60,6 +62,37 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
   const pageSure = Math.min(page, pages - 1);
   const visibles = resultats.slice(pageSure * PAR_PAGE, pageSure * PAR_PAGE + PAR_PAGE);
   const selection = offres[0];
+  if (concept && !ouvert) {
+    const sources = catalogue ? livresSources(concept, catalogue) : [];
+    return (
+      <>
+        <small>Grand livre · à lire tranquillement</small>
+        <h2 id="gen-titre">{concept.titre}</h2>
+        <article className="gen-feuille">
+          <p><strong>{concept.accroche}</strong></p>
+          {concept.chapitres.map((chapitre) => (
+            <section key={chapitre.titre}>
+              <h3>{chapitre.titre}</h3>
+              <p>{chapitre.texte}</p>
+            </section>
+          ))}
+          <h3>À retenir</h3>
+          <p>{concept.retenir}</p>
+        </article>
+        <h3>Skills sources dans la bibliothèque complète</h3>
+        <div className="gen-rayons">
+          {sources.map((l) => (
+            <button type="button" key={l.id} onClick={() => ouvrirLivre(l)}>
+              <span>{l.titre}<em>{l.categorie} · {l.statut}</em></span>
+            </button>
+          ))}
+          {catalogue && sources.length === 0 && <p>Aucun skill source relié pour le moment.</p>}
+          {!catalogue && <p>Ouverture des rayons sources…</p>}
+        </div>
+        <button type="button" onClick={() => ouvrirConcept(null)}>‹ Retour aux grands livres</button>
+      </>
+    );
+  }
   if (ouvert)
     return (
       <>
@@ -84,6 +117,15 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
         Bibliothèque · {catalogue ? `${catalogue.length} mini-livres sourcés` : 'ouverture des rayons…'}
       </small>
       <h2 id="gen-titre">Les trésors des reels</h2>
+      <p>Commence par un grand livre : quelques idées claires, puis les skills sources en dessous. La bibliothèque complète de 402 mini-livres reste cherchable plus bas, pour toi comme pour les intelligences.</p>
+      <div className="gen-concepts" aria-label="Grands livres concepts">
+        {grandsLivres.map((l) => (
+          <button type="button" key={l.id} onClick={() => ouvrirConcept(l)}>
+            <span>{l.titre}<em>{l.accroche}</em></span>
+          </button>
+        ))}
+      </div>
+      <h3>Bibliothèque complète · recherche dans les 402 mini-livres</h3>
       <label className="gen-recherche">
         Rechercher un skill, un outil, un mot-clé
         <input

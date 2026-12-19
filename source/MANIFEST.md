@@ -612,6 +612,8 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/src/renaissance/genesis.css — Chambre d’Émeraude en 3D.
 - client/src/renaissance/genesis-exploration.ts — Quartier Genesis : bâtiments fonctionnels, anneaux de boost cumulatifs, quête des trois éclats et progression locale.
 - client/src/renaissance/genesis-exploration.test.ts — Tests bâtiments, traversée centrale des anneaux, boost/décroissance et progression.
+- client/src/renaissance/genesis-concepts.ts — Grands livres concepts de la bibliothèque Genesis, vitrine Joanna reliée aux skills sources des 402 mini-livres.
+- client/src/renaissance/genesis-concepts.test.ts — Tests vitrine concepts et liaison aux skills sources.
 - client/src/renaissance/genesis-quartier.ts — Géométrie fusionnée du quartier, nuage magique visible, anneaux aériens et éclats.
 - client/src/renaissance/guide.test.ts — Lecture locale des rubriques et offres.
 - client/src/renaissance/guide.ts — Lecture locale des rubriques et offres.
