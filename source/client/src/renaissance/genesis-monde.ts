@@ -5,6 +5,7 @@ import { construireDecor, lieux, salle } from './genesis-decor';
 import { animerPlanetes, planetesGenesis, type PlaneteGenesis } from './genesis-planetes';
 import { quartierGenesis } from './genesis-quartier';
 import { lireEtatRetour, planeteAInteragir, positionMessager, type EtatRetourGenesis } from './genesis-interaction';
+import { ratioPixelAdapte, ratioPixelInitial } from './genesis-qualite';
 import {
   ajouterEclat,
   anneauxGenesis,
@@ -65,14 +66,15 @@ export function mondeGenesis(
 ) {
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
-  const moteur = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power', alpha: false });
+  const moteur = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false, depth: true, precision: 'highp' });
   moteur.outputColorSpace = T.SRGBColorSpace;
   moteur.toneMapping = T.ACESFilmicToneMapping;
   moteur.toneMappingExposure = 1.08;
   const monde = new T.Scene(),
-    camera = new T.PerspectiveCamera(54, 1, 0.045, 160);
-  const cour = construireDecor(monde),
-    decor = salle(monde, cour.lumiere);
+    camera = new T.PerspectiveCamera(54, 1, 0.1, 145);
+  const cour = construireDecor(monde);
+  cour.lumiere.anisotropy = Math.min(8, moteur.capabilities.getMaxAnisotropy());
+  const decor = salle(monde, cour.lumiere);
   const joueur = joannaGenesis(monde),
     perso = joueur.node;
   const astres = planetesGenesis(cour.ensemble);
@@ -145,6 +147,9 @@ export function mondeGenesis(
   let visibleEcran = true;
   let temps = 0,
     dernier = 0,
+    dernierAjustementQualite = 0,
+    imagesMesurees = 0,
+    debutMesureQualite = 0,
     image = 0,
     actif = true,
     portrait = false;
@@ -200,10 +205,11 @@ export function mondeGenesis(
     message = 'Atterrissage en douceur…';
     publier();
   }
+  let ratioQualite = ratioPixelInitial(window.devicePixelRatio, mobile, sobre);
   const ajuster = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
-    moteur.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.3 : 1.75));
+    moteur.setPixelRatio(ratioQualite);
     moteur.setSize(w, h, false);
     camera.aspect = w / h;
     portrait = camera.aspect < 0.86;
@@ -625,9 +631,25 @@ export function mondeGenesis(
   function frame(instant: number) {
     if (!actif) return;
     image = requestAnimationFrame(frame);
-    if (document.hidden || !visibleEcran || ((mobile || sobre) && instant - dernier < 30)) return;
+    if (document.hidden || !visibleEcran || (sobre && instant - dernier < 30)) return;
     const dt = limiter((instant - dernier) * 0.001, 0.001, 0.2);
     dernier = instant;
+    if (!sobre) {
+      if (!debutMesureQualite) debutMesureQualite = instant;
+      imagesMesurees++;
+      const dureeMesure = instant - debutMesureQualite;
+      if (dureeMesure >= 3500 && instant - dernierAjustementQualite >= 2500) {
+        const fps = (imagesMesurees * 1000) / Math.max(1, dureeMesure);
+        const prochain = ratioPixelAdapte(ratioQualite, fps, window.devicePixelRatio, mobile, sobre);
+        if (Math.abs(prochain - ratioQualite) >= 0.05) {
+          ratioQualite = prochain;
+          ajuster();
+        }
+        dernierAjustementQualite = instant;
+        debutMesureQualite = instant;
+        imagesMesurees = 0;
+      }
+    }
     if (!sobre) temps += dt;
     if (interieur === -1) {
       if (!interaction && !sobre) yaw = 0.025 * Math.sin(temps * 0.224);

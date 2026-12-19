@@ -55,7 +55,7 @@ function halo(
 }
 function textureLueur() {
   const c = document.createElement('canvas');
-  c.width = c.height = 64;
+  c.width = c.height = 256;
   const ctx = c.getContext('2d')!,
     gr = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, '#ffffff');
@@ -63,8 +63,13 @@ function textureLueur() {
   gr.addColorStop(0.41, '#ffffff40');
   gr.addColorStop(1, '#ffffff00');
   ctx.fillStyle = gr;
-  ctx.fillRect(0, 0, 64, 64);
-  return new T.CanvasTexture(c);
+  ctx.fillRect(0, 0, 256, 256);
+  const texture = new T.CanvasTexture(c);
+  texture.colorSpace = T.SRGBColorSpace;
+  texture.generateMipmaps = true;
+  texture.minFilter = T.LinearMipmapLinearFilter;
+  texture.magFilter = T.LinearFilter;
+  return texture;
 }
 function arcade(p: Piece, c: Tint, x: number, y: number, z: number, r: number, h: number, d: number) {
   for (const s of [-1, 1]) tube(p, c, x + s * r, y + h / 2, z, d, d, h, 8);
@@ -182,7 +187,7 @@ function astres(p: Piece, lueur: T.Texture, alea: () => number) {
     gl_FragColor=vec4(c,1.);
    }`,
   });
-  const sky = forme(p, new T.SphereGeometry(123, 36, 22), fond);
+  const sky = forme(p, new T.SphereGeometry(123, 56, 36), fond);
   sky.renderOrder = -5;
   const luna = plat(0xfff1cc);
   luna.fog = false;
@@ -196,7 +201,7 @@ function astres(p: Piece, lueur: T.Texture, alea: () => number) {
   }
   const ciel = new T.BufferGeometry();
   ciel.setAttribute('position', new T.Float32BufferAttribute(points, 3));
-  p.add(new T.Points(ciel, new T.PointsMaterial({ color: 0xffffcd, size: 0.145, fog: false })));
+  p.add(new T.Points(ciel, new T.PointsMaterial({ color: 0xffffcd, size: 0.145, sizeAttenuation: true, fog: false })));
   return fond;
 }
 export function construireDecor(scene: T.Scene) {
@@ -211,7 +216,7 @@ export function construireDecor(scene: T.Scene) {
   const haloOr = plat(0xffdc87),
     veille = plat(0xa6ffe8),
     orbe = plat(0xffebb2);
-  scene.fog = new T.FogExp2(0x64999c, 0.021);
+  scene.fog = new T.FogExp2(0x64999c, 0.0115);
   const ciel = astres(ensemble, lumiere, alea);
   const jour = new T.HemisphereLight(0xfff3cf, 0x927c9c, 1.82);
   const soleil = new T.DirectionalLight(0xffd493, 2.04);
@@ -296,6 +301,7 @@ export function construireDecor(scene: T.Scene) {
     mats = new T.PointsMaterial({
       color: 0xffedb5,
       size: 0.16,
+      sizeAttenuation: true,
       transparent: true,
       blending: T.AdditiveBlending,
       map: lumiere,

@@ -642,3 +642,5 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - shared/renaissance/dialogue-planetes.ts — Salon des planètes.
 - client/public/audio/nexus/*.mp3 — 16 prises pour les trois ouvertures et les répliques de la joute.
 - ../.github/workflows/prospecteur.yml — collecte quotidienne et dépôt privé vérifié.
+
+- `client/src/renaissance/genesis-qualite.ts` : netteté adaptative Genesis ; `genesis-joanna.test.ts` et `genesis-qualite.test.ts` : régressions avatar/qualité.

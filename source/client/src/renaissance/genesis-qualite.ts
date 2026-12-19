@@ -1,0 +1,29 @@
+const borner = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+/** Netteté de départ : le téléphone ne reste plus bloqué à 1,3×. */
+export function ratioPixelInitial(dpr: number, mobile: boolean, sobre = false) {
+  const ecran = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
+  return borner(ecran, 1, sobre ? 1.5 : mobile ? 2 : 2.25);
+}
+
+/**
+ * Adaptation douce selon les images réellement affichées.
+ * On baisse seulement si la fluidité souffre, puis on remonte quand elle revient.
+ */
+export function ratioPixelAdapte(
+  actuel: number,
+  fps: number,
+  dpr: number,
+  mobile: boolean,
+  sobre = false,
+) {
+  const maximum = ratioPixelInitial(dpr, mobile, sobre);
+  const minimum = Math.min(maximum, mobile ? 1.45 : 1.5);
+  let prochain = actuel;
+  if (fps < 38) prochain -= 0.15;
+  else if (fps < 47) prochain -= 0.1;
+  else if (fps < 53) prochain -= 0.05;
+  else if (fps > 58.5) prochain += 0.14;
+  else if (fps > 56) prochain += 0.06;
+  return Math.round(borner(prochain, minimum, maximum) * 100) / 100;
+}
