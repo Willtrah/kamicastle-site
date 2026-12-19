@@ -1,9 +1,5 @@
 # JOURNAL DE PASSATION
 
-## 19 décembre 2026 — Bond — Musique médiévale de la Chambre
-
-Demande Nova5 : ambiance médiévale discrète dans la Chambre d’Émeraude Genesis, Joanna aimant ce délire. Boucle originale générée en WebAudio sur l’appareil (luth pincé, harpe douce, flûte lointaine, aucun échantillon externe, volume 0,045), démarrage à la première interaction pour respecter l’autoplay mobile, icône son 44 px en haut de la Chambre pour couper/rallumer, choix mémorisé sur l’appareil, arrêt fondu à la sortie. Bibliothèque 402 livres, Joanna, planètes/chat direct, Chambre unifiée et Paris inchangés. Types OK, build OK, suite 421/422 au premier passage (timeout connu CandidaturesGroupe, 12/12 seul ensuite), 2 tests musique ajoutés.
-
 ## 19 décembre 2026 — Bond — Bibliothèque Genesis remplie
 
 La bibliothèque Genesis n'affiche plus trois mini-livres codés en dur. Elle charge à la demande `data/bibliotheque.json` : 402 mini-livres sourcés extraits du vrai corpus sauvegarde (catalogue.csv 701 lignes + BIBLIOTHEQUE_SKILLS.md), dont 12 skills curatés et 390 fiches reels cataloguées avec titre, résumé texte écran, source, usage/mots-clés et statut/score. Recherche, filtres par catégorie et pagination 8 par page, cibles tactiles 44 px. Aucun livre inventé ; les fiches sans mots-clés du catalogue (301 lignes) ne sont pas présentées comme livres. Joanna, planètes, Chambre unifiée et Paris inchangés.
