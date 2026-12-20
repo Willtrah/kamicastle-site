@@ -160,7 +160,7 @@ export function joannaGenesis(parent: Piece) {
   for(let k=-7;k<=7;k++){
     const x=k*.037, h=.032*Math.sin(1.7*k);
     boucle([[x*.18,.55,-.11],[x*.87,.36,-.277+.105*(k/7)**2],[x,.12,-.273+.09*(k/7)**2],
-      [x+.015,-.132,-.208+h],[x*1.15,-.282+h,-.235],[x*1.25+.04*Math.sin(k),-.389+h,-.299+.02*Math.cos(k)]],.071,k%3===0?0x302330:cheveux);
+      [x+.015,-.132,-.208+h],[x*1.15,-.235+h,-.235],[x*1.25+.04*Math.sin(k),-.308+h,-.299+.02*Math.cos(k)]],.071,k%3===0?0x302330:cheveux);
   }
   for(const a of [-1,1]){
     const oeil=groupe(yeux,a*.108,0,-.006);
