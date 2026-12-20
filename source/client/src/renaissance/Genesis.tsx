@@ -264,6 +264,18 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       detruits: 0, etoiles: 0, alerteKami: false, compagnonVol: null, message: '',
     });
   const musique = useRef<MusiqueChambre | null>(null);
+  // Un seul appel au secours par alerte, même si on rétablit le son en cours de vol.
+  const alerteJouee = useRef(false);
+  useEffect(() => {
+    if (!exploration.alerteKami) { alerteJouee.current = false; return; }
+    if (alerteJouee.current) return;
+    alerteJouee.current = true;
+    if (!son) return;
+    const voix = new Audio(`${import.meta.env.BASE_URL}audio/kami-voix/envol-kami.mp3`);
+    voix.volume = 0.78;
+    void voix.play().catch(() => { /* Le texte reste visible si le navigateur bloque le son. */ });
+    return () => voix.pause();
+  }, [son, exploration.alerteKami]);
   const sonRef = useRef(son);
   sonRef.current = son;
   const fenetre = useRef<HTMLDialogElement>(null);

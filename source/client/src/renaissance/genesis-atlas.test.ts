@@ -21,3 +21,10 @@ describe('Île et ceinture de studios',()=>{
    expect(a[0]!.z*a[1]!.z).toBeLessThan(0);
  });
 });
+
+it('résout une descente exactement dans l’axe d’un obstacle',()=>{
+ const p={x:10,z:0};
+ const q=deplacer(p,p,1,.5,true,[{...p,r:2,sommet:3}]);
+ expect(q.heurt).toBe(true);
+ expect(Math.hypot(q.x-p.x,q.z-p.z)).toBeGreaterThanOrEqual(2.5);
+});

@@ -5,6 +5,7 @@ export type EtatVoiture = {
   z: number;
   rotationY: number;
   vitesse: number;
+  derive?:number;
 };
 
 export type CommandeVoiture = {
@@ -69,9 +70,12 @@ export function conduireVoiture(
     direction * Math.sign(vitesse || 1) * efficaciteDirection * 1.72 * pas *
       (1 - Math.min(Math.abs(vitesse) / VITESSE_MAX_VOITURE, 1) * 0.28);
 
-  const x = etat.x + Math.sin(rotationY) * vitesse * pas;
-  const z = etat.z + Math.cos(rotationY) * vitesse * pas;
-  return { x, z, rotationY, vitesse };
+  // Un léger dérapage en virage rapide. La direction reprend progressivement son adhérence.
+  const glisse = borner((vitesse-6.8)/4,0,1)*borner((Math.abs(direction)-.48)*2,0,1);
+  const derive = (etat.derive??0)*Math.exp(-pas*6)+direction*glisse*.42*(1-Math.exp(-pas*6));
+  const x = etat.x + Math.sin(rotationY+derive) * vitesse * pas;
+  const z = etat.z + Math.cos(rotationY+derive) * vitesse * pas;
+  return { x, z, rotationY, vitesse, derive };
 }
 
 /** Commande automatique utilisée par le clic souris/tactile au sol. */

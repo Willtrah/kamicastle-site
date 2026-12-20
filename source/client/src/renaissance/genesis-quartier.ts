@@ -1,3 +1,4 @@
+import {dallage} from './genesis-relief';
 import * as T from 'three';
 import { anneauxGenesis, batimentsGenesis, eclatsGenesis } from './genesis-exploration';
 import { BATIMENT_ANNONCE, RAYON_ROUTE, VOITURE_DEPART } from './genesis-voiture';
@@ -103,8 +104,10 @@ function haloRoute(texture: T.Texture, p: Piece, color: number, x: number, y: nu
 function routesGenesis(parent: Piece, lumiere: T.Texture) {
   const ensemble = groupe(parent);
   ensemble.name = 'Routes du quartier';
+  const grain=dallage(true);grain.repeat.set(10,10);
   const asphalte = new T.MeshPhysicalMaterial({
-    color: 0x0d1d2b, roughness: 0.24, metalness: 0.18, clearcoat: 0.88, clearcoatRoughness: 0.16,
+    map:grain,
+    color: 0x97bccc, roughness: 0.32, metalness: 0.18, clearcoat: 0.88, clearcoatRoughness: 0.16,
     envMapIntensity: 1.15, polygonOffset: true, polygonOffsetFactor: -2,
   });
   const anneau = forme(ensemble, new T.RingGeometry(RAYON_ROUTE - 0.98, RAYON_ROUTE + 0.98, 96), asphalte, 0, 0.028, 0);
