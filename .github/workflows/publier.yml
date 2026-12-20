@@ -59,11 +59,19 @@ jobs:
           set -euo pipefail
           for route in index.html data/offres.json; do
             entetes=$(mktemp)
-            statut=$(curl --silent --show-error --max-time 20 --proto '=https' -H 'Cache-Control: no-cache' -D "$entetes" -o /dev/null -w '%{http_code}' "https://kamicastle.art/$route?controle=$GITHUB_RUN_ID-$RANDOM")
-            if [[ "$statut" != 401 ]] || ! grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$' "$entetes"; then
-              echo "Publication suspendue. La porte de KAMI ne protège pas $route."
-              exit 1
-            fi
+            for essai in 1 2 3; do
+              statut=$(curl --silent --show-error --max-time 20 --proto '=https' -H 'Cache-Control: no-cache' -D "$entetes" -o /dev/null -w '%{http_code}' "https://kamicastle.art/$route?controle=$GITHUB_RUN_ID-$RANDOM") || statut=000
+              porte=absente
+              if grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$' "$entetes"; then porte=active; fi
+              echo "$route contrôle $essai HTTP $statut porte $porte"
+              if [[ "$statut" == 401 && "$porte" == active ]]; then break; fi
+              # Aucun transfert sur une réponse publique, une redirection ou une porte absente.
+              if [[ "$essai" == 3 || ! "$statut" =~ ^(000|429|5[0-9][0-9])$ ]]; then
+                echo "Publication suspendue. La porte de KAMI n’a pas été confirmée sur $route."
+                exit 1
+              fi
+              sleep $((essai * 5))
+            done
             rm -f "$entetes"
           done
           SH

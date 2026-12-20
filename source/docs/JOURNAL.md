@@ -1383,3 +1383,7 @@ Genesis ouvre l’île vers une ceinture de studios classés par pays. Le plan p
 ## 20 décembre 2026 · La lumière de Jade
 
 Quatre silhouettes de studios à géométries partagées, enseignes à proximité, vitrages, quais et routes texturés. Au loin, modèles simplifiés et étages en instances. Ciel animé et relief, traînées Z et onde de choc désactivables avec la réduction de mouvement. Dérapage à grande vitesse et test de recentrage. Correction du contact vertical au centre d’un obstacle. La réplique « Au secours ! Mes jolies tours ! » utilise la voix Éloïse de Kami et suit le son de la Chambre.
+
+## 20 décembre 2026 · Survol et impacts
+
+Sur le même trajet en Z, une traversée de la tour de l’aube à hauteur de croisière échappait au test sphérique. Le calcul suit maintenant le segment de vol dans le volume vertical de la tour, avec une marge spécifique si la voiture est portée. Contrôle du piqué, du survol et de la sortie de voiture. Un échec de porte publique avant transfert sur la publication 50610062148 a motivé une trace du statut et de la présence du marqueur, sans en-tête brut. Seules les erreurs réseau, 429 et 5xx sont réessayées. Les deux routes doivent toujours refuser l’accès anonyme avec le marqueur de KAMI.
