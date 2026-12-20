@@ -1375,3 +1375,7 @@ Contrôles locaux réussis avec Node 22, TypeScript, 418 tests en 54 fichiers (2
 - Après plus de trois destructions, Planète Kami vole vers Joanna et crie « Au secours ! », puis rentre chez elle. Sinon les planètes restent fixes.
 - Boutons explicites en plus d’Interagir : « Voler avec Planète Kami » (radar doux offres/éclats/étoiles, aimant renforcé) et « Voler avec Dark Kami » (boost de nuit plus rapide, seuil de destruction abaissé, anneaux renforcés). Aucune escorte imposée.
 - Retour chat/offre : position, orientation, caméra, mode, ki et destructions restaurés. Bibliothèque 402 et offres préservées.
+
+## 20 décembre 2026 · La mer de Jade
+
+Genesis ouvre l’île vers une ceinture de studios classés par pays. Le plan propose le voyage en Z, le transport de la voiture et un retour. L’ouverture des offres reste explicite. Ajout de 38 références dont 9 communes, 431 fiches et 11 livres. Contrôle du statut de veille et transfert de repères anonymes depuis la boîte privée via HTTPS. Vérification du téléphone physique réservée à Nova5.

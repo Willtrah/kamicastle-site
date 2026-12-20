@@ -21,11 +21,15 @@ jobs:
       - name: Vérifier que la veille est réservée au compte KAMI
         run: |
           set -euo pipefail
-          statut=$(curl --silent --show-error --max-time 20 --proto '=https' -H 'Cache-Control: no-cache' -D "$RUNNER_TEMP/veille-entetes" -o /dev/null -w '%{http_code}' "https://kamicastle.art/veille/veille.php?a=etat&controle=$GITHUB_RUN_ID-$RANDOM")
-          if [[ "$statut" != 401 ]] || ! grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$' "$RUNNER_TEMP/veille-entetes"; then
-            echo 'La veille privée attend la porte de KAMI. Vérifier le cron dans cPanel.'
-            exit 1
-          fi
+          for essai in 1 2 3; do
+            statut=$(curl --silent --show-error --max-time 20 --proto '=https' -H 'Cache-Control: no-cache' -D "$RUNNER_TEMP/veille-entetes" -o /dev/null -w '%{http_code}' "https://kamicastle.art/veille/veille.php?a=etat&controle=$GITHUB_RUN_ID-$RANDOM") || statut=000
+            porte=absente
+            if grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$' "$RUNNER_TEMP/veille-entetes"; then porte=active; fi
+            echo "Contrôle $essai HTTP $statut porte $porte"
+            if [[ "$statut" == 401 && "$porte" == active ]]; then break; fi
+            if [[ "$essai" == 3 || ! "$statut" =~ ^(000|429|5[0-9][0-9])$ ]]; then exit 1; fi
+            sleep $((essai * 5))
+          done
           echo 'L’accès anonyme à la veille est fermé. La collecte relève du cron de cPanel.'
       - name: Contrôler le résultat réel du cron cPanel
         env:

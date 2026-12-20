@@ -1,7 +1,5 @@
 name: Idées de Kami vers GitHub
-# Toutes les six heures : chaque nouvelle idée de la boîte à idées de la chambre devient une issue « idée de Kami ».
-# On y répond « @claude … » pour la confier à Claude Code (voir claude.yml). Les idées marquées « traitée » sont ignorées,
-# et une idée n'est jamais transmise deux fois (son repère est caché dans le corps de l'issue).
+# Un repère par idée active, sans transférer de texte privé.
 on:
   workflow_dispatch:
   schedule:
@@ -15,20 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Lire la boîte à idées sur le serveur (lecture seule)
+      - name: Indexer les idées privées sans publier leur contenu
         env:
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
-        run: |
-          set -u
-          # mot de passe FTP temporaire du compte dédié Claude, régénéré à chaque passage via cPanel
-          P="K$(openssl rand -hex 16)!a"
-          echo "::add-mask::$P"
-          curl -sS -H "Authorization: cpanel jaunbxbm:$CPANEL_TOKEN" --get "https://server702.web-hosting.com:2083/execute/Ftp/passwd" --data-urlencode "user=Claude" --data-urlencode "domain=kamicastle.art" --data-urlencode "pass=$P" > /dev/null
-          curl -sS --ftp-pasv -u "Claude@kamicastle.art:$P" "ftp://server702.web-hosting.com/kami_prive/idees.json" -o "$RUNNER_TEMP/idees.json" || echo "[]" > "$RUNNER_TEMP/idees.json"
-      - name: Ouvrir une issue par nouvelle idée
-        env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh label create "idée de Kami" --color F48FB1 --description "Déposée dans la boîte à idées de la chambre" 2>/dev/null || true
-          gh issue list --label "idée de Kami" --state all --limit 1000 --json body > "$RUNNER_TEMP/deja.json"
-          python3 .github/scripts/idees_vers_issues.py "$RUNNER_TEMP/idees.json" "$RUNNER_TEMP/deja.json"
+        run: python3 .github/scripts/idees_vers_issues.py

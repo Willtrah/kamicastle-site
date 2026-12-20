@@ -1,0 +1,23 @@
+import {describe,it,expect} from 'vitest';
+import {sol,escales,croisiere,deplacer} from './genesis-atlas';
+describe('Île et ceinture de studios',()=>{
+ it('traverse la rive en vol, mais pas en conduite',()=>{
+   const p={x:45,z:0},q={x:154,z:0};
+   expect(deplacer(p,q,0,1.8,false,[]).bord).toBe(true);
+   expect(deplacer(p,q,18,1.8,true,[]).x).toBeCloseTo(154);
+   expect(sol(q)).toBe(-24);
+   expect(croisiere(q)).toBe(-24);
+   expect(deplacer(q,{x:160,z:0},-24,1.8,false,[]).x).toBeCloseTo(160);
+ });
+ it('empêche de traverser une façade même en un seul pas et autorise le survol',()=>{
+   const murs=[{x:10,z:0,r:3,sommet:8}],p={x:0,z:0},q={x:21,z:0};
+   for(const g of [.4,1.8])expect(deplacer(p,q,0,g,false,murs).x).toBeLessThan(7);
+   expect(deplacer(p,q,14,1,true,murs).heurt).toBe(false);
+ });
+ it('garde la meilleure offre réelle de chaque studio et sépare les pays',()=>{
+   const offres=[12,81,97,96].map((score,i)=>({analyse:{score},id:String(i),entreprise:'Studio',titre:'Pose',lieu:{pays:i<2?'France':'Italie'},origine:i===2?'exemple':'reelle'}));
+   const a=escales(offres);
+   expect(a.map(e=>e.score)).toEqual([96,81]);
+   expect(a[0]!.z*a[1]!.z).toBeLessThan(0);
+ });
+});

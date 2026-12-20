@@ -8,13 +8,13 @@ describe('bibliothèque Genesis', () => {
     const data = JSON.parse(
       readFileSync(new URL('../../public/data/bibliotheque.json', import.meta.url), 'utf8'),
     ) as { totalCatalogue: number; livres: MiniLivre[] };
-    expect(data.totalCatalogue).toBe(701);
-    expect(data.livres.length).toBe(402);
+    expect(data.totalCatalogue).toBe(730);
+    expect(data.livres.length).toBe(431);
     expect(data.livres.filter((l) => l.categorie === 'Skills curatés')).toHaveLength(12);
     for (const livre of data.livres) {
       expect(livre.titre.length).toBeGreaterThan(2);
       expect(livre.resume.length).toBeGreaterThan(10);
-      expect(livre.source).toMatch(/catalogue\.csv|BIBLIOTHEQUE_SKILLS\.md/);
+      expect(livre.source).toMatch(/catalogue\.csv|BIBLIOTHEQUE_SKILLS\.md|^https:\/\/www\.instagram\.com\/reel\//);
       expect(livre.usage.length).toBeGreaterThan(5);
       expect(livre.statut.length).toBeGreaterThan(5);
     }

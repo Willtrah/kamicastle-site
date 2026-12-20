@@ -180,10 +180,11 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
   }
   ensemble.add(flaques);
 
-  // Lampadaires, arbres-boules et jardinières : silhouette urbaine vivante,
+  // Lampadaires : silhouette urbaine vivante,
   // géométries statiques soudées pour préserver le téléphone.
   const mobilier = groupe(ensemble);
   for (let i = 0; i < 16; i++) {
+    if(i % 4) continue;
     const a = (i / 16) * Math.PI * 2 + 0.18;
     const r = i % 2 ? RAYON_ROUTE - 1.28 : RAYON_ROUTE + 1.28;
     const x = Math.sin(a) * r, z = -Math.cos(a) * r;
@@ -195,12 +196,6 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
       const reflet = bloc(ensemble, new T.MeshBasicMaterial({ color: 0xffc875, transparent: true, opacity: 0.16, depthWrite: false }),
         Math.sin(a) * RAYON_ROUTE, 0.056, -Math.cos(a) * RAYON_ROUTE, 0.18, 0.012, 1.35);
       reflet.rotation.y = -a;
-    } else {
-      tube(mobilier, 0x5b3741, x, 0.32, z, 0.34, 0.46, 0.64, 10);
-      tube(mobilier, 0x3d2b35, x, 0.92, z, 0.07, 0.11, 0.72, 7);
-      boule(mobilier, 0x1e6b5c, x, 1.48, z, 0.52, 0.62, 0.52);
-      boule(mobilier, 0x2e8b72, x + 0.28, 1.28, z - 0.12, 0.34, 0.42, 0.34);
-      boule(mobilier, plat(i % 4 === 1 ? 0xffa5aa : 0xffdb82), x - 0.3, 1.62, z + 0.2, 0.09);
     }
   }
   souder(mobilier);
@@ -211,32 +206,6 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
     const brume = haloRoute(lumiere, ensemble, 0xbfeee6, Math.sin(a) * 7.7, 0.48 + (i % 3) * 0.18, -Math.cos(a) * 7.7, 3.4, 0.1);
     brume.scale.y = 0.72;
   }
-  // Nature lointaine instanciée : centaines d’arbres/rochers, quelques draw calls.
-  const arbreGeo = new T.ConeGeometry(0.85, 2.8, 7);
-  const arbres = new T.InstancedMesh(arbreGeo, new T.MeshStandardMaterial({ color: 0x1e6b5c, roughness: 0.9 }), 260);
-  const rocherGeo = new T.DodecahedronGeometry(0.75, 0);
-  const rochers = new T.InstancedMesh(rocherGeo, new T.MeshStandardMaterial({ color: 0x496273, roughness: 0.95 }), 130);
-  const matriceNature = new T.Matrix4();
-  const rotationNature = new T.Quaternion();
-  for (let i = 0; i < 260; i++) {
-    const a = i * 2.399963 + 0.4;
-    const r = 14 + ((i * 37) % 33);
-    const echelle = 0.75 + (i % 7) * 0.14;
-    rotationNature.setFromEuler(new T.Euler(0, a, 0));
-    matriceNature.compose(new T.Vector3(Math.sin(a) * r, 1.35 * echelle, -Math.cos(a) * r), rotationNature, new T.Vector3(echelle, echelle, echelle));
-    arbres.setMatrixAt(i, matriceNature);
-  }
-  for (let i = 0; i < 130; i++) {
-    const a = i * 2.399963 + 1.7;
-    const r = 15 + ((i * 29) % 32);
-    const echelle = 0.45 + (i % 6) * 0.16;
-    rotationNature.setFromEuler(new T.Euler(i * 0.3, a, i * 0.17));
-    matriceNature.compose(new T.Vector3(Math.sin(a) * r, 0.35 * echelle, -Math.cos(a) * r), rotationNature, new T.Vector3(echelle, echelle, echelle));
-    rochers.setMatrixAt(i, matriceNature);
-  }
-  arbres.name = 'Arbres instanciés des districts';
-  rochers.name = 'Rochers instanciés des districts';
-  ensemble.add(arbres, rochers);
   return ensemble;
 }
 

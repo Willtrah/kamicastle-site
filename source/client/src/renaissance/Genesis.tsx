@@ -1,3 +1,4 @@
+import {escales as choisirEscales} from './genesis-atlas';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LIBELLE_CONTRAT,
@@ -107,7 +108,7 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
           <h3>Usage dans le château</h3>
           <p>{ouvert.usage}</p>
           <h3>Source</h3>
-          <p>{ouvert.source}</p>
+          <p>{ouvert.source.startsWith('https://www.instagram.com/reel/') ? <a href={ouvert.source} target="_blank" rel="noopener noreferrer">Voir le reel original ↗</a> : ouvert.source}</p>
           <p>{ouvert.statut}</p>
         </article>
         <button type="button" onClick={() => ouvrirLivre(null)}>
@@ -121,7 +122,7 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
         Bibliothèque · {catalogue ? `${catalogue.length} mini-livres sourcés` : 'ouverture des rayons…'}
       </small>
       <h2 id="gen-titre">Les trésors des reels</h2>
-      <p>Commence par un grand livre : quelques idées claires, puis les skills sources en dessous. La bibliothèque complète de 402 mini-livres reste cherchable plus bas, pour toi comme pour les intelligences.</p>
+      <p>Commence par un grand livre : quelques idées claires, puis les skills sources en dessous. La bibliothèque complète de 431 mini-livres reste cherchable plus bas, pour toi comme pour les intelligences.</p>
       <div className="gen-concepts" aria-label="Grands livres concepts">
         {grandsLivres.map((l) => (
           <button type="button" key={l.id} onClick={() => ouvrirConcept(l)}>
@@ -129,7 +130,7 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
           </button>
         ))}
       </div>
-      <h3>Bibliothèque complète · recherche dans les 402 mini-livres</h3>
+      <h3>Bibliothèque complète · recherche dans les 431 mini-livres</h3>
       <label className="gen-recherche">
         Rechercher un skill, un outil, un mot-clé
         <input
@@ -277,6 +278,15 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         ),
     [offres],
   );
+  const trajets=useMemo(()=>choisirEscales(classement),[classement]);
+  const [expedition,figer]=useState<typeof trajets|null>(null);
+  const pays=expedition??trajets;
+  const [fiche,ouvrirFiche]=useState<string|null>(null);
+  useEffect(()=>{
+    if(exploration.secteur==='Île céleste' && !exploration.pouvoirsZ)figer(null);
+  },[exploration.secteur,exploration.pouvoirsZ]);
+  const escale=pays.find(e=>e.id===exploration.escale);
+  useEffect(()=>{if(pret)moteur.current?.installer(pays);},[pays,pret]);
   const choix = useMemo(() => {
     const noms = new Set<string>(),
       resultat: OffreAnalysee[] = [];
@@ -404,10 +414,11 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   }
   useEffect(() => {
     const dialog = fenetre.current;
-    if (visite !== -1 || batiment !== -1 || messagerOuvert) dialog?.showModal();
+    if (visite !== -1 || batiment !== -1 || messagerOuvert || fiche) dialog?.showModal();
     else dialog?.close();
-  }, [visite, batiment, messagerOuvert]);
+  }, [visite, batiment, messagerOuvert,fiche]);
   function fermer() {
+    ouvrirFiche(null);
     ouvrir(-1);
     ouvrirBatiment(-1);
     ouvrirMessager(false);
@@ -503,12 +514,20 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       </div>
       {(menu || erreur) && (
         <nav aria-label="Plan de la chambre" className="gen-plan">
+          {!erreur && <details className="gen-escales">
+            <summary>Atlas des studios · {new Set(pays.map(e=>e.pays)).size} pays</summary>
+            <p>Choisis ta destination. Les pouvoirs Z te déposent devant le studio, avec ta voiture si tu conduis.</p>
+            <button type="button" onClick={()=>{montrer(false);moteur.current?.voyage(null);}}>Retour à l’île céleste</button>
+            {pays.map(e=><button type="button" key={e.id} onClick={()=>{montrer(false);figer(pays);moteur.current?.voyage(e);}}>
+              <span>{e.pays} · {e.studio} <em>{e.titre}</em></span><b>{e.score} %</b>
+            </button>)}
+          </details>}
           <small>{erreur ? 'Vue 3D indisponible · Accès direct' : 'Choisis une destination'}</small>
           {lieux.map((site, i) => (
             <button key={site.nom} type="button" onClick={() => aller(i)}>
               <span>
                 {nom(i)}
-                <em>{i === 0 ? '402 mini-livres sourcés' : (choix[i - 1]?.titre ?? 'En attente d’offre')}</em>
+                <em>{i === 0 ? '431 mini-livres sourcés' : (choix[i - 1]?.titre ?? 'En attente d’offre')}</em>
               </span>
               {choix[i - 1] && <b>{choix[i - 1]!.analyse.score}%</b>}
             </button>
@@ -571,6 +590,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       </div>
       {!erreur && (
         <div className="gen-quete" role="status" aria-live="polite">
+          <span>{exploration.secteur}</span>
           <strong>{exploration.queteFinie ? 'Couronne des trois éclats' : `Quête · ${exploration.eclats}/3 éclats`}</strong>
           <span>{exploration.voiture
             ? `En voiture · ${Math.abs(Math.round(exploration.vitesseVoiture * 7))} km/h${exploration.annonceArret ? ' · arrêt devant l’annonce' : ''}`
@@ -594,16 +614,13 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               {exploration.voiture ? 'Descendre' : 'Voiture'}
             </button>
           )}
-          {!exploration.vol && !exploration.voiture && (
+          {!exploration.vol && (
             <button type="button" className={exploration.pouvoirsZ ? 'gen-invite-nuage' : ''} onClick={() => moteur.current?.pouvoirsZ()}>
-              {exploration.pouvoirsZ ? 'Z · Atterrir' : 'Pouvoirs Z'}
+              {exploration.pouvoirsZ ? (exploration.transporte?'Poser la voiture':'Z · Atterrir') : exploration.voiture?'Z · Porter la voiture':'Pouvoirs Z'}
             </button>
           )}
           {exploration.pouvoirsZ && (
-            <button type="button" aria-label="Maintenir le boost Z"
-              onPointerDown={() => moteur.current?.boostZ(true)}
-              onPointerUp={() => moteur.current?.boostZ(false)}
-              onPointerLeave={() => moteur.current?.boostZ(false)}>Boost Z</button>
+            <button type="button" aria-pressed={!!exploration.propulsion} onClick={()=>moteur.current?.boostZ()}>Boost Z{exploration.propulsion?' · actif':''}</button>
           )}
           {(exploration.vol || exploration.pouvoirsZ) && (
             <>
@@ -636,7 +653,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       )}
       {!erreur && (
         <div className="gen-aide" role="status">
-          {exploration.annonceArret && trouvaille ? (
+          {escale ? <button className="gen-action gen-interagir" type="button" onClick={()=>{ouvrirFiche(escale.id)}}>△ Interagir · {escale.studio} · {escale.score} %</button> : exploration.annonceArret && trouvaille ? (
             <button className="gen-action gen-interagir" type="button" onClick={() => moteur.current?.interagirAnnonce()}>
               △ Interagir · {trouvaille.entreprise} recrute
             </button>
@@ -660,7 +677,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
                 : exploration.pouvoirsZ ? 'Fonce en Boost Z dans les tours d’entraînement' : exploration.vol ? 'Traverse le centre des anneaux dorés' : 'Touche le sol pour marcher, le nuage, la voiture ou les pouvoirs Z'}</strong>
               <span>{exploration.voiture
                 ? 'Joystick : haut accélère, bas freine/recule, côtés tournent · Clic au sol : destination'
-                : exploration.pouvoirsZ ? 'Maintiens Boost Z · ↑ ↓ altitude · Kami radar doux, Dark destruction renforcée' : exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, Interagir ou Voler avec'}</span>
+                : exploration.pouvoirsZ ? 'Touche Boost Z · ↑ ↓ altitude · Kami radar doux, Dark destruction renforcée' : exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, Interagir ou Voler avec'}</span>
               <em>Flèches ou ZQSD · V voiture · N nuage · X pouvoirs Z · Maj boost · E interagir/entrer · Espace monter · F descendre</em>
             </>
           ) : (
@@ -670,7 +687,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           )}
         </div>
       )}
-      <dialog
+      <dialog onClickCapture={e=>{if((e.target as Element).closest('a[href^="#offre/"]'))moteur.current?.sauverRetour()}}
         ref={fenetre}
         aria-labelledby="gen-titre"
         onCancel={(e) => {
@@ -681,7 +698,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         <button className="gen-retour" type="button" aria-label="Retour dans la cour" onClick={fermer}>
           ‹ Cour
         </button>
-        {messagerOuvert && trouvailleAnalysee ? (
+        {fiche ? <Affiche offre={offres.find(o=>o.id===fiche)}/> : messagerOuvert && trouvailleAnalysee ? (
           <>
             <small>Corbeau messager · dernière trouvaille · {trouvailleAnalysee.analyse.score} %</small>
             <h2 id="gen-titre">{trouvailleAnalysee.entreprise} recrute</h2>
