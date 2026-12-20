@@ -1,5 +1,6 @@
 import type { Offre } from '../../../shared/types';
 import type { PlaneteGenesis } from './genesis-planetes';
+import type { ModeGenesis } from './genesis-voiture';
 
 export const RAYON_INTERACTION_PLANETE = 2.3;
 
@@ -17,6 +18,13 @@ export type EtatRetourGenesis = {
   nuageX: number;
   nuageY: number;
   nuageZ: number;
+  mode?: ModeGenesis;
+  voitureX?: number;
+  voitureZ?: number;
+  voitureRotationY?: number;
+  voitureVitesse?: number;
+  kiZ?: number;
+  detruitsZ?: string[];
 };
 
 const nombre = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -46,6 +54,17 @@ export function lireEtatRetour(brut: string | null): EtatRetourGenesis | null {
       nuageX: lu.nuageX,
       nuageY: lu.nuageY,
       nuageZ: lu.nuageZ,
+      ...(lu.mode === 'pied' || lu.mode === 'nuage' || lu.mode === 'voiture' || lu.mode === 'z' ? { mode: lu.mode } : {}),
+      ...(nombre(lu.voitureX) && nombre(lu.voitureZ) && nombre(lu.voitureRotationY) && nombre(lu.voitureVitesse)
+        ? {
+            voitureX: lu.voitureX,
+            voitureZ: lu.voitureZ,
+            voitureRotationY: lu.voitureRotationY,
+            voitureVitesse: Math.max(-2.1, Math.min(6.4, lu.voitureVitesse)),
+          }
+        : {}),
+      ...(nombre(lu.kiZ) ? { kiZ: Math.max(0, Math.min(100, lu.kiZ)) } : {}),
+      ...(Array.isArray(lu.detruitsZ) ? { detruitsZ: lu.detruitsZ.filter((id): id is string => typeof id === 'string') } : {}),
     };
   } catch {
     return null;
@@ -101,9 +120,9 @@ export function derniereTrouvaille<T extends Offre>(
 export function positionMessager(temps: number, sobre = false) {
   const angle = (sobre ? 0.75 : temps * 0.055) + 0.75;
   return {
-    x: Math.sin(angle) * 8.35,
-    y: 5.15 + (sobre ? 0 : Math.sin(temps * 0.7) * 0.28),
-    z: -Math.cos(angle) * 8.35,
+    x: Math.sin(angle) * 24,
+    y: 9.5 + (sobre ? 0 : Math.sin(temps * 0.7) * 0.28),
+    z: -Math.cos(angle) * 24,
     rotationY: angle + Math.PI / 2,
   };
 }

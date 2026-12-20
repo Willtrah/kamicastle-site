@@ -617,6 +617,10 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/src/renaissance/genesis-quartier.ts — Géométrie fusionnée du quartier, nuage magique visible, anneaux aériens, éclats et corbeau messager en montgolfière.
 - client/src/renaissance/genesis-interaction.ts — Interaction explicite planètes, retour exact après chat, dernière trouvaille réelle et trajectoire du messager.
 - client/src/renaissance/genesis-interaction.test.ts — Régressions contact libre, retour position, trouvaille Ninja/catalogue et messager non bloquant.
+- client/src/renaissance/genesis-voiture.ts — Voiture facultative de Joanna : conduite arcade tactile/clavier/souris, arrêt devant le building de la nouvelle annonce réelle, interaction explicite seulement à l’arrêt.
+- client/src/renaissance/genesis-voiture.test.ts — Régressions départ à pied, accélération/frein/marche arrière, direction en roulant, destination annonce et arrêt requis.
+- client/src/renaissance/genesis-pouvoirs-z.ts — Map immense Genesis, vol warrior Z, ki/boost, tours destructibles, étoiles et réaction de Planète Kami.
+- client/src/renaissance/genesis-pouvoirs-z.test.ts — Régressions surface ×22, seuil de destruction, traversée, ki et alerte après trois destructions.
 - client/src/renaissance/guide.test.ts — Lecture locale des rubriques et offres.
 - client/src/renaissance/guide.ts — Lecture locale des rubriques et offres.
 - client/src/renaissance/nexus-reacteur.css — Joute, compagnon, réacteur et fusion manuelle.

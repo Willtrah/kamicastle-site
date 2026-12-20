@@ -224,30 +224,30 @@ export function joannaGenesis(parent: Piece) {
     angle = 0;
   return {
     node,
-    animer(delta: number, t: number, vitesse: number, vol = false) {
-      allure = T.MathUtils.damp(allure, Math.min(vitesse / 2.5, 1), 12, delta);
-      const course = T.MathUtils.clamp((vitesse - 2.5) / 3, 0, 1);
+    animer(delta: number, t: number, vitesse: number, vol = false, voiture = false) {
+      allure = T.MathUtils.damp(allure, voiture ? 0 : Math.min(vitesse / 2.5, 1), 12, delta);
+      const course = voiture ? 0 : T.MathUtils.clamp((vitesse - 2.5) / 3, 0, 1);
       phase += delta * (7.4 + 4.25 * course) * allure;
       const bal = Math.sin(phase) * allure;
-      bassin.position.y = 0.9 + (vol ? 0.22 : Math.abs(bal) * 0.042) + Math.sin(2 * t) * 0.005;
-      buste.rotation.set(0.086 * allure + 0.135 * course, -0.125 * bal, 0.028 * bal);
+      bassin.position.y = voiture ? 0.72 : 0.9 + (vol ? 0.22 : Math.abs(bal) * 0.042) + Math.sin(2 * t) * 0.005;
+      buste.rotation.set(voiture ? 0.08 : 0.086 * allure + 0.135 * course, voiture ? 0 : -0.125 * bal, voiture ? 0 : 0.028 * bal);
       tete.rotation.set(
         -0.05 * allure + Math.sin(t * 2) * 0.018,
         0.124 * bal + 0.08 * Math.sin(t * 0.89),
         0.024 * Math.sin(t),
       );
       yeux.scale.y = 1 - 0.94 * Math.max(0, Math.cos(t * 1.6)) ** 110;
-      cape.rotation.x = 0.316 + allure * 0.48 + Math.sin(t * 4) * (0.04 + 0.09 * allure);
-      cape.rotation.z = bal * 0.104;
+      cape.rotation.x = voiture ? 0.12 : 0.316 + allure * 0.48 + Math.sin(t * 4) * (0.04 + 0.09 * allure);
+      cape.rotation.z = voiture ? 0 : bal * 0.104;
       elan += (-angle * 45 - elan * 6 + bal * 12) * Math.min(delta, 0.05);
       angle += elan * Math.min(delta, 0.05);
       coeur.rotation.z = angle;
       for (const { s, jambe, genou, bras, coude } of membres) {
-        jambe.rotation.x = vol ? -0.55 - s * 0.12 : bal * s * T.MathUtils.degToRad((48 + 30 * course) / 2) - allure * 0.09;
-        genou.rotation.x = vol ? 0.95 : (0.68 + 0.54 * course) * Math.max(0, s * Math.cos(phase)) * allure;
-        bras.rotation.x = vol ? -0.35 : -s * bal * (0.46 + 0.28 * course);
-        bras.rotation.z = s * (vol ? 0.95 : 0.157 + 0.034 * Math.sin(t * 2) + course * 0.13);
-        coude.rotation.x = -0.14 - allure * (0.34 + course * 0.72);
+        jambe.rotation.x = voiture ? -1.18 : vol ? -0.55 - s * 0.12 : bal * s * T.MathUtils.degToRad((48 + 30 * course) / 2) - allure * 0.09;
+        genou.rotation.x = voiture ? 1.28 : vol ? 0.95 : (0.68 + 0.54 * course) * Math.max(0, s * Math.cos(phase)) * allure;
+        bras.rotation.x = voiture ? -0.92 : vol ? -0.35 : -s * bal * (0.46 + 0.28 * course);
+        bras.rotation.z = s * (voiture ? 0.34 : vol ? 0.95 : 0.157 + 0.034 * Math.sin(t * 2) + course * 0.13);
+        coude.rotation.x = voiture ? -0.42 : -0.14 - allure * (0.34 + course * 0.72);
       }
     },
   };

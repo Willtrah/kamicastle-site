@@ -10,13 +10,13 @@ export type BatimentGenesis = {
   teinte: number;
 };
 
-const RAYON_QUARTIER = 8.15;
 const poser = (
   id: string,
   nom: string,
   detail: string,
   action: string,
   a: number,
+  rayon: number,
   teinte: number,
   href?: string,
 ): BatimentGenesis => ({
@@ -26,20 +26,20 @@ const poser = (
   action,
   href,
   a,
-  x: Math.sin(a) * RAYON_QUARTIER,
-  z: -Math.cos(a) * RAYON_QUARTIER,
+  x: Math.sin(a) * rayon,
+  z: -Math.cos(a) * rayon,
   teinte,
 });
 
 export const batimentsGenesis: BatimentGenesis[] = [
-  poser('observatoire', 'Observatoire des offres', 'Le télescope suit les nouvelles pistes du catalogue et les studios à surveiller.', 'Voir les offres', -0.5, 0x8fd8ff, '#offres'),
-  poser('atelier-ninja', 'Atelier de l’Agent Ninja', 'Ici se préparent les recherches discrètes, les fiches et la table lumineuse.', 'Ouvrir la table lumineuse', 0.5, 0xffc2d4, '#atelier/table'),
-  poser('marche-studios', 'Marché des studios', 'Les pavillons mettent en avant les trois studios les mieux classés du moment.', 'Parcourir le catalogue', -1.48, 0xffbd71, '#offres'),
-  poser('tour-planetes', 'Tour des planètes', 'Planète Kami et Dark Kami veillent sur la cour, chacune chez elle. Approche puis choisis Interagir pour parler.', 'Parler à Planète Kami', 1.48, 0xb6acff, '#kami'),
-  poser('jardin-fontaine', 'Jardin de la fontaine', 'Un lieu vivant pour souffler, écouter la musique et chercher un éclat d’émeraude.', 'Chercher près de la fontaine', -2.25, 0x7affce),
-  poser('garde-robe', 'Garde-robe d’exploration', 'Change la couleur de l’aura de Joanna. Le choix reste sur cet appareil.', 'Changer l’aura', 2.25, 0xffa5aa),
-  poser('porte-dimensions', 'Porte des dimensions', 'Le seuil vers le château et ses autres dimensions.', 'Retourner au château', -2.85, 0xfde19d, '#today'),
-  poser('maisons-livres', 'Maisons des livres', 'De petites maisons-rayons gardent les trésors de la bibliothèque.', 'Ouvrir la bibliothèque', 2.85, 0x96ffe4),
+  poser('observatoire', 'Observatoire des offres', 'Le télescope suit les nouvelles pistes du catalogue et les studios à surveiller.', 'Voir les offres', -0.5, 31, 0x8fd8ff, '#offres'),
+  poser('atelier-ninja', 'Atelier de l’Agent Ninja', 'Ici se préparent les recherches discrètes, les fiches et la table lumineuse.', 'Ouvrir la table lumineuse', 0.5, 24, 0xffc2d4, '#atelier/table'),
+  poser('marche-studios', 'Marché des studios', 'Les pavillons mettent en avant les trois studios les mieux classés du moment.', 'Parcourir le catalogue', -1.48, 38, 0xffbd71, '#offres'),
+  poser('tour-planetes', 'Tour des planètes', 'Planète Kami et Dark Kami veillent sur la cour, chacune chez elle. Approche puis choisis Interagir pour parler.', 'Parler à Planète Kami', 1.48, 20, 0xb6acff, '#kami'),
+  poser('jardin-fontaine', 'Jardin de la fontaine', 'Un lieu vivant pour souffler, écouter la musique et chercher un éclat d’émeraude.', 'Chercher près de la fontaine', -2.25, 27, 0x7affce),
+  poser('garde-robe', 'Garde-robe d’exploration', 'Change la couleur de l’aura de Joanna. Le choix reste sur cet appareil.', 'Changer l’aura', 2.25, 34, 0xffa5aa),
+  poser('porte-dimensions', 'Porte des dimensions', 'Le seuil vers le château et ses autres dimensions.', 'Retourner au château', -2.85, 42, 0xfde19d, '#today'),
+  poser('maisons-livres', 'Maisons des livres', 'De petites maisons-rayons gardent les trésors de la bibliothèque.', 'Ouvrir la bibliothèque', 2.85, 29, 0x96ffe4),
   {
     id: 'quai-nuage',
     nom: 'Quai du nuage magique',
@@ -56,21 +56,21 @@ export const anneauxGenesis = Array.from({ length: 6 }, (_, i) => {
   const a = (i / 6) * Math.PI * 2 + 0.32;
   return {
     id: i,
-    x: Math.sin(a) * 6.9,
-    y: 3.15 + (i % 2) * 0.55,
-    z: -Math.cos(a) * 6.9,
+    x: Math.sin(a) * (13 + i * 5.2),
+    y: 4.2 + (i % 3) * 1.35,
+    z: -Math.cos(a) * (13 + i * 5.2),
     // Normale tangente au circuit : on traverse l’anneau en suivant la cour.
     nx: Math.cos(a),
     ny: 0,
     nz: Math.sin(a),
-    rayon: 1.12,
+    rayon: 1.55,
   };
 });
 
 export const eclatsGenesis = [
-  { id: 'fontaine', nom: 'Éclat de la fontaine', x: Math.sin(-2.25) * 7.1, y: 1.15, z: -Math.cos(-2.25) * 7.1 },
-  { id: 'bibliotheque', nom: 'Éclat de la bibliothèque', x: 0, y: 1.25, z: -7.35 },
-  { id: 'ciel', nom: 'Éclat du ciel', x: Math.sin(-0.5) * 6.9, y: 3.35, z: -Math.cos(-0.5) * 6.9 },
+  { id: 'fontaine', nom: 'Éclat de la fontaine', x: Math.sin(-2.25) * 24.5, y: 1.15, z: -Math.cos(-2.25) * 24.5 },
+  { id: 'bibliotheque', nom: 'Éclat de la bibliothèque', x: 0, y: 1.25, z: -30 },
+  { id: 'ciel', nom: 'Éclat du ciel', x: Math.sin(-0.5) * 31, y: 6.2, z: -Math.cos(-0.5) * 31 },
 ];
 
 export type Point3 = { x: number; y: number; z: number };
