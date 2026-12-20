@@ -34,7 +34,7 @@ export function paysage(parent:T.Group,s:Saison) {
     obstacles.push({x,z,r:.92*k,sommet:4.7*k});
     trait(tronc,bois,.43,[0,0,0],[-.25,1.7,.1],[.33,3,0],[-.26,4.55,.18]);
     for(let i=0;i<6;i++)trait(tronc,bois,.19,[Math.cos(i)*1.1,.02,Math.sin(i)],[-.3,1.3,0],[.15,2.38,.1]);
-    const g=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:.82}),12*80);
+    const g=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({roughness:.86}),12*80);
     const dummy=new T.Object3D();
     for(let i=0;i<12;i++){
       const a=i*2.39,r=i<8?3.32+rand():rand()*2.2,bx=Math.cos(a)*r,bz=Math.sin(a)*r,h=(i<8?4.3:6.14)+rand();
@@ -54,6 +54,22 @@ export function paysage(parent:T.Group,s:Saison) {
       }
     }
     root.add(g);
+    // Fleurs étoilées, regroupées sur les bords sous la canopée.
+    const petale=new T.CircleGeometry(1,5);
+    const fleurs=new T.InstancedMesh(petale,new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.77}),960*3);
+    const axe=new T.Vector3(), echelle=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4();
+    for(let i=0;i<960;i++){
+      g.getMatrixAt(i,m);m.decompose(axe,q,echelle);
+      for(let j=0;j<3;j++){
+        const a=2.094*j+i*1.47;
+        dummy.position.set(axe.x+echelle.x*Math.cos(a),axe.y-.54*echelle.y,axe.z+echelle.z*Math.sin(a));
+        dummy.scale.set(.124,.176,.136).multiplyScalar(k*(.62+.42*Math.cos(i)));
+        dummy.rotation.set(Math.sin(5*i),a,1.3*a);dummy.updateMatrix();
+        fleurs.setMatrixAt(3*i+j,dummy.matrix);
+        fleurs.setColorAt(3*i+j,new T.Color([0xffc7cf,0xff6694,0xffece4][j]!));
+      }
+    }
+    root.add(fleurs);
     // Roses en spirale autour du pied, avec une seule géométrie pour tous les pétales.
     const roses=new T.InstancedMesh(new T.IcosahedronGeometry(.137,0),new T.MeshLambertMaterial(),30*13);
     for(let i=0;i<30;i++){
@@ -109,6 +125,7 @@ export function paysage(parent:T.Group,s:Saison) {
       const x=j===0?-4.6:4.95+j*.92,z=j===0?-3.3:-5+j;
       danseurs.push(manchot(root,x,z));obstacles.push({x,z,r:.49,sommet:1.45});
     }
+    danseurs[0]!.scale.setScalar(1.34);
     for(let i=0;i<26;i++){
       const x=9+rand()*2.6,z=-8+rand()*5.4;
       const gemme=forme(fixe,new T.OctahedronGeometry(1),bleu[i%4]!,x,.1,z);
@@ -139,8 +156,8 @@ export function paysage(parent:T.Group,s:Saison) {
   const pos=new T.Object3D();grain.frustumCulled=false;
   let marque=-100,rafale=-100;
   const cibles=neige?[
-    {centre:new T.Vector3(-8,1.14,-7.9),r:3.72,action:'igloo'},
-    ...danseurs.map(g=>({centre:g.position.clone().setY(.78),r:.84,action:'course'}))
+    ...danseurs.map(g=>({centre:g.position.clone().setY(.78),r:1.04,action:'course'})),
+    {centre:new T.Vector3(-8,1.14,-7.9),r:3.72,action:'igloo'}
   ]:rose?[{centre:new T.Vector3(-8,5.9,-6.8),r:4.7,action:'fleurs'},{centre:new T.Vector3(8,4.7,-7.3),r:3.75,action:'fleurs'}]:[];
   const contact=(ray:T.Ray)=>{
     for(const c of cibles)if(ray.intersectsSphere(new T.Sphere(c.centre,c.r))){
@@ -148,7 +165,7 @@ export function paysage(parent:T.Group,s:Saison) {
       return c.action;
     }
   };
-  return {obstacles,contact,animer(t:number){
+  return {root,obstacles,contact,animer(t:number){
     if(!n||Math.abs(t-marque)<.032)return;marque=t;
     danseurs.forEach((g,i)=>{g.rotation.y=Math.sin(t*.81+i)*.51;g.rotation.z=Math.sin(t*3+i)*.092;g.position.y=.12*Math.max(0,Math.sin(t*3+i));});
     orrery.rotation.y=t*.27;

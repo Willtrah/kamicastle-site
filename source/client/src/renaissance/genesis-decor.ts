@@ -1,3 +1,4 @@
+import {pierre} from './genesis-pavage';
 import * as T from 'three';
 import {
   bloc,
@@ -175,10 +176,15 @@ function astres(p: Piece, _lueur: T.Texture, alea: () => number) {
     side: T.BackSide,
     vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec3 v;uniform float t;uniform float saison;
+   float hash2(vec2 p) {
+     vec3 k=fract(vec3(p.xyx)*.1031);
+     k+=dot(k,k.yzx+33.33);
+     return fract((k.x+k.y)*k.z);
+   }
    float bruit(vec2 p) {
      vec2 f=fract(p); f=f*f*(3.-2.*f);
      vec2 k=floor(p);
-     vec4 h=fract(sin(dot(k,vec2(13.71,71.17))+vec4(0.,13.71,71.17,84.88))*7358.21);
+     vec4 h=vec4(hash2(k),hash2(k+vec2(1.,0.)),hash2(k+vec2(0.,1.)),hash2(k+1.));
      return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
    }
    void main(){
@@ -245,12 +251,17 @@ export function construireDecor(scene: T.Scene) {
     orbe = plat(0xffebb2);
   scene.fog = new T.FogExp2(0xaa8296, 0.0061);
   const ciel = astres(ensemble, lumiere, alea);
-  const jour = new T.HemisphereLight(0xffeed9, 0x967fca, 1.51);
-  const soleil = new T.DirectionalLight(0xffba8b, 2.26);
+  const jour = new T.HemisphereLight(0xffeed9, 0x8977ba, .92);
+  const soleil = new T.DirectionalLight(0xffceac, 2.67);
   soleil.position.set(-11, 14, 9);
-  const lune = new T.DirectionalLight(0x74ceff, 1.23);
+  const lune = new T.DirectionalLight(0x74ceff, 1.74);
   lune.position.set(1, 6, -11);
-  scene.add(jour, soleil, lune);
+  scene.add(jour, soleil, soleil.target, lune);
+  soleil.castShadow=true;
+  Object.assign(soleil.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:65});
+  soleil.shadow.normalBias=.018;soleil.shadow.bias=-.00022;soleil.shadow.radius=2;
+  soleil.position.set(-14,17,14);
+  lune.position.set(6,4,-8);
   // Une cour en marqueterie de jade, sur une mer de nuages.
   tube(fixe, foret, 0, -0.72, 0, 52, 49, 1.4, 96);
   for (let r = 1; r < 13; r++) {
@@ -311,6 +322,7 @@ export function construireDecor(scene: T.Scene) {
   });
   souder(fixe);
   const solJade=fixe.children.find(o=>o instanceof T.Mesh && o.material instanceof T.MeshLambertMaterial) as T.Mesh;
+  pierre(solJade);
   const teintes=solJade.geometry.getAttribute('color'), original=teintes.array.slice();
   const motes = [],
     mats = new T.PointsMaterial({
@@ -339,11 +351,14 @@ export function construireDecor(scene: T.Scene) {
     ensemble,
     sites,
     lumiere,
+    soleil,
     saison(i:number){
+      jour.intensity=[.94,1,.97,.68][i]!;
+      soleil.intensity=[2.92,2.96,2.3,1.78][i]!;
       ciel.uniforms.saison!.value=i;
       scene.fog=new T.FogExp2([0xaa8296,0xffbbd0,0x87ceeb,0x392268][i]!,i===3?.008:.0061);
       jour.color.setHex([0xffeed9,0xffdfec,0xdaefff,0xb9acff][i]!);
-      soleil.color.setHex([0xffba8b,0xffd0b9,0xdaedff,0xfb87d4][i]!);
+      soleil.color.setHex([0xffcd9c,0xffdfaa,0xdaedff,0xfb87d4][i]!);
       lune.color.setHex([0x74ceff,0xff85a6,0x5abaff,0x42dbff][i]!);
       const nuance=new T.Color([0,0xa35e88,0x86b9dd,0x343376][i]!);
       teintes.array.set(original);

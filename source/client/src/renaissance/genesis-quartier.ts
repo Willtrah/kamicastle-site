@@ -1,3 +1,4 @@
+import {coupe} from './genesis-coupe';
 import {dallage} from './genesis-relief';
 import * as T from 'three';
 import { anneauxGenesis, batimentsGenesis, eclatsGenesis } from './genesis-exploration';
@@ -82,8 +83,9 @@ function batiment(parent: Piece, indice: number) {
     tube(p, foret, 0, 0.14, 0, 1.45, 1.7, 0.28, 18);
     cercle(p, plat(or), 0, 0.31, 0, 1.12, 0.045, 40);
     for (const s of [-1, 1]) {
-      tube(p, jade, s * 1.35, 1.15, -0.65, 0.07, 0.11, 2.3, 7);
-      bloc(p, plat(0xfff0c4), s * 1.08, 2.05, -0.65, 0.58, 0.34, 0.04);
+      tube(p, jade, s * 1.35, .43, -.65, .04, .063, .86, 12);
+      boule(p,plat(0xffefb5),s*1.35,.86,-.65,.093,.13,.093);
+      cercle(p,or,s*1.35,.86,-.65,.108,.013,16);
     }
   }
   souder(p);
@@ -106,8 +108,8 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
   ensemble.name = 'Routes du quartier';
   const grain=dallage(true);grain.repeat.set(10,10);
   const asphalte = new T.MeshPhysicalMaterial({
-    map:grain,
-    color: 0x97bccc, roughness: 0.32, metalness: 0.18, clearcoat: 0.88, clearcoatRoughness: 0.16,
+    map:grain, bumpMap:grain, bumpScale:.033, roughnessMap:grain,
+    color: 0xb6bed1, roughness: 1.28, metalness: 0.18, clearcoat: 0.29, clearcoatRoughness: 0.16,
     envMapIntensity: 1.15, polygonOffset: true, polygonOffsetFactor: -2,
   });
   const anneau = forme(ensemble, new T.RingGeometry(RAYON_ROUTE - 0.98, RAYON_ROUTE + 0.98, 96), asphalte, 0, 0.028, 0);
@@ -149,7 +151,7 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
   for (const a of [-0.99, 0, 1.48, Math.PI]) {
     const passage = groupe(marquage, Math.sin(a) * RAYON_ROUTE, 0, -Math.cos(a) * RAYON_ROUTE);
     passage.rotation.y = -a;
-    for (let i = -2; i <= 2; i++) bloc(passage, plat(0xf7f3df), i * 0.31, 0.064, 0, 0.18, 0.018, 1.55);
+    for (let i = -2; i <= 2; i++) bloc(passage, 0xa7bab8, i * 0.31, 0.054, 0, 0.208, 0.005, 1.55);
   }
   const places = [
     { x: VOITURE_DEPART.x, z: VOITURE_DEPART.z, rotationY: VOITURE_DEPART.rotationY },
@@ -158,9 +160,9 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
   for (const place of places) {
     const bay = groupe(marquage, place.x, 0, place.z);
     bay.rotation.y = place.rotationY;
-    for (const s of [-1, 1]) bloc(bay, plat(0x7affce), s * 0.82, 0.066, 0, 0.055, 0.02, 2.85);
-    bloc(bay, plat(0x7affce), 0, 0.066, -1.42, 1.68, 0.02, 0.055);
-    bloc(bay, plat(0xf2c14e), 0, 0.07, 1.18, 0.72, 0.022, 0.12);
+    for (const s of [-1, 1]) bloc(bay, plat(0x568583), s * 1.05, 0.055, 0, 0.034, 0.007, 4.35);
+    bloc(bay, plat(0x568583), 0, 0.055, -2.175, 2.1, 0.02, 0.055);
+    bloc(bay, plat(0xf2c14e), 0, 0.054, 2.17, 0.72, 0.022, 0.12);
   }
   souder(marquage);
 
@@ -188,14 +190,14 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
   const mobilier = groupe(ensemble);
   for (let i = 0; i < 16; i++) {
     if(i % 4) continue;
-    const a = (i / 16) * Math.PI * 2 + 0.18;
+    const a = (i / 16) * Math.PI * 2 + 0.69;
     const r = i % 2 ? RAYON_ROUTE - 1.28 : RAYON_ROUTE + 1.28;
     const x = Math.sin(a) * r, z = -Math.cos(a) * r;
     if (i % 2 === 0) {
-      tube(mobilier, foret, x, 0.95, z, 0.045, 0.075, 1.9, 7);
-      tube(mobilier, or, x, 1.94, z, 0.16, 0.09, 0.18, 8);
-      boule(mobilier, plat(0xffe4a3), x, 2.08, z, 0.14, 0.18, 0.14);
-      haloRoute(lumiere, ensemble, 0xffc875, x, 2.08, z, 1.35, 0.42);
+      tube(mobilier, foret, x, 1.65, z, 0.045, 0.067, 3.3, 12);
+      tube(mobilier, or, x, 3.36, z, 0.16, 0.09, 0.18, 8);
+      boule(mobilier, plat(0xffe4a3), x, 3.51, z, 0.14, 0.18, 0.14);
+      haloRoute(lumiere, ensemble, 0xffc875, x, 3.51, z, 1.35, 0.42);
       const reflet = bloc(ensemble, new T.MeshBasicMaterial({ color: 0xffc875, transparent: true, opacity: 0.16, depthWrite: false }),
         Math.sin(a) * RAYON_ROUTE, 0.056, -Math.cos(a) * RAYON_ROUTE, 0.18, 0.012, 1.35);
       reflet.rotation.y = -a;
@@ -290,77 +292,9 @@ function batimentAnnonceGenesis(parent: Piece, lumiere: T.Texture) {
 function voitureGenesis(parent: Piece, lumiere: T.Texture) {
   const node = groupe(parent, VOITURE_DEPART.x, 0, VOITURE_DEPART.z);
   node.rotation.y = VOITURE_DEPART.rotationY;
-  node.scale.setScalar(1.18);
-  node.name = 'Voiture de Joanna';
-  const peinture = new T.MeshPhysicalMaterial({
-    color: 0x0f766e, roughness: 0.18, metalness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08,
-    envMapIntensity: 1.25,
-  });
-  const peintureSombre = new T.MeshPhysicalMaterial({
-    color: 0x123642, roughness: 0.24, metalness: 0.35, clearcoat: 0.9, clearcoatRoughness: 0.12,
-    envMapIntensity: 1.05,
-  });
-  const verre = new T.MeshPhysicalMaterial({
-    color: 0xa8dcff, roughness: 0.06, metalness: 0.08, clearcoat: 1, transparent: true, opacity: 0.27,
-    envMapIntensity: 1.6, depthWrite: false, side: T.DoubleSide,
-  });
-  const chrome = new T.MeshStandardMaterial({ color: 0xd9e6e2, roughness: 0.16, metalness: 0.92, envMapIntensity: 1.3 });
-  // Carrosserie basse et galbée, capot long, habitacle vitré.
-  const caisse = boule(node, peinture, 0, 0.44, 0, 0.68, 0.29, 1.34);
-  caisse.scale.y = 0.29;
-  bloc(node, peinture, 0, 0.44, 0.16, 1.22, 0.4, 2.38);
-  const capot = boule(node, peinture, 0, 0.62, 0.8, 0.54, 0.15, 0.68);
-  capot.rotation.x = -0.08;
-  bloc(node, peintureSombre, 0, 0.28, 1.26, 1.14, 0.32, 0.22);
-  bloc(node, peintureSombre, 0, 0.32, -1.28, 1.16, 0.36, 0.2);
-  const habitacle = boule(node, verre, 0, 0.88, -0.18, 0.52, 0.34, 0.7);
-  habitacle.scale.y = 0.34;
-  bloc(node, peinture, 0, 1.18, -0.28, 0.96, 0.1, 1.08);
-  for (const s of [-1, 1]) {
-    const montant = bloc(node, peintureSombre, s * 0.5, 0.92, 0.4, 0.07, 0.58, 0.09);
-    montant.rotation.x = -0.42;
-    const montantArriere = bloc(node, peintureSombre, s * 0.5, 0.92, -0.78, 0.07, 0.58, 0.09);
-    montantArriere.rotation.x = 0.34;
-    bloc(node, chrome, s * 0.67, 0.62, 0.05, 0.045, 0.07, 1.72);
-    bloc(node, plat(0xfff0c4), s * 0.39, 0.58, 1.42, 0.34, 0.16, 0.055);
-    haloRoute(lumiere, node, 0xffe4a3, s * 0.39, 0.58, 1.52, 0.82, 0.58);
-    bloc(node, plat(0xff5a6e), s * 0.4, 0.58, -1.43, 0.36, 0.13, 0.055);
-    const retro = groupe(node, s * 0.7, 0.9, 0.46);
-    bloc(retro, peintureSombre, 0, 0, 0, 0.22, 0.16, 0.08);
-    bloc(retro, chrome, -s * 0.05, 0, -0.045, 0.16, 0.11, 0.02);
-  }
-  bloc(node, chrome, 0, 0.42, 1.43, 0.62, 0.18, 0.045);
-  bloc(node, plat(0xfff8e6), 0, 0.3, -1.44, 0.48, 0.16, 0.035);
-  const aileron = bloc(node, peintureSombre, 0, 0.84, -1.26, 1.14, 0.07, 0.32);
-  aileron.rotation.x = 0.12;
-  for (const s of [-1, 1]) bloc(node, peintureSombre, s * 0.42, 0.76, -1.24, 0.08, 0.28, 0.08);
-  // Sièges et volant visibles à travers le verre.
-  for (const s of [-1, 1]) {
-    bloc(node, 0x5b3741, s * 0.3, 0.62, -0.38, 0.46, 0.18, 0.48);
-    const dossier = bloc(node, 0x5b3741, s * 0.3, 0.92, -0.62, 0.46, 0.62, 0.14);
-    dossier.rotation.x = 0.16;
-  }
-  const volant = groupe(node, -0.3, 0.88, 0.28);
-  volant.rotation.x = -0.48;
-  tore(volant, plat(0x17192b), 0, 0, 0, 0.24, 0.035, 32);
-  bloc(volant, plat(0xf2c14e), 0, 0, 0.01, 0.42, 0.045, 0.035);
-  bloc(volant, plat(0xf2c14e), 0, -0.1, 0.01, 0.045, 0.24, 0.035);
-
-  const roues: T.Group[] = [];
-  for (const x of [-0.68, 0.68]) {
-    for (const z of [-0.88, 0.88]) {
-      const roue = groupe(node, x, 0.34, z);
-      const pneu = tube(roue, 0x10131c, 0, 0, 0, 0.34, 0.34, 0.22, 28);
-      pneu.rotation.z = Math.PI / 2;
-      const jante = tube(roue, chrome, Math.sign(x) * 0.115, 0, 0, 0.2, 0.2, 0.035, 24);
-      jante.rotation.z = Math.PI / 2;
-      for (let i = 0; i < 5; i++) {
-        const rayonRoue = bloc(roue, plat(0xf2c14e), Math.sign(x) * 0.14, 0, 0, 0.025, 0.34, 0.045);
-        rayonRoue.rotation.x = (i / 5) * Math.PI;
-      }
-      roues.push(roue);
-    }
-  }
+  node.name='Voiture de Joanna';
+  const {roues,volant}=coupe(node);
+  for(const s of [-1,1])haloRoute(lumiere,node,0xbceeff,s*.625,.65,1.89,.48,.42);
   // Faisceau et reflet au sol : la voiture éclaire vraiment la route.
   const phare = new T.SpotLight(0xffe4a3, 22, 10.5, 0.58, 0.82, 1.45);
   phare.position.set(0, 0.72, 1.35);
@@ -371,10 +305,10 @@ function voitureGenesis(parent: Piece, lumiere: T.Texture) {
     depthWrite: false, side: T.DoubleSide,
   }), 0, 0.48, 3.65);
   faisceau.rotation.x = -Math.PI / 2 + 0.08;
-  const refletSol = bloc(node, new T.MeshBasicMaterial({
-    color: 0x7affce, transparent: true, opacity: 0.13, depthWrite: false,
-  }), 0, 0.045, 0.25, 1.55, 0.012, 3.25);
-  refletSol.name = 'Reflet voiture';
+  const contact=forme(node,new T.PlaneGeometry(3.35,6.12),new T.MeshBasicMaterial({
+    map:lumiere,color:0x020615,transparent:true,opacity:.94,depthWrite:false,
+  }),0,.077,0);
+  contact.rotation.x=-Math.PI/2;
   node.traverse((o) => { o.userData.voitureGenesis = true; });
   return { node, roues, volant, phare, faisceau };
 }
@@ -426,7 +360,9 @@ export function quartierGenesis(parent: Piece, lumiere: T.Texture) {
   const nuage = groupe(ensemble, batimentsGenesis[8]!.x, 0.62, batimentsGenesis[8]!.z);
   nuage.name = 'Nuage magique';
   const corpsNuage = groupe(nuage);
-  const blanc = new T.MeshBasicMaterial({ color: 0xf7fbff, transparent: true, opacity: 0.96 });
+  const blanc = new T.ShaderMaterial({transparent:true,depthWrite:false,
+    vertexShader:`varying vec3 n;void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 n;void main(){vec3 v=normalize(n);gl_FragColor=vec4(mix(vec3(.59,.68,.94),vec3(1.,.98,.93),v.y*.5+.5),smoothstep(.0,.68,v.z)*.84);}`});
   boule(corpsNuage, blanc, 0, 0, 0, 0.72, 0.42, 0.55);
   boule(corpsNuage, blanc, -0.52, 0.02, 0.08, 0.48, 0.36, 0.44);
   boule(corpsNuage, blanc, 0.52, 0.03, -0.05, 0.5, 0.38, 0.46);

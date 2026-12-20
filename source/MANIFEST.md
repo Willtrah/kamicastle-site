@@ -674,3 +674,9 @@ Onze reliures illustrées regroupent les chapitres et renvoient à la réserve d
 ## 20 décembre 2026 · Le portrait et les jardins verticaux
 
 Le portrait écarte les panneaux et les noms de studios du visage. En vue verticale, le cadrage d’accueil de Sakura et Glace prend du recul pour rendre visibles le cerisier et l’igloo. Le premier geste rend la caméra au visiteur. Une vue restaurée après une discussion garde ses paramètres.
+
+## 20 décembre 2026 · Les cimes de Pico
+
+Genesis démarre à pied. Au Plan ou près d’une planète, choisir de voler sur elle place Joanna debout sur la sphère. Les deux conservent leurs aptitudes. Les matières de la place, les ombres, la silhouette du coupé, le visage et les articulations sont calculés localement. Aucune photo embarquée.
+
+Dans Glace, toucher Pico devant l’igloo ou choisir Parler à Pico. Les chevrons dorés signalent quatre pistes basses. Un écart hors piste peut permettre une réception sur le raccourci. Sinon on reprend près du rival. Les anneaux déjà validés ne se cumulent pas au retour. Sakura propose une cueillette chronométrée et Jade une mémoire de séquences lumineuses. La salle du Nexus réunit cinq défis. Leurs médailles sont enregistrées dans le navigateur et consultables dans Profil.

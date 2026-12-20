@@ -1,3 +1,4 @@
+import {Defis,type Defi} from './Defis';
 import {Arcade} from './Arcade';
 import {saisons,type Saison} from './genesis-saisons';
 import {Glissade} from './Glissade';
@@ -258,6 +259,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       detruits: 0, etoiles: 0, alerteKami: false, compagnonVol: null, message: '',
     });
   const [dimension,changer]=useState<Saison>(()=>{try{return saisons.find(n=>n===sessionStorage.getItem('genesis-saison'))??'Jade';}catch{return 'Jade';}});
+  const [defi,inviter]=useState<Defi|null>(null);
   const [glisse,courir]=useState(false),[igloo,abriter]=useState(false);
   useEffect(()=>{
     if(pret)moteur.current?.saison(dimension);
@@ -391,7 +393,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           ouvrirMessager(true);
           montrer(false);
         },
-        (nom)=>{if(nom==='igloo')abriter(true);else if(nom==='course')courir(true);},
+        (nom)=>{if(nom==='igloo')abriter(true);else if(nom==='course')inviter('pico');},
       );
     } catch {
       echec(true);
@@ -493,9 +495,12 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           {saisons.map((n,i)=><button type="button" key={n} aria-pressed={dimension===n} onClick={()=>changer(n)}><span aria-hidden="true">{['◇','✿','❄','✦'][i]}</span>{n}</button>)}
         </div>
         {dimension==='Glace'&&<div><button type="button" onClick={()=>abriter(true)}>Igloo des offres</button>
-          <button type="button" onClick={()=>courir(true)}>Défier le pingouin</button></div>}
-        {dimension==='Nexus'&&<div><Arcade jeu="slalom"/><Arcade jeu="eclipse"/></div>}
+          <button type="button" onClick={()=>inviter('pico')}>Parler à Pico</button></div>}
+        {dimension==='Nexus'&&<div><button onClick={()=>inviter('nexus')}>Salle des défis</button><Arcade jeu="slalom"/><Arcade jeu="eclipse"/></div>}
+        {dimension==='Sakura'&&<div><button onClick={()=>inviter('sakura')}>Attrape les fleurs</button></div>}
+        {dimension==='Jade'&&<div><button onClick={()=>inviter('jade')}>Carillon de Jade</button></div>}
       </div>}
+      {defi&&createPortal(<Defis mode={defi} fermer={()=>inviter(null)} course={()=>{inviter(null);courir(true);}}/>,document.body)}
       {glisse&&createPortal(<Glissade fermer={()=>courir(false)}/>,document.body)}
       {cinema && !erreur && (
         <div className="gen-objectifs" role="group" aria-label="Vue cinéma">
@@ -591,13 +596,13 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             </button>
           ))}
           <button type="button" onClick={() => { montrer(false); moteur.current?.pouvoirsZ(); }}>
-            <span>Activer tes pouvoirs Z<em>Vol warrior avec aura et boost, seulement si tu le choisis</em></span>
+            <span>Activer tes pouvoirs Z<em>Aura, envol et boost en un geste</em></span>
           </button>
           <button type="button" onClick={() => { montrer(false); moteur.current?.volerAvec('kami'); }}>
-            <span>Voler avec Planète Kami<em>Radar doux offres/éclats, étoiles aimantées</em></span>
+            <span>Voler sur Planète Kami<em>Radar doux offres/éclats, étoiles aimantées</em></span>
           </button>
           <button type="button" onClick={() => { montrer(false); moteur.current?.volerAvec('dark'); }}>
-            <span>Voler avec Dark Kami<em>Boost de nuit, anneaux et destruction renforcés</em></span>
+            <span>Voler sur Dark Kami<em>Boost de nuit, anneaux et destruction renforcés</em></span>
           </button>
           <button type="button" onClick={() => { montrer(false); moteur.current?.voiture(); }}>
             <span>Voiture de Joanna<em>Facultative : Joanna commence toujours à pied, touche la voiture pour conduire</em></span>
@@ -648,7 +653,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           <span>{exploration.voiture
             ? `En voiture · ${Math.abs(Math.round(exploration.vitesseVoiture * 7))} km/h${exploration.annonceArret ? ' · arrêt devant l’annonce' : ''}`
             : exploration.pouvoirsZ
-              ? `Pouvoirs Z${exploration.compagnonVol ? ` · avec ${exploration.compagnonVol === 'dark' ? 'Dark Kami' : 'Planète Kami'}` : ''} · Ki ${exploration.ki}% · ${exploration.detruits} tour(s) · ${exploration.etoiles} étoile(s)`
+              ? `Pouvoirs Z${exploration.compagnonVol ? ` · sur ${exploration.compagnonVol === 'dark' ? 'Dark Kami' : 'Planète Kami'}` : ''} · Ki ${exploration.ki}% · ${exploration.detruits} tour(s) · ${exploration.etoiles} étoile(s)`
               : exploration.vol
                 ? `Sur le nuage${exploration.boost ? ` · Boost ${exploration.boost}` : ''}`
                 : 'À pied · nuage, voiture ou pouvoirs Z au choix'}</span>
@@ -716,7 +721,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
                 △ Interagir · {exploration.planeteProche === 'dark' ? 'Dark Kami' : 'Planète Kami'}
               </button>
               <button className="gen-action" type="button" onClick={() => moteur.current?.volerAvec(exploration.planeteProche!)}>
-                Voler avec {exploration.planeteProche === 'dark' ? 'Dark Kami' : 'Planète Kami'}
+                Voler sur {exploration.planeteProche === 'dark' ? 'Dark Kami' : 'Planète Kami'}
               </button>
             </span>
           ) : exploration.batimentProche !== -1 && !exploration.vol && !exploration.pouvoirsZ && (!exploration.voiture || Math.abs(exploration.vitesseVoiture) < 0.18) ? (
@@ -730,7 +735,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
                 : exploration.pouvoirsZ ? 'Fonce en Boost Z dans les tours d’entraînement' : exploration.vol ? 'Traverse le centre des anneaux dorés' : 'Touche le sol pour marcher, le nuage, la voiture ou les pouvoirs Z'}</strong>
               <span>{exploration.voiture
                 ? 'Joystick : haut accélère, bas freine/recule, côtés tournent · Clic au sol : destination'
-                : exploration.pouvoirsZ ? 'Touche Boost Z · ↑ ↓ altitude · Kami radar doux, Dark destruction renforcée' : exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, Interagir ou Voler avec'}</span>
+                : exploration.pouvoirsZ ? 'Touche Boost Z · ↑ ↓ altitude · Kami radar doux, Dark destruction renforcée' : exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, Interagir ou monter sur la planète'}</span>
               <em>Flèches ou ZQSD · V voiture · N nuage · X pouvoirs Z · Maj boost · E interagir/entrer · Espace monter · F descendre</em>
             </>
           ) : (

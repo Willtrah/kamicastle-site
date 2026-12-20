@@ -16,9 +16,9 @@ export type CommandeVoiture = {
 };
 
 export const VOITURE_DEPART: EtatVoiture = {
-  x: -1.85,
-  z: 6.2,
-  rotationY: -2.05,
+  x: -2.57,
+  z: 6.5,
+  rotationY: 1.01,
   vitesse: 0,
 };
 

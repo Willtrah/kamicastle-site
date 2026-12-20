@@ -20,7 +20,7 @@ function planete(parent: Piece, id: PlaneteGenesis, x: number, z: number): Astre
   const node = groupe(parent, x, 0, z);
   node.name = dark ? 'Dark Kami' : 'Planète Kami';
   const corps = groupe(node, 0, 1.55, 0);
-  boule(corps, dark ? 0x1b1e33 : 0xf3b8c6, 0, 0, 0, 0.78);
+  boule(corps,new T.MeshPhysicalMaterial({color:dark?0x231e40:0xff9ec2,roughness:.36,clearcoat:.37,sheen:.46,sheenColor:new T.Color(dark?0x3498ff:0xffb3bc)}),0,0,0,.78);
   // Cratères / taches douces sur la sphère.
   const taches: [number, number, number, number][] = dark
     ? [[-0.42, 0.34, 0.58, 0.16], [0.5, -0.28, 0.52, 0.13], [0.18, 0.58, 0.48, 0.1]]

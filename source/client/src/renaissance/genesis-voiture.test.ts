@@ -22,7 +22,10 @@ describe('voiture facultative de Joanna', () => {
     let etat = VOITURE_DEPART;
     for (let i = 0; i < 40; i++) etat = conduireVoiture(etat, { gaz: 1, direction: 0 }, 1 / 60);
     expect(etat.vitesse).toBeGreaterThan(2.5);
-    expect(etat.z).toBeLessThan(VOITURE_DEPART.z);
+    // L’emplacement est incliné. L’accélération doit suivre le cap, quel que soit le stationnement.
+    const dx=etat.x-VOITURE_DEPART.x, dz=etat.z-VOITURE_DEPART.z, angle=VOITURE_DEPART.rotationY;
+    expect(dx*Math.sin(angle)+dz*Math.cos(angle)).toBeGreaterThan(1);
+    expect(dx*Math.cos(angle)-dz*Math.sin(angle)).toBeCloseTo(0,5);
     const avantFrein = etat.vitesse;
     for (let i = 0; i < 40; i++) etat = conduireVoiture(etat, { gaz: -1, direction: 0 }, 1 / 60);
     expect(etat.vitesse).toBeLessThan(avantFrein);
