@@ -431,7 +431,7 @@ export function jouerJouteKamiDark(callbacks?: {
 
 /** Inventaire réel : pas de 404 ni de confirmation vocale inventée pour une clé inconnue. */
 export const FICHIERS_VOIX_KAMI = [
-  'aide', 'bienvenue', 'boost_infini', 'duel_kami_1', 'duel_kami_2', 'eden-bienvenue',
+  'aide', 'bienvenue', 'boost_infini', 'duel_kami_1', 'duel_kami_2', 'eden-bienvenue', 'envol-kami',
   'filtre_cutout', 'filtre_layout', 'filtre_lille', 'filtre_mapping', 'filtre_tout',
   'mode_clair', 'mode_glace', 'mode_sombre', 'nexus_bleu', 'nexus_rouge', 'palette_argent',
   'palette_aurore', 'palette_braise', 'palette_elfique', 'palette_nuit', 'palette_sakura',

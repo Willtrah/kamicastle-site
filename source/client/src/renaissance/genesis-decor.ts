@@ -168,33 +168,45 @@ function tome(p: Piece, c: Tint, x: number, y: number, z: number, r: number) {
   const m = forme(p, new T.OctahedronGeometry(r), c, x, y, z);
   m.scale.y = 1.5;
 }
-function astres(p: Piece, lueur: T.Texture, alea: () => number) {
+function astres(p: Piece, _lueur: T.Texture, alea: () => number) {
   const fond = new T.ShaderMaterial({
     uniforms: { t: { value: 0 } },
     depthWrite: false,
     side: T.BackSide,
     vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec3 v;uniform float t;
+   float bruit(vec2 p) {
+     vec2 f=fract(p); f=f*f*(3.-2.*f);
+     vec2 k=floor(p);
+     vec4 h=fract(sin(dot(k,vec2(13.71,71.17))+vec4(0.,13.71,71.17,84.88))*7358.21);
+     return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+   }
    void main(){
     vec3 n=normalize(v);float h=n.y;float a=atan(n.z,n.x);
-    vec3 c=mix(vec3(.69,.85,.77),vec3(.09,.38,.43),smoothstep(.0,.17,h));
-    c=mix(c,vec3(.026,.06,.20),smoothstep(.11,.48,h));
-    c=mix(c,vec3(.017,.024,.10),smoothstep(.45,1.,h));
+    vec3 c=mix(vec3(.99,.62,.49),vec3(.39,.28,.54),smoothstep(-.05,.145,h));
+    c=mix(c,vec3(.046,.10,.245),smoothstep(.06,.32,h));
+    c=mix(c,vec3(.008,.025,.10),smoothstep(.2,.8,h));
+    vec2 uv=n.xz/(max(h,0.)+.19)+t*.008;
+    float f=.52*bruit(uv*3.)+.28*bruit(uv*6.35)+.14*bruit(uv*13.4)+.06*bruit(uv*26.);
+    float nuage=smoothstep(.43,.75,f)*(1.-smoothstep(.0,.44,h));
+    c=mix(c,vec3(.99,.72,.63),nuage*.69);
     float l=h-.36-.08*sin(4.*a+t)-.07*cos(3.*a-.41*t);
     float bands=.7+.11*sin(39.*a+l)+.06*sin(214.*a+.5*t);
-    c+=mix(vec3(.05,.71,.40),vec3(.3,.15,.44),.5+.5*cos(3.*a))*bands*exp(-abs(l)*9.)*smoothstep(-.044,.01,l);
-    c+=vec3(.56,.28,.15)*pow(max(0.,dot(n,normalize(vec3(-.72,.1,-1.)))),12.);
+    c+=mix(vec3(.05,.71,.40),vec3(.3,.15,.44),.5+.5*cos(3.*a))*bands*exp(-abs(l)*10.)*smoothstep(.05,.28,h);
+    vec3 lune=normalize(vec3(-.44,.285,-1.));
+    float d=distance(n,lune);
+    c+=vec3(.98,.56,.27)*exp(-d*6.);
+    float r=distance(n,normalize(vec3(-.393,.314,-1.)));
+    float disque=1.-smoothstep(.096,.097,d);
+    c=mix(c,vec3(1.,.945,.799),disque*smoothstep(.073,.092,r));
+    c+=vec3(.95,.68,.44)*(.4*exp(-abs(d-.131)*451.)+.17*exp(-abs(d-.146)*602.));
     gl_FragColor=vec4(c,1.);
    }`,
   });
   const sky = forme(p, new T.SphereGeometry(210, 48, 30), fond);
-  sky.renderOrder = -5;
+  sky.renderOrder=-5;
   sky.frustumCulled=false;
   sky.onBeforeRender=(_r,_s,cam)=>sky.matrixWorld.setPosition(cam.position);
-  const luna = plat(0xfff1cc);
-  luna.fog = false;
-  boule(p, luna, -72, 54, -150, 15);
-  halo(lueur, p, 0xffdfb1, -72, 54, -148, 105);
   const points = [];
   for (let i = 0; i < 1600; i++) {
     const a = alea() * tau,
@@ -218,12 +230,12 @@ export function construireDecor(scene: T.Scene) {
   const haloOr = plat(0xffdc87),
     veille = plat(0xa6ffe8),
     orbe = plat(0xffebb2);
-  scene.fog = new T.FogExp2(0x64999c, 0.0038);
+  scene.fog = new T.FogExp2(0xaa8296, 0.0061);
   const ciel = astres(ensemble, lumiere, alea);
-  const jour = new T.HemisphereLight(0xfff3cf, 0x927c9c, 1.82);
-  const soleil = new T.DirectionalLight(0xffd493, 2.04);
+  const jour = new T.HemisphereLight(0xffeed9, 0x967fca, 1.51);
+  const soleil = new T.DirectionalLight(0xffba8b, 2.26);
   soleil.position.set(-11, 14, 9);
-  const lune = new T.DirectionalLight(0x74ffe3, 1.4);
+  const lune = new T.DirectionalLight(0x74ceff, 1.23);
   lune.position.set(1, 6, -11);
   scene.add(jour, soleil, lune);
   // Une cour en marqueterie de jade, sur une mer de nuages.

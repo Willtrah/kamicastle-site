@@ -1,3 +1,4 @@
+import {panache} from './genesis-relief';
 import {croisiere,deplacer,sol,rayon as distanceIle,type Escale,type Obstacle} from './genesis-atlas';
 import {rivages} from './genesis-rivages';
 import * as T from 'three';
@@ -140,6 +141,13 @@ export function mondeGenesis(
   couronne.visible = queteTerminee(progression);
   perso.add(aura, couronne);
   const auraZ = new T.Group();
+  const trainée = sobre ? null : panache(auraZ);
+  const choc = new T.Mesh(new T.RingGeometry(.87,1,72),new T.MeshBasicMaterial({
+    transparent:true,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false,color:0xffe1ae,
+  }));
+  choc.visible=false;
+  monde.add(choc);
+  let impact=-5;
   const flammeZ = new T.Mesh(
     new T.ConeGeometry(0.72, 2.5, 20, 1, true),
     new T.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.34, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }),
@@ -279,7 +287,7 @@ export function mondeGenesis(
   function voyage(e:Escale|null){
     if(mode==='nuage'){mode='pied';vol=false;atterrissage=false;}
     if(mode!=='z')activerZ(null);
-    atterrissageZ=false; cap=e;altitude=18;interaction=true;
+    atterrissageZ=false; cap=e;altitude=23;interaction=true;
     const r=e?(distanceIle(e)<158?154:163):0;
     cible=new T.Vector3(e?r*Math.sin(e.angle):0, e?-24:0,e?-r*Math.cos(e.angle):4);
     repere.position.copy(cible);
@@ -450,7 +458,10 @@ export function mondeGenesis(
     voiture = { ...voiture, vitesse: 0 };
     mode = 'pied'; cible = null; annonceCible = false;
     const lateralX = Math.cos(voiture.rotationY), lateralZ = -Math.sin(voiture.rotationY);
-    perso.position.set(voiture.x - lateralX * 1.08, sol(voiture), voiture.z - lateralZ * 1.08);
+    const places=[-1,1].map(s=>({x:voiture.x+s*lateralX*2.1,z:voiture.z+s*lateralZ*2.1}));
+    const place=places.find(a=>!solides.some(o=>Math.hypot(a.x-o.x,a.z-o.z)<o.r+.5)&&sol(a)===sol(voiture));
+    if(!place){mode='voiture';message='Décale la voiture pour libérer la portière.';publier();return;}
+    perso.position.set(place.x,sol(voiture),place.z);
     perso.rotation.y = voiture.rotationY;
     perso.scale.setScalar(1);
     synchroniserVoiture();
@@ -836,7 +847,7 @@ export function mondeGenesis(
     if (mode === 'z') {
       if(ki<1)boostZBouton=false;
       const veutBoost = (boostZBouton || toucheParmi('ShiftLeft', 'ShiftRight') > 0) && ki > 0 && !atterrissageZ;
-      const plafond = cap!==undefined?24:vitesseCibleZ(veutBoost, ki) * (compagnonVol === 'dark' && veutBoost ? 1.18 : 1);
+      const plafond = cap!==undefined?24:vitesseCibleZ(veutBoost, ki) * multiplicateurBoost(boost) * (compagnonVol === 'dark' && veutBoost ? 1.18 : 1);
       const directionZ = new T.Vector3();
       if (direction.length() > 0.12) {
         cible = null; lieu = -1; batimentCible = -1; annonceCible = false;
@@ -846,9 +857,10 @@ export function mondeGenesis(
       } else if (cible) {
         directionZ.copy(cible).sub(perso.position);
         directionZ.y = 0;
-        if(cap!==undefined && directionZ.length()<2.3){
-          const arrivee=cap;tilt=.13;distance=8;perso.position.x=cible.x;perso.position.z=cible.z;
+        if(cap!==undefined && directionZ.length()<2.6){
+          const arrivee=cap;tilt=.17;distance=9;perso.position.x=cible.x;perso.position.z=cible.z;
           yaw=arrivee?-arrivee.angle+(distanceIle(arrivee)<158?Math.PI:0):0;
+          perso.rotation.y=yaw+Math.PI;
           desactiverZ();return;
         }
         if (directionZ.length() < 1.1) {
@@ -859,7 +871,7 @@ export function mondeGenesis(
       }
       const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton;
       if (!atterrissageZ && montee) altitude = limiter(altitude + montee * dt * (veutBoost ? 11 : 7), 3.4, 24);
-      const cibleVitesse = directionZ.multiplyScalar(atterrissageZ || (cap!==undefined && perso.position.y<croisiere(perso.position)+12) ? 0 : plafond);
+      const cibleVitesse = directionZ.multiplyScalar(atterrissageZ || (cap!==undefined && perso.position.y<croisiere(perso.position)+20) ? 0 : plafond);
       vitesseZ.lerp(cibleVitesse, 1 - Math.exp(-dt * (veutBoost ? 3.4 : 5.2)));
       perso.position.addScaledVector(vitesseZ, dt);
       const hauteur=atterrissageZ?sol(perso.position):croisiere(perso.position)+altitude;
@@ -868,7 +880,7 @@ export function mondeGenesis(
       securiser(avant,perso.position,perso.position.y,porteAuto?1.85:.48,true);
       if(porteAuto){
         voiture.x=perso.position.x;voiture.z=perso.position.z;voiture.rotationY=perso.rotation.y;
-        quartier.voiture.position.copy(perso.position);quartier.voiture.position.y+=2.32;
+        quartier.voiture.position.copy(perso.position);quartier.voiture.position.y+=2.03;
         quartier.voiture.rotation.y=voiture.rotationY;
       }
       vitesseActuelleZ = vitesseZ.length();
@@ -880,7 +892,8 @@ export function mondeGenesis(
       if (veutBoost) attenteKi = 0.75;
       ki = kiApresZ(ki, veutBoost, dt, attenteKi);
       auraZ.visible = true;
-      auraZ.scale.setScalar(veutBoost ? 1.55 : 1);
+      auraZ.scale.setScalar(veutBoost ? 1.28 : 1);
+      trainée?.(temps,Math.min(1,vitesseActuelleZ/32),compagnonVol==='dark'?0x84baff:compagnonVol==='kami'?0xffaabb:0xffd690);
       (flammeZ.material as T.MeshBasicMaterial).color.setHex(compagnonVol === 'dark' ? 0x8fd8ff : compagnonVol === 'kami' ? 0xffa5aa : 0xffd166);
       flammeZ.rotation.y = temps * (veutBoost ? 9 : 4);
       camera.fov = T.MathUtils.damp(camera.fov, veutBoost && !sobre ? 72 : portrait ? 68 : 60, 4, dt);
@@ -902,6 +915,10 @@ export function mondeGenesis(
             Math.cos(i * 2.4) * (2.5 + (i % 3)),
           ).addScaledVector(vitesseZ.clone().normalize(), 3));
           fragmentsActifs.push({ morceaux: d.morceaux, vitesses, age: 0 });
+          if(!sobre){
+            impact=temps;choc.position.set(d.info.x,d.info.y,d.info.z);
+            choc.quaternion.copy(camera.quaternion);
+          }
           gelImpact = sobre ? 0 : 0.055;
           secousse = sobre ? 0 : 0.32;
           chime(8);
@@ -968,7 +985,7 @@ export function mondeGenesis(
       }
       const precedente=voiture;
       voiture = conduireVoiture(voiture, commande, dt);
-      if(securiser(precedente,voiture,sol(precedente),1.74,false)){voiture.vitesse=0;cible=null;}
+      if(securiser(precedente,voiture,sol(precedente),1.74,false)){voiture.vitesse=0;voiture.derive=0;cible=null;}
       vitesse = Math.abs(voiture.vitesse);
       synchroniserVoiture();
       quartier.rouesVoiture.forEach((roue) => { roue.rotation.x += (voiture.vitesse * dt) / 0.34; });
@@ -1096,10 +1113,16 @@ export function mondeGenesis(
     ombre.position.z = mode === 'voiture' ? voiture.z : perso.position.z;
     ombre.rotation.z = mode === 'voiture' ? -voiture.rotationY : 0;
     ombre.scale.set(mode === 'voiture' ? 1.55 : 1, mode === 'voiture' ? 2.65 : 0.74, 1);
-    joueur.animer(dt, temps, vitesse, vol || mode === 'z', mode === 'voiture');
+    joueur.animer(dt, temps, vitesse, vol || mode === 'z', mode === 'voiture', porteAuto);
     publier();
   }
   function cadrer(dt: number) {
+    if(mode==='voiture' && Math.abs(voiture.vitesse)>.65 && !doigts.size){
+      const angle=voiture.rotationY+Math.PI;
+      yaw+=angleVers(yaw,angle)*(1-Math.exp(-dt*3.1));
+      tilt=T.MathUtils.damp(tilt,.236,2.8,dt);
+      distance=T.MathUtils.damp(distance,7+Math.abs(voiture.vitesse)*.15,3,dt);
+    }
     suivi.lerp(perso.position, sobre ? 1 : 1 - Math.exp(-dt * 12));
     camera.position.set(
       suivi.x + Math.sin(yaw) * Math.cos(tilt) * distance,
@@ -1157,6 +1180,12 @@ export function mondeGenesis(
       avancer(dt);
       cadrer(dt);
       cour.animer(temps);
+      const age=(temps-impact)/.54;
+      choc.visible=age<1;
+      if(choc.visible){
+        choc.scale.setScalar(1+8*age*(2-age));
+        choc.material.opacity=.86*(1-age)**2;
+      }
       // Les planètes restent chez elles : aucune escorte en vol.
       animerPlanetes(astres, temps, sobre);
       const messager = positionMessager(temps, sobre);
@@ -1205,6 +1234,12 @@ export function mondeGenesis(
         const kami = astres.find((a) => a.id === 'kami')!;
         const cibleKami = perso.position.clone().add(new T.Vector3(2.6, 4.8, 2.6));
         kami.node.position.lerp(cibleKami, 1 - Math.exp(-dt * 2.6));
+        for (const o of solides) {
+          if (Math.hypot(kami.node.position.x-o.x,kami.node.position.z-o.z)<o.r+1.6)
+            kami.node.position.y=Math.max(kami.node.position.y,o.sommet+1.4);
+        }
+        kami.x=kami.node.position.x;
+        kami.z=kami.node.position.z;
         if (alerteKami === 0) publier();
       } else {
         astres.forEach((astre) => {
@@ -1215,7 +1250,7 @@ export function mondeGenesis(
           astre.node.position.lerp(destinationPlanete, 1 - Math.exp(-dt * (compagnonVol === astre.id ? 4.5 : 2.2)));
           for(const o of solides){
             if(Math.hypot(astre.node.position.x-o.x,astre.node.position.z-o.z)<o.r+1.6)
-              astre.node.position.y=Math.max(astre.node.position.y,o.sommet+.4);
+              astre.node.position.y=Math.max(astre.node.position.y,o.sommet+1.4);
           }
           astre.x = astre.node.position.x;
           astre.z = astre.node.position.z;
@@ -1257,7 +1292,7 @@ export function mondeGenesis(
   image = requestAnimationFrame(frame);
   publier();
   return {
-    installer:(liste:Escale[])=>{escales=liste;solides=fixes.concat(liste.map(e=>({...e,r:4,sommet:-7})));archipel.installer(liste);},
+    installer:(liste:Escale[])=>{escales=liste;solides=fixes.concat(liste.map(e=>({...e,r:4.56,sommet:-5})));archipel.installer(liste);},
     voyage,
     visiter: rendreVisite,
     visiterBatiment,

@@ -652,3 +652,7 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 ## 20 décembre 2026 · La mer de Jade
 
 Genesis ouvre l’île vers une ceinture de studios classés par pays. Le plan propose le voyage en Z, le transport de la voiture et un retour. L’ouverture des offres reste explicite. Ajout de 38 références dont 9 communes, 431 fiches et 11 livres. Contrôle du statut de veille et transfert de repères anonymes depuis la boîte privée via HTTPS. Vérification du téléphone physique réservée à Nova5.
+
+## 20 décembre 2026 · La lumière de Jade
+
+Quatre silhouettes de studios à géométries partagées, enseignes à proximité, vitrages, quais et routes texturés. Au loin, modèles simplifiés et étages en instances. Ciel animé et relief, traînées Z et onde de choc désactivables avec la réduction de mouvement. Dérapage à grande vitesse et test de recentrage. Correction du contact vertical au centre d’un obstacle. La réplique « Au secours ! Mes jolies tours ! » utilise la voix Éloïse de Kami et suit le son de la Chambre.

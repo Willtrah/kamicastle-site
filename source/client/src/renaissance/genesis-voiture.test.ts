@@ -58,3 +58,10 @@ describe('voiture facultative de Joanna', () => {
     expect(arretDevantAnnonce(grosPas)).toBe(true);
   });
 });
+
+it('la dérive se résorbe quand le volant revient au centre',()=>{
+  let v=conduireVoiture({...VOITURE_DEPART,vitesse:11},{direction:1,gaz:1},.05);
+  expect(v.derive).toBeGreaterThan(0);
+  for(let i=0;i<20;i++)v=conduireVoiture(v,{direction:0,gaz:0},.05);
+  expect(v.derive).toBeLessThan(.001);
+});

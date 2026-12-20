@@ -36,7 +36,8 @@ export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boole
       if(y>o.sommet || Math.abs(a-o.x)>o.r+largeur) continue;
       const d=Math.hypot(a-o.x,b-o.z);
       if(d<o.r+largeur){
-        const q=(o.r+largeur)/(d||1);
+        if(d<1e-6){a=o.x+o.r+largeur;b=o.z;heurt=true;continue;}
+        const q=(o.r+largeur)/d;
         a=o.x+(a-o.x)*q;b=o.z+(b-o.z)*q;heurt=true;
       }
     }
