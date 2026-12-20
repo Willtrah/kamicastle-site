@@ -94,3 +94,11 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
   .genesis .gen-manette{width:min(24vw,95px);height:min(24vw,95px);left:3vw}
   .genesis .gen-messager{bottom:max(189px,calc(env(safe-area-inset-bottom) + 171px))}
 }
+
+/* Laisser le visage, les bijoux et les cheveux visibles, y compris au format vertical. */
+.genesis[data-portrait=true] :is(.gen-portes,.gen-aide,.gen-messager,.gen-quete){visibility:hidden}
+.genesis[data-portrait=true] .gen-outils button:not([aria-pressed=true]){display:none}
+@media(max-width:760px) {
+  .genesis:is([data-jardin=Glace],[data-jardin=Sakura]) .gen-quete{left:auto;right:12px;padding:7px 10px;max-width:39vw}
+  .genesis:is([data-jardin=Glace],[data-jardin=Sakura]) .gen-quete[data-mode=pied] span:last-of-type{display:none}
+}
