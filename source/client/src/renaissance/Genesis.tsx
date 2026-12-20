@@ -257,7 +257,10 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [messagerOuvert, ouvrirMessager] = useState(false),
     [pistesNinja, poserPistesNinja] = useState<Offre[]>([]),
     [exploration, poserExploration] = useState<EtatExploration>({
-      vol: false, boost: 0, eclats: 0, queteFinie: false, batimentProche: -1, nuageProche: false, planeteProche: null, message: '',
+      mode: 'pied', vol: false, voiture: false, voitureProche: false, annonceProche: false,
+      annonceArret: false, vitesseVoiture: 0, boost: 0, eclats: 0, queteFinie: false,
+      batimentProche: -1, nuageProche: false, planeteProche: null, pouvoirsZ: false, ki: 100,
+      detruits: 0, etoiles: 0, alerteKami: false, compagnonVol: null, message: '',
     });
   const musique = useRef<MusiqueChambre | null>(null);
   const sonRef = useRef(son);
@@ -349,6 +352,10 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           ouvrirMessager(true);
           montrer(false);
         },
+        () => {
+          ouvrirMessager(true);
+          montrer(false);
+        },
       );
     } catch {
       echec(true);
@@ -359,6 +366,9 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       moteur.current = null;
     };
   }, []);
+  useEffect(() => {
+    if (pret) moteur.current?.definirAnnonce(trouvaille?.entreprise ?? '', trouvaille?.titre ?? '');
+  }, [pret, trouvaille]);
   useEffect(() => {
     const lancer = () => {
       if (sonRef.current && !musique.current) musique.current = demarrerMusiqueChambre();
@@ -437,13 +447,13 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       <canvas
         ref={canvas}
         tabIndex={0}
-        aria-label="Joanna commence à pied dans le quartier d’Émeraude. Clique sur le sol pour marcher, touche le nuage magique pour monter dessus, traverse les anneaux dorés pour accélérer. Glisse pour tourner la caméra."
+        aria-label="Joanna commence à pied dans la grande Chambre d’Émeraude. Clique sur le sol pour marcher, touche le nuage ou la voiture, ou active les pouvoirs Z pour voler avec une aura. Glisse pour tourner la caméra."
       />
       <div className="gen-vignette" />
       {!pret && !erreur && (
         <div className="gen-poster" role="status">
           <strong>Ouverture de la Chambre d’Émeraude…</strong>
-          <span>Joanna arrive à pied, le nuage magique l’attend au quai.</span>
+          <span>Joanna arrive à pied dans une map immense : nuage, voiture et pouvoirs Z sont des fonctions possibles.</span>
         </div>
       )}
       <header>
@@ -508,6 +518,21 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               <span>{info.nom}<em>{info.detail}</em></span>
             </button>
           ))}
+          <button type="button" onClick={() => { montrer(false); moteur.current?.pouvoirsZ(); }}>
+            <span>Activer tes pouvoirs Z<em>Vol warrior avec aura et boost, seulement si tu le choisis</em></span>
+          </button>
+          <button type="button" onClick={() => { montrer(false); moteur.current?.volerAvec('kami'); }}>
+            <span>Voler avec Planète Kami<em>Radar doux offres/éclats, étoiles aimantées</em></span>
+          </button>
+          <button type="button" onClick={() => { montrer(false); moteur.current?.volerAvec('dark'); }}>
+            <span>Voler avec Dark Kami<em>Boost de nuit, anneaux et destruction renforcés</em></span>
+          </button>
+          <button type="button" onClick={() => { montrer(false); moteur.current?.voiture(); }}>
+            <span>Voiture de Joanna<em>Facultative : Joanna commence toujours à pied, touche la voiture pour conduire</em></span>
+          </button>
+          <button type="button" onClick={() => { montrer(false); moteur.current?.allerAnnonce(); }}>
+            <span>Building de la nouvelle annonce<em>{trouvaille ? `${trouvaille.entreprise} recrute · ${trouvaille.titre}` : 'La dernière trouvaille réelle apparaîtra sur l’enseigne'}</em></span>
+          </button>
           <a href="#kami" onClick={() => moteur.current?.sauverRetour()}>
             <span>
               Planète Kami
@@ -520,7 +545,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               <em>Approche-le, puis choisis Interagir pour ouvrir son chat</em>
             </span>
           </a>
-          <p>Les trois studios les mieux classés occupent les pavillons. Le quartier ajoute observatoire, atelier, marché, tour, jardin, garde-robe, porte, maisons des livres et quai du nuage.</p>
+          <p>Map immense en districts : bibliothèque et pavillons loin du centre, routes en anneaux, voiture, nuage et pouvoirs Z pour traverser. Les tours d’entraînement destructibles sont loin des bâtiments utiles.</p>
           <a href="#offres">Toutes les offres</a>
         </nav>
       )}
@@ -535,22 +560,52 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           <span>Dernière trouvaille · {trouvaille.titre}</span>
         </button>
       )}
+      {exploration.alerteKami && (
+        <div className="gen-messager" role="alert">
+          <strong>🌸 Planète Kami : « Au secours ! »</strong>
+          <span>{exploration.detruits} tours détruites, elle vole vers Joanna.</span>
+        </div>
+      )}
       <div className="gen-manette" aria-hidden="true">
         <span ref={manche} />
       </div>
       {!erreur && (
         <div className="gen-quete" role="status" aria-live="polite">
           <strong>{exploration.queteFinie ? 'Couronne des trois éclats' : `Quête · ${exploration.eclats}/3 éclats`}</strong>
-          <span>{exploration.vol ? `Sur le nuage${exploration.boost ? ` · Boost ${exploration.boost}` : ''}` : 'À pied · touche le nuage pour voler'}</span>
+          <span>{exploration.voiture
+            ? `En voiture · ${Math.abs(Math.round(exploration.vitesseVoiture * 7))} km/h${exploration.annonceArret ? ' · arrêt devant l’annonce' : ''}`
+            : exploration.pouvoirsZ
+              ? `Pouvoirs Z${exploration.compagnonVol ? ` · avec ${exploration.compagnonVol === 'dark' ? 'Dark Kami' : 'Planète Kami'}` : ''} · Ki ${exploration.ki}% · ${exploration.detruits} tour(s) · ${exploration.etoiles} étoile(s)`
+              : exploration.vol
+                ? `Sur le nuage${exploration.boost ? ` · Boost ${exploration.boost}` : ''}`
+                : 'À pied · nuage, voiture ou pouvoirs Z au choix'}</span>
           {exploration.message && <em>{exploration.message}</em>}
         </div>
       )}
       {!erreur && (
         <div className="gen-outils">
-          <button type="button" className={exploration.vol ? '' : 'gen-invite-nuage'} onClick={() => moteur.current?.nuage()}>
-            {exploration.vol ? 'Atterrir' : 'Nuage'}
-          </button>
-          {exploration.vol && (
+          {!exploration.voiture && !exploration.pouvoirsZ && (
+            <button type="button" className={exploration.vol ? '' : 'gen-invite-nuage'} onClick={() => moteur.current?.nuage()}>
+              {exploration.vol ? 'Atterrir' : 'Nuage'}
+            </button>
+          )}
+          {!exploration.vol && !exploration.pouvoirsZ && (
+            <button type="button" className={exploration.voitureProche ? 'gen-invite-nuage' : ''} onClick={() => moteur.current?.voiture()}>
+              {exploration.voiture ? 'Descendre' : 'Voiture'}
+            </button>
+          )}
+          {!exploration.vol && !exploration.voiture && (
+            <button type="button" className={exploration.pouvoirsZ ? 'gen-invite-nuage' : ''} onClick={() => moteur.current?.pouvoirsZ()}>
+              {exploration.pouvoirsZ ? 'Z · Atterrir' : 'Pouvoirs Z'}
+            </button>
+          )}
+          {exploration.pouvoirsZ && (
+            <button type="button" aria-label="Maintenir le boost Z"
+              onPointerDown={() => moteur.current?.boostZ(true)}
+              onPointerUp={() => moteur.current?.boostZ(false)}
+              onPointerLeave={() => moteur.current?.boostZ(false)}>Boost Z</button>
+          )}
+          {(exploration.vol || exploration.pouvoirsZ) && (
             <>
               <button type="button" aria-label="Monter dans les airs"
                 onPointerDown={() => moteur.current?.vertical(1)}
@@ -581,19 +636,32 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       )}
       {!erreur && (
         <div className="gen-aide" role="status">
-          {exploration.planeteProche ? (
-            <button className="gen-action gen-interagir" type="button" onClick={() => moteur.current?.interagir()}>
-              △ Interagir · {exploration.planeteProche === 'dark' ? 'Dark Kami' : 'Planète Kami'}
+          {exploration.annonceArret && trouvaille ? (
+            <button className="gen-action gen-interagir" type="button" onClick={() => moteur.current?.interagirAnnonce()}>
+              △ Interagir · {trouvaille.entreprise} recrute
             </button>
-          ) : exploration.batimentProche !== -1 && !exploration.vol ? (
+          ) : exploration.planeteProche && exploration.mode === 'pied' ? (
+            <span className="gen-choix-planete">
+              <button className="gen-action gen-interagir" type="button" onClick={() => moteur.current?.interagir()}>
+                △ Interagir · {exploration.planeteProche === 'dark' ? 'Dark Kami' : 'Planète Kami'}
+              </button>
+              <button className="gen-action" type="button" onClick={() => moteur.current?.volerAvec(exploration.planeteProche!)}>
+                Voler avec {exploration.planeteProche === 'dark' ? 'Dark Kami' : 'Planète Kami'}
+              </button>
+            </span>
+          ) : exploration.batimentProche !== -1 && !exploration.vol && !exploration.pouvoirsZ && (!exploration.voiture || Math.abs(exploration.vitesseVoiture) < 0.18) ? (
             <button className="gen-action" type="button" onClick={() => ouvrirBatiment(exploration.batimentProche)}>
               Entrer · {batimentsGenesis[exploration.batimentProche]!.nom}
             </button>
           ) : pres === -1 ? (
             <>
-              <strong>{exploration.vol ? 'Traverse le centre des anneaux dorés' : 'Touche le sol pour marcher, le nuage pour voler'}</strong>
-              <span>{exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, choisis Interagir'}</span>
-              <em>Flèches ou ZQSD · N nuage · E interagir/entrer · Espace monter · F descendre</em>
+              <strong>{exploration.voiture
+                ? exploration.annonceProche ? 'Freine devant le building de la nouvelle annonce' : 'Conduis dans le quartier d’Émeraude'
+                : exploration.pouvoirsZ ? 'Fonce en Boost Z dans les tours d’entraînement' : exploration.vol ? 'Traverse le centre des anneaux dorés' : 'Touche le sol pour marcher, le nuage, la voiture ou les pouvoirs Z'}</strong>
+              <span>{exploration.voiture
+                ? 'Joystick : haut accélère, bas freine/recule, côtés tournent · Clic au sol : destination'
+                : exploration.pouvoirsZ ? 'Maintiens Boost Z · ↑ ↓ altitude · Kami radar doux, Dark destruction renforcée' : exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, Interagir ou Voler avec'}</span>
+              <em>Flèches ou ZQSD · V voiture · N nuage · X pouvoirs Z · Maj boost · E interagir/entrer · Espace monter · F descendre</em>
             </>
           ) : (
             <button className="gen-action" type="button" onClick={() => aller(pres)}>
@@ -623,6 +691,15 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               <p>{trouvailleAnalysee.description.slice(0, 420).trim()}{trouvailleAnalysee.description.length > 420 ? '…' : ''}</p>
               <p>Source : {trouvailleAnalysee.sources[0]?.nom ?? 'Catalogue'} · repérée le {new Date(trouvailleAnalysee.dateCollecte).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })}</p>
             </article>
+            {offres.some((o) => o.id === trouvailleAnalysee.id) && (
+              <a
+                className="gen-action"
+                href={'#offre/' + encodeURIComponent(trouvailleAnalysee.id)}
+                onClick={() => moteur.current?.sauverRetour()}
+              >
+                Consulter l’offre et le détail du score
+              </a>
+            )}
             <a className="gen-action" href={trouvailleAnalysee.urlOrigine} target="_blank" rel="noreferrer">
               Voir l’annonce d’origine ↗
             </a>

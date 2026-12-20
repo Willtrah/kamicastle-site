@@ -26,7 +26,7 @@ export const lieux = [
   { nom: 'Pavillon d’ambre', a: -0.985, teinte: 0xffbd71 },
   { nom: 'Pavillon de rose', a: 0.985, teinte: 0xffa5aa },
   { nom: 'Pavillon de lune', a: Math.PI, teinte: 0xb6acff },
-].map((l) => ({ ...l, x: Math.sin(l.a) * 9.44, z: -Math.cos(l.a) * 9.44 }));
+].map((l) => ({ ...l, x: Math.sin(l.a) * 34, z: -Math.cos(l.a) * 34 }));
 
 function halo(
   texture: T.Texture,
@@ -187,17 +187,17 @@ function astres(p: Piece, lueur: T.Texture, alea: () => number) {
     gl_FragColor=vec4(c,1.);
    }`,
   });
-  const sky = forme(p, new T.SphereGeometry(123, 56, 36), fond);
+  const sky = forme(p, new T.SphereGeometry(210, 48, 30), fond);
   sky.renderOrder = -5;
   const luna = plat(0xfff1cc);
   luna.fog = false;
-  boule(p, luna, -38, 30, -82, 8.7);
-  halo(lueur, p, 0xffdfb1, -38, 30, -81, 62);
+  boule(p, luna, -72, 54, -150, 15);
+  halo(lueur, p, 0xffdfb1, -72, 54, -148, 105);
   const points = [];
   for (let i = 0; i < 1600; i++) {
     const a = alea() * tau,
-      r = 70;
-    points.push(Math.cos(a) * r, 3 + alea() * 76, Math.sin(a) * r);
+      r = 165;
+    points.push(Math.cos(a) * r, 8 + alea() * 145, Math.sin(a) * r);
   }
   const ciel = new T.BufferGeometry();
   ciel.setAttribute('position', new T.Float32BufferAttribute(points, 3));
@@ -216,7 +216,7 @@ export function construireDecor(scene: T.Scene) {
   const haloOr = plat(0xffdc87),
     veille = plat(0xa6ffe8),
     orbe = plat(0xffebb2);
-  scene.fog = new T.FogExp2(0x64999c, 0.0115);
+  scene.fog = new T.FogExp2(0x64999c, 0.0038);
   const ciel = astres(ensemble, lumiere, alea);
   const jour = new T.HemisphereLight(0xfff3cf, 0x927c9c, 1.82);
   const soleil = new T.DirectionalLight(0xffd493, 2.04);
@@ -225,7 +225,7 @@ export function construireDecor(scene: T.Scene) {
   lune.position.set(1, 6, -11);
   scene.add(jour, soleil, lune);
   // Une cour en marqueterie de jade, sur une mer de nuages.
-  tube(fixe, foret, 0, -0.52, 0, 12.77, 12.31, 1, 72);
+  tube(fixe, foret, 0, -0.72, 0, 52, 49, 1.4, 96);
   for (let r = 1; r < 13; r++) {
     const n = 6 * r;
     for (let i = 0; i < n; i++) {
@@ -236,6 +236,14 @@ export function construireDecor(scene: T.Scene) {
   }
   for (const r of [1.35, 1.51, 3.15, 3.43, 6.26, 6.41, 9.24, 9.36, 12.25, 12.67])
     cercle(fixe, orClair, 0, 0.012, 0, r, 0.024, 96);
+  for (const r of [16, 24, 32, 40, 47.5]) cercle(fixe, r % 16 ? 0x2e7d6b : orClair, 0, 0.006, 0, r, 0.09, 128);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * tau;
+    const avenue = groupe(fixe, Math.sin(a) * 29, 0, -Math.cos(a) * 29);
+    avenue.rotation.y = -a;
+    bloc(avenue, 0x2b665f, 0, 0.008, 0, 2.4, 0.018, 38);
+    for (const cote of [-1, 1]) bloc(avenue, orClair, cote * 1.12, 0.02, 0, 0.07, 0.02, 38);
+  }
   rayons(fixe, 12, 0, (g, i) => {
     const taille = i % 3 ? 2.14 : 3.17;
     for (const s of [-1, 1])
@@ -260,7 +268,7 @@ export function construireDecor(scene: T.Scene) {
     if (i % 2 === 0) tore(g, or, 0, 1.05, 0, 0.34, 0.029);
   });
   const sites = lieux.map((lieu, i) => {
-    const arc = groupe(ensemble, Math.sin(lieu.a) * 14.87, 0, -Math.cos(lieu.a) * 14.87);
+    const arc = groupe(ensemble, Math.sin(lieu.a) * 39.5, 0, -Math.cos(lieu.a) * 39.5);
     arc.rotation.y = -lieu.a;
     const r = i === 0 ? 3.7 : 2.55;
     const autel = groupe(arc, 0, 0, 3.7 - r);
@@ -269,18 +277,18 @@ export function construireDecor(scene: T.Scene) {
     const chemin = groupe(fixe);
     chemin.rotation.y = -lieu.a;
     for (const s of [-1, 1]) {
-      bloc(chemin, orClair, s * 0.826, 0.018, -7.026, 0.03, 0.016, 7.45);
-      for (let j = 0; j < 4; j++)
-        bloc(chemin, veille, s * 0.826, 0.03, -(3.9 + j * 2), 0.121, 0.023, 0.121).rotation.y = Math.PI / 4;
+      bloc(chemin, orClair, s * 1.05, 0.018, -19, 0.045, 0.016, 30);
+      for (let j = 0; j < 12; j++)
+        bloc(chemin, veille, s * 1.05, 0.03, -(6 + j * 2.5), 0.16, 0.023, 0.16).rotation.y = Math.PI / 4;
     }
     return arc;
   });
   // Reliefs en strates et grandes arches suspendues.
-  rayons(fixe, 52, 45, (g, i) => {
+  rayons(fixe, 52, 78, (g, i) => {
     const h = 7 + alea() * 24;
     tube(g, i % 2 ? 0x173b58 : 0x385b6c, 0, h * 0.5 - 13, alea() * 19, alea() * 3, 8 + alea() * 9, h, 7);
   });
-  rayons(fixe, 24, 24.5, (gr, i) => {
+  rayons(fixe, 24, 57, (gr, i) => {
     const g = groupe(gr, 0, -4, 0);
     arcade(g, i % 3 ? jade : foret, 0, 0, 0, 3.16, 9, 0.32);
     arcade(g, orClair, 0, 0.05, 0.22, 3.16, 9, 0.044);
@@ -290,7 +298,7 @@ export function construireDecor(scene: T.Scene) {
       halo(lumiere, g, 0xffda73, 0, 9.3, 0, 2.76);
     }
   });
-  rayons(fixe, 33, 21, (g, i) => {
+  rayons(fixe, 33, 52, (g, i) => {
     const r = 0.55 + alea() * 1.34;
     tube(g, foret, 0, -3.22, 0, r + 0.2, 0.06, 5 + alea() * 2, 6);
     for (let j = 0; j < 4; j++)
@@ -307,7 +315,7 @@ export function construireDecor(scene: T.Scene) {
       map: lumiere,
       depthWrite: false,
     });
-  for (let i = 0; i < 570; i++) motes.push((alea() - 0.5) * 36, alea() * 8 + 0.4, (alea() - 0.5) * 36);
+  for (let i = 0; i < 570; i++) motes.push((alea() - 0.5) * 96, alea() * 18 + 0.4, (alea() - 0.5) * 96);
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.Float32BufferAttribute(motes, 3));
   const lucioles = new T.Points(geo, mats);

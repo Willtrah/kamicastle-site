@@ -466,3 +466,14 @@
   .gen-messager span { font-size:12px; }
 }
 @media (prefers-reduced-motion:reduce) { .gen-messager { transition:none; } }
+
+/* Voiture facultative : commandes compactes, interaction annonce prioritaire. */
+.gen-outils { max-width:min(390px,62vw); }
+.genesis .gen-aide .gen-interagir { max-width:min(92vw,360px); white-space:normal; }
+@media (max-width:760px) {
+  .gen-outils { max-width:46vw; gap:5px; }
+  .gen-outils button { min-height:44px; }
+  .gen-aide { width:min(50vw,238px); }
+}
+
+.gen-choix-planete{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}

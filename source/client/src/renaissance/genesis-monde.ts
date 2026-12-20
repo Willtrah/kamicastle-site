@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { joannaGenesis } from './genesis-joanna';
 import { cercle, forme, groupe, liberer, plat } from './genesis-formes';
 import { construireDecor, lieux, salle } from './genesis-decor';
@@ -6,6 +7,17 @@ import { animerPlanetes, planetesGenesis, type PlaneteGenesis } from './genesis-
 import { quartierGenesis } from './genesis-quartier';
 import { lireEtatRetour, planeteAInteragir, positionMessager, type EtatRetourGenesis } from './genesis-interaction';
 import { ratioPixelAdapte, ratioPixelInitial } from './genesis-qualite';
+import {
+  arretDevantAnnonce,
+  BATIMENT_ANNONCE,
+  commandeVersCible,
+  conduireVoiture,
+  presAnnonce,
+  VOITURE_DEPART,
+  voitureProche,
+  type EtatVoiture,
+  type ModeGenesis,
+} from './genesis-voiture';
 import {
   ajouterEclat,
   anneauxGenesis,
@@ -18,15 +30,36 @@ import {
   traverseAnneau,
   type ProgressionGenesis,
 } from './genesis-exploration';
+import {
+  destructiblesGenesis,
+  kiApresZ,
+  peutDetruireZ,
+  RAYON_MAP_GENESIS,
+  reactionKamiApresDestructions,
+  segmentTraverseDestructible,
+  vitesseCibleZ,
+} from './genesis-pouvoirs-z';
 
 export type EtatExploration = {
+  mode: ModeGenesis;
   vol: boolean;
+  voiture: boolean;
+  voitureProche: boolean;
+  annonceProche: boolean;
+  annonceArret: boolean;
+  vitesseVoiture: number;
   boost: number;
   eclats: number;
   queteFinie: boolean;
   batimentProche: number;
   nuageProche: boolean;
   planeteProche: PlaneteGenesis | null;
+  pouvoirsZ: boolean;
+  ki: number;
+  detruits: number;
+  etoiles: number;
+  alerteKami: boolean;
+  compagnonVol: PlaneteGenesis | null;
   message: string;
 };
 
@@ -63,6 +96,7 @@ export function mondeGenesis(
   exploration: (etat: EtatExploration) => void = () => {},
   ouvrirBatiment: (i: number) => void = () => {},
   ouvrirMessager: () => void = () => {},
+  ouvrirAnnonce: () => void = ouvrirMessager,
 ) {
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
@@ -71,14 +105,20 @@ export function mondeGenesis(
   moteur.toneMapping = T.ACESFilmicToneMapping;
   moteur.toneMappingExposure = 1.08;
   const monde = new T.Scene(),
-    camera = new T.PerspectiveCamera(54, 1, 0.1, 145);
+    camera = new T.PerspectiveCamera(54, 1, 0.1, 300);
+  // Environnement studio discret : vernis voiture, vitres et route humide
+  // renvoient de vrais reflets sans charger d’image externe.
+  const pmrem = new T.PMREMGenerator(moteur);
+  monde.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  monde.environmentIntensity = 0.52;
+  pmrem.dispose();
   const cour = construireDecor(monde);
   cour.lumiere.anisotropy = Math.min(8, moteur.capabilities.getMaxAnisotropy());
   const decor = salle(monde, cour.lumiere);
   const joueur = joannaGenesis(monde),
     perso = joueur.node;
   const astres = planetesGenesis(cour.ensemble);
-  const quartier = quartierGenesis(cour.ensemble);
+  const quartier = quartierGenesis(cour.ensemble, cour.lumiere);
   let progression: ProgressionGenesis = lireProgression(null);
   try { progression = lireProgression(localStorage.getItem('genesis-exploration')); } catch { /* mémoire locale indisponible */ }
   quartier.eclats.forEach((node, i) => { node.visible = !progression.eclats.includes(eclatsGenesis[i]!.id); });
@@ -94,6 +134,21 @@ export function mondeGenesis(
   couronne.position.y = 2.02;
   couronne.visible = queteTerminee(progression);
   perso.add(aura, couronne);
+  const auraZ = new T.Group();
+  const flammeZ = new T.Mesh(
+    new T.ConeGeometry(0.72, 2.5, 20, 1, true),
+    new T.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.34, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }),
+  );
+  flammeZ.position.y = 0.75;
+  const anneauZ = new T.Mesh(
+    new T.TorusGeometry(0.82, 0.055, 8, 40),
+    new T.MeshBasicMaterial({ color: 0x7affce, transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false }),
+  );
+  anneauZ.rotation.x = Math.PI / 2;
+  anneauZ.position.y = 0.25;
+  auraZ.add(flammeZ, anneauZ);
+  auraZ.visible = false;
+  perso.add(auraZ);
   perso.position.set(0, 0, 5.63);
   perso.rotation.y = Math.PI;
   let etatRetour: EtatRetourGenesis | null = null;
@@ -103,6 +158,10 @@ export function mondeGenesis(
       perso.position.set(etatRetour.x, etatRetour.y, etatRetour.z);
       perso.rotation.y = etatRetour.rotationY;
       quartier.nuage.position.set(etatRetour.nuageX, etatRetour.nuageY, etatRetour.nuageZ);
+      if (etatRetour.voitureX !== undefined && etatRetour.voitureZ !== undefined && etatRetour.voitureRotationY !== undefined) {
+        quartier.voiture.position.set(etatRetour.voitureX, 0, etatRetour.voitureZ);
+        quartier.voiture.rotation.y = etatRetour.voitureRotationY;
+      }
       // Restauré une seule fois : une entrée fraîche ne doit pas réinitialiser
       // ni reprendre un ancien point de la Chambre.
       sessionStorage.removeItem('genesis-position');
@@ -153,7 +212,8 @@ export function mondeGenesis(
     image = 0,
     actif = true,
     portrait = false;
-  let vol = etatRetour?.vol ?? false,
+  let mode: ModeGenesis = etatRetour?.mode ?? 'pied';
+  let vol = mode === 'nuage',
     atterrissage = false,
     altitude = etatRetour?.altitude ?? 0,
     boost = etatRetour?.boost ?? 0,
@@ -163,19 +223,85 @@ export function mondeGenesis(
     batimentCible = -1,
     verticalBouton = 0,
     message = '';
+  let voiture: EtatVoiture = {
+    x: etatRetour?.voitureX ?? VOITURE_DEPART.x,
+    z: etatRetour?.voitureZ ?? VOITURE_DEPART.z,
+    rotationY: etatRetour?.voitureRotationY ?? VOITURE_DEPART.rotationY,
+    vitesse: mode === 'voiture' ? (etatRetour?.voitureVitesse ?? 0) : 0,
+  };
+  let annonceCible = false;
+  let ki = etatRetour?.kiZ ?? 100;
+  let attenteKi = 0;
+  let boostZBouton = false;
+  let vitesseZ = new T.Vector3();
+  let vitesseActuelleZ = 0;
+  let atterrissageZ = false;
+  const detruits = new Set<string>(etatRetour?.detruitsZ ?? []);
+  let etoiles = 0;
+  let alerteKami = 0;
+  let compagnonVol: PlaneteGenesis | null = null;
+  let secousse = 0;
+  let gelImpact = 0;
+  let dernierRadarKami = 0;
+  const fragmentsActifs: { morceaux: T.Group[]; vitesses: T.Vector3[]; age: number }[] = [];
+  const maisonsPlanetes = new Map(astres.map((a) => [a.id, a.node.position.clone()]));
+  quartier.destructibles.forEach((d) => {
+    if (detruits.has(d.info.id)) {
+      d.corps.visible = false;
+      d.fragments.visible = true;
+    }
+  });
+  let dernierEtatPublie = '';
   const anneauRepos = new Map<number, number>();
   const avant = new T.Vector3();
+  function synchroniserVoiture() {
+    quartier.voiture.position.set(voiture.x, 0, voiture.z);
+    quartier.voiture.rotation.y = voiture.rotationY;
+    quartier.phareVoiture.intensity = mode === 'voiture' ? 24 : 7;
+    quartier.faisceauVoiture.visible = mode === 'voiture';
+    if (mode === 'voiture') {
+      const lateralX = Math.cos(voiture.rotationY), lateralZ = -Math.sin(voiture.rotationY);
+      const avantX = Math.sin(voiture.rotationY), avantZ = Math.cos(voiture.rotationY);
+      perso.position.set(
+        voiture.x - lateralX * 0.35 - avantX * 0.21,
+        0.02,
+        voiture.z - lateralZ * 0.35 - avantZ * 0.21,
+      );
+      perso.rotation.y = voiture.rotationY;
+      perso.scale.setScalar(0.8);
+    }
+  }
+  synchroniserVoiture();
   function publier() {
-    exploration({
+    const annonceArret = mode === 'voiture'
+      ? arretDevantAnnonce(voiture)
+      : mode === 'pied' && Math.hypot(perso.position.x - BATIMENT_ANNONCE.arretX, perso.position.z - BATIMENT_ANNONCE.arretZ) < 1.72;
+    const etat: EtatExploration = {
+      mode,
       vol,
+      voiture: mode === 'voiture',
+      voitureProche: mode === 'pied' && voitureProche(perso.position, voiture),
+      annonceProche: mode === 'voiture' ? presAnnonce(voiture) : annonceArret,
+      annonceArret,
+      vitesseVoiture: mode === 'voiture' ? voiture.vitesse : 0,
       boost,
       eclats: progression.eclats.length,
       queteFinie: queteTerminee(progression),
       batimentProche,
-      nuageProche: !vol && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4,
+      nuageProche: mode === 'pied' && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4,
       planeteProche,
+      pouvoirsZ: mode === 'z',
+      ki: Math.round(ki),
+      detruits: detruits.size,
+      etoiles,
+      alerteKami: alerteKami > 0,
+      compagnonVol,
       message,
-    });
+    };
+    const signature = JSON.stringify({ ...etat, vitesseVoiture: Math.round(etat.vitesseVoiture * 2) / 2, ki: Math.round(etat.ki / 2) * 2 });
+    if (signature === dernierEtatPublie) return;
+    dernierEtatPublie = signature;
+    exploration(etat);
   }
   function sauverProgression() {
     try { localStorage.setItem('genesis-exploration', JSON.stringify(progression)); } catch { /* choix de session seulement */ }
@@ -194,16 +320,123 @@ export function mondeGenesis(
     } catch { /* retour visuel seulement */ }
   }
   function monterNuage() {
-    if (vol) return;
-    vol = true; atterrissage = false; altitude = 2.55; cible = null; lieu = -1; batimentCible = -1;
+    if (mode !== 'pied') return;
+    mode = 'nuage'; vol = true; atterrissage = false; altitude = 2.55; cible = null; lieu = -1; batimentCible = -1; annonceCible = false;
     message = 'Joanna est sur le nuage. Traverse le centre des anneaux dorés pour accélérer.';
     publier();
   }
   function atterrir() {
-    if (!vol) return;
+    if (mode !== 'nuage') return;
     atterrissage = true; altitude = 0; boost = 0;
     message = 'Atterrissage en douceur…';
     publier();
+  }
+  function activerZ(compagnon: PlaneteGenesis | null = null) {
+    if (mode === 'z') {
+      compagnonVol = compagnon;
+      message = compagnon === 'kami'
+        ? 'Planète Kami vole avec toi : radar doux vers les offres et les éclats.'
+        : compagnon === 'dark'
+          ? 'Dark Kami vole avec toi : boost de nuit, anneaux et destruction renforcés.'
+          : 'Pouvoirs Z actifs.';
+      publier();
+      return;
+    }
+    if (mode !== 'pied') {
+      message = mode === 'nuage' ? 'Atterris avant d’activer tes pouvoirs Z.' : 'Descends de la voiture avant d’activer tes pouvoirs Z.';
+      publier();
+      return;
+    }
+    mode = 'z';
+    vol = false;
+    atterrissageZ = false;
+    compagnonVol = compagnon;
+    altitude = Math.max(5.2, perso.position.y + 5.2);
+    cible = null; lieu = -1; batimentCible = -1; annonceCible = false;
+    distance = Math.max(distance, 9.5);
+    tilt = Math.max(tilt, 0.32);
+    message = compagnon === 'kami'
+      ? 'Pouvoirs Z ! Planète Kami t’accompagne : radar doux, étoiles aimantées.'
+      : compagnon === 'dark'
+        ? 'Pouvoirs Z ! Dark Kami t’accompagne : boost de nuit et destruction renforcée.'
+        : 'Pouvoirs Z ! Joanna vole. Maintiens Boost Z pour foncer et traverser les tours d’entraînement.';
+    chime(6);
+    publier();
+  }
+  function desactiverZ() {
+    if (mode !== 'z') return;
+    atterrissageZ = true;
+    boostZBouton = false;
+    message = 'Les pouvoirs Z se calment, Joanna redescend…';
+    publier();
+  }
+  function basculerZ() {
+    if (mode === 'z') desactiverZ();
+    else activerZ(null);
+  }
+  function entrerVoiture() {
+    if (mode !== 'pied') return;
+    mode = 'voiture'; vol = false; cible = null; lieu = -1; batimentCible = -1; annonceCible = false;
+    voiture = { ...voiture, vitesse: 0 };
+    distance = Math.max(distance, 8.65);
+    tilt = Math.max(tilt, 0.3);
+    interaction = true;
+    yaw = voiture.rotationY + Math.PI - 0.55;
+    synchroniserVoiture();
+    message = 'Joanna conduit. Joystick ou ZQSD, clic au sol pour rouler, V pour descendre à l’arrêt.';
+    publier();
+  }
+  function sortirVoiture() {
+    if (mode !== 'voiture') return;
+    if (Math.abs(voiture.vitesse) > 0.35) {
+      message = 'Freine complètement avant de descendre de la voiture.';
+      publier();
+      return;
+    }
+    voiture = { ...voiture, vitesse: 0 };
+    mode = 'pied'; cible = null; annonceCible = false;
+    const lateralX = Math.cos(voiture.rotationY), lateralZ = -Math.sin(voiture.rotationY);
+    perso.position.set(voiture.x - lateralX * 1.08, 0, voiture.z - lateralZ * 1.08);
+    perso.rotation.y = voiture.rotationY;
+    perso.scale.setScalar(1);
+    synchroniserVoiture();
+    message = 'Joanna est descendue. La voiture attend ici.';
+    publier();
+  }
+  function basculerVoiture() {
+    if (mode === 'voiture') { sortirVoiture(); return; }
+    if (mode !== 'pied') {
+      message = mode === 'z' ? 'Désactive tes pouvoirs Z avant de prendre la voiture.' : 'Atterris avant de prendre la voiture.';
+      publier();
+      return;
+    }
+    if (voitureProche(perso.position, voiture)) entrerVoiture();
+    else {
+      cible = new T.Vector3(voiture.x, 0, voiture.z);
+      batimentCible = -2; lieu = -1; annonceCible = false;
+      repere.position.copy(cible);
+      message = 'Joanna marche vers sa voiture.';
+      publier();
+    }
+  }
+  function allerAnnonce() {
+    interaction = true;
+    cible = new T.Vector3(BATIMENT_ANNONCE.arretX, 0, BATIMENT_ANNONCE.arretZ);
+    batimentCible = -1; lieu = -1; annonceCible = true;
+    repere.position.copy(cible);
+    message = mode === 'voiture'
+      ? 'Direction le building de la nouvelle annonce. Arrête-toi devant, puis choisis Interagir.'
+      : 'Joanna marche vers le building de la nouvelle annonce.';
+    publier();
+  }
+  function interagirAnnonce() {
+    const arret = mode === 'voiture'
+      ? arretDevantAnnonce(voiture)
+      : mode === 'pied' && Math.hypot(perso.position.x - BATIMENT_ANNONCE.arretX, perso.position.z - BATIMENT_ANNONCE.arretZ) < 1.72;
+    if (!arret) return;
+    sauverRetour();
+    vider();
+    ouvrirAnnonce();
   }
   let ratioQualite = ratioPixelInitial(window.devicePixelRatio, mobile, sobre);
   const ajuster = () => {
@@ -266,6 +499,13 @@ export function mondeGenesis(
         nuageX: quartier.nuage.position.x,
         nuageY: quartier.nuage.position.y,
         nuageZ: quartier.nuage.position.z,
+        mode,
+        voitureX: voiture.x,
+        voitureZ: voiture.z,
+        voitureRotationY: voiture.rotationY,
+        voitureVitesse: voiture.vitesse,
+        kiZ: ki,
+        detruitsZ: [...detruits],
       };
       sessionStorage.setItem('genesis-position', JSON.stringify(etat));
       sessionStorage.setItem('genesis-retour', '1');
@@ -284,9 +524,10 @@ export function mondeGenesis(
     canvas.focus({ preventScroll: true });
     interaction = true;
     lieu = i;
-    cible = new T.Vector3(cibleLieu.x, 0, cibleLieu.z);
+    annonceCible = false;
+    cible = new T.Vector3(cibleLieu.x * 0.9, mode === 'z' ? altitude : 0, cibleLieu.z * 0.9);
     repere.position.copy(cible);
-    if (sobre || perso.position.distanceTo(cible) < 0.8) {
+    if (mode !== 'voiture' && (sobre || perso.position.distanceTo(cible) < 0.8)) {
       perso.position.copy(cible);
       yaw = -cibleLieu.a;
       entrer(i);
@@ -297,15 +538,26 @@ export function mondeGenesis(
     if (!b) return;
     canvas.focus({ preventScroll: true });
     interaction = true;
+    if (mode === 'voiture') {
+      batimentCible = i;
+      lieu = -1;
+      annonceCible = false;
+      cible = new T.Vector3(b.x - Math.sin(b.a) * 3.4, 0, b.z + Math.cos(b.a) * 3.4);
+      repere.position.copy(cible);
+      message = `Direction ${b.nom}. Arrête-toi, puis choisis Entrer.`;
+      publier();
+      return;
+    }
     const distanceBatiment = Math.hypot(b.x - perso.position.x, b.z - perso.position.z);
-    if (distanceBatiment < 2.7 || sobre) {
-      if (sobre) perso.position.set(b.x * 0.82, perso.position.y, b.z * 0.82);
+    if (distanceBatiment < 4.2 || sobre) {
+      if (sobre) perso.position.set(b.x - Math.sin(b.a) * 3.4, perso.position.y, b.z + Math.cos(b.a) * 3.4);
       ouvrirBatiment(i);
       return;
     }
     batimentCible = i;
     lieu = -1;
-    cible = new T.Vector3(b.x * 0.82, 0, b.z * 0.82);
+    annonceCible = false;
+    cible = new T.Vector3(b.x - Math.sin(b.a) * 3.4, mode === 'z' ? altitude : 0, b.z + Math.cos(b.a) * 3.4);
     repere.position.copy(cible);
   }
   function auSol(x: number, y: number) {
@@ -324,12 +576,23 @@ export function mondeGenesis(
       ouvrirMessager();
       return;
     }
+    if (rayon.intersectObject(quartier.voiture, true)[0]) {
+      basculerVoiture();
+      return;
+    }
+    if (rayon.intersectObject(quartier.batimentAnnonce, true)[0]) {
+      allerAnnonce();
+      return;
+    }
     if (rayon.intersectObject(quartier.nuage, true)[0]) {
-      if (vol) atterrir();
-      else if (Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
+      if (mode === 'nuage') atterrir();
+      else if (mode === 'voiture') {
+        message = 'Descends de la voiture avant de monter sur le nuage.';
+        publier();
+      } else if (Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
       else {
         cible = new T.Vector3(quartier.nuage.position.x, 0, quartier.nuage.position.z);
-        batimentCible = 8; lieu = -1; repere.position.copy(cible);
+        batimentCible = 8; lieu = -1; annonceCible = false; repere.position.copy(cible);
       }
       return;
     }
@@ -351,12 +614,15 @@ export function mondeGenesis(
       }
     }
     if (!rayon.ray.intersectPlane(sole, point)) return;
-    cible = point.clone().clampLength(0, 10.19);
+    cible = point.clone().clampLength(0, RAYON_MAP_GENESIS - 1.5);
+    if (mode === 'z') cible.y = altitude;
     lieu = -1;
+    batimentCible = -1;
+    annonceCible = false;
     repere.position.copy(cible);
   }
   const changerZoom = (v: number) => {
-    distance = limiter(v, 2.52, 10.75);
+    distance = limiter(v, 2.52, mode === 'z' ? 18 : 13);
   };
   const zoom = (e: WheelEvent) => {
     if (interieur !== -1 || e.ctrlKey) return;
@@ -379,6 +645,8 @@ export function mondeGenesis(
       const interactif =
         rayon.intersectObjects(astres.map((a) => a.node), true)[0] ||
         rayon.intersectObject(quartier.messager, true)[0] ||
+        rayon.intersectObject(quartier.voiture, true)[0] ||
+        rayon.intersectObject(quartier.batimentAnnonce, true)[0] ||
         rayon.intersectObject(quartier.nuage, true)[0] ||
         rayon.intersectObjects(quartier.sites, true)[0];
       if (interactif) {
@@ -423,15 +691,25 @@ export function mondeGenesis(
     if (interieur !== -1 || e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement)
       return;
     if (e.code === 'KeyN' && !e.repeat && e.type === 'keydown') {
-      if (vol) atterrir();
-      else if (Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
+      if (mode === 'nuage') atterrir();
+      else if (mode === 'pied' && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
+      return;
+    }
+    if (e.code === 'KeyX' && !e.repeat && e.type === 'keydown') { basculerZ(); return; }
+    if (e.code === 'KeyV' && !e.repeat && e.type === 'keydown') {
+      basculerVoiture();
       return;
     }
     if (e.code === 'KeyE' && !e.repeat && e.type === 'keydown') {
-      if (planeteProche) rencontrer(planeteProche);
-      else if (!vol && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4) monterNuage();
-      else if (batimentProche !== -1) ouvrirBatiment(batimentProche);
-      else if (voisin !== -1) entrer(voisin);
+      const arretAnnonce = mode === 'voiture'
+        ? arretDevantAnnonce(voiture)
+        : mode === 'pied' && Math.hypot(perso.position.x - BATIMENT_ANNONCE.arretX, perso.position.z - BATIMENT_ANNONCE.arretZ) < 1.72;
+      if (arretAnnonce) interagirAnnonce();
+      else if (planeteProche && mode === 'pied') rencontrer(planeteProche);
+      else if (mode === 'pied' && voitureProche(perso.position, voiture)) entrerVoiture();
+      else if (mode === 'pied' && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4) monterNuage();
+      else if (batimentProche !== -1 && (mode === 'pied' || (mode === 'voiture' && Math.abs(voiture.vitesse) < 0.18))) ouvrirBatiment(batimentProche);
+      else if (mode === 'pied' && voisin !== -1) entrer(voisin);
       return;
     }
     if (!commandes.includes(e.code)) return;
@@ -488,63 +766,203 @@ export function mondeGenesis(
       )
       .add(stick);
     let vitesse = 0;
-    if (direction.length() > 0.12) {
-      cible = null;
-      lieu = -1;
-      batimentCible = -1;
-      vitesse = (vol ? 4.1 : stick.length() > 0.8 || toucheParmi('ShiftLeft', 'ShiftRight') ? 5.5 : 2.5) * multiplicateurBoost(boost);
-      direction.rotateAround(new T.Vector2(), -yaw);
-    } else if (cible) {
-      direction.set(cible.x - perso.position.x, cible.z - perso.position.z);
-      if (direction.length() < 0.075) {
-        perso.position.x = cible.x;
-        perso.position.z = cible.z;
-        cible = null;
-        if (batimentCible === 8 && !vol) { batimentCible = -1; monterNuage(); }
-        else if (batimentCible !== -1) { const b = batimentCible; batimentCible = -1; ouvrirBatiment(b); }
-        else if (lieu !== -1) {
-          yaw = -lieux[lieu]!.a;
-          entrer(lieu);
-          return;
-        }
-      } else vitesse = Math.min(direction.length() / dt, (vol ? 4.1 : direction.length() > 1.4 ? 5.5 : 2.5) * multiplicateurBoost(boost));
-    }
-    if (vitesse > 0) {
-      direction.normalize();
-      perso.rotation.y +=
-        angleVers(perso.rotation.y, Math.atan2(direction.x, direction.y)) * (1 - Math.exp(-dt * 13));
-      perso.position.x += direction.x * vitesse * dt;
-      perso.position.z += direction.y * vitesse * dt;
-      const rayonMax = vol ? 11.35 : 10.19;
-      const rayonSol = Math.hypot(perso.position.x, perso.position.z);
-      if (rayonSol > rayonMax) {
-        perso.position.x *= rayonMax / rayonSol;
-        perso.position.z *= rayonMax / rayonSol;
+    if (mode === 'z') {
+      const veutBoost = (boostZBouton || toucheParmi('ShiftLeft', 'ShiftRight') > 0) && ki > 0 && !atterrissageZ;
+      const plafond = vitesseCibleZ(veutBoost, ki) * (compagnonVol === 'dark' && veutBoost ? 1.18 : 1);
+      const directionZ = new T.Vector3();
+      if (direction.length() > 0.12) {
+        cible = null; lieu = -1; batimentCible = -1; annonceCible = false;
+        direction.rotateAround(new T.Vector2(), -yaw);
+        directionZ.set(direction.x, 0, direction.y).normalize();
+      } else if (cible) {
+        directionZ.copy(cible).sub(perso.position);
+        directionZ.y = 0;
+        if (directionZ.length() < 1.1) {
+          cible = null;
+          if (batimentCible !== -1) { const b = batimentCible; batimentCible = -1; ouvrirBatiment(b); }
+          else if (lieu !== -1) { const l = lieu; lieu = -1; entrer(l); return; }
+        } else directionZ.normalize();
       }
-    }
-    if (vol) {
       const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton;
-      if (!atterrissage && montee) altitude = limiter(altitude + montee * dt * 2.2, 1.45, 5.35);
-      perso.position.y = T.MathUtils.damp(perso.position.y, altitude, atterrissage ? 2.4 : 3.2, dt);
-      quartier.nuage.position.set(perso.position.x, perso.position.y + 0.22, perso.position.z);
-      if (atterrissage && perso.position.y < 0.06) {
-        perso.position.y = 0; vol = false; atterrissage = false;
-        message = 'Joanna est redescendue à pied. Le nuage attend ici.';
+      if (!atterrissageZ && montee) altitude = limiter(altitude + montee * dt * (veutBoost ? 11 : 7), 3.4, 24);
+      const cibleVitesse = directionZ.multiplyScalar(atterrissageZ ? 0 : plafond);
+      vitesseZ.lerp(cibleVitesse, 1 - Math.exp(-dt * (veutBoost ? 3.4 : 5.2)));
+      perso.position.addScaledVector(vitesseZ, dt);
+      perso.position.y = T.MathUtils.damp(perso.position.y, atterrissageZ ? 0 : altitude, atterrissageZ ? 2.2 : 3.4, dt);
+      const rayonSol = Math.hypot(perso.position.x, perso.position.z);
+      if (rayonSol > RAYON_MAP_GENESIS - 1) {
+        perso.position.x *= (RAYON_MAP_GENESIS - 1) / rayonSol;
+        perso.position.z *= (RAYON_MAP_GENESIS - 1) / rayonSol;
+      }
+      vitesseActuelleZ = vitesseZ.length();
+      vitesse = vitesseActuelleZ;
+      if (vitesseActuelleZ > 0.4) {
+        perso.rotation.y += angleVers(perso.rotation.y, Math.atan2(vitesseZ.x, vitesseZ.z)) * (1 - Math.exp(-dt * 7));
+      }
+      attenteKi = Math.max(0, attenteKi - dt);
+      if (veutBoost) attenteKi = 0.75;
+      ki = kiApresZ(ki, veutBoost, dt, attenteKi);
+      auraZ.visible = true;
+      auraZ.scale.setScalar(veutBoost ? 1.55 : 1);
+      (flammeZ.material as T.MeshBasicMaterial).color.setHex(compagnonVol === 'dark' ? 0x8fd8ff : compagnonVol === 'kami' ? 0xffa5aa : 0xffd166);
+      flammeZ.rotation.y = temps * (veutBoost ? 9 : 4);
+      camera.fov = T.MathUtils.damp(camera.fov, veutBoost && !sobre ? 72 : portrait ? 68 : 60, 4, dt);
+      camera.updateProjectionMatrix();
+
+      // Destructibles : seuil cinétique, fragments, étoile, réaction Kami.
+      for (const d of quartier.destructibles) {
+        if (detruits.has(d.info.id)) continue;
+        if (!segmentTraverseDestructible(avant, perso.position, d.info)) continue;
+        const seuil = compagnonVol === 'dark' ? d.info.seuil * 0.78 : d.info.seuil;
+        if (peutDetruireZ(veutBoost, vitesseActuelleZ, seuil)) {
+          detruits.add(d.info.id);
+          d.corps.visible = false;
+          d.fragments.visible = true;
+          d.etoile.visible = true;
+          const vitesses = d.morceaux.map((_, i) => new T.Vector3(
+            Math.sin(i * 2.4) * (2.5 + (i % 4)),
+            3.5 + (i % 5),
+            Math.cos(i * 2.4) * (2.5 + (i % 3)),
+          ).addScaledVector(vitesseZ.clone().normalize(), 3));
+          fragmentsActifs.push({ morceaux: d.morceaux, vitesses, age: 0 });
+          gelImpact = sobre ? 0 : 0.055;
+          secousse = sobre ? 0 : 0.32;
+          chime(8);
+          if (reactionKamiApresDestructions(detruits.size)) {
+            alerteKami = 7;
+            message = `Planète Kami : « Au secours ! ${detruits.size} tours détruites ! »`;
+          } else {
+            message = `${d.info.nom} traversée ! Une étoile de cristal t’attend (${detruits.size} destruction${detruits.size > 1 ? 's' : ''}).`;
+          }
+          publier();
+        } else {
+          const ecart = perso.position.clone().sub(new T.Vector3(d.info.x, perso.position.y, d.info.z));
+          if (ecart.lengthSq() < 0.01) ecart.set(1, 0, 0);
+          ecart.normalize();
+          perso.position.x = d.info.x + ecart.x * (d.info.rayon + 0.85);
+          perso.position.z = d.info.z + ecart.z * (d.info.rayon + 0.85);
+          vitesseZ.multiplyScalar(-0.22);
+          message = `Trop lent : maintiens Boost Z pour traverser ${d.info.nom}.`;
+          publier();
+        }
+        break;
+      }
+      if (atterrissageZ && perso.position.y < 0.08) {
+        perso.position.y = 0;
+        mode = 'pied';
+        atterrissageZ = false;
+        compagnonVol = null;
+        auraZ.visible = false;
+        vitesseZ.set(0, 0, 0);
+        message = 'Joanna est redescendue à pied. Les planètes rentrent chez elles.';
         publier();
       }
-    } else {
-      perso.position.y = 0;
+      publier();
+    } else if (mode === 'voiture') {
+      const gazManuel =
+        toucheParmi('KeyZ', 'KeyW', 'ArrowUp') - toucheParmi('KeyS', 'ArrowDown') - stick.y;
+      const directionManuelle =
+        toucheParmi('KeyD', 'ArrowRight') - toucheParmi('KeyQ', 'KeyA', 'ArrowLeft') + stick.x;
+      let commande = { gaz: limiter(gazManuel, -1, 1), direction: limiter(directionManuelle, -1, 1) };
+      if (Math.abs(commande.gaz) > 0.12 || Math.abs(commande.direction) > 0.12) {
+        cible = null;
+        lieu = -1;
+        batimentCible = -1;
+        annonceCible = false;
+      } else if (cible) {
+        const auto = commandeVersCible(voiture, cible);
+        commande = auto;
+        if (auto.arrivee && Math.abs(voiture.vitesse) < 1.15) {
+          voiture = { ...voiture, vitesse: 0 };
+          cible = null;
+          if (annonceCible) {
+            annonceCible = false;
+            message = 'Arrêt devant la nouvelle annonce. Choisis △ Interagir pour ouvrir l’offre.';
+          } else if (batimentCible !== -1) {
+            message = `Arrêt devant ${batimentsGenesis[batimentCible]!.nom}. Choisis Entrer.`;
+            batimentCible = -1;
+          } else if (lieu !== -1) {
+            message = `Arrêt devant ${lieux[lieu]!.nom}. Descends de voiture pour entrer.`;
+            lieu = -1;
+          } else message = 'Voiture arrêtée.';
+          publier();
+        }
+      }
+      voiture = conduireVoiture(voiture, commande, dt);
+      vitesse = Math.abs(voiture.vitesse);
+      synchroniserVoiture();
+      quartier.rouesVoiture.forEach((roue) => { roue.rotation.x += (voiture.vitesse * dt) / 0.34; });
+      quartier.volantVoiture.rotation.z = -commande.direction * 0.72;
       quartier.nuage.position.y = 0.62 + (sobre ? 0 : 0.08 * Math.sin(temps * 1.6));
+      publier();
+    } else {
+      if (direction.length() > 0.12) {
+        cible = null;
+        lieu = -1;
+        batimentCible = -1;
+        annonceCible = false;
+        vitesse = (vol ? 4.1 : stick.length() > 0.8 || toucheParmi('ShiftLeft', 'ShiftRight') ? 5.5 : 2.5) * multiplicateurBoost(boost);
+        direction.rotateAround(new T.Vector2(), -yaw);
+      } else if (cible) {
+        direction.set(cible.x - perso.position.x, cible.z - perso.position.z);
+        if (direction.length() < 0.075) {
+          perso.position.x = cible.x;
+          perso.position.z = cible.z;
+          cible = null;
+          if (batimentCible === -2 && mode === 'pied') { batimentCible = -1; entrerVoiture(); }
+          else if (annonceCible) {
+            annonceCible = false;
+            message = 'Devant la nouvelle annonce. Choisis △ Interagir pour ouvrir l’offre.';
+            publier();
+          }
+          else if (batimentCible === 8 && mode === 'pied') { batimentCible = -1; monterNuage(); }
+          else if (batimentCible !== -1) { const b = batimentCible; batimentCible = -1; ouvrirBatiment(b); }
+          else if (lieu !== -1) {
+            yaw = -lieux[lieu]!.a;
+            entrer(lieu);
+            return;
+          }
+        } else vitesse = Math.min(direction.length() / dt, (vol ? 4.1 : direction.length() > 1.4 ? 5.5 : 2.5) * multiplicateurBoost(boost));
+      }
+      if (vitesse > 0) {
+        direction.normalize();
+        perso.rotation.y +=
+          angleVers(perso.rotation.y, Math.atan2(direction.x, direction.y)) * (1 - Math.exp(-dt * 13));
+        perso.position.x += direction.x * vitesse * dt;
+        perso.position.z += direction.y * vitesse * dt;
+        const rayonMax = RAYON_MAP_GENESIS - 1;
+        const rayonSol = Math.hypot(perso.position.x, perso.position.z);
+        if (rayonSol > rayonMax) {
+          perso.position.x *= rayonMax / rayonSol;
+          perso.position.z *= rayonMax / rayonSol;
+        }
+      }
+      if (vol) {
+        const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton;
+        if (!atterrissage && montee) altitude = limiter(altitude + montee * dt * 3.4, 1.45, 18);
+        perso.position.y = T.MathUtils.damp(perso.position.y, altitude, atterrissage ? 2.4 : 3.2, dt);
+        quartier.nuage.position.set(perso.position.x, perso.position.y + 0.22, perso.position.z);
+        if (atterrissage && perso.position.y < 0.06) {
+          perso.position.y = 0; vol = false; mode = 'pied'; atterrissage = false;
+          message = 'Joanna est redescendue à pied. Le nuage attend ici.';
+          publier();
+        }
+      } else {
+        perso.position.y = 0;
+        perso.scale.setScalar(1);
+        quartier.nuage.position.y = 0.62 + (sobre ? 0 : 0.08 * Math.sin(temps * 1.6));
+      }
     }
     // Anneaux : centre traversé = boost cumulatif, puis décroissance.
-    if (vol && !atterrissage) {
+    if ((vol && !atterrissage) || mode === 'z') {
       anneauxGenesis.forEach((anneau, i) => {
         if ((anneauRepos.get(i) ?? 0) > temps) return;
         if (traverseAnneau(avant, perso.position, anneau)) {
           boost = boostApresAnneau(boost);
+          if (mode === 'z' && compagnonVol === 'dark') boost = boostApresAnneau(boost);
           boostAge = 0;
           anneauRepos.set(i, temps + 2.5);
-          message = boost >= 5 ? 'Boost maximal sur le nuage.' : `Anneau traversé : boost ${boost}. Encore un anneau pour accélérer davantage.`;
+          message = boost >= 5 ? 'Boost maximal !' : `Anneau traversé : boost ${boost}. Encore un anneau pour accélérer davantage.`;
           chime(boost);
           publier();
         }
@@ -554,6 +972,8 @@ export function mondeGenesis(
       boostAge += dt;
       if (boostAge >= 4) { boost -= 1; boostAge = 0; publier(); }
     }
+    aura.visible = mode !== 'voiture';
+    if (mode !== 'z') auraZ.visible = false;
     aura.scale.setScalar(1 + boost * 0.16 + (sobre ? 0 : 0.05 * Math.sin(temps * 5)));
     (aura.material as T.MeshBasicMaterial).opacity = 0.42 + boost * 0.1;
     quartier.anneaux.forEach((node, i) => {
@@ -581,7 +1001,7 @@ export function mondeGenesis(
       (b) => Math.hypot(b.x - perso.position.x, b.z - perso.position.z) < 2.7,
     );
     if (procheBatiment !== batimentProche) { batimentProche = procheBatiment; publier(); }
-    const i = lieux.findIndex((l) => Math.hypot(l.x - perso.position.x, l.z - perso.position.z) < 1.86);
+    const i = mode === 'voiture' ? -1 : lieux.findIndex((l) => Math.hypot(l.x - perso.position.x, l.z - perso.position.z) < 1.86);
     if (i !== voisin) {
       voisin = i;
       proche(i);
@@ -595,9 +1015,12 @@ export function mondeGenesis(
     }
     repere.visible = !!cible;
     repere.scale.setScalar(1 + Math.sin(temps * 6) * 0.11);
-    ombre.position.x = perso.position.x;
-    ombre.position.z = perso.position.z;
-    joueur.animer(dt, temps, vitesse, vol);
+    ombre.position.x = mode === 'voiture' ? voiture.x : perso.position.x;
+    ombre.position.z = mode === 'voiture' ? voiture.z : perso.position.z;
+    ombre.rotation.z = mode === 'voiture' ? -voiture.rotationY : 0;
+    ombre.scale.set(mode === 'voiture' ? 1.55 : 1, mode === 'voiture' ? 2.65 : 0.74, 1);
+    joueur.animer(dt, temps, vitesse, vol || mode === 'z', mode === 'voiture');
+    publier();
   }
   function cadrer(dt: number) {
     suivi.lerp(perso.position, sobre ? 1 : 1 - Math.exp(-dt * 12));
@@ -611,8 +1034,8 @@ export function mondeGenesis(
     lieux.forEach((l, i) => {
       const site = cour.sites[i]!,
         el = etiquettes[i]!;
-      site.visible = site.position.distanceTo(camera.position) > 5.27 || camera.position.y > 10;
-      point.set(l.x * 1.14, 4.52, l.z * 1.14).project(camera);
+      site.visible = (site.position.distanceTo(camera.position) > 5.27 || camera.position.y > 10) && site.position.distanceTo(perso.position) < 92;
+      point.set(l.x * 1.14, 6.2, l.z * 1.14).project(camera);
       const hors =
         !site.visible ||
         point.z > 1 ||
@@ -632,7 +1055,8 @@ export function mondeGenesis(
     if (!actif) return;
     image = requestAnimationFrame(frame);
     if (document.hidden || !visibleEcran || (sobre && instant - dernier < 30)) return;
-    const dt = limiter((instant - dernier) * 0.001, 0.001, 0.2);
+    let dt = limiter((instant - dernier) * 0.001, 0.001, 0.2);
+    if (gelImpact > 0) { gelImpact = Math.max(0, gelImpact - dt); dt *= 0.08; }
     dernier = instant;
     if (!sobre) {
       if (!debutMesureQualite) debutMesureQualite = instant;
@@ -665,6 +1089,83 @@ export function mondeGenesis(
         aile.rotation.x = (i === 0 ? -1 : 1) * (sobre ? 0.08 : 0.42 * Math.sin(temps * 7));
       });
     }
+    if (interieur === -1) {
+      // Fragments et étoiles de cristal.
+      for (let i = fragmentsActifs.length - 1; i >= 0; i--) {
+        const lot = fragmentsActifs[i]!;
+        lot.age += dt;
+        lot.morceaux.forEach((morceau, j) => {
+          const v = lot.vitesses[j]!;
+          v.y -= 7.5 * dt;
+          morceau.position.addScaledVector(v, dt);
+          if (morceau.position.y < 0.25) { morceau.position.y = 0.25; v.multiplyScalar(0.35); v.y = Math.abs(v.y) * 0.25; }
+          morceau.rotation.x += dt * (2 + j * 0.17);
+          morceau.rotation.y += dt * (1.6 + j * 0.11);
+        });
+        if (lot.age > 7) fragmentsActifs.splice(i, 1);
+      }
+      quartier.destructibles.forEach((d) => {
+        if (!d.etoile.visible) return;
+        d.etoile.rotation.y = temps * 2.2;
+        const mondeEtoile = new T.Vector3(d.info.x, 2.1, d.info.z);
+        const distanceEtoile = perso.position.distanceTo(mondeEtoile);
+        const rayonAimant = compagnonVol === 'kami' ? 7 : 3.2;
+        if (mode === 'z' && distanceEtoile < rayonAimant) {
+          d.etoile.position.lerp(perso.position.clone().sub(new T.Vector3(d.info.x, 0, d.info.z)).add(new T.Vector3(0, 1, 0)), 1 - Math.exp(-dt * 5));
+        }
+        if (distanceEtoile < 1.35) {
+          d.etoile.visible = false;
+          etoiles += 1;
+          ki = Math.min(100, ki + 22);
+          message = `Étoile de cristal récupérée : ${etoiles}. Ki restauré.`;
+          chime(9);
+          publier();
+        }
+      });
+      // Compagnon explicite seulement, ou réaction scriptée de Kami.
+      if (alerteKami > 0) {
+        alerteKami = Math.max(0, alerteKami - dt);
+        const kami = astres.find((a) => a.id === 'kami')!;
+        const cibleKami = perso.position.clone().add(new T.Vector3(2.6, 2.8, 2.6));
+        kami.node.position.lerp(cibleKami, 1 - Math.exp(-dt * 2.6));
+        if (alerteKami === 0) publier();
+      } else {
+        astres.forEach((astre) => {
+          const maison = maisonsPlanetes.get(astre.id)!;
+          const destinationPlanete = mode === 'z' && compagnonVol === astre.id
+            ? perso.position.clone().add(new T.Vector3(astre.id === 'kami' ? -2.2 : 2.2, 1.7, -1.4))
+            : maison;
+          astre.node.position.lerp(destinationPlanete, 1 - Math.exp(-dt * (compagnonVol === astre.id ? 4.5 : 2.2)));
+          astre.x = astre.node.position.x;
+          astre.z = astre.node.position.z;
+        });
+      }
+      if (mode === 'z' && compagnonVol === 'kami' && temps - dernierRadarKami > 4) {
+        dernierRadarKami = temps;
+        const ciblesRadar = [
+          { nom: 'building de la nouvelle annonce', x: BATIMENT_ANNONCE.x, z: BATIMENT_ANNONCE.z },
+          ...eclatsGenesis.filter((e, i) => quartier.eclats[i]!.visible).map((e) => ({ nom: e.nom, x: e.x, z: e.z })),
+          ...quartier.destructibles.filter((d) => d.etoile.visible).map((d) => ({ nom: 'étoile de cristal', x: d.info.x, z: d.info.z })),
+        ];
+        const plusProche = ciblesRadar.sort((a, b) =>
+          Math.hypot(a.x - perso.position.x, a.z - perso.position.z) -
+          Math.hypot(b.x - perso.position.x, b.z - perso.position.z))[0];
+        if (plusProche) {
+          const d = Math.round(Math.hypot(plusProche.x - perso.position.x, plusProche.z - perso.position.z));
+          message = `Radar de Planète Kami : ${plusProche.nom} à ${d} pas de lumière.`;
+          publier();
+        }
+      }
+      // LOD/streaming léger : districts lointains masqués, nature instanciée gardée.
+      quartier.sites.forEach((site) => { site.visible = site.position.distanceTo(perso.position) < 82; });
+      quartier.destructibles.forEach((d) => { d.node.visible = Math.hypot(d.info.x - perso.position.x, d.info.z - perso.position.z) < 86; });
+      cour.sites.forEach((site) => { site.visible = site.position.distanceTo(camera.position) > 5.27 && site.position.distanceTo(perso.position) < 92; });
+      if (secousse > 0) {
+        camera.position.x += (Math.random() - 0.5) * secousse;
+        camera.position.y += (Math.random() - 0.5) * secousse;
+        secousse = Math.max(0, secousse - dt * 1.4);
+      }
+    }
     if (interieur !== -1) {
       decor.livre.rotation.y = temps * 0.69;
       camera.position.set(0.28 * Math.sin(temps * 0.27), 1.69, portrait ? 3.1 : 2.95);
@@ -678,12 +1179,22 @@ export function mondeGenesis(
     visiter: rendreVisite,
     visiterBatiment,
     nuage: () => {
-      if (vol) atterrir();
-      else if (Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
+      if (mode === 'nuage') atterrir();
+      else if (mode === 'voiture') {
+        message = 'Descends de la voiture avant de monter sur le nuage.';
+        publier();
+      } else if (Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
       else visiterBatiment(8);
     },
+    voiture: basculerVoiture,
+    pouvoirsZ: basculerZ,
+    volerAvec: (planete: PlaneteGenesis) => activerZ(planete),
+    boostZ: (actifBoost: boolean) => { boostZBouton = actifBoost; },
+    allerAnnonce,
+    interagirAnnonce,
+    definirAnnonce: quartier.definirAnnonce,
     atterrir,
-    interagir: () => { if (planeteProche) rencontrer(planeteProche); },
+    interagir: () => { if (planeteProche && mode === 'pied') rencontrer(planeteProche); },
     sauverRetour,
     vertical: (directionVerticale: number) => { verticalBouton = directionVerticale; },
     changerAura: () => {

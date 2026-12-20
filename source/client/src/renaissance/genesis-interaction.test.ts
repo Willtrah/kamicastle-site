@@ -39,9 +39,10 @@ describe('interaction explicite dans la Chambre', () => {
     expect(planeteAInteragir({ x: 0, z: 5.6 }, astres)).toBeNull();
   });
 
-  it('ne contient plus ni escorte ni ouverture automatique au contact', () => {
+  it('ne contient ni escorte imposée ni ouverture automatique au contact', () => {
     const monde = readFileSync(new URL('./genesis-monde.ts', import.meta.url), 'utf8');
-    expect(monde).not.toContain('cibleAstre');
+    expect(monde).toContain('compagnonVol === astre.id');
+    expect(monde).toContain('Compagnon explicite seulement');
     expect(monde).not.toContain('astreArme');
     expect(monde).not.toContain('peinent à suivre');
     expect(monde).toContain('planeteAInteragir');
@@ -52,6 +53,8 @@ describe('interaction explicite dans la Chambre', () => {
       x: 1.25, y: 3.4, z: -2.75, rotationY: 2.1, yaw: -0.7, tilt: 0.42,
       distance: 7.3, vol: true, altitude: 3.4, boost: 3,
       nuageX: 1.25, nuageY: 3.62, nuageZ: -2.75,
+      mode: 'voiture', voitureX: -5.47, voitureZ: -3.59,
+      voitureRotationY: 0.99, voitureVitesse: 0,
     };
     expect(lireEtatRetour(JSON.stringify(etat))).toEqual(etat);
     expect(lireEtatRetour('{"x":1,"z":2}')).toBeNull();
