@@ -268,6 +268,7 @@ export function mondeGenesis(
   let porteAuto=etatRetour?.porteAuto ?? false;
   let escales:Escale[]=[];
   let cap:Escale|null|undefined;
+  let cadre:{yaw:number;tilt:number;distance:number;orbite:boolean}|null=null;
   const fixes:Obstacle[]=[
     ...lieux.map((l,i)=>({x:Math.sin(l.a)*39.5,z:-Math.cos(l.a)*39.5,r:i?3.5:4.2,sommet:11})),
     ...batimentsGenesis.slice(0,8).map(b=>({...b,r:2.28,sommet:8})),
@@ -710,7 +711,7 @@ export function mondeGenesis(
     repere.position.copy(cible);
   }
   const changerZoom = (v: number) => {
-    distance = limiter(v, 2.52, mode === 'z' ? 18 : 13);
+    distance = limiter(v, cadre?2.05:2.52, cadre?42:mode === 'z' ? 18 : 13);
   };
   const zoom = (e: WheelEvent) => {
     if (interieur !== -1 || e.ctrlKey) return;
@@ -724,7 +725,7 @@ export function mondeGenesis(
     canvas.setPointerCapture(e.pointerId);
     doigts.set(e.pointerId, new T.Vector2(e.clientX, e.clientY));
     glisse = doigts.size > 1;
-    if (doigts.size === 1) {
+    if (!cadre && doigts.size === 1) {
       const r = canvas.getBoundingClientRect();
       rayon.setFromCamera(
         new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2),
@@ -766,16 +767,29 @@ export function mondeGenesis(
     if (Math.hypot(e.clientX - departX, e.clientY - departY) > 5) glisse = true;
     if (glisse) {
       yaw -= dx * 0.006;
-      tilt = limiter(tilt + dy * 0.004, 0.04, 1.176);
+      tilt = limiter(tilt + dy * 0.004, 0.04, cadre?1.48:1.176);
     }
   }
   function relacher(e: PointerEvent) {
     if (!doigts.has(e.pointerId)) return;
     doigts.delete(e.pointerId);
     if (consommes.delete(e.pointerId)) return;
-    if (!glisse && e.type === 'pointerup' && interieur === -1) auSol(e.clientX, e.clientY);
+    if (!cadre && !glisse && e.type === 'pointerup' && interieur === -1) auSol(e.clientX, e.clientY);
   }
   function touche(e: KeyboardEvent) {
+    if(cadre){
+      if(e.type==='keydown'){
+        if(e.code==='ArrowLeft') yaw+=.05;
+        else if(e.code==='ArrowRight') yaw-=.05;
+        else if(e.code==='ArrowUp') tilt=Math.min(1.48,tilt+.04);
+        else if(e.code==='ArrowDown') tilt=Math.max(.04,tilt-.04);
+        else if(e.key==='+') changerZoom(distance-.5);
+        else if(e.key==='-') changerZoom(distance+.5);
+        else return;
+        e.preventDefault();
+      }
+      return;
+    }
     if (document.querySelector('dialog[open]') || interieur !== -1 || e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement)
       return;
     if (e.code === 'KeyN' && !e.repeat && e.type === 'keydown') {
@@ -1139,7 +1153,7 @@ export function mondeGenesis(
     publier();
   }
   function cadrer(dt: number) {
-    if(mode==='voiture' && Math.abs(voiture.vitesse)>.65 && !doigts.size){
+    if(!cadre && mode==='voiture' && Math.abs(voiture.vitesse)>.65 && !doigts.size){
       const angle=voiture.rotationY+Math.PI;
       yaw+=angleVers(yaw,angle)*(1-Math.exp(-dt*3.1));
       tilt=T.MathUtils.damp(tilt,.236,2.8,dt);
@@ -1178,6 +1192,13 @@ export function mondeGenesis(
     image = requestAnimationFrame(frame);
     if (document.hidden || !visibleEcran || (sobre && instant - dernier < 30)) return;
     let dt = limiter((instant - dernier) * 0.001, 0.001, 0.2);
+    if(cadre){
+      dernier=instant;
+      if(cadre.orbite && !doigts.size) yaw+=dt*.19;
+      cadrer(dt);
+      moteur.render(monde,camera);
+      return;
+    }
     if (gelImpact > 0) { gelImpact = Math.max(0, gelImpact - dt); dt *= 0.08; }
     dernier = instant;
     if (!sobre) {
@@ -1262,7 +1283,10 @@ export function mondeGenesis(
         }
         kami.x=kami.node.position.x;
         kami.z=kami.node.position.z;
-        if (alerteKami === 0) publier();
+        if (alerteKami === 0) {
+          if(message.startsWith('Planète Kami :'))message='La voie est libre.';
+          publier();
+        }
       } else {
         astres.forEach((astre) => {
           const maison = maisonsPlanetes.get(astre.id)!;
@@ -1316,6 +1340,32 @@ export function mondeGenesis(
   return {
     installer:(liste:Escale[])=>{escales=liste;solides=fixes.concat(liste.map(e=>({...e,r:4.56,sommet:-5})));archipel.installer(liste);},
     voyage,
+    objectif:(actif:boolean)=>{
+      vider();
+      if(actif && !cadre){
+        cadre={yaw,tilt,distance,orbite:false};
+        interaction=true;
+        suivi.copy(perso.position);
+      }else if(!actif && cadre){
+        ({yaw,tilt,distance}=cadre);
+        cadre=null;
+      }
+    },
+    orbite:(tourner:boolean)=>{if(cadre)cadre.orbite=tourner;},
+    photo:()=>{
+      if(!cadre)return;
+      // Relire la scène pendant le geste, sans garder un deuxième tampon WebGL en mémoire.
+      moteur.render(monde,camera);
+      canvas.toBlob(fichier=>{
+        if(!fichier)return;
+        const lien=document.createElement('a');
+        const url=URL.createObjectURL(fichier);
+        lien.href=url;
+        lien.download='Kami-Castle-'+Date.now()+'.jpg';
+        lien.click();
+        window.setTimeout(()=>URL.revokeObjectURL(url),20000);
+      },'image/jpeg',.965);
+    },
     visiter: rendreVisite,
     visiterBatiment,
     nuage: () => {

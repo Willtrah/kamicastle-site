@@ -1387,3 +1387,7 @@ Quatre silhouettes de studios à géométries partagées, enseignes à proximit�
 ## 20 décembre 2026 · Survol et impacts
 
 Sur le même trajet en Z, une traversée de la tour de l’aube à hauteur de croisière échappait au test sphérique. Le calcul suit maintenant le segment de vol dans le volume vertical de la tour, avec une marge spécifique si la voiture est portée. Contrôle du piqué, du survol et de la sortie de voiture. Un échec de porte publique avant transfert sur la publication 50610062148 a motivé une trace du statut et de la présence du marqueur, sans en-tête brut. Seules les erreurs réseau, 429 et 5xx sont réessayées. Les deux routes doivent toujours refuser l’accès anonyme avec le marqueur de KAMI.
+
+## 20 décembre 2026 · La vue cinéma
+
+Depuis le Plan, la vue cinéma suspend le trajet et conserve le cadrage d’origine. Orbite sur demande, glissement, pincement, zoom et photo JPEG à partir du même canevas. Reprendre ou Échap rétablit la caméra. Le fichier est enregistré par le navigateur sans transfert. L’alerte de la quatrième tour et la bannière du messager ne sont plus superposées.
