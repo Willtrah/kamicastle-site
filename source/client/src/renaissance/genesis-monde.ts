@@ -111,7 +111,9 @@ export function mondeGenesis(
   const moteur = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false, depth: true, precision: 'highp' });
   moteur.outputColorSpace = T.SRGBColorSpace;
   moteur.toneMapping = T.ACESFilmicToneMapping;
-  moteur.toneMappingExposure = 1.08;
+  moteur.toneMappingExposure = 1.01;
+  moteur.shadowMap.enabled=true;
+  moteur.shadowMap.type=T.PCFShadowMap;
   const monde = new T.Scene(),
     camera = new T.PerspectiveCamera(54, 1, 0.1, 300);
   // Environnement studio discret : vernis voiture, vitres et route humide
@@ -127,6 +129,14 @@ export function mondeGenesis(
     perso = joueur.node;
   const astres = planetesGenesis(cour.ensemble);
   const quartier = quartierGenesis(cour.ensemble, cour.lumiere);
+  cour.soleil.shadow.mapSize.setScalar(mobile?1024:2048);
+  const eclairer=(racine:T.Object3D)=>racine.traverse(o=>{
+    if(o instanceof T.Mesh && !o.material.transparent && !o.material.isMeshBasicMaterial && !o.material.isShaderMaterial){
+      o.receiveShadow=true;
+      o.castShadow=!o.name.includes('pavage');
+    }
+  });
+  eclairer(perso);eclairer(cour.ensemble);
   let progression: ProgressionGenesis = lireProgression(null);
   try { progression = lireProgression(localStorage.getItem('genesis-exploration')); } catch { /* mémoire locale indisponible */ }
   quartier.eclats.forEach((node, i) => { node.visible = !progression.eclats.includes(eclatsGenesis[i]!.id); });
@@ -165,7 +175,7 @@ export function mondeGenesis(
   auraZ.visible = false;
   perso.add(auraZ);
   perso.position.set(0, 0, 5.63);
-  perso.rotation.y = Math.PI;
+  perso.rotation.y = .39;
   let etatRetour: EtatRetourGenesis | null = null;
   try {
     etatRetour = lireEtatRetour(sessionStorage.getItem('genesis-position'));
@@ -184,8 +194,8 @@ export function mondeGenesis(
   } catch { /* position par défaut */ }
   const ombre = forme(
     monde,
-    new T.CircleGeometry(0.554, 32),
-    new T.MeshBasicMaterial({ color: 0x001228, transparent: true, opacity: 0.39, depthWrite: false }),
+    new T.PlaneGeometry(1.89,1.94),
+    new T.MeshBasicMaterial({ map:cour.lumiere,color: 0x001228, transparent: true, opacity: 0.82, depthWrite: false }),
     0,
     0.051,
     0,
@@ -206,8 +216,8 @@ export function mondeGenesis(
   const doigts = new Map<number, T.Vector2>();
   const consommes = new Set<number>();
   let yaw = etatRetour?.yaw ?? 0,
-    tilt = etatRetour?.tilt ?? 0.142,
-    distance = etatRetour?.distance ?? 6.45,
+    tilt = etatRetour?.tilt ?? 0.11,
+    distance = etatRetour?.distance ?? 5.85,
     cible: T.Vector3 | null = null,
     lieu = -1,
     interieur = -1,
@@ -275,7 +285,7 @@ export function mondeGenesis(
     ...lieux.map((l,i)=>({x:Math.sin(l.a)*39.5,z:-Math.cos(l.a)*39.5,r:i?3.5:4.2,sommet:11})),
     ...batimentsGenesis.slice(0,8).map(b=>({...b,r:2.28,sommet:8})),
     {...BATIMENT_ANNONCE,r:3,sommet:11},
-    ...Array.from({length:4},(_,i)=>({x:7.76*Math.sin(i*Math.PI/2+.18),z:-7.76*Math.cos(i*Math.PI/2+.18),r:.15,sommet:2.25})),
+    ...Array.from({length:4},(_,i)=>({x:7.76*Math.sin(i*Math.PI/2+.69),z:-7.76*Math.cos(i*Math.PI/2+.69),r:.15,sommet:3.72})),
   ];
   let solides=fixes;
   let retourPortrait:{yaw:number;tilt:number;distance:number}|null=null;
@@ -288,6 +298,7 @@ export function mondeGenesis(
     jardin=nom;
     decorSaison?.detruire();
     decorSaison=nom==='Jade'?undefined:paysage(cour.ensemble,nom);
+    if(decorSaison)eclairer(decorSaison.root);
     cour.saison(saisons.indexOf(nom));
     dresser();
     // Une nouvelle saison ne doit pas faire apparaître un mur sur Joanna.
@@ -422,12 +433,14 @@ export function mondeGenesis(
     publier();
   }
   function activerZ(compagnon: PlaneteGenesis | null = null) {
+    if(compagnon&&(porteAuto||mode==='voiture')){message='Gare la voiture et descends pour monter sur une planète.';publier();return;}
+    if(mode==='z'&&atterrissageZ)return;
     if (mode === 'z') {
       compagnonVol = compagnon;
       message = compagnon === 'kami'
-        ? 'Planète Kami vole avec toi : radar doux vers les offres et les éclats.'
+        ? 'Planète Kami te porte : radar doux vers les offres et les éclats.'
         : compagnon === 'dark'
-          ? 'Dark Kami vole avec toi : boost de nuit, anneaux et destruction renforcés.'
+          ? 'Dark Kami te porte : boost de nuit, anneaux et destruction renforcés.'
           : 'Pouvoirs Z actifs.';
       publier();
       return;
@@ -448,9 +461,9 @@ export function mondeGenesis(
     distance = Math.max(distance, 9.5);
     tilt = Math.max(tilt, 0.32);
     message = compagnon === 'kami'
-      ? 'Pouvoirs Z ! Planète Kami t’accompagne : radar doux, étoiles aimantées.'
+      ? 'Pouvoirs Z ! Planète Kami te porte : radar doux, étoiles aimantées.'
       : compagnon === 'dark'
-        ? 'Pouvoirs Z ! Dark Kami t’accompagne : boost de nuit et destruction renforcée.'
+        ? 'Pouvoirs Z ! Dark Kami te porte : boost de nuit et destruction renforcée.'
         : 'Pouvoirs Z ! Joanna vole. Touche Boost Z pour foncer et traverser les tours d’entraînement.';
     chime(6);
     publier();
@@ -947,7 +960,7 @@ export function mondeGenesis(
       const hauteur=atterrissageZ?sol(perso.position):croisiere(perso.position)+altitude;
       perso.position.y=T.MathUtils.damp(perso.position.y,hauteur,atterrissageZ?3.6:5,dt);
       if(!atterrissageZ)perso.position.y=Math.max(perso.position.y,croisiere(perso.position)+.15);
-      securiser(avant,perso.position,perso.position.y,porteAuto?1.85:.48,true);
+      securiser(avant,perso.position,perso.position.y-(compagnonVol?1.56:0),porteAuto?2.16:compagnonVol?1.31:.48,true);
       if(porteAuto){
         voiture.x=perso.position.x;voiture.z=perso.position.z;voiture.rotationY=perso.rotation.y;
         quartier.voiture.position.copy(perso.position);quartier.voiture.position.y+=2.03;
@@ -961,7 +974,7 @@ export function mondeGenesis(
       attenteKi = Math.max(0, attenteKi - dt);
       if (veutBoost) attenteKi = 0.75;
       ki = kiApresZ(ki, veutBoost, dt, attenteKi);
-      auraZ.visible = true;
+      auraZ.visible = !compagnonVol || veutBoost;
       auraZ.scale.setScalar(veutBoost ? 1.28 : 1);
       trainée?.(temps,Math.min(1,vitesseActuelleZ/32),compagnonVol==='dark'?0x84baff:compagnonVol==='kami'?0xffaabb:0xffd690);
       (flammeZ.material as T.MeshBasicMaterial).color.setHex(compagnonVol === 'dark' ? 0x8fd8ff : compagnonVol === 'kami' ? 0xffa5aa : 0xffd166);
@@ -972,7 +985,7 @@ export function mondeGenesis(
       // Destructibles : seuil cinétique, fragments, étoile, réaction Kami.
       for (const d of quartier.destructibles) {
         if (detruits.has(d.info.id)) continue;
-        const marge = porteAuto ? 1.85 : .72;
+        const marge = porteAuto ? 2.16 : compagnonVol ? 1.31 : .72;
         if (!segmentTraverseDestructible(avant, perso.position, d.info, marge)) continue;
         const seuil = compagnonVol === 'dark' ? d.info.seuil * 0.78 : d.info.seuil;
         if (peutDetruireZ(veutBoost, vitesseActuelleZ, seuil)) {
@@ -1179,7 +1192,7 @@ export function mondeGenesis(
     }
     // Contact libre : approcher ou toucher le sol près d’une planète ne
     // déclenche rien. On publie seulement le bouton « Interagir ».
-    const astreProche = planeteAInteragir(perso.position, astres);
+    const astreProche = mode==='pied'?planeteAInteragir(perso.position, astres):null;
     if (astreProche !== planeteProche) {
       planeteProche = astreProche;
       publier();
@@ -1192,7 +1205,8 @@ export function mondeGenesis(
     ombre.position.z = mode === 'voiture' ? voiture.z : perso.position.z;
     ombre.rotation.z = mode === 'voiture' ? -voiture.rotationY : 0;
     ombre.scale.set(mode === 'voiture' ? 1.55 : 1, mode === 'voiture' ? 2.65 : 0.74, 1);
-    joueur.animer(dt, temps, vitesse, vol || mode === 'z', mode === 'voiture', porteAuto);
+    perso.visible=mode!=='voiture';
+    joueur.animer(dt,temps,vitesse,vol||mode==='z',mode==='voiture',porteAuto,mode==='z'&&!!compagnonVol);
     publier();
   }
   function cadrer(dt: number) {
@@ -1208,8 +1222,12 @@ export function mondeGenesis(
       suivi.y + 1.14 + distance * Math.sin(tilt),
       suivi.z + Math.cos(yaw) * Math.cos(tilt) * distance,
     );
-    if(distance<2 && !cadre)camera.position.y=suivi.y+1.78;
-    camera.lookAt(suivi.x, suivi.y + (distance<2&&!cadre?1.64:1.12+distance*.024), suivi.z);
+    if(distance<2 && !cadre)camera.position.y=suivi.y+1.72;
+    const pilote=mode==='z'&&compagnonVol;
+    const decalage=mode==='pied'&&distance>3&&!cadre&&!mobile?.69:0;
+    camera.lookAt(suivi.x-decalage*Math.cos(yaw),suivi.y+(pilote?0:distance<2&&!cadre?1.595:1.02+distance*.024),suivi.z+decalage*Math.sin(yaw));
+    cour.soleil.target.position.copy(suivi);
+    cour.soleil.position.set(suivi.x-14,suivi.y+17,suivi.z+14);
     camera.updateMatrixWorld();
     lieux.forEach((l, i) => {
       const site = cour.sites[i]!,
@@ -1326,6 +1344,7 @@ export function mondeGenesis(
         }
       });
       // Compagnon explicite seulement, ou réaction scriptée de Kami.
+      if(compagnonVol==='kami')alerteKami=0;
       if (alerteKami > 0) {
         alerteKami = Math.max(0, alerteKami - dt);
         const kami = astres.find((a) => a.id === 'kami')!;
@@ -1341,13 +1360,26 @@ export function mondeGenesis(
           if(message.startsWith('Planète Kami :'))message='La voie est libre.';
           publier();
         }
-      } else {
-        astres.forEach((astre) => {
+      }
+      astres.forEach((astre) => {
+          const monte=mode==='z' && compagnonVol === astre.id;
+          const retour=astre.node.userData.montee&&!monte;astre.node.userData.montee=monte;
+          const corps=astre.node.children[0]!;
+          for(const socle of astre.node.children.slice(1))socle.visible=!monte && astre.node.position.y<.2;
+          if(monte){
+            const h=Math.min(1,Math.max(0,(perso.position.y-sol(perso.position))/1.68));
+            astre.node.position.copy(perso.position);
+            astre.node.position.y-=(corps.position.y+.77)*h;
+            astre.node.scale.setScalar(h);
+
+            corps.rotation.y=yaw+.09*Math.sin(temps);
+            astre.x=perso.position.x;astre.z=perso.position.z;return;
+          }
+          if(retour)astre.node.position.copy(maisonsPlanetes.get(astre.id)!);
+          astre.node.scale.setScalar(1);
+          if(astre.id==='kami'&&alerteKami>0)return;
           const maison = maisonsPlanetes.get(astre.id)!;
-          const destinationPlanete = mode === 'z' && compagnonVol === astre.id
-            ? perso.position.clone().add(new T.Vector3(astre.id === 'kami' ? -2.2 : 2.2, 1.7, -1.4))
-            : maison;
-          astre.node.position.lerp(destinationPlanete, 1 - Math.exp(-dt * (compagnonVol === astre.id ? 4.5 : 2.2)));
+          astre.node.position.lerp(maison,1-Math.exp(-dt*2.2));
           for(const o of solides){
             if(Math.hypot(astre.node.position.x-o.x,astre.node.position.z-o.z)<o.r+1.6)
               astre.node.position.y=Math.max(astre.node.position.y,o.sommet+1.4);
@@ -1355,7 +1387,6 @@ export function mondeGenesis(
           astre.x = astre.node.position.x;
           astre.z = astre.node.position.z;
         });
-      }
       if (mode === 'z' && compagnonVol === 'kami' && temps - dernierRadarKami > 4) {
         dernierRadarKami = temps;
         const ciblesRadar = [
@@ -1459,7 +1490,7 @@ export function mondeGenesis(
       interaction = true;
       yaw = perso.rotation.y;
       tilt = 0.067;
-      distance = 1.53;
+      distance = 1.07;
     },
     recadrer: () => {
       interaction = true;
@@ -1478,7 +1509,7 @@ export function mondeGenesis(
       controle.abort();
       dimension.disconnect();
       visibilite.disconnect();
-      liberer(monde);
+      cour.soleil.shadow.dispose();monde.environment?.dispose();liberer(monde);
       moteur.dispose();
     },
   };

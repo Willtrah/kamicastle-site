@@ -1,3 +1,4 @@
+import {decerner} from './medailles';
 import {createPortal} from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import './arcade.css';
@@ -56,6 +57,7 @@ export function Arcade({jeu}:{jeu?:Mode}) {
       combo = ok ? combo + 1 : 0;
       n = Math.max(0, n + (ok ? 10 + Math.min(5, combo - 1) : -5));
       points(n);
+      if(n>=60)decerner(mode!);
       cap = ok ? 0.18 : -0.18;
       if (ok) feu(px, py);
     }
@@ -101,7 +103,7 @@ export function Arcade({jeu}:{jeu?:Mode}) {
             meilleur = Math.max(n, Number(localStorage.getItem(k)) || 0);
             localStorage.setItem(k, String(meilleur));
           } catch {}
-          bilan(n + ' points · Record ' + meilleur);
+          bilan(n + ' points · Record ' + meilleur + (meilleur>=60?' · Médaille au profil':''));
           return;
         }
         const w = c.clientWidth,

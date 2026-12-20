@@ -1,0 +1,17 @@
+.kc-defis{--ton:#70ffe1;max-width:min(94vw,630px);width:100%;margin:auto;box-sizing:border-box;max-height:90dvh;padding:32px 20px;text-align:center;background:radial-gradient(ellipse at 40% -15%,#2c506a,#0c1026 69%);border:1px solid var(--ton);border-radius:26px;color:#fffbf2;box-shadow:0 20px 94px #06061a99}
+.kc-defis::backdrop{background:#05081991;backdrop-filter:blur(4px)}
+.kc-defis.defi-sakura{--ton:#ffd3e5;background:radial-gradient(ellipse at 50% 80%,#682854,#1e102b)}
+.kc-defis.defi-pico{--ton:#99eaff}
+.kc-defis.defi-nexus{--ton:#d5bdff}
+.kc-defis h2{color:#ffebc5;font:italic clamp(31px,6vw,48px)/1.13 Georgia;margin:12px auto}
+.kc-defis p{max-width:39ch;margin:16px auto;line-height:1.55}
+.kc-defis button{cursor:pointer;margin:4px;padding:12px 18px;font:700 15px/1.26 system-ui;color:#112037;background:var(--ton);border-radius:36px;border:0;min-height:44px}
+.kc-defis button:hover{box-shadow:0 0 21px #ffe4ae66}
+.kc-defis .defi-fermer{position:absolute;top:3px;right:4px;background:none;color:white;font-size:23px}
+.defi-notes{display:flex;justify-content:center;gap:4px;padding:25px 0}
+.defi-notes button{opacity:1;background:#142133;color:var(--ton);font-size:26px;border-radius:50%;width:18%;max-width:71px;aspect-ratio:1;padding:2px;border:1px solid var(--ton)}
+.defi-notes button[data-actif=true],.defi-notes button:active{color:#2c2d44;background:var(--ton);box-shadow:0 0 26px var(--ton);transform:scale(1.13)}
+.defi-vent{height:min(38vh,316px);position:relative;overflow:hidden}
+.defi-vent button{animation:vent-fleurs linear both;animation-duration:inherit;position:absolute;padding:4px;margin:0;color:#a099ff;background:none;font-size:41px;touch-action:manipulation;filter:drop-shadow(0 0 10px #ffccea6e)}
+@keyframes vent-fleurs{0%{top:-12%;transform:translateX(-22%) rotate(-24deg)}48%{top:38%;transform:translateX(26%) rotate(16deg)}100%{top:102%;transform:translateX(-20%) rotate(-11deg)}}
+@media(prefers-reduced-motion:reduce){.defi-vent button{animation:none;top:29%}}

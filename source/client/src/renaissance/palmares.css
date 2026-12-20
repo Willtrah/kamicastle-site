@@ -1,0 +1,9 @@
+.kc-prix{background:linear-gradient(125deg,#0c2836,#251c40);border:1px solid #dcb78466;border-radius:20px;padding:18px;color:#ffe4b2;text-align:left;margin:12px auto}
+.kc-prix ul{margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:10px}
+.kc-prix li{display:flex;align-items:center;font-size:.95rem;gap:12px;color:#fff4df}
+.kc-prix small{font-size:.77rem;display:block;color:#cad5e4}
+.kc-prix i,.gl-prix{display:inline-grid;place-items:center;flex:none;width:43px;aspect-ratio:1;border:3px double #ffda7c;border-radius:50%;background:radial-gradient(ellipse at 32% 20%,#ffffc8,#f2b047 54%,#91452c);font:700 26px/1 Georgia;color:#633418;box-shadow:0 3px 9px #0e0a1c99,inset 0 0 0 2px #c58f49}
+.kc-prix li[data-gagne=false] i{filter:grayscale(1);opacity:.47}
+.gl-prix{width:78px;font-size:48px;animation:prix-flip .85s both}
+@keyframes prix-flip{from{transform:rotateY(-360deg) scale(.1)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.gl-prix{animation:none}}

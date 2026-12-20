@@ -102,3 +102,9 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
   .genesis:is([data-jardin=Glace],[data-jardin=Sakura]) .gen-quete{left:auto;right:12px;padding:7px 10px;max-width:39vw}
   .genesis:is([data-jardin=Glace],[data-jardin=Sakura]) .gen-quete[data-mode=pied] span:last-of-type{display:none}
 }
+
+@media(max-width:760px){
+  .genesis .gen-saisons>div+div{max-width:96vw}
+  .genesis[data-jardin=Nexus] .gen-saisons>div+div button{font-size:11px;padding:6px 8px;line-height:1.22;white-space:normal}
+  .genesis .gen-quete{pointer-events:none}
+}
