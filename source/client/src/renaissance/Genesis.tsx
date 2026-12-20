@@ -481,7 +481,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   }
   const nom = (i: number) => (i === 0 ? lieux[0]!.nom : (choix[i - 1]?.entreprise ?? lieux[i]!.nom));
   return (
-    <main className={cinema&&!erreur?"genesis gen-cinema":"genesis"} aria-label="La Chambre d’Émeraude">
+    <main data-jardin={dimension} data-portrait={portrait||undefined} className={cinema&&!erreur?"genesis gen-cinema":"genesis"} aria-label="La Chambre d’Émeraude">
       <canvas
         ref={canvas}
         tabIndex={0}
@@ -642,7 +642,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         <span ref={manche} />
       </div>
       {!erreur && (
-        <div className="gen-quete" role="status" aria-live="polite">
+        <div className="gen-quete" data-mode={exploration.mode} role="status" aria-live="polite">
           <span>{exploration.secteur}</span>
           <strong>{exploration.queteFinie ? 'Couronne des trois éclats' : `Quête · ${exploration.eclats}/3 éclats`}</strong>
           <span>{exploration.voiture

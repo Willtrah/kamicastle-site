@@ -278,11 +278,14 @@ export function mondeGenesis(
     ...Array.from({length:4},(_,i)=>({x:7.76*Math.sin(i*Math.PI/2+.18),z:-7.76*Math.cos(i*Math.PI/2+.18),r:.15,sommet:2.25})),
   ];
   let solides=fixes;
+  let retourPortrait:{yaw:number;tilt:number;distance:number}|null=null;
+  let jardin:Saison='Jade';
   let decorSaison:ReturnType<typeof paysage>|undefined;
   function dresser(){
     solides=fixes.concat(decorSaison?.obstacles??[],escales.map(e=>({...e,r:4.56,sommet:-5})));
   }
   function saison(nom:Saison) {
+    jardin=nom;
     decorSaison?.detruire();
     decorSaison=nom==='Jade'?undefined:paysage(cour.ensemble,nom);
     cour.saison(saisons.indexOf(nom));
@@ -750,6 +753,7 @@ export function mondeGenesis(
     repere.position.copy(cible);
   }
   const changerZoom = (v: number) => {
+    interaction=true;
     distance = limiter(v, cadre?2.05:2.52, cadre?42:mode === 'z' ? 18 : 13);
   };
   const zoom = (e: WheelEvent) => {
@@ -1213,7 +1217,7 @@ export function mondeGenesis(
       site.visible = (site.position.distanceTo(camera.position) > 5.27 || camera.position.y > 10) && site.position.distanceTo(perso.position) < 92;
       point.set(l.x * 1.14, 6.2, l.z * 1.14).project(camera);
       const hors =
-        !site.visible ||
+        distance<2 || !site.visible ||
         point.z > 1 ||
         point.z < 0 ||
         Math.abs(point.x) > 0.978 ||
@@ -1260,7 +1264,15 @@ export function mondeGenesis(
     }
     if (!sobre) temps += dt;
     if (interieur === -1) {
-      if (!interaction && !sobre) yaw = 0.025 * Math.sin(temps * 0.224);
+      // Cadrage d’accueil uniquement. Un geste ou un retour du salon conserve la vue choisie.
+      if (!interaction && mode==='pied' && distanceIle(perso.position)<7) {
+        const paysageEtroit=portrait && (jardin==='Glace'||jardin==='Sakura');
+        const azimut=paysageEtroit?(jardin==='Glace'?.338:.235):0;
+        const interpolation=sobre?1:1-Math.exp(-5*dt);
+        yaw+=(azimut+(sobre?0:.025*Math.sin(temps*.224))-yaw)*interpolation;
+        distance+=((paysageEtroit?11.2:6.45)-distance)*interpolation;
+        tilt+=((paysageEtroit?.315:.142)-tilt)*interpolation;
+      }
       avancer(dt);
       cadrer(dt);
       cour.animer(temps);
@@ -1443,6 +1455,7 @@ export function mondeGenesis(
       yaw += Math.PI / 2;
     },
     portrait: () => {
+      retourPortrait={yaw,tilt,distance};
       interaction = true;
       yaw = perso.rotation.y;
       tilt = 0.067;
@@ -1450,6 +1463,11 @@ export function mondeGenesis(
     },
     recadrer: () => {
       interaction = true;
+      if(retourPortrait){
+        ({yaw,tilt,distance}=retourPortrait);
+        retourPortrait=null;
+        return;
+      }
       yaw = 0;
       distance = 6.45;
       tilt = 0.142;
