@@ -495,3 +495,19 @@
   .genesis .gen-aide:has(button) {width:52vw;left:43%;z-index:5}
   .genesis .gen-aide .gen-interagir {font-size:14px}
 }
+
+/* La vue cinéma conserve le même canevas et le même monde en mémoire. */
+.genesis.gen-cinema > :not(canvas):not(.gen-objectifs):not(.gen-vignette) { display:none !important; }
+.gen-plan-vue button { width:100%; color:#ffdf9a; }
+.genesis .gen-objectifs {
+  position:absolute; z-index:8; display:flex; gap:5px; left:50%; transform:translateX(-50%);
+  bottom:max(14px,env(safe-area-inset-bottom)); max-width:99vw; padding:4px;
+  background:#041324cc; border:1px solid #ffecbf66; border-radius:30px;
+}
+.genesis .gen-objectifs button {
+  min-height:44px; padding:0 clamp(10px,2.4vw,20px); font-weight:700; font-size:14px;
+  background:transparent; color:#fff5da; border:0; border-radius:24px;
+}
+.genesis .gen-objectifs button:hover,.genesis .gen-objectifs button:focus-visible { background:#235351; }
+.genesis .gen-objectifs button:nth-child(2) { background:#ffe3a2; color:#10252c; }
+.genesis .gen-objectifs button[aria-pressed=true] { color:#82f9df; }

@@ -251,6 +251,8 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [pres, approcher] = useState(-1),
     [erreur, echec] = useState(false),
     [menu, montrer] = useState(false),
+    [cinema, cadrerPhoto] = useState(false),
+    [orbite, tournerPhoto] = useState(false),
     [portrait, poser] = useState(false),
     [son, reglerSon] = useState(() => musiqueActivee(window.localStorage)),
     [batiment, ouvrirBatiment] = useState(-1),
@@ -276,6 +278,19 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     void voix.play().catch(() => { /* Le texte reste visible si le navigateur bloque le son. */ });
     return () => voix.pause();
   }, [son, exploration.alerteKami]);
+  function objectif(actif:boolean) {
+    montrer(false);
+    cadrerPhoto(actif);
+    tournerPhoto(false);
+    moteur.current?.objectif(actif);
+    canvas.current?.focus({preventScroll:true});
+  }
+  useEffect(()=>{
+    if(!cinema)return;
+    const quitter=(e:KeyboardEvent)=>{if(e.key==='Escape')objectif(false);};
+    window.addEventListener('keydown',quitter);
+    return ()=>window.removeEventListener('keydown',quitter);
+  },[cinema]);
   const sonRef = useRef(son);
   sonRef.current = son;
   const fenetre = useRef<HTMLDialogElement>(null);
@@ -466,13 +481,22 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   }
   const nom = (i: number) => (i === 0 ? lieux[0]!.nom : (choix[i - 1]?.entreprise ?? lieux[i]!.nom));
   return (
-    <main className="genesis" aria-label="La Chambre d’Émeraude">
+    <main className={cinema&&!erreur?"genesis gen-cinema":"genesis"} aria-label="La Chambre d’Émeraude">
       <canvas
         ref={canvas}
         tabIndex={0}
         aria-label="Joanna commence à pied dans la grande Chambre d’Émeraude. Clique sur le sol pour marcher, touche le nuage ou la voiture, ou active les pouvoirs Z pour voler avec une aura. Glisse pour tourner la caméra."
       />
       <div className="gen-vignette" />
+      {cinema && !erreur && (
+        <div className="gen-objectifs" role="group" aria-label="Vue cinéma">
+          <button type="button" aria-pressed={orbite} onClick={()=>{
+            moteur.current?.orbite(!orbite); tournerPhoto(!orbite);
+          }}>{orbite?'Pause':'Orbite'}</button>
+          <button type="button" onClick={()=>moteur.current?.photo()}>Photo</button>
+          <button type="button" onClick={()=>objectif(false)}>Reprendre</button>
+        </div>
+      )}
       {!pret && !erreur && (
         <div className="gen-poster" role="status">
           <strong>Ouverture de la Chambre d’Émeraude…</strong>
@@ -526,6 +550,14 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       </div>
       {(menu || erreur) && (
         <nav aria-label="Plan de la chambre" className="gen-plan">
+          {pret && !erreur && <div className="gen-plan-vue">
+            <button type="button" onClick={()=>objectif(true)}>
+              <span>Vue cinéma<em>Pause, orbite et photo sans les commandes</em></span>
+              <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M3 5H8L10 2H16L18 5H23Q25 5 25 8V17Q25 20 22 20H4Q1 20 1 17V8Q1 5 3 5Z"/><circle cx="13" cy="12" r="5"/>
+              </svg>
+            </button>
+          </div>}
           {!erreur && <details className="gen-escales">
             <summary>Atlas des studios · {new Set(pays.map(e=>e.pays)).size} pays</summary>
             <p>Choisis ta destination. Les pouvoirs Z te déposent devant le studio, avec ta voiture si tu conduis.</p>
@@ -580,7 +612,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           <a href="#offres">Toutes les offres</a>
         </nav>
       )}
-      {!erreur && trouvaille && (
+      {!erreur && trouvaille && !exploration.alerteKami && (
         <button
           type="button"
           className="gen-messager"
