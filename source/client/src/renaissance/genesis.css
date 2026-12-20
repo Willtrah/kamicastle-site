@@ -476,9 +476,22 @@
   .gen-aide { width:min(50vw,238px); }
 }
 
-.gen-choix-planete{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.genesis .gen-aide .gen-choix-planete{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
 
 .gen-escales summary {cursor:pointer;padding:14px 12px;color:#ffdd9c;border-bottom:1px solid #ffdd9c70}
 .gen-escales button{width:100%;margin:4px 0}
 .gen-escales b{white-space:nowrap;color:#96ffe4}
 .genesis .gen-outils button[aria-pressed=true]{background:#ffdba0;color:#041d25}
+
+@media (max-width:760px) {
+  .genesis .gen-aide > span:not(.gen-choix-planete) {display:none}
+  .genesis .gen-aide {width:42vw;left:48%;font-size:12px}
+  .genesis .gen-aide > strong {font-size:13px;line-height:1.2}
+  .genesis .gen-messager {bottom:max(183px,calc(env(safe-area-inset-bottom) + 171px));max-width:54vw}
+  .genesis .gen-messager span {display:none}
+  .genesis .gen-messager strong {font-size:12px}
+  .genesis .gen-outils {max-width:30vw}
+  .genesis .gen-outils button {font-size:12px;line-height:1.1}
+  .genesis .gen-aide:has(button) {width:52vw;left:43%;z-index:5}
+  .genesis .gen-aide .gen-interagir {font-size:14px}
+}
