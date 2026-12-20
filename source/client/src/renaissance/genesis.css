@@ -477,3 +477,8 @@
 }
 
 .gen-choix-planete{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+
+.gen-escales summary {cursor:pointer;padding:14px 12px;color:#ffdd9c;border-bottom:1px solid #ffdd9c70}
+.gen-escales button{width:100%;margin:4px 0}
+.gen-escales b{white-space:nowrap;color:#96ffe4}
+.genesis .gen-outils button[aria-pressed=true]{background:#ffdba0;color:#041d25}

@@ -69,15 +69,8 @@ export function conduireVoiture(
     direction * Math.sign(vitesse || 1) * efficaciteDirection * 1.72 * pas *
       (1 - Math.min(Math.abs(vitesse) / VITESSE_MAX_VOITURE, 1) * 0.28);
 
-  let x = etat.x + Math.sin(rotationY) * vitesse * pas;
-  let z = etat.z + Math.cos(rotationY) * vitesse * pas;
-  const rayon = Math.hypot(x, z);
-  const rayonMax = 46.5;
-  if (rayon > rayonMax) {
-    x *= rayonMax / rayon;
-    z *= rayonMax / rayon;
-    vitesse *= 0.42;
-  }
+  const x = etat.x + Math.sin(rotationY) * vitesse * pas;
+  const z = etat.z + Math.cos(rotationY) * vitesse * pas;
   return { x, z, rotationY, vitesse };
 }
 

@@ -92,6 +92,142 @@ export const grandsLivres: GrandLivre[] = [
     retenir: 'Bien parler à une IA, c’est déjà commencer à bien penser le problème.',
     motsCles: ['prompt', 'claude', 'ia', 'llm', 'skill', 'agent'],
   },
+
+  {
+    "id": "carte",
+    "titre": "Map immense",
+    "accroche": "Comment faire tenir plusieurs pays sur un téléphone ?",
+    "chapitres": [
+      {
+        "titre": "Le croquis",
+        "texte": "Dessine une boucle, puis place un pays à chaque escale. Laisse un espace vide entre les deux. C’est lui qui donnera le sentiment de partir."
+      },
+      {
+        "titre": "Le voyage",
+        "texte": "Depuis l’île, suis une avenue du regard. Décolle en Z et franchis la rive. Sous les nuages, les studios se regroupent par pays."
+      },
+      {
+        "titre": "Les coulisses",
+        "texte": "De loin, une silhouette suffit. De près, l’enseigne révèle le studio et le score. La caméra choisit le niveau de détail."
+      }
+    ],
+    "retenir": "Un horizon donne envie de partir. Une enseigne donne une raison de s’arrêter.",
+    "motsCles": [
+      "district",
+      "ville",
+      "carte",
+      "map",
+      "terrain"
+    ]
+  },
+  {
+    "id": "pouvoirs",
+    "titre": "Pouvoirs Z",
+    "accroche": "À quoi reconnais-tu une accélération avant de voir le compteur ?",
+    "chapitres": [
+      {
+        "titre": "Le départ",
+        "texte": "Pose une étoile au loin et une arche tout près. Sur une même image, seule l’arche défile vite."
+      },
+      {
+        "titre": "La traversée",
+        "texte": "Ouvre légèrement le champ de vision pendant la poussée. Le centre reste lisible et la vitesse se lit sur les bords."
+      },
+      {
+        "titre": "Le retour",
+        "texte": "Relâche la tension après le choc. Une respiration avant la reprise rend sa force au prochain départ."
+      }
+    ],
+    "retenir": "Essaie le même trajet avec puis sans boost.",
+    "motsCles": [
+      "vol",
+      "boost",
+      "vitesse",
+      "énergie",
+      "aura"
+    ]
+  },
+  {
+    "id": "asphalte",
+    "titre": "Voiture et Routes",
+    "accroche": "Une route raconte déjà le virage qui vient.",
+    "chapitres": [
+      {
+        "titre": "Le regard",
+        "texte": "Pose les marquages vers le point de fuite et garde l’intérieur du virage dégagé."
+      },
+      {
+        "titre": "Les pneus",
+        "texte": "Démarre lentement, braque en roulant, freine puis recule. La direction dépend de la vitesse et de son signe."
+      },
+      {
+        "titre": "Le saut",
+        "texte": "En voiture, choisis les pouvoirs Z. Traverse la rive avec ta voiture et atterris près des studios pour reprendre le volant."
+      }
+    ],
+    "retenir": "Pour lire une trajectoire, observe la ligne au sol plutôt que le capot.",
+    "motsCles": [
+      "voiture",
+      "route",
+      "véhicule",
+      "vitesse"
+    ]
+  },
+  {
+    "id": "halo",
+    "titre": "Aura et Effets",
+    "accroche": "Que reste-t-il d’un impact si tu retires toutes les étincelles ?",
+    "chapitres": [
+      {
+        "titre": "Avant",
+        "texte": "Contracte le halo. Une petite attente guide l’œil vers la cible."
+      },
+      {
+        "titre": "Contact",
+        "texte": "Une pause de quelques images sépare la poussée de la fracture. Une onde très courte suffit."
+      },
+      {
+        "titre": "Après",
+        "texte": "Les débris retombent, le cristal flotte encore. Sa trajectoire te montre ce que tu peux récupérer."
+      }
+    ],
+    "retenir": "Les trois temps du geste comptent davantage que le nombre de particules.",
+    "motsCles": [
+      "aura",
+      "impact",
+      "particules",
+      "effets",
+      "destruction"
+    ]
+  },
+  {
+    "id": "poche",
+    "titre": "Performance téléphone",
+    "accroche": "Un dessin très fin peut saccader. Par quoi commencer ?",
+    "chapitres": [
+      {
+        "titre": "Mesure",
+        "texte": "Refais trois fois le même trajet en tournant la caméra. Cherche les à-coups, même quand la moyenne semble bonne."
+      },
+      {
+        "titre": "Simplifie",
+        "texte": "Dessine une fenêtre puis répète sa géométrie à plusieurs endroits. La carte graphique reçoit un lot au lieu de dizaines de commandes."
+      },
+      {
+        "titre": "Priorité",
+        "texte": "Garde les textes nets et l’avatar lisible. Réduis d’abord les détails éloignés et interromps la scène quand elle est cachée."
+      }
+    ],
+    "retenir": "Le bon réglage se juge en mouvement, sur le téléphone.",
+    "motsCles": [
+      "mobile",
+      "téléphone",
+      "optimisation",
+      "performance",
+      "léger"
+    ]
+  }
+
 ];
 
 export function livresSources(concept: GrandLivre, catalogue: readonly MiniLivreSource[], limite = 8) {
@@ -100,12 +236,13 @@ export function livresSources(concept: GrandLivre, catalogue: readonly MiniLivre
       const titre = livre.titre.toLocaleLowerCase('fr');
       const mots = livre.mots.toLocaleLowerCase('fr');
       const resume = livre.resume.toLocaleLowerCase('fr');
-      let score = livre.categorie === 'Skills curatés' ? 8 : 0;
+      let score = 0;
       for (const mot of concept.motsCles) {
         if (titre.includes(mot)) score += 5;
         if (mots.includes(mot)) score += 4;
         if (resume.includes(mot)) score += 1;
       }
+      if(score>0 && livre.categorie==='Skills curatés')score+=8;
       return { livre, score };
     })
     .filter((x) => x.score > 2)

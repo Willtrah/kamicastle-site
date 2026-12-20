@@ -10,7 +10,7 @@ const catalogue: MiniLivreSource[] = [
 describe('grands livres concepts', () => {
   it('propose une vitrine courte et lisible, dont le livre 3D', () => {
     expect(grandsLivres.length).toBeGreaterThanOrEqual(5);
-    expect(grandsLivres.length).toBeLessThanOrEqual(8);
+    expect(grandsLivres.length).toBe(11);
     expect(grandsLivres[0]!.titre).toContain('3D');
     expect(grandsLivres.every((l) => l.chapitres.length >= 3 && l.retenir)).toBe(true);
   });

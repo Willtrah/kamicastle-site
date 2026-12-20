@@ -19,6 +19,7 @@ export type EtatRetourGenesis = {
   nuageY: number;
   nuageZ: number;
   mode?: ModeGenesis;
+  porteAuto?:boolean;
   voitureX?: number;
   voitureZ?: number;
   voitureRotationY?: number;
@@ -41,6 +42,7 @@ export function lireEtatRetour(brut: string | null): EtatRetourGenesis | null {
       !nombre(lu.nuageX) || !nombre(lu.nuageY) || !nombre(lu.nuageZ)
     ) return null;
     return {
+      ...(lu.mode==='z' && lu.porteAuto===true?{porteAuto:true}:{}),
       x: lu.x,
       y: lu.y,
       z: lu.z,

@@ -189,6 +189,8 @@ function astres(p: Piece, lueur: T.Texture, alea: () => number) {
   });
   const sky = forme(p, new T.SphereGeometry(210, 48, 30), fond);
   sky.renderOrder = -5;
+  sky.frustumCulled=false;
+  sky.onBeforeRender=(_r,_s,cam)=>sky.matrixWorld.setPosition(cam.position);
   const luna = plat(0xfff1cc);
   luna.fog = false;
   boule(p, luna, -72, 54, -150, 15);
@@ -259,14 +261,6 @@ export function construireDecor(scene: T.Scene) {
   rayons(fixe, 96, 6.32, (g, i) =>
     bloc(g, i % 4 ? or : orClair, 0, 0.017, 0, 0.048, 0.019, i % 4 ? 0.078 : 0.245),
   );
-  rayons(fixe, 16, 10.96, (g, i) => {
-    if (i === 0 || i === 8 || i === 5 || i === 6 || i === 10 || i === 11) return;
-    tube(g, foret, 0, 0.354, 0, 0.26, 0.4, 0.7, 8);
-    tube(g, or, 0, 0.737, 0, 0.31, 0.26, 0.11, 8);
-    tome(g, haloOr, 0, 1.058, 0, 0.182);
-    halo(lumiere, g, 0xffac41, 0, 1.06, 0, 1.86);
-    if (i % 2 === 0) tore(g, or, 0, 1.05, 0, 0.34, 0.029);
-  });
   const sites = lieux.map((lieu, i) => {
     const arc = groupe(ensemble, Math.sin(lieu.a) * 39.5, 0, -Math.cos(lieu.a) * 39.5);
     arc.rotation.y = -lieu.a;
@@ -284,20 +278,6 @@ export function construireDecor(scene: T.Scene) {
     return arc;
   });
   // Reliefs en strates et grandes arches suspendues.
-  rayons(fixe, 52, 78, (g, i) => {
-    const h = 7 + alea() * 24;
-    tube(g, i % 2 ? 0x173b58 : 0x385b6c, 0, h * 0.5 - 13, alea() * 19, alea() * 3, 8 + alea() * 9, h, 7);
-  });
-  rayons(fixe, 24, 57, (gr, i) => {
-    const g = groupe(gr, 0, -4, 0);
-    arcade(g, i % 3 ? jade : foret, 0, 0, 0, 3.16, 9, 0.32);
-    arcade(g, orClair, 0, 0.05, 0.22, 3.16, 9, 0.044);
-    if (i % 2 === 0) {
-      bloc(g, or, 0, 10.8, 0, 0.064, 3.1, 0.064);
-      tome(g, orbe, 0, 9.23, 0, 0.245);
-      halo(lumiere, g, 0xffda73, 0, 9.3, 0, 2.76);
-    }
-  });
   rayons(fixe, 33, 52, (g, i) => {
     const r = 0.55 + alea() * 1.34;
     tube(g, foret, 0, -3.22, 0, r + 0.2, 0.06, 5 + alea() * 2, 6);
