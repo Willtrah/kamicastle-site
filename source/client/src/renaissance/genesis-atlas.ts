@@ -1,3 +1,4 @@
+import {BORD_INTERIEUR,RAYON_MAP_GENESIS} from './genesis-pouvoirs-z';
 export type Escale = {id:string; pays:string; studio:string; titre:string; score:number; x:number; z:number; angle:number; teinte:number};
 type Point = {x:number; z:number};
 export type Obstacle = Point & {r:number; sommet:number};
@@ -42,7 +43,7 @@ export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boole
       }
     }
     const r=Math.hypot(a,b);
-    if(!vol && (sol(debut)===0 ? r>49-largeur : (r<54+largeur || r>235-largeur))){bord=true;break;}
+    if(!vol && (sol(debut)===0 ? r>49-largeur : (r<BORD_INTERIEUR+largeur || r>RAYON_MAP_GENESIS-largeur))){bord=true;break;}
     x=a;z=b;
   }
   return {x,z,heurt,bord};

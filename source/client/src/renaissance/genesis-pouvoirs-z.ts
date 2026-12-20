@@ -1,8 +1,9 @@
-export const RAYON_MAP_GENESIS = 48;
-export const ANCIEN_RAYON_MAP_GENESIS = 10.19;
+// Surfaces brutes, hors chenal. La limite du sol ne bride pas le vol.
+export const RAYON_MAP_GENESIS = 235;
+export const ANCIEN_RAYON_MAP_GENESIS = 48;
+export const BORD_INTERIEUR = 54;
 export const RAPPORT_SURFACE_MAP =
-  (RAYON_MAP_GENESIS * RAYON_MAP_GENESIS) /
-  (ANCIEN_RAYON_MAP_GENESIS * ANCIEN_RAYON_MAP_GENESIS);
+  1 + (RAYON_MAP_GENESIS ** 2 - BORD_INTERIEUR ** 2) / ANCIEN_RAYON_MAP_GENESIS ** 2;
 
 export const VITESSE_Z_CROISIERE = 13;
 export const VITESSE_Z_BOOST = 34;
@@ -56,26 +57,29 @@ export const destructiblesGenesis: DestructibleGenesis[] = [
 
 export type PointZ = { x: number; y: number; z: number };
 
-/** Distance minimale du segment de vol au centre d’un destructible. */
+/**
+ * Balayer le volume de la tour sur la portion du trajet qui croise sa hauteur.
+ * La base, la flèche et le sommet doivent répondre au même geste de vol.
+ */
 export function segmentTraverseDestructible(
-  avant: PointZ,
-  apres: PointZ,
-  cible: DestructibleGenesis,
+  avant: PointZ, apres: PointZ, cible: DestructibleGenesis, marge = .72,
 ) {
-  const dx = apres.x - avant.x;
+  const bas = -1.65, haut = cible.hauteur + 1.29;
   const dy = apres.y - avant.y;
-  const dz = apres.z - avant.z;
-  const longueur2 = dx * dx + dy * dy + dz * dz;
-  const t = longueur2 === 0
-    ? 0
-    : Math.min(1, Math.max(0,
-        ((cible.x - avant.x) * dx + (cible.y - avant.y) * dy + (cible.z - avant.z) * dz) /
-          longueur2,
-      ));
-  const x = avant.x + dx * t - cible.x;
-  const y = avant.y + dy * t - cible.y;
-  const z = avant.z + dz * t - cible.z;
-  return x * x + y * y + z * z <= (cible.rayon + 0.72) ** 2;
+  let debut = 0, fin = 1;
+  if (Math.abs(dy) < 1e-8) {
+    if (avant.y < bas || avant.y > haut) return false;
+  } else {
+    const t0 = (bas - avant.y) / dy, t1 = (haut - avant.y) / dy;
+    debut = Math.max(0, Math.min(t0, t1));
+    fin = Math.min(1, Math.max(t0, t1));
+    if (debut > fin) return false;
+  }
+  const dx = apres.x - avant.x, dz = apres.z - avant.z;
+  const x = cible.x - avant.x, z = cible.z - avant.z;
+  const l2 = dx*dx + dz*dz;
+  const t = l2 === 0 ? debut : Math.max(debut, Math.min(fin, (x*dx + z*dz) / l2));
+  return (x - t*dx)**2 + (z - t*dz)**2 <= (cible.rayon + marge)**2;
 }
 
 /** Seul un boost assez rapide casse : en dessous, Joanna rebondit. */

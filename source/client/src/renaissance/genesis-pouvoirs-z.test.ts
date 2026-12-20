@@ -50,3 +50,18 @@ describe('Chambre immense et pouvoirs Z', () => {
     expect(reactionKamiApresDestructions(4)).toBe(true);
   });
 });
+
+describe('Impact sur la silhouette entière', () => {
+  const c = destructiblesGenesis[0]!;
+  const point = (dx:number, y:number, dz=0) => ({x:c.x+dx,y,z:c.z+dz});
+  it('accroche le bord de la tour à la hauteur de croisière',()=>{
+    expect(segmentTraverseDestructible(point(-5,5.2,1.58),point(5,5.2,1.58),c)).toBe(true);
+    expect(segmentTraverseDestructible(point(-5,5.2,3),point(5,5.2,3),c)).toBe(false);
+  });
+  it('distingue la pointe, le piqué et le survol',()=>{
+    expect(segmentTraverseDestructible(point(0,12),point(0,7),c)).toBe(true);
+    expect(segmentTraverseDestructible(point(0,12),point(0,8),c)).toBe(false);
+    expect(segmentTraverseDestructible(point(-10,1),point(0,12),c)).toBe(false);
+    expect(segmentTraverseDestructible(point(0,6),point(0,6),c)).toBe(true);
+  });
+});

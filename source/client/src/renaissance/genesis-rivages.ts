@@ -1,3 +1,4 @@
+import {BORD_INTERIEUR,RAYON_MAP_GENESIS} from './genesis-pouvoirs-z';
 import {cretes,dallage,ecrin} from './genesis-relief';
 import * as T from 'three';
 import type {Escale} from './genesis-atlas';
@@ -15,7 +16,7 @@ export function rivages(scene:T.Object3D) {
     o.rotation.x=-Math.PI/2;o.position.y=y;terre.add(o);return o;
   }
   const mer=disque(0,650,new T.MeshStandardMaterial({color:0x19566a,roughness:.32,metalness:.39}),-.4);
-  disque(54,235,new T.MeshStandardMaterial({map:paves,roughness:.58,metalness:.26}),0);
+  disque(BORD_INTERIEUR,RAYON_MAP_GENESIS,new T.MeshStandardMaterial({map:paves,roughness:.58,metalness:.26}),0);
   for(const r of [54,74,93,135,182,221,234]){
     disque(r,r+.14,or,.018);disque(r+.6,r+.66,or,.018);
   }
