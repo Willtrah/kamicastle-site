@@ -19,15 +19,15 @@ export function joannaGenesis(parent: Piece) {
     bassin = groupe(node, 0, 0.89),
     buste = groupe(bassin);
   const peau = 0xf4af89,
-    cheveux = 0x171424,
+    cheveux = 0x1e1621,
     nuit = 0x242439,
     obsidienne = 0x101220;
   const lin = 0x3e4563,
-    lagon = 0x1f8179,
+
     argent = 0xe3dbce,
     cuir = 0x5b3741;
   const lueur = plat(0x9ffff1),
-    iris = 0x639886;
+    iris = 0x709a77;
   buste.scale.set(0.94, 1.06, 0.96);
   buste.name = 'Buste Joanna';
   const robe = groupe(buste);
@@ -118,85 +118,89 @@ export function joannaGenesis(parent: Piece) {
     portrait = groupe(tete);
   tete.name = 'Tête Joanna';
   tete.scale.set(0.84, 0.9, 0.88);
-  boule(portrait, peau, 0, 0.214, 0.019, 0.281, 0.305, 0.247);
-  boule(portrait, cheveux, 0, 0.248, -0.066, 0.313, 0.348, 0.272);
-  // Visage ovale : mâchoire et menton doux, pommettes, nez fin, sourire solaire.
-  trait(portrait, 0xd98d6d, 0.007, [0, 0.205, 0.262], [0.008, 0.155, 0.278], [-0.012, 0.135, 0.262]);
-  boule(portrait, peau, 0, 0.132, 0.27, 0.018, 0.013, 0.012);
-  trait(portrait, 0xa83f47, 0.008, [-0.062, 0.085, 0.235], [-0.025, 0.062, 0.252], [0.025, 0.062, 0.252], [0.062, 0.088, 0.235]);
-  boule(portrait, plat(0xfff8ee), 0, 0.072, 0.248, 0.032, 0.011, 0.006);
-  const yeux = groupe(tete, 0, 0.207, 0.257);
-  for (const s of [-1, 1]) {
-    const oeil = groupe(yeux, s * 0.112, -0.007, -0.009);
-    oeil.rotation.y = 0.35 * s;
-    boule(oeil, 0xffeee0, 0, 0, 0, 0.058, 0.04, 0.011);
-    boule(oeil, 0x8a6a3b, -s * 0.008, 0, 0.009, 0.034, 0.04, 0.009);
-    boule(oeil, iris, -s * 0.008, 0, 0.014, 0.027, 0.034, 0.008);
-    boule(oeil, obsidienne, -s * 0.008, 0.004, 0.019, 0.017, 0.028, 0.007);
-    boule(oeil, plat(0xfffaf2), -0.013, 0.025, 0.023, 0.011);
-    trait(oeil, obsidienne, 0.009, [-s * 0.064, 0.012, 0.012], [0, 0.05, 0.01], [s * 0.079, 0.032, 0.004]);
-    trait(
-      portrait,
-      cheveux,
-      0.009,
-      [s * 0.062, 0.282, 0.26],
-      [s * 0.122, 0.293, 0.252],
-      [s * 0.171, 0.277, 0.22],
-    );
-    boule(portrait, 0xe68c7d, s * 0.158, 0.144, 0.207, 0.035, 0.01, 0.007).rotation.y = 0.54 * s;
-    // Mèches effilées, perles et boucle en dague.
-    for (let i = 0; i < 4; i++) {
-      const m = 0.045 * i;
-      boule(
-        portrait,
-        i === 2 ? 0x292335 : cheveux,
-        s * (0.258 + 0.012 * i),
-        0.099 - 0.012 * i,
-        0.069 - m * 2,
-        0.065,
-        0.344 + 0.021 * i,
-        0.09,
-      ).rotation.x = 0.26;
+  // Un seul volume continu, légèrement resserré au menton. Les dégradés suivent les pommettes.
+  const visage=new T.SphereGeometry(1,72,48);
+  const pts=visage.getAttribute('position'), nuances=new Float32Array(3*pts.count);
+  const bosse=(x:number,y:number)=>Math.exp(-x*x-y*y);
+  for(let i=0;i<pts.count;i++){
+    let x=pts.getX(i),v=pts.getY(i),z=pts.getZ(i);
+    const y=.224+v*.315;
+    x*=.274*(1-.23*Math.max(0,-v)**1.35);
+    const a=Math.abs(x);
+    const nez=.039*bosse(x/.029,(y-.131)/.031)+.022*bosse(x/.019,(y-.183)/.074);
+    const joue=bosse((a-.145)/.083,(y-.149)/.045);
+    const paupiere=bosse((a-.107)/.066,(y-.214)/.047);
+    z=.016+z*.246+(z>0?nez+.012*joue-.011*paupiere+.016*bosse(x/.083,(y-.067)/.043):0);
+    pts.setXYZ(i,x,y,z);
+    const couleur=new T.Color(0xffc7a6).lerp(new T.Color(0xea796b),.41*joue+.23*paupiere);
+    couleur.multiplyScalar(.94+.08*v).toArray(nuances,3*i);
+  }
+  visage.computeVertexNormals();
+  visage.setAttribute('color',new T.BufferAttribute(nuances,3));
+  forme(tete,visage,new T.MeshStandardMaterial({vertexColors:true,roughness:.65}));
+  const yeux=groupe(tete,0,.209,.242);
+  const meches=groupe(tete);
+  // Mèches fuselées suivant une raie légèrement décentrée et deux vagues au niveau des épaules.
+  function boucle(points:[number,number,number][],r:number,c:number){
+    const courbe=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+    const geo=new T.TubeGeometry(courbe,18,r,8,false);
+    const pos=geo.getAttribute('position');
+    for(let i=0;i<=18;i++){
+      const centre=courbe.getPointAt(i/18);
+      const largeur=Math.max(.018,Math.sin(.54+2.6*(i/18)**1.8)**.71);
+      for(let j=0;j<=8;j++){
+        const k=i*9+j;
+        const p=new T.Vector3().fromBufferAttribute(pos,k).sub(centre).multiplyScalar(largeur);
+        pos.setXYZ(k,centre.x+p.x,centre.y+p.y,centre.z+p.z*.76);
+      }
     }
-    boule(portrait, cheveux, s * 0.235, 0.286, 0.187, 0.055, 0.244, 0.065).rotation.z = 0.29 * s;
-    boule(portrait, 0x211e2c, s * 0.153, 0.422, 0.181, 0.074, 0.201, 0.109).rotation.z = 0.76 * s;
-    trait(
-      portrait,
-      0x373149,
-      0.007,
-      [s * 0.012, 0.55, 0.09],
-      [s * 0.151, 0.478, 0.236],
-      [s * 0.24, 0.295, 0.246],
-    );
-    boule(portrait, peau, s * 0.27, 0.133, 0.071, 0.044, 0.059, 0.039);
-    boule(portrait, argent, s * 0.293, 0.105, 0.145, 0.024);
-    trait(
-      portrait,
-      argent,
-      0.009,
-      [s * 0.291, 0.096, 0.146],
-      [s * 0.291, 0.032, 0.155],
-      [s * 0.291, -0.042, 0.149],
-    );
-    bloc(portrait, argent, s * 0.291, 0.018, 0.15, 0.058, 0.012, 0.014);
-    tube(portrait, lueur, s * 0.291, -0.06, 0.15, 0.015, 0.001, 0.109, 4);
+    geo.computeVertexNormals();forme(meches,geo,c);
   }
-  // Frange légère texturée et bandana brodé sur la chevelure noire jais.
-  for (let i = -4; i <= 4; i++) {
-    const meche = boule(portrait, i % 2 ? 0x211d31 : cheveux, i * 0.05, 0.435 - Math.abs(i) * 0.01, 0.21 - Math.abs(i) * 0.01, 0.032, 0.105 - Math.abs(i) * 0.008, 0.04);
-    meche.rotation.z = i * 0.09;
-    meche.rotation.x = 0.18;
+  boule(meches,cheveux,0,.255,-.071,.299,.332,.267);
+  for(let k=-7;k<=7;k++){
+    const x=k*.037, h=.032*Math.sin(1.7*k);
+    boucle([[x*.18,.55,-.11],[x*.87,.36,-.277+.105*(k/7)**2],[x,.12,-.273+.09*(k/7)**2],
+      [x+.015,-.132,-.208+h],[x*1.15,-.282+h,-.235],[x*1.25+.04*Math.sin(k),-.389+h,-.299+.02*Math.cos(k)]],.071,k%3===0?0x302330:cheveux);
   }
-  boule(portrait, lagon, 0, 0.49, -0.025, 0.29, 0.075, 0.25);
-  for (let i = -3; i <= 3; i++) boule(portrait, argent, i * 0.065, 0.525 - Math.abs(i) * 0.014, 0.19 - Math.abs(i) * 0.016, 0.011);
-  for (const s of [-1, 1]) {
-    trait(portrait, 0x4a4366, 0.008, [s * 0.16, 0.52, 0.12], [s * 0.27, 0.28, 0.16], [s * 0.29, -0.08, 0.08]);
-    trait(portrait, 0x373149, 0.007, [s * 0.24, 0.48, -0.08], [s * 0.32, 0.18, -0.02], [s * 0.3, -0.22, -0.08]);
+  for(const a of [-1,1]){
+    const oeil=groupe(yeux,a*.108,0,-.006);
+    oeil.rotation.y=.43*a;oeil.rotation.z=.074*a;
+    boule(oeil,0xfff6ea,0,0,0,.066,.032,.014);
+    boule(oeil,0x231e21,-.004*a,0,.009,.031,.033,.009);
+    boule(oeil,iris,-.004*a,-.002,.015,.027,.029,.008);
+    boule(oeil,0x9f8050,-.004*a,-.002,.021,.019,.02,.005);
+    boule(oeil,plat(0x171522),-.004*a,.003,.025,.014,.019,.004);
+    boule(oeil,plat(0xffffff),-.012,.015,.03,.008);
+    boule(oeil,plat(0xffefd6),.007,-.009,.029,.004);
+    trait(oeil,0x221422,.006,[-a*.064,0,.009],[-a*.014,.031,.014],[a*.028,.031,.013],[a*.06,.014,.009],[a*.085,.027,.002]);
+    for(let i=0;i<3;i++)trait(oeil,cheveux,.002,[a*(.042+i*.008),.024,.012],[a*(.055+i*.009),.033,.014],[a*(.064+i*.01),.04,.015]);
+    trait(oeil,0x914e43,.002,[-a*.05,-.015,.009],[0,-.031,.01],[a*.06,-.009,.003]);
+    trait(portrait,cheveux,.009,[a*.049,.281,.252],[a*.121,.296,.233],[a*.171,.295,.209],[a*.194,.278,.188]);
+    boule(portrait,0xa25549,a*.016,.122,.278,.006,.003,.004);
+    trait(portrait,0xad4455,.008,[0,.067,.25],[a*.022,.071,.246],[a*.05,.066,.236],[a*.07,.078,.228]);
+    trait(portrait,0xe68884,.008,[0,.049,.245],[a*.033,.053,.241],[a*.066,.078,.23]);
+    boule(portrait,peau,a*.26,.147,.05,.04,.061,.035);
+    boule(portrait,argent,a*.278,.105,.147,.013);
+    tore(portrait,argent,a*.283,.052,.145,.041,.005,20).rotation.y=a*.45;
+    tube(portrait,lueur,a*.285,-.029,.146,.012,.001,.088,6);
+    for(let j=0;j<6;j++){
+      const z=.127-j*.051;
+      boucle([[a*.043,.526,z*.46],[a*.225,.441,z],[a*.289,.242,z],[a*(.272+j*.006),.042,z-.058],
+        [a*.312,-.113,z-.04],[a*.268,-.267+.02*j,z+.005],[a*(.343+.01*j),-.308+.021*j,z-.032]],.064,j%3?cheveux:0x322432);
+    }
+    for(let j=0;j<5;j++){
+      const y=.009*j;
+      boucle([[-.02,.531,.108],[a*.068,.518+y,.189-y],[a*.19,.384+y,.211-y],[a*.249,.284+y,.173-y],
+        [a*(.231+j*.008),.145,.162-y],[a*.269,.04,.16-y],[a*(.24+j*.016),-.136+.019*j,.227-y]],.027+.006*j,j===2?0x392937:cheveux);
+    }
   }
-  for (let i = -3; i <= 3; i++)
-    boule(portrait, cheveux, i * 0.074, 0.076, -0.206, 0.096, 0.333 - 0.005 * i * i, 0.09).rotation.x = 0.128;
-  souder(portrait);
-  souder(yeux);
+  boule(portrait,0xfff0e2,0,.061,.247,.037,.005,.005);
+  souder(portrait);souder(yeux);souder(meches);
+  meches.children.forEach(o=>{
+    if(o instanceof T.Mesh){
+      o.material.dispose();o.material=new T.MeshStandardMaterial({vertexColors:true,roughness:.41,metalness:.08});
+    }
+  });
   const membres = [-1, 1].map((s) => {
     const jambe = groupe(bassin, s * 0.11),
       cuisse = groupe(jambe),
@@ -238,6 +242,8 @@ export function joannaGenesis(parent: Piece) {
       );
       yeux.scale.y = 1 - 0.94 * Math.max(0, Math.cos(t * 1.6)) ** 110;
       cape.rotation.x = voiture ? 0.12 : 0.316 + allure * 0.48 + Math.sin(t * 4) * (0.04 + 0.09 * allure);
+      meches.rotation.x=.021*Math.sin(t*2.7)+.07*allure;
+      meches.rotation.z=.038*bal;
       cape.rotation.z = voiture ? 0 : bal * 0.104;
       elan += (-angle * 45 - elan * 6 + bal * 12) * Math.min(delta, 0.05);
       angle += elan * Math.min(delta, 0.05);

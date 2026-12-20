@@ -21,7 +21,7 @@ export type GrandLivre = {
 export const grandsLivres: GrandLivre[] = [
   {
     id: 'site-3d',
-    titre: 'Comment marche la 3D · Faire mon site 3D',
+    titre: 'Comment marche la 3D ?',
     accroche: 'Une scène 3D, c’est un petit théâtre : un décor, une caméra, des lumières et des acteurs qui bougent sans faire tomber le téléphone.',
     chapitres: [
       { titre: 'Le théâtre', texte: 'On construit d’abord le monde avec des formes simples : sphères pour les planètes, boîtes pour les maisons, anneaux pour les boosts. Plus les formes sont légères et regroupées, plus la visite reste fluide.' },
@@ -95,16 +95,20 @@ export const grandsLivres: GrandLivre[] = [
 
   {
     "id": "carte",
-    "titre": "Map immense",
+    "titre": "La naissance de la Chambre d’Émeraude",
     "accroche": "Comment faire tenir plusieurs pays sur un téléphone ?",
     "chapitres": [
       {
         "titre": "Le croquis",
-        "texte": "Dessine une boucle, puis place un pays à chaque escale. Laisse un espace vide entre les deux. C’est lui qui donnera le sentiment de partir."
+        "texte": "Tout a commencé par un problème de place. Avec les tours, les rues et les arbres sur la même petite île, on ne voyait plus rien. On a donc imaginé un deuxième monde sous les nuages."
       },
       {
         "titre": "Le voyage",
         "texte": "Depuis l’île, suis une avenue du regard. Décolle en Z et franchis la rive. Sous les nuages, les studios se regroupent par pays."
+      },
+      {
+        "titre": "Quatre lumières",
+        "texte": "Garde la même caméra et regarde le sol. La pierre verte se teinte de rose. Les pétales tombent. Les arbres apparaissent. La rue est restée à sa place et pourtant tu as changé de saison."
       },
       {
         "titre": "Les coulisses",

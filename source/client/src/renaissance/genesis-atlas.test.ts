@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {sol,escales,croisiere,deplacer} from './genesis-atlas';
+import {rappelVoiture,sol,escales,croisiere,deplacer} from './genesis-atlas';
 describe('Île et ceinture de studios',()=>{
  it('traverse la rive en vol, mais pas en conduite',()=>{
    const p={x:45,z:0},q={x:154,z:0};
@@ -27,4 +27,12 @@ it('résout une descente exactement dans l’axe d’un obstacle',()=>{
  const q=deplacer(p,p,1,.5,true,[{...p,r:2,sommet:3}]);
  expect(q.heurt).toBe(true);
  expect(Math.hypot(q.x-p.x,q.z-p.z)).toBeGreaterThanOrEqual(2.5);
+});
+
+it('rappelle la voiture en bas, loin des murs et du chenal',()=>{
+ const p={x:55,z:0};
+ const q=rappelVoiture(p,[{...p,r:2,sommet:3}])!;
+ expect(Math.hypot(q.x,q.z)).toBeGreaterThanOrEqual(56);
+ expect(Math.hypot(q.x-p.x,q.z)).toBeGreaterThan(3.9);
+ expect(rappelVoiture({x:0,z:0},[{x:0,z:0,r:11,sommet:2}])).toBeNull();
 });

@@ -1391,3 +1391,9 @@ Sur le même trajet en Z, une traversée de la tour de l’aube à hauteur de cr
 ## 20 décembre 2026 · La vue cinéma
 
 Depuis le Plan, la vue cinéma suspend le trajet et conserve le cadrage d’origine. Orbite sur demande, glissement, pincement, zoom et photo JPEG à partir du même canevas. Reprendre ou Échap rétablit la caméra. Le fichier est enregistré par le navigateur sans transfert. L’alerte de la quatrième tour et la bannière du messager ne sont plus superposées.
+
+## 20 décembre 2026 · Les quatre jardins
+
+Dans la Chambre, Jade, Sakura, Glace et Nexus partagent la position et la caméra. Le dernier jardin reste dans l’onglet. L’île se parcourt à pied jusqu’au bord où le vol Z prend le relais. À distance, la voiture rejoint un emplacement dégagé près du personnage. Les arbres portent des lanternes et réagissent au toucher. Le dôme de glace rassemble les offres de studios du classement. Toucher un pingouin propose une course originale sur 542 mètres. Deux défis du Nexus ouvrent l’arcade. Les décors de saison sont libérés au changement.
+
+Onze reliures illustrées regroupent les chapitres et renvoient à la réserve de 431 sources. On feuillette au toucher, avec les flèches ou avec les boutons, puis on repose son livre. Le visage, les mèches et les bijoux de la protagoniste sont modélisés dans le navigateur sans photographie embarquée.

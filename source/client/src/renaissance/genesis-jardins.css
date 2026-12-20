@@ -1,0 +1,96 @@
+.genesis .gen-saisons{position:absolute;top:102px;left:50%;transform:translateX(-50%);z-index:3;display:grid;justify-items:center;gap:6px;max-width:98vw}
+.genesis .gen-saisons>div{display:flex;padding:3px;gap:2px;background:#081628ea;border-radius:26px;border:1px solid #e7c68694;box-shadow:0 6px 22px #11192f44;white-space:nowrap}
+.genesis .gen-saisons button{border:0;box-shadow:none;background:transparent;color:#fff4db;font:600 14px/1 'Atkinson Next',sans-serif;min-height:36px;min-width:0;padding:7px 14px;border-radius:22px}
+.genesis .gen-saisons span{color:inherit;margin-right:5px}
+.genesis .gen-saisons button[aria-pressed=true]{color:#10262d;background:#a4efd5}
+.genesis .gen-saisons button[aria-pressed=true]:nth-child(2){background:#ffc2de}
+.genesis .gen-saisons button[aria-pressed=true]:nth-child(3){background:#abecff}
+.genesis .gen-saisons button[aria-pressed=true]:nth-child(4){background:#d1b4ff}
+.genesis .gen-saisons button:hover{box-shadow:inset 0 0 0 1px #ffdf97}
+.genesis .gen-saisons>div+div button:first-child{color:#ffbfe0}
+.genesis .gen-saisons>div+div button:last-child{color:#a6eaff}
+@media(max-width:1110px){
+  .genesis .gen-saisons{top:max(86px,calc(env(safe-area-inset-top) + 71px))}
+  .genesis .gen-saisons button{font-size:13px;padding:7px 10px}
+  .genesis .gen-quete{top:calc(144px + env(safe-area-inset-top));max-width:44vw}
+  .genesis:has(.gen-saisons>div+div) .gen-quete{top:calc(192px + env(safe-area-inset-top))}
+  .genesis .gen-quete span,.genesis .gen-quete strong{font-size:12px}
+}
+@media(max-width:410px){.genesis .gen-saisons button{padding:7px 8px}.genesis .gen-saisons span{margin-right:3px}}
+@media(max-width:350px){.genesis .gen-saisons span{display:none}}
+@media (max-height:520px){
+  .genesis .gen-saisons{top:8px}
+  .genesis:has(.gen-saisons) header h1,.genesis:has(.gen-saisons) .gen-quete{display:none}
+}
+dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;margin:0;position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;text-align:center;color:#fff1df;touch-action:none}
+.gen-glisse canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.gen-glisse section,.gl-top,.gen-glisse button{position:absolute;border-radius:28px;background:#0b1533ec;box-shadow:0 0 0 1px #ffe2ada6,0 6px 20px #21154d42}
+.gl-top,.gen-glisse section{left:50%;transform:translateX(-50%);padding:14px 28px}
+.gl-top{top:max(16px,env(safe-area-inset-top));font:italic 27px/1.1 Georgia,serif;pointer-events:none}
+.gl-top small{display:block;color:#9cf3ff;font:600 16px/1.5 'Atkinson Next',sans-serif}
+.gen-glisse section{bottom:max(4vh,env(safe-area-inset-bottom));width:min(92vw,480px)}
+.gen-glisse section h2{color:#ffdeb3;font:27px/1.15 Georgia,serif;margin:4px 0}
+.gen-glisse section p{margin:8px 0 14px}
+.gen-glisse button{cursor:pointer;min-height:44px;padding:9px 16px;color:#fff5da;border:0;top:max(15px,env(safe-area-inset-top));right:16px}
+.gen-glisse section button{position:static;background:#ffdea3;color:#121735;font-weight:700}
+@media(max-width:680px){.gl-top{left:10px;transform:none;width:calc(100% - 122px);font-size:19px;padding:10px}.gl-top small{font-size:13px}}
+
+.genesis dialog.gen-bibliotheque[open]{background:radial-gradient(ellipse at 42% 14%,#3c4548,#14202a 42%,#0d1323 97%);width:min(842px,94vw);max-height:92dvh;max-width:none;gap:12px;padding:24px 30px;border-radius:20px;scrollbar-color:#b78a54 #1b2533;scrollbar-width:thin}
+.gen-bibliotheque .gen-retour{align-self:flex-end}
+.genesis .gen-bibliotheque>small:first-of-type{margin-top:-42px;padding-right:98px;min-height:32px;color:#ffce90;font-size:15px}
+.genesis .gen-bibliotheque>h2{font:italic 38px/1.1 Georgia,serif;color:#ffefc7;margin:4px 0 7px}
+.gen-bibliotheque .rayonnage{display:grid;grid-template-columns:repeat(4,1fr);gap:30px 21px;align-items:end;perspective:1150px;padding:17px 24px 24px;background:repeating-linear-gradient(to bottom,#110b10 0,transparent 38px,#26171a 170px,#120b0f 229px,#845737 230px,#f9c68a 232px,#67401e 234px,#2a1616 242px),linear-gradient(90deg,#2c1c19,#5e3a23,#211319);box-shadow:inset 4px 5px 16px #0e0606;border-radius:13px;border:1px solid #d6aa6a6b}
+.genesis .gen-bibliotheque button.reliure{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;height:212px;width:100%;padding:14px 10px 12px 20px;box-shadow:-7px 4px 0 -2px #191119,3px -4px 0 -2px #eedbb0,6px -6px 0 -3px var(--encre),-7px 14px 19px #160804a8;
+ border:1px solid #ffdc9099;border-radius:7px 3px 3px 6px;
+ background:linear-gradient(90deg,#0007 0,#fff2 5%,#0007 8%,transparent 10%),repeating-linear-gradient(15deg,transparent 0px 2px,#ffffff07 3px),radial-gradient(ellipse at 25% 10%,#f3dbb52e,#08061e60),var(--encre);color:#f7ce8c;text-align:center;transform-origin:center bottom;transform:rotateY(-7deg);transition:transform .35s,filter .35s}
+.reliure::after{content:'';position:absolute;inset:7px 6px 7px 14px;border:1px double #f1c0887d;pointer-events:none}
+.genesis .reliure:is(:hover,:focus-visible){transform:translateY(-9px) rotateY(0deg) scale(1.055);filter:brightness(1.22)}
+.gen-bibliotheque .reliure b{font:17px/1.1 Georgia,serif;text-wrap:balance;color:#ffedc8}
+.genesis .reliure .gravure{width:82px;height:82px;flex-shrink:1;min-height:42px}
+.genesis .reliure small{color:#ffda8b;font-size:12px}
+.gen-bibliotheque .dos{background:#09102393;padding:12px 15px;border-radius:13px}
+.gen-bibliotheque summary{cursor:pointer;color:#ffda9d;font-weight:600;line-height:1.75}
+.gen-bibliotheque .ruban{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.gen-bibliotheque .gen-retour+.ruban{margin:-55px 110px 12px 0}
+.gen-bibliotheque .bouquin{display:grid;grid-template-columns:1fr 1fr;perspective:1200px;background:var(--encre);border:7px solid var(--encre);box-shadow:0 6px 0 -3px #d29d55,0 12px 0 -6px #decba0,0 15px 26px #0006;border-radius:12px;flex-shrink:0;min-height:340px;margin:6px 0 12px}
+.bouquin .frontispice,.bouquin article{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:clamp(16px,2.4vw,36px);background:repeating-linear-gradient(15deg,#80532a08 0,transparent 2px),linear-gradient(93deg,#e3c899,#fff4d5 8%,#fff5df 76%,#dcc59e 97%,#b99973);color:var(--encre);border-radius:8px 18px 10px 8px}
+.bouquin .gravure{max-width:180px;width:64%;filter:drop-shadow(0 3px 1px #b07f5959)}
+.genesis .bouquin h2{color:inherit;font:italic clamp(18px,2vw,30px)/1.13 Georgia,serif;text-wrap:balance;margin:18px 0 0}
+.genesis .bouquin article{background:linear-gradient(91deg,#a08868,#f3e5c4 5%,#fff7dd 13%,#ffebc5);border-radius:17px 6px 7px 13px;text-align:left;align-items:stretch;transform-origin:left center;animation:deplier .55s cubic-bezier(.15,.55,.35,1)}
+.genesis .bouquin article.retour{animation:retour-volume .43s ease-out}
+.genesis .bouquin h3{margin:10px 0 16px;font:29px/1.04 Georgia,serif;color:inherit}
+.genesis .bouquin p{margin:0;color:#342321;font:18px/1.45 Georgia,serif}
+.genesis .bouquin small{color:#9e6132}
+@keyframes deplier{from{transform:rotateY(-117deg);filter:brightness(.65)}to{transform:none;filter:none}}
+@keyframes retour-volume{from{transform:rotateY(-88deg);filter:brightness(.66)}}
+@keyframes rosace{to{transform:rotate(360deg)}}
+@keyframes encre-vivante{to{transform:translateY(-4px) rotate(-5deg)}}
+.rosace{animation:rosace 47s linear infinite}
+.encre-vivante{animation:encre-vivante 2.8s ease-in-out infinite alternate}
+@media(max-width:820px){.gen-bibliotheque .rayonnage{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:590px){
+  .genesis dialog.gen-bibliotheque[open]{inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:16px;max-height:93dvh}
+  .genesis .gen-bibliotheque>h2{font-size:26px}
+  .gen-bibliotheque .rayonnage{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:13px;padding:17px 12px 22px}
+  .genesis .gen-bibliotheque .reliure b{font-size:15px}
+  .gen-bibliotheque .bouquin{grid-template-columns:1fr}
+  .bouquin .frontispice{display:flex;flex-direction:row;gap:10px;padding:12px}
+  .bouquin .gravure{width:74px;flex-shrink:0}
+  .genesis .bouquin h2{margin:0}
+  .genesis .bouquin article{padding:18px 21px;min-height:235px}
+  .genesis .bouquin h3{font-size:23px}
+  .genesis .bouquin p{font-size:17px}
+  .gen-bibliotheque .ruban button{padding:8px 10px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.genesis .rosace,.genesis .encre-vivante,.genesis .bouquin article.verso{animation:none}.genesis .reliure{transition:none}}
+
+.genesis .bouquin .frontispice svg.gravure{width:min(65%,180px);height:auto;aspect-ratio:1/1}
+.genesis:has(.gen-bibliotheque[open]) > :not(.gen-vignette,canvas,.gen-bibliotheque){visibility:hidden}
+@media(max-width:590px){.genesis .bouquin .frontispice svg.gravure{width:72px}}
+@media(max-width:760px){
+  .genesis .gen-aide:has(button){width:39vw;left:49%;bottom:max(15px,env(safe-area-inset-bottom))}
+  .genesis .gen-aide button{font-size:12px;padding:7px 8px;line-height:1.2}
+  .genesis .gen-aide .gen-interagir{min-height:44px}
+  .genesis .gen-manette{width:min(24vw,95px);height:min(24vw,95px);left:3vw}
+  .genesis .gen-messager{bottom:max(189px,calc(env(safe-area-inset-bottom) + 171px))}
+}
