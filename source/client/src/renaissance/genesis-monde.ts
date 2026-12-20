@@ -244,7 +244,7 @@ export function mondeGenesis(
   const detruits = new Set<string>(etatRetour?.detruitsZ ?? []);
   let etoiles = 0;
   let alerteKami = 0;
-  let compagnonVol: PlaneteGenesis | null = null;
+  let compagnonVol: PlaneteGenesis | null = etatRetour?.compagnon??null;
   let secousse = 0;
   let gelImpact = 0;
   let dernierRadarKami = 0;
@@ -269,7 +269,9 @@ export function mondeGenesis(
   let solides=fixes;
   function securiser(a:{x:number;z:number},b:{x:number;z:number},y:number,gabarit:number,air:boolean){
     const murs=mode==='z'?solides:solides.concat(quartier.destructibles.filter(d=>!detruits.has(d.info.id)).map(({info:o})=>({...o,r:o.rayon,sommet:o.hauteur})));
-    const resultat=deplacer(a,b,y,gabarit,air,murs.concat(astres.filter(a=>a.id!==compagnonVol).map(a=>({x:a.x,z:a.z,r:1,sommet:2.48}))));
+    const blocVoiture=mode!=='voiture' && !porteAuto && batimentCible!==-2 && Math.hypot(a.x-voiture.x,a.z-voiture.z)>1.95
+      ? [{x:voiture.x,z:voiture.z,r:1.55,sommet:sol(voiture)+1.8}]:[];
+    const resultat=deplacer(a,b,y,gabarit,air,murs.concat(blocVoiture).concat(astres.filter(a=>a.id!==compagnonVol).map(a=>({x:a.x,z:a.z,r:1,sommet:2.48}))));
     b.x=resultat.x;b.z=resultat.z;
     if(resultat.bord){message='Au bord de l’île, active les pouvoirs Z pour traverser.';cible=null;}
     return resultat.bord || resultat.heurt;
@@ -385,7 +387,7 @@ export function mondeGenesis(
       return;
     }
     if (mode === 'nuage') {
-      message = mode === 'nuage' ? 'Atterris avant d’activer tes pouvoirs Z.' : 'Descends de la voiture avant d’activer tes pouvoirs Z.';
+      message='Atterris avant d’activer tes pouvoirs Z.';
       publier();
       return;
     }
@@ -412,7 +414,8 @@ export function mondeGenesis(
     cap=undefined;cible=null;
     const r=distanceIle(perso.position);
     if(r>232 || (r>47 && r<59)){message='Pose-toi sur une route ou au centre de l’île.';publier();return;}
-    if(solides.some(o=>Math.hypot(o.x-perso.position.x,o.z-perso.position.z)<o.r+2)){
+    if(solides.some(o=>Math.hypot(o.x-perso.position.x,o.z-perso.position.z)<o.r+2)
+      ||quartier.destructibles.some(({info:o})=>!detruits.has(o.id)&&Math.hypot(o.x-perso.position.x,o.z-perso.position.z)<o.rayon+1.9)){
       message='Survole un espace libre pour te poser.';publier();return;
     }
     vitesseZ.set(0,0,0);
@@ -551,7 +554,7 @@ export function mondeGenesis(
         nuageY: quartier.nuage.position.y,
         nuageZ: quartier.nuage.position.z,
         mode,
-        porteAuto,
+        porteAuto,compagnon:compagnonVol,
         voitureX: voiture.x,
         voitureZ: voiture.z,
         voitureRotationY: voiture.rotationY,
@@ -571,6 +574,7 @@ export function mondeGenesis(
     rencontre(id);
   }
   function rendreVisite(i: number) {
+    if(distanceIle(perso.position)>52){entrer(i);return;}
     const cibleLieu = lieux[i];
     if (!cibleLieu) return;
     canvas.focus({ preventScroll: true });
@@ -588,6 +592,7 @@ export function mondeGenesis(
   function visiterBatiment(i: number) {
     const b = batimentsGenesis[i];
     if (!b) return;
+    if(distanceIle(perso.position)>52){ouvrirBatiment(i);return;}
     canvas.focus({ preventScroll: true });
     interaction = true;
     if (mode === 'voiture') {
@@ -826,6 +831,7 @@ export function mondeGenesis(
       )
       .add(stick);
     if(atterrissage || atterrissageZ)direction.set(0,0);
+    if(cap!==undefined && direction.length()>.12){cap=undefined;cible=null;}
     let vitesse = 0;
     if (mode === 'z') {
       if(ki<1)boostZBouton=false;
@@ -913,7 +919,7 @@ export function mondeGenesis(
           perso.position.x = d.info.x + ecart.x * (d.info.rayon + 0.85);
           perso.position.z = d.info.z + ecart.z * (d.info.rayon + 0.85);
           vitesseZ.multiplyScalar(-0.22);
-          message = `Trop lent : maintiens Boost Z pour traverser ${d.info.nom}.`;
+          message = `Trop lent : touche Boost Z pour traverser ${d.info.nom}.`;
           publier();
         }
         break;
