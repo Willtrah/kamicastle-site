@@ -1,3 +1,7 @@
+import {Arcade} from './Arcade';
+import {saisons,type Saison} from './genesis-saisons';
+import {Glissade} from './Glissade';
+import {createPortal} from 'react-dom';
 import {escales as choisirEscales} from './genesis-atlas';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -7,7 +11,8 @@ import {
   type Specialite,
 } from '../../../shared/types';
 import { lieux } from './genesis-decor';
-import { grandsLivres, livresSources, type GrandLivre } from './genesis-concepts';
+import {Rayonnage,DoublePage} from './Rayonnage';
+import { livresSources, type GrandLivre } from './genesis-concepts';
 import { mondeGenesis, type EtatExploration } from './genesis-monde';
 import { batimentsGenesis } from './genesis-exploration';
 import { derniereTrouvaille } from './genesis-interaction';
@@ -20,6 +25,7 @@ import {
   type MusiqueChambre,
 } from './genesis-musique';
 import './genesis.css';
+import './genesis-jardins.css';
 
 type MiniLivre = {
   id: string;
@@ -40,7 +46,10 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
   const [categorie, filtrer] = useState('Tout');
   const [page, paginer] = useState(0);
   const [ouvert, ouvrirLivre] = useState<MiniLivre | null>(null);
+  useEffect(()=>{document.querySelector('.gen-bibliotheque')?.scrollTo(0,0);},[ouvert]);
+  const [feuillet,feuilleter]=useState(0);
   const [concept, ouvrirConcept] = useState<GrandLivre | null>(null);
+  useEffect(()=>{document.querySelector('.gen-bibliotheque')?.scrollTo(0,0);},[concept]);
   useEffect(() => {
     const c = new AbortController();
     fetch(`${import.meta.env.BASE_URL}data/bibliotheque.json`, { signal: c.signal })
@@ -71,20 +80,9 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
     const sources = catalogue ? livresSources(concept, catalogue) : [];
     return (
       <>
-        <small>Grand livre · à lire tranquillement</small>
-        <h2 id="gen-titre">{concept.titre}</h2>
-        <article className="gen-feuille">
-          <p><strong>{concept.accroche}</strong></p>
-          {concept.chapitres.map((chapitre) => (
-            <section key={chapitre.titre}>
-              <h3>{chapitre.titre}</h3>
-              <p>{chapitre.texte}</p>
-            </section>
-          ))}
-          <h3>À retenir</h3>
-          <p>{concept.retenir}</p>
-        </article>
-        <h3>Skills sources dans la bibliothèque complète</h3>
+        <DoublePage livre={concept} page={feuillet} tourner={feuilleter} poser={()=>ouvrirConcept(null)}/>
+        <details className="dos"><summary>Dans les coulisses · {sources.length} sources</summary>
+          <p>{concept.accroche}</p>
         <div className="gen-rayons">
           {sources.map((l) => (
             <button type="button" key={l.id} onClick={() => ouvrirLivre(l)}>
@@ -94,7 +92,7 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
           {catalogue && sources.length === 0 && <p>Aucun skill source relié pour le moment.</p>}
           {!catalogue && <p>Ouverture des rayons sources…</p>}
         </div>
-        <button type="button" onClick={() => ouvrirConcept(null)}>‹ Retour aux grands livres</button>
+        </details>
       </>
     );
   }
@@ -121,16 +119,9 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
       <small>
         Bibliothèque · {catalogue ? `${catalogue.length} mini-livres sourcés` : 'ouverture des rayons…'}
       </small>
-      <h2 id="gen-titre">Les trésors des reels</h2>
-      <p>Commence par un grand livre : quelques idées claires, puis les skills sources en dessous. La bibliothèque complète de 431 mini-livres reste cherchable plus bas, pour toi comme pour les intelligences.</p>
-      <div className="gen-concepts" aria-label="Grands livres concepts">
-        {grandsLivres.map((l) => (
-          <button type="button" key={l.id} onClick={() => ouvrirConcept(l)}>
-            <span>{l.titre}<em>{l.accroche}</em></span>
-          </button>
-        ))}
-      </div>
-      <h3>Bibliothèque complète · recherche dans les 431 mini-livres</h3>
+      <h2 id="gen-titre">Les livres de la Chambre</h2>
+      <Rayonnage choisir={l=>{feuilleter(0);ouvrirConcept(l);}}/>
+      <details className="dos"><summary>Réserve · rechercher parmi les {catalogue?.length??431} mini-livres</summary>
       <label className="gen-recherche">
         Rechercher un skill, un outil, un mot-clé
         <input
@@ -186,6 +177,7 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
           </div>
         </>
       )}
+      </details>
       {selection && (
         <a className="gen-action" href={'#offre/' + encodeURIComponent(selection.id)}>
           Offre du moment · {selection.titre} chez {selection.entreprise}
@@ -265,6 +257,12 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       batimentProche: -1, nuageProche: false, planeteProche: null, pouvoirsZ: false, ki: 100,
       detruits: 0, etoiles: 0, alerteKami: false, compagnonVol: null, message: '',
     });
+  const [dimension,changer]=useState<Saison>(()=>{try{return saisons.find(n=>n===sessionStorage.getItem('genesis-saison'))??'Jade';}catch{return 'Jade';}});
+  const [glisse,courir]=useState(false),[igloo,abriter]=useState(false);
+  useEffect(()=>{
+    if(pret)moteur.current?.saison(dimension);
+    try{sessionStorage.setItem('genesis-saison',dimension);}catch{/* Navigation privée */}
+  },[dimension,pret]);
   const musique = useRef<MusiqueChambre | null>(null);
   // Un seul appel au secours par alerte, même si on rétablit le son en cours de vol.
   const alerteJouee = useRef(false);
@@ -393,6 +391,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           ouvrirMessager(true);
           montrer(false);
         },
+        (nom)=>{if(nom==='igloo')abriter(true);else if(nom==='course')courir(true);},
       );
     } catch {
       echec(true);
@@ -441,15 +440,16 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   }
   useEffect(() => {
     const dialog = fenetre.current;
-    if (visite !== -1 || batiment !== -1 || messagerOuvert || fiche) dialog?.showModal();
+    if (igloo || visite !== -1 || batiment !== -1 || messagerOuvert || fiche) dialog?.showModal();
     else dialog?.close();
-  }, [visite, batiment, messagerOuvert,fiche]);
+  }, [visite, batiment, messagerOuvert,fiche,igloo]);
   function fermer() {
+    abriter(false);
     ouvrirFiche(null);
     ouvrir(-1);
     ouvrirBatiment(-1);
     ouvrirMessager(false);
-    moteur.current?.sortir();
+    if(visite!==-1)moteur.current?.sortir();
   }
   function allerBatiment(i: number) {
     montrer(false);
@@ -488,6 +488,15 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         aria-label="Joanna commence à pied dans la grande Chambre d’Émeraude. Clique sur le sol pour marcher, touche le nuage ou la voiture, ou active les pouvoirs Z pour voler avec une aura. Glisse pour tourner la caméra."
       />
       <div className="gen-vignette" />
+      {pret && !erreur && !menu && visite===-1 && !portrait && <div className="gen-saisons">
+        <div role="group" aria-label="Dimensions de la Chambre">
+          {saisons.map((n,i)=><button type="button" key={n} aria-pressed={dimension===n} onClick={()=>changer(n)}><span aria-hidden="true">{['◇','✿','❄','✦'][i]}</span>{n}</button>)}
+        </div>
+        {dimension==='Glace'&&<div><button type="button" onClick={()=>abriter(true)}>Igloo des offres</button>
+          <button type="button" onClick={()=>courir(true)}>Défier le pingouin</button></div>}
+        {dimension==='Nexus'&&<div><Arcade jeu="slalom"/><Arcade jeu="eclipse"/></div>}
+      </div>}
+      {glisse&&createPortal(<Glissade fermer={()=>courir(false)}/>,document.body)}
       {cinema && !erreur && (
         <div className="gen-objectifs" role="group" aria-label="Vue cinéma">
           <button type="button" aria-pressed={orbite} onClick={()=>{
@@ -655,7 +664,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           )}
           {!exploration.vol && !exploration.pouvoirsZ && (
             <button type="button" className={exploration.voitureProche ? 'gen-invite-nuage' : ''} onClick={() => moteur.current?.voiture()}>
-              {exploration.voiture ? 'Descendre' : 'Voiture'}
+              {exploration.voiture ? 'Descendre' : exploration.voitureProche ? 'Voiture':'Appeler la voiture'}
             </button>
           )}
           {!exploration.vol && (
@@ -731,7 +740,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           )}
         </div>
       )}
-      <dialog onClickCapture={e=>{if((e.target as Element).closest('a[href^="#offre/"]'))moteur.current?.sauverRetour()}}
+      <dialog className={visite===0?"gen-bibliotheque":""} onClickCapture={e=>{if((e.target as Element).closest('a[href^="#offre/"]'))moteur.current?.sauverRetour()}}
         ref={fenetre}
         aria-labelledby="gen-titre"
         onCancel={(e) => {
@@ -739,10 +748,15 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           fermer();
         }}
       >
-        <button className="gen-retour" type="button" aria-label="Retour dans la cour" onClick={fermer}>
-          ‹ Cour
+        <button className="gen-retour" type="button" aria-label={igloo&&fiche?'Retour dans l’igloo':'Retour dans la cour'} onClick={()=>igloo&&fiche?ouvrirFiche(null):fermer()}>
+          {igloo&&fiche?"‹ Igloo":"‹ Cour"}
         </button>
-        {fiche ? <Affiche offre={offres.find(o=>o.id===fiche)}/> : messagerOuvert && trouvailleAnalysee ? (
+        {fiche ? <Affiche offre={offres.find(o=>o.id===fiche)}/> : igloo ? <>
+          <small>Glace · La sélection du jour</small>
+          <h2 id="gen-titre">Igloo des offres</h2>
+          <div className="gen-rayons">{choix.map(f=><button type="button" key={f.id} onClick={()=>ouvrirFiche(f.id)}><span>{f.titre}<em>{f.entreprise} · {f.analyse.score} %</em></span></button>)}</div>
+          {!choix.length && <p>Aucune annonce disponible pour le moment.</p>}
+        </> : messagerOuvert && trouvailleAnalysee ? (
           <>
             <small>Corbeau messager · dernière trouvaille · {trouvailleAnalysee.analyse.score} %</small>
             <h2 id="gen-titre">{trouvailleAnalysee.entreprise} recrute</h2>

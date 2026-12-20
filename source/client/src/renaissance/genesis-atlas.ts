@@ -48,3 +48,18 @@ export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boole
   }
   return {x,z,heurt,bord};
 }
+
+// Chercher le point libre le plus proche sur la même rive, sans traverser la scène à pied.
+export function rappelVoiture(p:Point, obstacles:readonly Obstacle[]) {
+  for (const distance of [0,2,3.8,5.6,7.4,9.2]) {
+    const n=distance===0?1:24;
+    for(let i=0;i<n;i++){
+      const a=i*Math.PI*2/n;
+      const place={x:p.x+distance*Math.sin(a),z:p.z+distance*Math.cos(a)};
+      const r=rayon(place);
+      if(sol(p)===0?r>46.8:r<56||r>RAYON_MAP_GENESIS-2)continue;
+      if(obstacles.every(o=>Math.hypot(place.x-o.x,place.z-o.z)>o.r+1.93))return place;
+    }
+  }
+  return null;
+}

@@ -1,5 +1,6 @@
+import {paysage,saisons,type Saison} from './genesis-saisons';
 import {panache} from './genesis-relief';
-import {croisiere,deplacer,sol,rayon as distanceIle,type Escale,type Obstacle} from './genesis-atlas';
+import {rappelVoiture,croisiere,deplacer,sol,rayon as distanceIle,type Escale,type Obstacle} from './genesis-atlas';
 import {rivages} from './genesis-rivages';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -103,6 +104,7 @@ export function mondeGenesis(
   ouvrirBatiment: (i: number) => void = () => {},
   ouvrirMessager: () => void = () => {},
   ouvrirAnnonce: () => void = ouvrirMessager,
+  explorerSaison: (nom:string)=>void = ()=>{},
 ) {
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
@@ -276,13 +278,42 @@ export function mondeGenesis(
     ...Array.from({length:4},(_,i)=>({x:7.76*Math.sin(i*Math.PI/2+.18),z:-7.76*Math.cos(i*Math.PI/2+.18),r:.15,sommet:2.25})),
   ];
   let solides=fixes;
+  let decorSaison:ReturnType<typeof paysage>|undefined;
+  function dresser(){
+    solides=fixes.concat(decorSaison?.obstacles??[],escales.map(e=>({...e,r:4.56,sommet:-5})));
+  }
+  function saison(nom:Saison) {
+    decorSaison?.detruire();
+    decorSaison=nom==='Jade'?undefined:paysage(cour.ensemble,nom);
+    cour.saison(saisons.indexOf(nom));
+    dresser();
+    // Une nouvelle saison ne doit pas faire apparaître un mur sur Joanna.
+    if(!decorSaison)return;
+    const r=mode==='voiture'?1.74:porteAuto?1.85:.48;
+    const centre=mode==='voiture'?voiture:perso.position;
+    if(decorSaison.obstacles.some(o=>perso.position.y<=o.sommet&&Math.hypot(o.x-centre.x,o.z-centre.z)<o.r+r)){
+      const libre=rappelVoiture(centre,[...solides,...astres.map(a=>({...a,r:1,sommet:3}))]);
+      if(libre){
+        centre.x=libre.x;centre.z=libre.z;
+        if(mode==='voiture')synchroniserVoiture();
+      }
+    }
+  }
   function securiser(a:{x:number;z:number},b:{x:number;z:number},y:number,gabarit:number,air:boolean){
     const murs=mode==='z'?solides:solides.concat(quartier.destructibles.filter(d=>!detruits.has(d.info.id)).map(({info:o})=>({...o,r:o.rayon,sommet:o.hauteur+1.29})));
-    const blocVoiture=mode!=='voiture' && !porteAuto && batimentCible!==-2 && Math.hypot(a.x-voiture.x,a.z-voiture.z)>1.95
+    const blocVoiture=mode!=='voiture' && !porteAuto && Math.hypot(a.x-voiture.x,a.z-voiture.z)>1.95
       ? [{x:voiture.x,z:voiture.z,r:1.55,sommet:sol(voiture)+1.8}]:[];
     const resultat=deplacer(a,b,y,gabarit,air,murs.concat(blocVoiture).concat(astres.filter(a=>a.id!==compagnonVol).map(a=>({x:a.x,z:a.z,r:1,sommet:2.48}))));
     b.x=resultat.x;b.z=resultat.z;
-    if(resultat.bord){message='Au bord de l’île, active les pouvoirs Z pour traverser.';cible=null;}
+    if(resultat.bord && mode==='pied'){
+      const suite=cible;
+      activerZ();
+      // Conserver l’intention du toucher au-delà du rivage.
+      cible=suite;
+      vitesseZ.set(b.x-a.x,0,b.z-a.z).normalize().multiplyScalar(5);
+      message='Envol Z · Choisis ta direction ou un pays dans le Plan.';
+      publier();
+    }else if(resultat.bord){message='Pour sauter avec la voiture, choisis Z · Porter la voiture.';cible=null;}
     return resultat.bord || resultat.heurt;
   }
   function voyage(e:Escale|null){
@@ -485,18 +516,20 @@ export function mondeGenesis(
       publier();
       return;
     }
-    if(sol(voiture)!==sol(perso.position)){
-      message='La voiture est '+(sol(voiture)===0?'sur l’île. Retourne à la cour par le Plan.':'en bas. Active Z pour la rejoindre.');
-      publier();return;
-    }
-    if (voitureProche(perso.position, voiture)) entrerVoiture();
-    else {
-      cible = new T.Vector3(voiture.x, 0, voiture.z);
-      batimentCible = -2; lieu = -1; annonceCible = false;
-      repere.position.copy(cible);
-      message = 'Joanna marche vers sa voiture.';
+    if (!voitureProche(perso.position, voiture) || sol(voiture)!==sol(perso.position)) {
+      const place=rappelVoiture(perso.position,[
+        ...solides,
+        ...quartier.destructibles.filter(d=>!detruits.has(d.info.id)).map(({info:o})=>({...o,r:o.rayon,sommet:o.hauteur})),
+        ...astres.map(a=>({x:a.x,z:a.z,r:1.04,sommet:2.48})),
+      ]);
+      if(!place){message='Il faut un peu de place pour la voiture.';publier();return;}
+      voiture={...place,rotationY:yaw+Math.PI,vitesse:0};
+      chime(3);
+      entrerVoiture();
+      yaw=voiture.rotationY-Math.PI;
+      message='Voiture rappelée · Tu es au volant.';
       publier();
-    }
+    }else entrerVoiture();
   }
   function allerAnnonce() {
     interaction = true;
@@ -681,6 +714,12 @@ export function mondeGenesis(
         cible = new T.Vector3(quartier.nuage.position.x, 0, quartier.nuage.position.z);
         batimentCible = 8; lieu = -1; annonceCible = false; repere.position.copy(cible);
       }
+      return;
+    }
+    const evenement=decorSaison?.contact(rayon.ray);
+    if(evenement){
+      if(evenement==='fleurs')chime(4);
+      else explorerSaison(evenement);
       return;
     }
     const toucheBatiment = rayon.intersectObjects(quartier.sites, true)[0];
@@ -1040,8 +1079,7 @@ export function mondeGenesis(
           perso.position.x = cible.x;
           perso.position.z = cible.z;
           cible = null;
-          if (batimentCible === -2 && mode === 'pied') { batimentCible = -1; entrerVoiture(); }
-          else if (annonceCible) {
+          if (annonceCible) {
             annonceCible = false;
             message = 'Devant la nouvelle annonce. Choisis △ Interagir pour ouvrir l’offre.';
             publier();
@@ -1063,6 +1101,7 @@ export function mondeGenesis(
         perso.position.z += direction.y * vitesse * dt;
         securiser(avant,perso.position,perso.position.y,vol?.88:.4,vol);
       }
+      if((mode as ModeGenesis)==='z')return;
       if (vol) {
         const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton;
         if (!atterrissage && montee) altitude = limiter(altitude + montee * dt * 3.4, 1.45, 18);
@@ -1165,7 +1204,8 @@ export function mondeGenesis(
       suivi.y + 1.14 + distance * Math.sin(tilt),
       suivi.z + Math.cos(yaw) * Math.cos(tilt) * distance,
     );
-    camera.lookAt(suivi.x, suivi.y + 1.12 + distance * 0.024, suivi.z);
+    if(distance<2 && !cadre)camera.position.y=suivi.y+1.78;
+    camera.lookAt(suivi.x, suivi.y + (distance<2&&!cadre?1.64:1.12+distance*.024), suivi.z);
     camera.updateMatrixWorld();
     lieux.forEach((l, i) => {
       const site = cour.sites[i]!,
@@ -1190,6 +1230,7 @@ export function mondeGenesis(
   function frame(instant: number) {
     if (!actif) return;
     image = requestAnimationFrame(frame);
+    if(document.querySelector("dialog.gen-glisse[open]")){dernier=instant;vider();return;}
     if (document.hidden || !visibleEcran || (sobre && instant - dernier < 30)) return;
     let dt = limiter((instant - dernier) * 0.001, 0.001, 0.2);
     if(cadre){
@@ -1223,6 +1264,7 @@ export function mondeGenesis(
       avancer(dt);
       cadrer(dt);
       cour.animer(temps);
+      decorSaison?.animer(sobre?0:temps);
       const age=(temps-impact)/.54;
       choc.visible=age<1;
       if(choc.visible){
@@ -1338,7 +1380,8 @@ export function mondeGenesis(
   image = requestAnimationFrame(frame);
   publier();
   return {
-    installer:(liste:Escale[])=>{escales=liste;solides=fixes.concat(liste.map(e=>({...e,r:4.56,sommet:-5})));archipel.installer(liste);},
+    saison,
+    installer:(liste:Escale[])=>{escales=liste;dresser();archipel.installer(liste);},
     voyage,
     objectif:(actif:boolean)=>{
       vider();
@@ -1403,7 +1446,7 @@ export function mondeGenesis(
       interaction = true;
       yaw = perso.rotation.y;
       tilt = 0.067;
-      distance = 2.57;
+      distance = 1.53;
     },
     recadrer: () => {
       interaction = true;

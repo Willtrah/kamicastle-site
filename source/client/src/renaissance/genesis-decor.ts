@@ -170,11 +170,11 @@ function tome(p: Piece, c: Tint, x: number, y: number, z: number, r: number) {
 }
 function astres(p: Piece, _lueur: T.Texture, alea: () => number) {
   const fond = new T.ShaderMaterial({
-    uniforms: { t: { value: 0 } },
+    uniforms: { t: { value: 0 }, saison:{value:0} },
     depthWrite: false,
     side: T.BackSide,
     vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 v;uniform float t;
+    fragmentShader: `varying vec3 v;uniform float t;uniform float saison;
    float bruit(vec2 p) {
      vec2 f=fract(p); f=f*f*(3.-2.*f);
      vec2 k=floor(p);
@@ -200,6 +200,19 @@ function astres(p: Piece, _lueur: T.Texture, alea: () => number) {
     float disque=1.-smoothstep(.096,.097,d);
     c=mix(c,vec3(1.,.945,.799),disque*smoothstep(.073,.092,r));
     c+=vec3(.95,.68,.44)*(.4*exp(-abs(d-.131)*451.)+.17*exp(-abs(d-.146)*602.));
+    if(saison==1.) {
+      c=mix(vec3(1.,.72,.63),vec3(.31,.44,.81),smoothstep(.0,.48,h));
+      c=mix(c,vec3(1.,.83,.92),smoothstep(.36,.78,f)*.92);
+      c+=vec3(.42,.28,.14)*exp(-d*6.)+vec3(.6,.56,.25)*disque;
+    }else if(saison==2.){
+      c=mix(vec3(.77,.91,1.),vec3(.042,.11,.34),smoothstep(-.04,.46,h));
+      c+=vec3(.13,.96,.78)*bands*exp(-abs(l)*8.)+vec3(.92,.9,.98)*disque;
+    }else if(saison==3.){
+      float bras=h-.25-.26*cos(a*2.);
+      c=vec3(.042,.022,.16)+vec3(.28,.11,.48)*nuage;
+      c+=mix(vec3(.98,.18,.62),vec3(.08,.51,1.),smoothstep(-.6,.6,n.x))*exp(-abs(bras)*5.)*f*1.72;
+      c+=vec3(.96,.57,1.)*pow(bruit(uv*62.),9.)*exp(-abs(bras)*3.);
+    }
     gl_FragColor=vec4(c,1.);
    }`,
   });
@@ -297,6 +310,8 @@ export function construireDecor(scene: T.Scene) {
       tube(g, i % 3 ? 0x1e5d60 : 0x36726a, 0, 0.45 + j * 1.36, 0, 0.042, r * 1.33 - j * 0.22, 3.74, 7);
   });
   souder(fixe);
+  const solJade=fixe.children.find(o=>o instanceof T.Mesh && o.material instanceof T.MeshLambertMaterial) as T.Mesh;
+  const teintes=solJade.geometry.getAttribute('color'), original=teintes.array.slice();
   const motes = [],
     mats = new T.PointsMaterial({
       color: 0xffedb5,
@@ -324,6 +339,22 @@ export function construireDecor(scene: T.Scene) {
     ensemble,
     sites,
     lumiere,
+    saison(i:number){
+      ciel.uniforms.saison!.value=i;
+      scene.fog=new T.FogExp2([0xaa8296,0xffbbd0,0x87ceeb,0x392268][i]!,i===3?.008:.0061);
+      jour.color.setHex([0xffeed9,0xffdfec,0xdaefff,0xb9acff][i]!);
+      soleil.color.setHex([0xffba8b,0xffd0b9,0xdaedff,0xfb87d4][i]!);
+      lune.color.setHex([0x74ceff,0xff85a6,0x5abaff,0x42dbff][i]!);
+      const nuance=new T.Color([0,0xa35e88,0x86b9dd,0x343376][i]!);
+      teintes.array.set(original);
+      if(i)for(let k=0;k<teintes.count;k++){
+        if(teintes.getY(k)>teintes.getX(k)*1.25){
+          const l=.66+teintes.getY(k)*1.3;
+          teintes.setXYZ(k,nuance.r*l,nuance.g*l,nuance.b*l);
+        }
+      }
+      teintes.needsUpdate=true;
+    },
     animer(t: number) {
       boussole.rotation.y = t * 0.66;
       boussole.position.y = 1.28 + 0.112 * Math.sin(1.7 * t);

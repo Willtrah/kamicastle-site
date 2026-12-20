@@ -1,8 +1,9 @@
+import {createPortal} from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import './arcade.css';
 type Mode = 'slalom' | 'eclipse';
 const titres = { slalom: 'La course des comètes', eclipse: 'Éclipse express' };
-export function Arcade() {
+export function Arcade({jeu}:{jeu?:Mode}) {
   const dialog = useRef<HTMLDialogElement>(null),
     canvas = useRef<HTMLCanvasElement>(null);
   const [mode, set] = useState<Mode | null>(null),
@@ -245,13 +246,13 @@ export function Arcade() {
   }, [mode, fin]);
   return (
     <>
-      <button type="button" className="porte-arcade" onClick={() => dialog.current?.showModal()}>
-        ✦ Jouer avec Dark
+      <button type="button" className="porte-arcade" onClick={() => {if(jeu)start(jeu); dialog.current?.showModal();}}>
+        {jeu?(jeu==='slalom'?'Kami · Comètes':'Dark · Éclipse'):'✦ Jouer avec Dark'}
       </button>
-      <dialog
+      {createPortal(<dialog
         ref={dialog}
         className="arcade-astrale"
-        aria-label="Arcade de Dark Kami"
+        aria-label={jeu?titres[jeu]:"Arcade de Dark Kami"}
         onClose={() => start(null)}
       >
         <header>
@@ -296,7 +297,7 @@ export function Arcade() {
             </footer>
           </>
         )}
-      </dialog>
+      </dialog>,document.body)}
     </>
   );
 }
