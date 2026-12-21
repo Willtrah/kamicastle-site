@@ -11,7 +11,7 @@ import { carillon, Embleme } from './Passerelle';
 import { useMasse } from './nexus/naissance';
 import './passerelle.css';
 import { playSouffleNuageSound } from '../utils/sound';
-import { DUREE_ENTREE_EMERAUDE_MS, doitAnimerEntreeEmeraude } from './entree-emeraude';
+import { DUREE_ENTREE_EMERAUDE_MS, doitAnimerEntreeEmeraude, projectArchToContainer, type ArchTarget } from './entree-emeraude';
 
 const portes = {
   vigie: 'Vigie',
@@ -74,6 +74,8 @@ export function Palais({
     sortie = useRef(0),
     entreeDelai = useRef(0);
   const [entreeEmeraude, setEntreeEmeraude] = useState(false);
+  const horizonRef = useRef<HTMLDivElement>(null);
+  const [cibleArche, setCibleArche] = useState<ArchTarget | null>(null);
   useEffect(
     () => () => {
       clearTimeout(delai.current);
@@ -85,11 +87,31 @@ export function Palais({
   const prechargerEmeraude = () => {
     void import('./Genesis').catch(() => undefined);
   };
+  const viserArche = () => {
+    const horizon = horizonRef.current;
+    if (!horizon) return null;
+    const r = horizon.getBoundingClientRect();
+    const cible = projectArchToContainer({
+      containerWidth: r.width,
+      containerHeight: r.height,
+      containerLeft: r.left,
+      containerTop: r.top,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+    });
+    setCibleArche(cible);
+    return cible;
+  };
+  const toucherEmeraude = () => {
+    // Préchargement dès le premier contact, avant même le click.
+    prechargerEmeraude();
+    viserArche();
+  };
   const ouvrirEmeraude = () => {
     clearTimeout(entreeDelai.current);
     window.location.hash = 'emeraude';
   };
-  const entrerEmeraude = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const entrerEmeraude = (e: React.MouseEvent<HTMLElement>) => {
     if (!doitAnimerEntreeEmeraude({
       pause,
       mouvementReduit: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -98,8 +120,11 @@ export function Palais({
     e.preventDefault();
     if (entreeEmeraude) return;
     prechargerEmeraude();
+    viserArche();
+    try { navigator.vibrate?.(12); } catch { /* haptique optionnelle */ }
     if (monde !== 'bureau') playSouffleNuageSound();
-    setEntreeEmeraude(true);
+    // Laisser les variables d'arche se poser avant de lancer la plongée.
+    requestAnimationFrame(() => requestAnimationFrame(() => setEntreeEmeraude(true)));
     entreeDelai.current = window.setTimeout(ouvrirEmeraude, DUREE_ENTREE_EMERAUDE_MS);
   };
   useEffect(() => {
@@ -360,6 +385,14 @@ export function Palais({
       data-entree-emeraude={entreeEmeraude}
       data-monde={monde}
       data-pause={pause || monde === 'bureau'}
+      style={cibleArche ? {
+        '--arche-x': cibleArche.x + 'px',
+        '--arche-y': cibleArche.y + 'px',
+        '--arche-x-pct': cibleArche.xPct + '%',
+        '--arche-y-pct': cibleArche.yPct + '%',
+        '--arche-dx': cibleArche.dxEnd + 'px',
+        '--arche-dy': cibleArche.dyEnd + 'px',
+      } as React.CSSProperties : undefined}
     >
       <div className="pc-dimensions" role="group" aria-label="Dimensions du château">
         {mondes.map((m) => (
@@ -383,7 +416,7 @@ export function Palais({
           </button>
         ))}
       </div>
-      <div className="pc-horizon" data-etendu={large} data-envol={!!vol} data-pret={pret} data-repli={repli}>
+      <div ref={horizonRef} className="pc-horizon" data-etendu={large} data-envol={!!vol} data-pret={pret} data-repli={repli}>
         {!vol && pret && !repli && !papier && (
           <button
             type="button"
@@ -446,6 +479,17 @@ export function Palais({
           }
         />
         {repli && <div className="pc-repli" aria-hidden />}
+        {!vol && !large && (
+          <button
+            type="button"
+            className="pc-arche-emeraude"
+            aria-label="Entrer dans la Chambre d’Émeraude par la grande arche du château"
+            onPointerDown={toucherEmeraude}
+            onPointerEnter={prechargerEmeraude}
+            onFocus={prechargerEmeraude}
+            onClick={entrerEmeraude}
+          />
+        )}
         {!vol && (
           <nav className="kc-portes" aria-label="Portes du château">
             {plan.slice(0, 5).map(([id, , , c]) => (
@@ -593,6 +637,7 @@ export function Palais({
           className="pc-entree-emeraude"
           aria-label="Entrer dans la Chambre d’Émeraude, explorer en 3D"
           onClick={entrerEmeraude}
+          onPointerDown={toucherEmeraude}
           onPointerEnter={prechargerEmeraude}
           onFocus={prechargerEmeraude}
         >
@@ -609,18 +654,16 @@ export function Palais({
       {entreeEmeraude && (
         <button
           type="button"
-          className="pc-tableau-emeraude"
-          aria-label="Entrée dans la Chambre d’Émeraude, toucher pour entrer tout de suite"
+          className="pc-traversee-arche"
+          aria-label="Traversée de la grande arche, toucher pour entrer tout de suite"
           onClick={ouvrirEmeraude}
         >
-          <span className="pc-tableau-cadre" aria-hidden="true">
-            <i className="pc-tableau-anneau" />
-            <i className="pc-tableau-anneau pc-tableau-anneau-2" />
-            <i className="pc-tableau-anneau pc-tableau-anneau-3" />
-            <span className="pc-tableau-gemme">◆</span>
+          <span className="pc-arche-liquide" aria-hidden="true" />
+          <span className="pc-arche-particules" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, k) => (
+              <i key={k} style={{ '--angle': (k * 30) + 'deg', '--dist': (34 + (k % 4) * 13) + 'vmin' } as React.CSSProperties} />
+            ))}
           </span>
-          <strong>Chambre d’Émeraude</strong>
-          <small>On entre dans le tableau…</small>
         </button>
       )}
     </div>

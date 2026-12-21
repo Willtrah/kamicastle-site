@@ -1413,3 +1413,9 @@ Dans Glace, toucher Pico devant l’igloo ou choisir Parler à Pico. Les chevron
 - Le bouton « Chambre d’Émeraude · Explorer en 3D » n’est plus un simple lien : au toucher, le château zoome, un cadre-tableau émeraude et or s’ouvre avec anneaux et gemme, puis on pénètre dans Genesis comme dans un tableau. Préchargement de Genesis au survol, au focus et au toucher pour couvrir le chargement.
 - Toucher l’animation ou Échap entre tout de suite ; mouvement réduit, pause ou clic avec modificateur entrent directement sans animation. Animation en transform/opacité seulement, pensée mobile.
 - Tests : nouveau test unitaire de la décision d’animation ; suite complète et build par la CI de la PR. Téléphone physique de Nova5 juge du ressenti.
+
+## 21 décembre 2026 · Bond · La Traversée de la Grande Arche
+
+- Direction Helium exécutée : suppression du cadre-tableau/porte verte flottante de la PR #177. Au toucher du bouton ou de la grande arche centrale du château, le château déjà à l'écran devient le passage : zoom 1,15 s verrouillé sur l'arche projetée en cover (`projectArchToContainer`, coordonnées source + `dxEnd`/`dyEnd` vers le centre du viewport), échelles 1,12 → 2,6 → 4,2, voisins effacés en 200 ms, surface liquide émeraude/or et 12 particules CSS, aucun texte pendant la traversée.
+- Préchargement de Genesis dès `pointerdown`, haptique légère, second toucher ou Échap entre tout de suite, mouvement réduit/pause/modificateur entrent directement.
+- Tests : test unitaire de projection cover ajouté (3/3), `tsc` vert, suite 460/461 puis fichier en timeout relancé 12/12, build vert. Captures mobile 390×844 et vidéo de la traversée produites localement ; téléphone physique de Nova5 juge du ressenti.

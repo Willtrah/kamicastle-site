@@ -596,8 +596,8 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/src/renaissance/genesis-musique.ts — Musique médiévale originale WebAudio de la Chambre, bouton son persistant.
 - client/src/renaissance/genesis-musique.test.ts — Tests volume discret et choix son mémorisé.
 - client/src/renaissance/NexusReacteurHz.tsx — Joute, compagnon, réacteur et fusion manuelle.
-- client/src/renaissance/Palais.tsx — Navigation et présentation du château, entrée tableau Chambre d’Émeraude.
-- client/src/renaissance/entree-emeraude.ts — Décision et durée de l’animation d’entrée Chambre d’Émeraude.
+- client/src/renaissance/Palais.tsx — Navigation et présentation du château, Traversée de la Grande Arche vers la Chambre d’Émeraude.
+- client/src/renaissance/entree-emeraude.ts — Projection cover de la grande arche, cible viewport et décision d’animation d’entrée Chambre d’Émeraude.
 - client/src/renaissance/entree-emeraude.test.ts — Tests entrée directe mouvement réduit, pause et modificateur.
 - client/src/renaissance/TroneChateauVivant.tsx — Navigation et présentation du château.
 - client/src/renaissance/ancien-papier.ts — Navigation et présentation du château.
