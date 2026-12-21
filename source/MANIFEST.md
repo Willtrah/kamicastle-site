@@ -682,3 +682,7 @@ Le portrait écarte les panneaux et les noms de studios du visage. En vue vertic
 Genesis démarre à pied. Au Plan ou près d’une planète, choisir de voler sur elle place Joanna debout sur la sphère. Les deux conservent leurs aptitudes. Les matières de la place, les ombres, la silhouette du coupé, le visage et les articulations sont calculés localement. Aucune photo embarquée.
 
 Dans Glace, toucher Pico devant l’igloo ou choisir Parler à Pico. Les chevrons dorés signalent quatre pistes basses. Un écart hors piste peut permettre une réception sur le raccourci. Sinon on reprend près du rival. Les anneaux déjà validés ne se cumulent pas au retour. Sakura propose une cueillette chronométrée et Jade une mémoire de séquences lumineuses. La salle du Nexus réunit cinq défis. Leurs médailles sont enregistrées dans le navigateur et consultables dans Profil.
+
+### Index des idées · 21 décembre
+- `../.github/scripts/idees_vers_issues.py` — lectures bornées et arrêt si réponse indéterminée.
+- `../.github/scripts/test_idees_vers_issues.py` — vérification locale sans identifiant ni serveur.
