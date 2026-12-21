@@ -1408,6 +1408,11 @@ Genesis démarre à pied. Au Plan ou près d’une planète, choisir de voler su
 
 Dans Glace, toucher Pico devant l’igloo ou choisir Parler à Pico. Les chevrons dorés signalent quatre pistes basses. Un écart hors piste peut permettre une réception sur le raccourci. Sinon on reprend près du rival. Les anneaux déjà validés ne se cumulent pas au retour. Sakura propose une cueillette chronométrée et Jade une mémoire de séquences lumineuses. La salle du Nexus réunit cinq défis. Leurs médailles sont enregistrées dans le navigateur et consultables dans Profil.
 
+## 21 décembre 2026 · Bond · Entrée tableau de la Chambre d’Émeraude
+
+- Le bouton « Chambre d’Émeraude · Explorer en 3D » n’est plus un simple lien : au toucher, le château zoome, un cadre-tableau émeraude et or s’ouvre avec anneaux et gemme, puis on pénètre dans Genesis comme dans un tableau. Préchargement de Genesis au survol, au focus et au toucher pour couvrir le chargement.
+- Toucher l’animation ou Échap entre tout de suite ; mouvement réduit, pause ou clic avec modificateur entrent directement sans animation. Animation en transform/opacité seulement, pensée mobile.
+- Tests : nouveau test unitaire de la décision d’animation ; suite complète et build par la CI de la PR. Téléphone physique de Nova5 juge du ressenti.
 
 ## 21 décembre 2026 · Agent Ninja dans les annonces générales
 
