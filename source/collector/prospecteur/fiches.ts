@@ -103,7 +103,7 @@ export function preparer(c: Carte, maintenant: string) {
     dateCollecte: maintenant,
     description: [c.tags, ref + '…'].filter(Boolean).join('\n'),
     urlOrigine: c.url,
-    sources: [{ sourceId: 'prospecteur', nom: c.nom, url: c.url, vuLe: maintenant }],
+    sources: [{ sourceId: 'prospecteur', nom: 'Agent Ninja · ' + c.nom, url: c.url, vuLe: maintenant }],
     contacts: jobo
       ? []
       : extraireContacts(c.texte).filter(

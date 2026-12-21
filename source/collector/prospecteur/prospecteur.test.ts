@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cible, jour, preparer, type Carte } from './fiches';
-import { comparer, lotSchema } from './lot';
+import { comparer, lotSchema, offresDuLot } from './lot';
+import { fusionnerOffresActives } from '../../shared/offres';
 
 const date = '2026-12-18T07:30:00.000Z';
 const modele: Carte = {
@@ -65,5 +66,22 @@ describe('Prospecteur du Nexus', () => {
     expect(tri.aVoir).toEqual([different]);
     expect(tri.douteuses).toEqual([autre]);
     expect(JSON.stringify(catalogue)).toBe(avant);
+  });
+});
+
+describe('publication Agent Ninja dans les annonces générales', () => {
+  it('expose la source et dédoublonne avec le catalogue commun', () => {
+    const p = piste();
+    const lot = lotSchema.parse({
+      genereLe: date,
+      moteur: 'lexical',
+      sources: [{ nom: 'Jobotropo', lues: 1, indisponible: false }],
+      pistes: [p, p],
+    });
+    const publiees = offresDuLot(lot);
+    expect(publiees[0]?.sources[0]?.nom).toBe('Agent Ninja · Jobotropo');
+    const catalogue = fusionnerOffresActives(null, { origine: 'reelle', offres: [p.offre] }, publiees);
+    expect(catalogue).toHaveLength(1);
+    expect(catalogue[0]?.sources.some((source) => source.nom === 'Agent Ninja · Jobotropo')).toBe(true);
   });
 });

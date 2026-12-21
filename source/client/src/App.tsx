@@ -34,6 +34,7 @@ const Igloo = lazy(() => import('./components/Igloo'));
 const Planetes = lazy(()=>import('./renaissance/DialoguePlanetes'));
 const Genesis = lazy(()=>import('./renaissance/Genesis'));
 import { Prospecteur } from './prospecteur/Prospecteur';
+import { lotSchema, offresDuLot } from '../../collector/prospecteur/lot';
 import { selectionnerCompagnon } from './renaissance/nexus/compagnon';
 const SanctuaireKami = lazy(() => import('./components/SanctuaireKami'));
 import { playFreezeShockwaveSound, playIceCrackClickSound, playIceCrackHoverSound, playNexusActivationSound, prepareIceSound, stopIceSound, isStudioSoundEnabled, setStudioSoundEnabled } from './utils/sound';
@@ -162,6 +163,7 @@ export default function App() {
   const seulementFrance=route==='offres/france'||villeParam!==null;
   const seulementProspecteur=route==='offres/prospecteur';
   const [lotProspecteur,setLotProspecteur]=useState<Offre[]|null>(null);
+  const [lotQuotidien,setLotQuotidien]=useState<Offre[]>([]);
   const [chambreAmenagee,setChambreAmenagee]=useState(()=>{try{return localStorage.getItem('kami-chambre-amenagee-v1')!=='false';}catch{return true;}});
   useEffect(()=>{document.documentElement.dataset.chambreAmenagee=chambreAmenagee?'true':'false';try{localStorage.setItem('kami-chambre-amenagee-v1',chambreAmenagee?'true':'false');}catch{/* mémoire seule */}},[chambreAmenagee]);
   const [tiroirEtagere,setTiroirEtagere]=useState<'univers'|'pellicule'|'prisme'|null> (null);
@@ -176,6 +178,19 @@ export default function App() {
       .catch(()=>{if(!c.signal.aborted)setLotProspecteur([]);});
     return()=>c.abort();
   },[lotProspecteur]);
+  // Agent Ninja : le lot quotidien et le lot précédent conservés sur le serveur sont
+  // publiés directement dans les annonces générales. La fusion ci-dessous dédoublonne
+  // avec la veille, le catalogue, les imports et l'ancien lot de revue.
+  useEffect(()=>{
+    const c=new AbortController();
+    const timer=setTimeout(()=>c.abort(),15000);
+    void fetch(`${import.meta.env.BASE_URL}veille/prospecteur.php`,{signal:c.signal,cache:'no-store',credentials:'same-origin',headers:{'X-Kami-Prospecteur':'1'},redirect:'error'})
+      .then(async r=>{if(!r.ok)throw Error('prospecteur-quotidien');return lotSchema.parse(await r.json());})
+      .then(lot=>{if(!c.signal.aborted)setLotQuotidien(offresDuLot(lot));})
+      .catch(()=>{})
+      .finally(()=>clearTimeout(timer));
+    return()=>{clearTimeout(timer);c.abort();};
+  },[]);
   const [lecture]=useState(()=>{try{return lireEtat(localStorage);}catch{return {etat:etatVide(),erreur:'Stockage inaccessible.'};}});
   const [local,setLocal]=useState(lecture.etat), [storageError,setStorageError]=useState(lecture.erreur);
   const visitePrecedente=useRef(lecture.etat.derniereVisite);
@@ -415,9 +430,9 @@ export default function App() {
   // Prospecteur vient en dernier, après les imports. Fusion et dédoublonnage
   // partagent ainsi le même index et le même ordre de priorité.
   const offresOriginales=useMemo(()=>{
-    const ajouts=demo||!lotProspecteur?.length?local.imports:[...local.imports,...lotProspecteur];
+    const ajouts=demo?local.imports:[...local.imports,...(lotProspecteur??[]),...lotQuotidien];
     return fusionnerOffresActives(offresVeille,donnees,ajouts).map(o=>({...o,analyse:analyseMemo(o)}));
-  },[donnees,offresVeille,local.imports,demo,lotProspecteur]);
+  },[donnees,offresVeille,local.imports,demo,lotProspecteur,lotQuotidien]);
   const toutes=useMemo(()=>regrouperOffresAffichees(offresOriginales,local.statuts),[offresOriginales,local.statuts]);
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
   const nbPartout=useMemo(()=>offresOriginales.filter(o=>o.origine==='reelle'&&o.contacts.some(c=>c.type==='email')).length,[offresOriginales]);
@@ -981,7 +996,7 @@ export default function App() {
       {seulementProspecteur&&!demo&&(
         !lectureCatalogueFinie ? <p role="status">Comparaison des pistes avec le catalogue…</p> :
         !donnees&&!offresVeille ? <p role="alert">Catalogue indisponible. Recharge la page pour comparer les pistes avant de les ajouter.</p> :
-        <Prospecteur catalogue={offresOriginales} importer={lot=>enregistrer(lot.reduce((e,o)=>avecImport(e,o),local))}/>
+        <Prospecteur catalogue={offresOriginales}/>
       )}
       {seulementProspecteur&&(
         <section className="cg-prospecteur-bandeau" role="status" aria-label="Statut du lot Prospecteur du Nexus">

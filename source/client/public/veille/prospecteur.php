@@ -27,9 +27,9 @@ if (!$doc) indisponibleProspecteur(503);
 $dossier = dirname($doc) . '/kami_prive/veille';
 if (realpath($dossier) !== $dossier) indisponibleProspecteur(503);
 
-// Deux emplacements fixes. Pendant un transfert, le lot complet précédent reste lisible.
-$meilleur = null;
-$date = '';
+// Deux emplacements fixes : lot du jour et lot précédent. Ils sont fusionnés
+// pour backfill des annonces générales, dédoublonnés par identifiant et URL.
+$lots = [];
 foreach (['prospecteur-0.json','prospecteur-1.json'] as $nom) {
     $chemin = $dossier . '/' . $nom;
     if (!is_file($chemin) || is_link($chemin)) continue;
@@ -41,10 +41,23 @@ foreach (['prospecteur-0.json','prospecteur-1.json'] as $nom) {
         || !is_array($lot['sources'] ?? null)
         || !is_array($lot['pistes'] ?? null) || count($lot['pistes']) > 40
         || !in_array($lot['moteur'] ?? null, ['E5', 'lexical'], true)) continue;
-    if ($lot['genereLe'] > $date) {
-        $date = $lot['genereLe'];
-        $meilleur = $brut;
+    $lots[] = $lot;
+}
+if (!$lots) indisponibleProspecteur(503);
+usort($lots, fn($a, $b) => strcmp($b['genereLe'], $a['genereLe']));
+$fusion = $lots[0];
+$vues = [];
+$pistes = [];
+foreach ($lots as $lot) {
+    foreach ($lot['pistes'] as $piste) {
+        $offre = is_array($piste) ? ($piste['offre'] ?? null) : null;
+        if (!is_array($offre)) continue;
+        $cle = (string)($offre['id'] ?? '') . '|' . (string)($offre['urlOrigine'] ?? '');
+        if ($cle === '|' || isset($vues[$cle])) continue;
+        $vues[$cle] = true;
+        $pistes[] = $piste;
+        if (count($pistes) >= 80) break 2;
     }
 }
-if ($meilleur === null) indisponibleProspecteur(503);
-echo $meilleur;
+$fusion['pistes'] = $pistes;
+echo json_encode($fusion, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
