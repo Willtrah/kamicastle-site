@@ -598,6 +598,9 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           <button type="button" onClick={() => { montrer(false); moteur.current?.pouvoirsZ(); }}>
             <span>Activer tes pouvoirs Z<em>Aura, envol et boost en un geste</em></span>
           </button>
+          <button type="button" onClick={() => { montrer(false); moteur.current?.resetPosition(); }}>
+            <span>⌂ Revenir au point de départ<em>Si Joanna est trop loin sur la map</em></span>
+          </button>
           <button type="button" onClick={() => { montrer(false); moteur.current?.volerAvec('kami'); }}>
             <span>Voler sur Planète Kami<em>Radar doux offres/éclats, étoiles aimantées</em></span>
           </button>

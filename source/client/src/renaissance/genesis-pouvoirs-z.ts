@@ -9,6 +9,10 @@ export const VITESSE_Z_CROISIERE = 13;
 export const VITESSE_Z_BOOST = 34;
 export const SEUIL_DESTRUCTION_Z = 24;
 export const KI_MAX_Z = 100;
+/** Nova5 : boost long — jauge pleine ≈ 12,5 s (avant ≈ 5,6 s), vitesse inchangée. */
+export const KI_DRAIN_Z_PAR_SECONDE = 8;
+export const KI_REGEN_Z_PAR_SECONDE = 16;
+export const DUREE_BOOST_Z_PLEIN = KI_MAX_Z / KI_DRAIN_Z_PAR_SECONDE;
 
 export type DestructibleGenesis = {
   id: string;
@@ -88,9 +92,9 @@ export function peutDetruireZ(boost: boolean, vitesse: number, seuil = SEUIL_DES
 }
 
 export function kiApresZ(ki: number, boost: boolean, dt: number, attenteRegen: number) {
-  if (boost) return Math.max(0, ki - 18 * dt);
+  if (boost) return Math.max(0, ki - KI_DRAIN_Z_PAR_SECONDE * dt);
   if (attenteRegen > 0) return Math.min(KI_MAX_Z, Math.max(0, ki));
-  return Math.min(KI_MAX_Z, Math.max(0, ki) + 13 * dt);
+  return Math.min(KI_MAX_Z, Math.max(0, ki) + KI_REGEN_Z_PAR_SECONDE * dt);
 }
 
 /** Nova5 : réaction quand plus de trois bâtiments sont détruits. */

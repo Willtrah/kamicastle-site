@@ -6,6 +6,7 @@ import {
   lireEtatRetour,
   planeteAInteragir,
   positionMessager,
+  SPAWN_JOANNA,
   type EtatRetourGenesis,
 } from './genesis-interaction';
 
@@ -29,6 +30,11 @@ const offre = (id: string, entreprise: string, dateCollecte: string, origine: Of
 });
 
 describe('interaction explicite dans la Chambre', () => {
+  it('garde un point de départ sûr au centre de la cour', () => {
+    expect(Math.hypot(SPAWN_JOANNA.x, SPAWN_JOANNA.z)).toBeLessThan(10);
+    expect(SPAWN_JOANNA.y).toBe(0);
+  });
+
   it('signale une planète proche sans ouvrir quoi que ce soit au contact', () => {
     const astres = [
       { id: 'kami' as const, x: -4.6, z: 2.4 },
