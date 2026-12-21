@@ -4,6 +4,9 @@ import type { ModeGenesis } from './genesis-voiture';
 
 export const RAYON_INTERACTION_PLANETE = 2.3;
 
+/** Point de départ sûr de Joanna, au centre de la cour céleste. */
+export const SPAWN_JOANNA = { x: 0, y: 0, z: 5.63, rotationY: 0.39 } as const;
+
 export type EtatRetourGenesis = {
   x: number;
   y: number;

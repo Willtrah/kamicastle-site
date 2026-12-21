@@ -9,7 +9,7 @@ import { cercle, forme, groupe, liberer, plat } from './genesis-formes';
 import { construireDecor, lieux, salle } from './genesis-decor';
 import { animerPlanetes, planetesGenesis, type PlaneteGenesis } from './genesis-planetes';
 import { quartierGenesis } from './genesis-quartier';
-import { lireEtatRetour, planeteAInteragir, positionMessager, type EtatRetourGenesis } from './genesis-interaction';
+import { lireEtatRetour, planeteAInteragir, positionMessager, SPAWN_JOANNA, type EtatRetourGenesis } from './genesis-interaction';
 import { ratioPixelAdapte, ratioPixelInitial } from './genesis-qualite';
 import {
   arretDevantAnnonce,
@@ -174,8 +174,8 @@ export function mondeGenesis(
   auraZ.add(flammeZ, anneauZ);
   auraZ.visible = false;
   perso.add(auraZ);
-  perso.position.set(0, 0, 5.63);
-  perso.rotation.y = .39;
+  perso.position.set(SPAWN_JOANNA.x, SPAWN_JOANNA.y, SPAWN_JOANNA.z);
+  perso.rotation.y = SPAWN_JOANNA.rotationY;
   let etatRetour: EtatRetourGenesis | null = null;
   try {
     etatRetour = lireEtatRetour(sessionStorage.getItem('genesis-position'));
@@ -1465,6 +1465,20 @@ export function mondeGenesis(
     voiture: basculerVoiture,
     pouvoirsZ: basculerZ,
     volerAvec: (planete: PlaneteGenesis) => activerZ(planete),
+    resetPosition: () => {
+      mode = 'pied'; vol = false; atterrissage = false; atterrissageZ = false;
+      altitude = 0; boost = 0; boostAge = 0; boostZBouton = false;
+      compagnonVol = null; porteAuto = false; cap = undefined; cible = null;
+      lieu = interieur = voisin = batimentProche = batimentCible = -1;
+      planeteProche = null; annonceCible = false; verticalBouton = 0;
+      perso.position.set(SPAWN_JOANNA.x, SPAWN_JOANNA.y, SPAWN_JOANNA.z);
+      perso.rotation.y = SPAWN_JOANNA.rotationY;
+      perso.scale.setScalar(1);
+      suivi.copy(perso.position);
+      yaw = 0; tilt = 0.11; distance = 5.85; interaction = true;
+      message = 'Joanna est revenue au point de départ, au centre de la cour.';
+      canvas.focus({ preventScroll: true }); publier();
+    },
     boostZ: () => { boostZBouton = !boostZBouton; publier(); },
     allerAnnonce,
     interagirAnnonce,
