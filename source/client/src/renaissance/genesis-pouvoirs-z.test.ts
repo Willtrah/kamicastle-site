@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   destructiblesGenesis,
+  DUREE_BOOST_Z_PLEIN,
   kiApresZ,
   peutDetruireZ,
   RAPPORT_SURFACE_MAP,
@@ -43,8 +44,9 @@ describe('Chambre immense et pouvoirs Z', () => {
   });
 
   it('consomme puis régénère le ki et déclenche Kami après trois destructions', () => {
-    expect(kiApresZ(100, true, 1, 0)).toBe(82);
-    expect(kiApresZ(82, false, 1, 0)).toBe(95);
+    expect(kiApresZ(100, true, 1, 0)).toBe(92);
+    expect(kiApresZ(84, false, 1, 0)).toBe(100);
+    expect(DUREE_BOOST_Z_PLEIN).toBeGreaterThan(12);
     expect(vitesseCibleZ(true, 0)).toBe(13);
     expect(reactionKamiApresDestructions(3)).toBe(false);
     expect(reactionKamiApresDestructions(4)).toBe(true);
