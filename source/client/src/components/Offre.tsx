@@ -162,6 +162,7 @@ export function OffreCarte({
             <span>
               {LIBELLE_CONTRAT[o.contrat]} · {LIBELLE_TELETRAVAIL[o.teletravail]}
             </span>
+            {o.sources[0]?.nom && <span>Source : {o.sources[0].nom}</span>}
             {salaire && !salaireEnAvant && <span className="metadata-salaire">Salaire publié{'\u202f'}: {formaterSalaire(salaire)}</span>}
           </div>
         </div>

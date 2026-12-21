@@ -1407,3 +1407,8 @@ Le portrait écarte les panneaux et les noms de studios du visage. En vue vertic
 Genesis démarre à pied. Au Plan ou près d’une planète, choisir de voler sur elle place Joanna debout sur la sphère. Les deux conservent leurs aptitudes. Les matières de la place, les ombres, la silhouette du coupé, le visage et les articulations sont calculés localement. Aucune photo embarquée.
 
 Dans Glace, toucher Pico devant l’igloo ou choisir Parler à Pico. Les chevrons dorés signalent quatre pistes basses. Un écart hors piste peut permettre une réception sur le raccourci. Sinon on reprend près du rival. Les anneaux déjà validés ne se cumulent pas au retour. Sakura propose une cueillette chronométrée et Jade une mémoire de séquences lumineuses. La salle du Nexus réunit cinq défis. Leurs médailles sont enregistrées dans le navigateur et consultables dans Profil.
+
+
+## 21 décembre 2026 · Agent Ninja dans les annonces générales
+
+Sur ordre de Nova5, les trouvailles quotidiennes de l'Agent Ninja ne restent plus dans la page Prospecteur. Le lot du jour et le lot précédent conservés sur le serveur sont fusionnés, dédoublonnés avec la veille, le catalogue commun, les imports et l'ancien lot de revue, puis publiés directement dans les annonces générales avec la source visible « Agent Ninja · … ». Backfill : tout ce qui était encore conservé ailleurs (ancien lot de revue et deux emplacements serveur) entre dans les annonces. Aucune candidature envoyée.

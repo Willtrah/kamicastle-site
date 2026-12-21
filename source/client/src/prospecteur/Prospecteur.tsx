@@ -8,14 +8,12 @@ const date = (d: string) =>
   new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
 const heure = (d: string) =>
   new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
-type Props = { catalogue: Offre[]; importer: (offres: Offre[]) => boolean };
+type Props = { catalogue: Offre[] };
 
-export function Prospecteur({ catalogue, importer }: Props) {
+export function Prospecteur({ catalogue }: Props) {
   const [lot, charger] = useState<Lot | null>(null);
   const [erreur, echec] = useState(false);
   const [essai, refaire] = useState(0);
-  const [choix, choisir] = useState<string[]>([]);
-  const [avis, informer] = useState('');
   useEffect(() => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15000);
@@ -48,19 +46,6 @@ export function Prospecteur({ catalogue, importer }: Props) {
     () => comparer(lot?.pistes ?? [], catalogue),
     [lot, catalogue],
   );
-  const selection = aVoir.filter((p) => choix.includes(p.offre.id));
-  const importe = () => {
-    if (!selection.length) return;
-    const fiches = selection.map(({ offre }): Offre => ({ ...offre, origine: 'import_manuel' }));
-    if (importer(fiches)) {
-      choisir([]);
-      informer(
-        fiches.length === 1
-          ? 'Une annonce ajoutée au catalogue de cet appareil.'
-          : fiches.length + ' annonces ajoutées au catalogue de cet appareil.',
-      );
-    } else informer('Enregistrement impossible sur cet appareil. La sélection est conservée.');
-  };
   const perime = lot && Date.now() - Date.parse(lot.genereLe) > 48 * 3600000;
   const total = lot?.sources.reduce((n, s) => n + s.lues, 0) ?? 0;
   return (
@@ -83,8 +68,7 @@ export function Prospecteur({ catalogue, importer }: Props) {
               : 'Les pistes du jour'}
           </h2>
           <p>
-            En complément des API, Ninja lit des annonces publiques et les rapproche de tes trois métiers. Tu
-            choisis lesquelles garder.
+            En complément des API, Ninja lit des annonces publiques et les rapproche de tes trois métiers. Elles sont publiées directement dans les annonces générales, dédoublonnées, avec leur source.
           </p>
         </div>
       </header>
@@ -168,17 +152,6 @@ export function Prospecteur({ catalogue, importer }: Props) {
                     <a href={o.urlOrigine} target="_blank" rel="noreferrer">
                       Fiche d’origine ↗
                     </a>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={choix.includes(o.id)}
-                        aria-label={'Retenir ' + o.titre + ' · ' + o.entreprise}
-                        onChange={(e) =>
-                          choisir(e.target.checked ? [...choix, o.id] : choix.filter((id) => id !== o.id))
-                        }
-                      />
-                      Retenir
-                    </label>
                   </footer>
                 </article>
               );
@@ -186,18 +159,11 @@ export function Prospecteur({ catalogue, importer }: Props) {
           </div>
           {!!aVoir.length && (
             <div className="piste-valider">
-              <button className="piste-action" type="button" disabled={!selection.length} onClick={importe}>
-                Ajouter au catalogue ({selection.length})
-              </button>
-              <span>Sur cet appareil uniquement. Aucune candidature envoyée.</span>
+              <a className="piste-action" href="#offres">Voir dans les annonces générales</a>
+              <span>Publication automatique du Ninja. Aucune candidature envoyée.</span>
             </div>
           )}
         </>
-      )}
-      {avis && (
-        <p role="status">
-          {avis} <a href="#offres">Voir le catalogue</a>
-        </p>
       )}
       <a href="#ajouter">Ajouter une annonce LinkedIn ou Facebook à la main</a>
     </section>

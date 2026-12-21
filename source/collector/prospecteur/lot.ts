@@ -31,7 +31,7 @@ export const lotSchema = z.object({
         annexe: z.boolean(),
       }),
     )
-    .max(40),
+    .max(80),
 });
 export type Lot = z.infer<typeof lotSchema>;
 export type Piste = Lot['pistes'][number];
@@ -70,4 +70,15 @@ export function comparer(pistes: Piste[], catalogue: Offre[]) {
     else aVoir.push(p);
   }
   return { aVoir, douteuses, dejaVues };
+}
+
+/** Offres du Ninja prêtes pour les annonces générales, source visible sur chaque carte. */
+export function offresDuLot(lot: Lot): Offre[] {
+  return lot.pistes.map(({ offre }) => ({
+    ...offre,
+    sources: offre.sources.map((source) => ({
+      ...source,
+      nom: source.nom.startsWith('Agent Ninja · ') ? source.nom : 'Agent Ninja · ' + source.nom,
+    })),
+  }));
 }
