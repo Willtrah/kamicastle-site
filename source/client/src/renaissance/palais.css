@@ -459,3 +459,98 @@ html:has(.pc-palais[data-immersif='true']) {
     animation: none;
   }
 }
+
+/* Entrée Chambre d'Émeraude : on pénètre dans le tableau du château. */
+.pc-palais .pc-horizon { transition: transform 1.15s cubic-bezier(.22,.61,.21,1), filter 1.15s ease; }
+.pc-palais[data-entree-emeraude='true'] .pc-horizon {
+  transform: scale(1.16);
+  filter: brightness(1.28) saturate(1.22);
+}
+#contenu .pc-palais .pc-decouvrir a.pc-entree-emeraude {
+  position: relative;
+  overflow: hidden;
+  border-color: #53e6ae88;
+  box-shadow: 0 0 0 1px #53e6ae22, 0 10px 30px -14px #19d98c99;
+}
+#contenu .pc-palais .pc-decouvrir a.pc-entree-emeraude::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, #baffdf33 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: pc-emeraude-reflet 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes pc-emeraude-reflet { 0%,55% { transform: translateX(-120%);} 85%,100% { transform: translateX(120%);} }
+.pc-tableau-emeraude {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  color: #eafff4;
+  cursor: pointer;
+  background: radial-gradient(circle at 50% 46%, transparent 0 18%, #03150ecc 58%, #010806f2 100%);
+  animation: pc-tableau-fond 1.15s ease both;
+  -webkit-tap-highlight-color: transparent;
+}
+@keyframes pc-tableau-fond { from { opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; filter: brightness(1); } to { opacity: 1; filter: brightness(2.4); } }
+.pc-tableau-cadre {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(68vw, 430px);
+  aspect-ratio: 4 / 5;
+  border: 3px solid #e8c877;
+  outline: 1px solid #53e6ae;
+  outline-offset: 7px;
+  border-radius: 46% 46% 18px 18px / 34% 34% 18px 18px;
+  background:
+    radial-gradient(circle at 50% 42%, #baffdfd9 0 4%, #2ee59d88 18%, transparent 46%),
+    conic-gradient(from 0deg at 50% 46%, transparent 0 8%, #53e6ae2e 10% 13%, transparent 15% 24%, #e8c8772b 26% 29%, transparent 31% 42%, #53e6ae2e 44% 47%, transparent 49% 60%, #e8c8772b 62% 65%, transparent 67% 78%, #53e6ae2e 80% 83%, transparent 85% 100%),
+    linear-gradient(#0a3d2e, #04150f);
+  box-shadow: 0 0 70px #19d98c88, inset 0 0 60px #19d98c66;
+  animation: pc-tableau-zoom 1.15s cubic-bezier(.22,.61,.21,1) both;
+  overflow: hidden;
+}
+@keyframes pc-tableau-zoom {
+  from { transform: scale(.58) translateY(4vh); opacity: .35; }
+  55% { opacity: 1; }
+  to { transform: scale(1.55) translateY(-1vh); opacity: .92; }
+}
+.pc-tableau-anneau {
+  position: absolute;
+  width: 58%;
+  aspect-ratio: 1;
+  border: 2px solid #baffdf99;
+  border-radius: 50%;
+  animation: pc-tableau-anneau 1.15s ease-out both;
+}
+.pc-tableau-anneau-2 { width: 78%; border-color: #e8c87788; animation-delay: .12s; }
+.pc-tableau-anneau-3 { width: 98%; border-color: #53e6ae66; animation-delay: .24s; }
+@keyframes pc-tableau-anneau { from { transform: scale(.35) rotate(0deg); opacity: 0; } 35% { opacity: 1; } to { transform: scale(1.45) rotate(38deg); opacity: 0; } }
+.pc-tableau-gemme {
+  font-size: clamp(3rem, 14vw, 6rem);
+  color: #baffdf;
+  text-shadow: 0 0 28px #19d98c, 0 0 70px #19d98c;
+  animation: pc-tableau-gemme 1.15s ease both;
+}
+@keyframes pc-tableau-gemme { from { transform: scale(.6) rotate(-12deg); } to { transform: scale(1.5) rotate(8deg); } }
+.pc-tableau-emeraude strong {
+  font: 700 clamp(1.5rem, 6vw, 2.4rem) var(--kc-titre, serif);
+  letter-spacing: .02em;
+  text-shadow: 0 2px 24px #19d98c99;
+  animation: pc-tableau-titre 1.15s ease both;
+}
+.pc-tableau-emeraude small { color: #baffdf; font-size: .95rem; animation: pc-tableau-titre 1.15s ease both; }
+@keyframes pc-tableau-titre { from { opacity: 0; transform: translateY(10px); } 35%,82% { opacity: 1; transform: none; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pc-tableau-emeraude { display: none; }
+  .pc-palais .pc-horizon { transition: none; }
+  #contenu .pc-palais .pc-decouvrir a.pc-entree-emeraude::after { animation: none; }
+}

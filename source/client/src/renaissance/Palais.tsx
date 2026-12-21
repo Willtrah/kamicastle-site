@@ -11,6 +11,7 @@ import { carillon, Embleme } from './Passerelle';
 import { useMasse } from './nexus/naissance';
 import './passerelle.css';
 import { playSouffleNuageSound } from '../utils/sound';
+import { DUREE_ENTREE_EMERAUDE_MS, doitAnimerEntreeEmeraude } from './entree-emeraude';
 
 const portes = {
   vigie: 'Vigie',
@@ -70,14 +71,45 @@ export function Palais({
   };
   const [passage, reveler] = useState<Monde | null>(null);
   const delai = useRef(0),
-    sortie = useRef(0);
+    sortie = useRef(0),
+    entreeDelai = useRef(0);
+  const [entreeEmeraude, setEntreeEmeraude] = useState(false);
   useEffect(
     () => () => {
       clearTimeout(delai.current);
       clearTimeout(sortie.current);
+      clearTimeout(entreeDelai.current);
     },
     [],
   );
+  const prechargerEmeraude = () => {
+    void import('./Genesis').catch(() => undefined);
+  };
+  const ouvrirEmeraude = () => {
+    clearTimeout(entreeDelai.current);
+    window.location.hash = 'emeraude';
+  };
+  const entrerEmeraude = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!doitAnimerEntreeEmeraude({
+      pause,
+      mouvementReduit: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      modificateur: e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0,
+    })) return;
+    e.preventDefault();
+    if (entreeEmeraude) return;
+    prechargerEmeraude();
+    if (monde !== 'bureau') playSouffleNuageSound();
+    setEntreeEmeraude(true);
+    entreeDelai.current = window.setTimeout(ouvrirEmeraude, DUREE_ENTREE_EMERAUDE_MS);
+  };
+  useEffect(() => {
+    if (!entreeEmeraude) return;
+    const passer = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') ouvrirEmeraude();
+    };
+    window.addEventListener('keydown', passer);
+    return () => window.removeEventListener('keydown', passer);
+  }, [entreeEmeraude]);
   const calme = () => pause || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const franchir = (destination: Monde, action: () => void) => {
     if (passage) return;
@@ -325,6 +357,7 @@ export function Palais({
       data-papier={papier}
       data-immersif={immerge}
       data-traversee={!!vol}
+      data-entree-emeraude={entreeEmeraude}
       data-monde={monde}
       data-pause={pause || monde === 'bureau'}
     >
@@ -555,7 +588,14 @@ export function Palais({
         </div>
       )}
       <div className="pc-decouvrir">
-        <a href="#emeraude">
+        <a
+          href="#emeraude"
+          className="pc-entree-emeraude"
+          aria-label="Entrer dans la Chambre d’Émeraude, explorer en 3D"
+          onClick={entrerEmeraude}
+          onPointerEnter={prechargerEmeraude}
+          onFocus={prechargerEmeraude}
+        >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
             <path d="M2 9l5-6h10l5 6-10 12zM2 9h20M12 21 8 9l4-6 4 6z" />
           </svg>
@@ -566,6 +606,23 @@ export function Palais({
         )}
       </div>
       {monde === 'nexus' && <NexusReacteurHz pause={pause} />}
+      {entreeEmeraude && (
+        <button
+          type="button"
+          className="pc-tableau-emeraude"
+          aria-label="Entrée dans la Chambre d’Émeraude, toucher pour entrer tout de suite"
+          onClick={ouvrirEmeraude}
+        >
+          <span className="pc-tableau-cadre" aria-hidden="true">
+            <i className="pc-tableau-anneau" />
+            <i className="pc-tableau-anneau pc-tableau-anneau-2" />
+            <i className="pc-tableau-anneau pc-tableau-anneau-3" />
+            <span className="pc-tableau-gemme">◆</span>
+          </span>
+          <strong>Chambre d’Émeraude</strong>
+          <small>On entre dans le tableau…</small>
+        </button>
+      )}
     </div>
   );
 }
