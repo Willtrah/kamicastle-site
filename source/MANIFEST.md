@@ -588,7 +588,7 @@ Le snapshot b5ea47c conserve l'état public hérité. Aucun changement aux dépe
 - client/public/veille/prospecteur.php — Pistes publiques à valider.
 - client/src/App.tsx — Navigation et présentation du château.
 - client/src/main.tsx — Navigation et présentation du château.
-- client/src/prospecteur/Prospecteur.tsx — Pistes publiques à valider.
+- client/src/prospecteur/Prospecteur.tsx — Rapport Agent Ninja ; trouvailles publiées dans les annonces générales.
 - client/src/prospecteur/prospecteur.css — Pistes publiques à valider.
 - client/src/renaissance/Arcade.tsx — Jeux de Dark Kami.
 - client/src/renaissance/DialoguePlanetes.tsx — Salon des planètes.

@@ -1413,3 +1413,8 @@ Dans Glace, toucher Pico devant l’igloo ou choisir Parler à Pico. Les chevron
 - Le bouton « Chambre d’Émeraude · Explorer en 3D » n’est plus un simple lien : au toucher, le château zoome, un cadre-tableau émeraude et or s’ouvre avec anneaux et gemme, puis on pénètre dans Genesis comme dans un tableau. Préchargement de Genesis au survol, au focus et au toucher pour couvrir le chargement.
 - Toucher l’animation ou Échap entre tout de suite ; mouvement réduit, pause ou clic avec modificateur entrent directement sans animation. Animation en transform/opacité seulement, pensée mobile.
 - Tests : nouveau test unitaire de la décision d’animation ; suite complète et build par la CI de la PR. Téléphone physique de Nova5 juge du ressenti.
+
+
+## 21 décembre 2026 · Agent Ninja dans les annonces générales
+
+Sur ordre de Nova5, les trouvailles quotidiennes de l'Agent Ninja ne restent plus dans la page Prospecteur. Le lot du jour et le lot précédent conservés sur le serveur sont fusionnés, dédoublonnés avec la veille, le catalogue commun, les imports et l'ancien lot de revue, puis publiés directement dans les annonces générales avec la source visible « Agent Ninja · … ». Backfill : tout ce qui était encore conservé ailleurs (ancien lot de revue et deux emplacements serveur) entre dans les annonces. Aucune candidature envoyée.
