@@ -107,10 +107,6 @@ dialog.nx {
   margin: 0 auto 86px;
   isolation: isolate;
 }
-.nx[data-duel='true'] .nx-orbite {
-  height: min(38vw, 33svh);
-  min-height: 162px;
-}
 .nx[data-seul='true'] .nx-orbite {
   height: 46svh;
   margin-bottom: 10px;
@@ -177,19 +173,6 @@ dialog.nx {
 .nx .nx-plat span:not([data-qui='kami']) {
   color: white;
   background: radial-gradient(circle at 30% 20%, #765196, #141033 65%, #85ceff);
-}
-.nx .nx-vs {
-  position: absolute;
-  top: 49%;
-  left: 50%;
-  translate: -50% -50%;
-  color: #ffe3a7;
-  z-index: 2;
-  font:
-    italic 400 clamp(2rem, 6vw, 4.6rem) / 1 'Instrument Serif',
-    serif;
-  text-shadow: 0 0 18px #ffcb74;
-  pointer-events: none;
 }
 .nx .nx-astre {
   position: absolute;
@@ -283,7 +266,7 @@ dialog.nx {
 }
 .nx .nx-actions {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1fr;
   gap: 8px;
   max-width: 730px;
   margin: auto;
@@ -337,10 +320,7 @@ dialog.nx {
 }
 @media (max-width: 680px) {
   .nx .nx-actions {
-    grid-template-columns: 1fr 1fr;
-  }
-  .nx-actions .nx-primaire {
-    grid-column: 1/-1;
+    grid-template-columns: 1fr;
   }
   .nx .nx-ciel {
     padding-inline: 10px;

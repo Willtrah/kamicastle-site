@@ -2,10 +2,11 @@ import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {bloc,forme,groupe,liberer,plat,souder,tore,tube} from './genesis-formes';
 import {surface} from './genesis-sculpture';
+import type {OffreAnalysee} from '../../../shared/types';
 import {decerner} from './medailles';
 import {joannaGenesis} from './genesis-joanna';
 import {manchot} from './genesis-saisons';
-import {longueur,ligne,pente,portes,rival,depart,glisser,largeur,balcon,vires} from './genesis-slalom';
+import {longueur,ligne,pente,portes,depart,glisser,largeur,balcon,vires} from './genesis-slalom';
 
 function piste(scene:T.Scene){
   scene.fog=new T.Fog(0xc8defd,32,115);
@@ -130,7 +131,7 @@ function piste(scene:T.Scene){
   jo.node.rotation.y=Math.PI;jo.node.position.y=-.17;
   bloc(pilote,0x126859,0,.16,0,1.06,.18,2);
   for(const k of [-1,1])bloc(pilote,lamp,k*.42,.068,0,.09,.13,2.14);
-  const autre=groupe(scene),ping=manchot(autre);
+  const autre=groupe(scene),ping=manchot(autre,0,0,true);
   ping.scale.setScalar(1.33);ping.rotation.x=-1.24;ping.rotation.y=Math.PI;ping.position.y=.54;
   const publicPico=Array.from({length:6},(_,i)=>{
     const s=39+i*87,x=ligne(s)+(i%2?1:-1)*(largeur(s)+1.19);
@@ -146,7 +147,11 @@ function piste(scene:T.Scene){
   return {pilote,autre,jo,ciel,cristaux,publicPico};
 }
 const lengthEnd=longueur+65;
-export function Glissade({fermer}:{fermer:()=>void}){
+export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly OffreAnalysee[];ouvrir:(id:string)=>void}){
+  const [indice,afficher]=useState(-1),[choix,demander]=useState<OffreAnalysee|null>(null);
+  const pause=useRef(false), tv=offres[indice];
+  function reprendre(){pause.current=false;demander(null);}
+
   const element=useRef<HTMLDialogElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const [partie,lancer]=useState(0),[resultat,conclure]=useState(''),[stat,ecrire]=useState('');
   useEffect(()=>{const d=element.current!;d.showModal();return ()=>d.close();},[]);
@@ -155,11 +160,13 @@ export function Glissade({fermer}:{fermer:()=>void}){
     const rendu=new T.WebGLRenderer({canvas:c,antialias:true});
     rendu.setPixelRatio(Math.min(1.7,window.devicePixelRatio));
     const {pilote,autre,jo,ciel,cristaux,publicPico}=piste(sc);
-    const touches=new Set<string>();
+    const touches=new Set<string>();let flash=-1;afficher(-1);
     const resize=new ResizeObserver(()=>{cam.aspect=c.clientWidth/Math.max(1,c.clientHeight);cam.updateProjectionMatrix();rendu.setSize(c.clientWidth,c.clientHeight,false);if(!partie||a.arrive)dessiner(dernier);});resize.observe(c);
-    const down=(e:KeyboardEvent)=>{if(['ArrowRight','ArrowLeft','KeyD','KeyQ','KeyA'].includes(e.code)){touches.add(e.code);e.preventDefault();}};
+    const down=(e:KeyboardEvent)=>{if(!pause.current&&(['ArrowRight','ArrowLeft','KeyD','KeyQ','KeyA'].includes(e.code))){touches.add(e.code);e.preventDefault();}};
     const up=(e:KeyboardEvent)=>touches.delete(e.code);
-    const diriger=(e:PointerEvent)=>{if(e.type==='pointerdown')c.setPointerCapture(e.pointerId);
+    const relacher=()=>touches.clear();
+    window.addEventListener('blur',relacher);
+    const diriger=(e:PointerEvent)=>{if(pause.current)return;if(e.type==='pointerdown')c.setPointerCapture(e.pointerId);
       if(c.hasPointerCapture(e.pointerId))a.cap=T.MathUtils.clamp(((e.clientX-c.getBoundingClientRect().left)/c.clientWidth-.5)*14,-6.84,6.84);};
     c.addEventListener('pointerdown',diriger);c.addEventListener('pointermove',diriger);
     window.addEventListener('keydown',down);window.addEventListener('keyup',up);
@@ -167,16 +174,20 @@ export function Glissade({fermer}:{fermer:()=>void}){
     let annonce='';
     const dessiner=(t:number)=>{
       const dt=Math.max(.001,Math.min(.065,(t-dernier)/1000));dernier=t;
-      if(partie&&!document.hidden)temps+=dt;
+      if(partie&&(document.hidden||pause.current)){touches.clear();frame=requestAnimationFrame(dessiner);return;}
+      if(partie)temps+=dt;
       if(touches.size&&a.retour<.79)a.cap=T.MathUtils.clamp(a.cap+dt*9*(touches.has('ArrowRight')||touches.has('KeyD')?1:-1),-6.84,6.84);
       if(temps>2&&!a.arrive)glisser(a,dt);
       if(a.chutes!==chutes){touches.clear();chutes=a.chutes;}
-      const s=a.s,p=Math.min(longueur,rival(a.t)-a.ecart);
+      const s=a.s,p=Math.min(longueur,a.roi);
+      const n=Math.floor((s-43)/123);
+      const courant=n>=0&&s-43-123*n<22&&offres.length&&!a.arrive?n%offres.length:-1;
+      if(courant!==flash){flash=courant;afficher(courant);}
       const placer=(m:T.Group,dist:number,x:number)=>{
         m.position.set(ligne(dist)+x,pente(dist)+.09,-dist);
         m.rotation.set(-.19,-Math.atan((ligne(dist+1)-ligne(dist-1))*.5),0,'YXZ');
       };
-      placer(pilote,s,a.x);placer(autre,p,-.68+1.29*Math.sin(p*.056));
+      placer(pilote,s,a.x);placer(autre,p,a.xRoi);
       pilote.position.y+=a.h;
       pilote.rotation.x+=a.vol?-.28:0;
       cristaux.position.set(ligne(s),pente(s)+1,-s-12);
@@ -189,22 +200,32 @@ export function Glissade({fermer}:{fermer:()=>void}){
       cam.lookAt(ligne(s+6)+a.x*.39,pente(s+6)+.52+a.h*.83,-s-6);
       cam.fov=T.MathUtils.damp(cam.fov,a.boost>0?72:63,6,dt);cam.updateProjectionMatrix();ciel.position.copy(cam.position);
       rendu.render(sc,cam);
-      const info=temps<2?(partie?'Départ dans '+Math.ceil(2-temps):''):`${Math.round(s)} m · ${a.prises}/14 anneaux · ${a.vol?'Chute !':a.retour?'Pico t’attend !':a.branche?'Raccourci !':a.boost>0?'Turbo !':a.manque?'Raté':s>=p?'En tête':'Pico devant'}`;
+      const info=temps<2?(partie?'Départ dans '+Math.ceil(2-temps):''):`${Math.round(s)} m · ${a.prises}/14 anneaux · ${a.vol?'Chute !':a.retour?'Retour en piste':a.branche?'Raccourci !':a.boost>0?'Turbo !':a.manque?'Raté':s>=p?'En tête':'Le Roi devant'}`;
       if(info!==annonce){annonce=info;ecrire(info);}
       if(a.arrive){
-        if(p<longueur)decerner('pico');
-        conclure((p<longueur?'Victoire ! Clan Pingouin':'Pico gagne cette manche.')+' · '+a.t.toFixed(2)+' s');
+        if(a.chrono<a.chronoRoi)decerner('roi');
+        conclure((a.chrono<a.chronoRoi?'Victoire ! Clan du Roi':'Le Roi garde sa couronne.')+' · '+a.t.toFixed(2)+' s');
       }
       else if(partie)frame=requestAnimationFrame(dessiner);
     };
     dessiner(dernier);
-    return ()=>{cancelAnimationFrame(frame);resize.disconnect();c.removeEventListener('pointerdown',diriger);c.removeEventListener('pointermove',diriger);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);liberer(sc);rendu.dispose();};
+    return ()=>{window.removeEventListener("blur",relacher);cancelAnimationFrame(frame);resize.disconnect();c.removeEventListener('pointerdown',diriger);c.removeEventListener('pointermove',diriger);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);liberer(sc);rendu.dispose();};
   },[partie]);
-  return <dialog className="gen-glisse" ref={element} onCancel={fermer} aria-label="Le col des lucioles">
+  return <dialog className="gen-glisse" ref={element} onCancel={e=>{if(choix){e.preventDefault();reprendre();}else fermer();}} aria-label="Le col des lucioles">
     <canvas ref={canvas}/><button type="button" className="gl-sortir" onClick={fermer}>Quitter</button>
-    <div className="gl-top">Le col des lucioles <small>{stat}</small></div>
+    {tv&&!choix&&!resultat&&<button className="roi-tv" type="button" onClick={()=>{pause.current=true;demander(tv)}}>
+      <b>TV · {tv.entreprise}</b><span>{tv.titre} · {tv.analyse.score}%</span>
+      <small>{[tv.lieu.pays,tv.teletravail==='total'?'Télétravail':tv.teletravail==='hybride'?'Hybride':'',tv.datePublication?.slice(0,10)].filter(Boolean).join(' · ')}</small>
+    </button>}
+    {choix&&<section aria-live="polite" className="roi-choix">
+      <h2>Voulez-vous abandonner la course pour voir l’annonce ?</h2>
+      <p>{choix.entreprise} · {choix.titre}</p>
+      <button type="button" autoFocus onClick={reprendre}>Reprendre</button>
+      <button type="button" onClick={()=>ouvrir(choix.id)}>Abandonner et voir l’annonce</button>
+    </section>}
+    <div className="gl-top">Le Roi des Penguins <small>{stat}</small></div>
     {(!partie||resultat)&&<section>{resultat.startsWith('Victoire')&&<i className="gl-prix">❄</i>}<h2>{resultat||'« Mdrrr, jamais tu vas me battre à la course ! »'}</h2>
-    <p>{resultat.startsWith('Victoire')?'« Bon… tu gardes la médaille. Mais je garde la luge. » Retrouve-la dans Profil.':resultat?'« Je t’ai même laissé le raccourci ! » Repère les chevrons dorés.':'Pico file devant. Vise les anneaux au doigt ou avec ← et →. Les chevrons dorés indiquent une piste en contrebas. Ailleurs, c’est le vide.'}</p>
-    <button type="button" onClick={()=>{conclure('');lancer(partie+1);}}>{partie?'Rejouer':'Prendre le départ'}</button></section>}
+    <p>{resultat.startsWith('Victoire')?'« Bon… tu gardes la médaille. Mais je garde la luge. » Retrouve-la dans Profil.':resultat?'« Je t’ai même laissé le raccourci ! » Repère les chevrons dorés.':'Le Roi accélère dans la dernière ligne droite. Vise les anneaux au doigt ou avec ← et →. Les chevrons dorés indiquent une piste en contrebas. Ailleurs, c’est le vide.'}</p>
+    <button type="button" onClick={()=>{conclure('');lancer(partie+1);}}>{partie?'Rejouer':'Défier le Roi des Penguins'}</button></section>}
   </dialog>;
 }

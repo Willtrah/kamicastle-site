@@ -235,7 +235,7 @@ describe('DarkKamiScene & 6e Dimension Dark Kami', () => {
     }),
   ];
 
-  it('affiche Dark Kami, sa Porte Interdite sur scène et ses 4 onglets (Dialogue, Crayon CV, Contrechamp, Casse-Planètes)', () => {
+  it('affiche Dark Kami, sa Porte Interdite sur scène et ses deux outils sans autre jeu', () => {
     render(<DarkKamiScene offres={offresTest} />);
     expect(screen.getByText(/DK 🟢 Actif/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Porte Interdite [▾▸]/i }));
@@ -245,11 +245,7 @@ describe('DarkKamiScene & 6e Dimension Dark Kami', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Crayon CV/i }));
     expect(screen.getByText(/Version studio/i)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Contrechamp/i }));
-    expect(screen.getByText(/Angle de la lampe/i)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('tab', { name: /Casse-Planètes/i }));
-    expect(screen.getByRole('button', { name: /TIR PLEINE PATATE/i })).toBeTruthy();
+    expect(screen.queryByRole('tab',{name:/Casse-Planètes|Contrechamp/i})).toBeNull();
   });
 
   it('DecorPeint dark n’émet aucune requête image 404 et expose ses jetons obsidienne', () => {

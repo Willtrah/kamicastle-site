@@ -178,6 +178,12 @@ export default function App() {
       .catch(()=>{if(!c.signal.aborted)setLotProspecteur([]);});
     return()=>c.abort();
   },[lotProspecteur]);
+  const [lectureNinja, relireNinja] = useState(0);
+  useEffect(() => {
+    const retour = () => relireNinja(n => n + 1);
+    window.addEventListener('kami:ninja-retour', retour);
+    return () => window.removeEventListener('kami:ninja-retour', retour);
+  }, []);
   // Agent Ninja : le lot quotidien et le lot précédent conservés sur le serveur sont
   // publiés directement dans les annonces générales. La fusion ci-dessous dédoublonne
   // avec la veille, le catalogue, les imports et l'ancien lot de revue.
@@ -190,7 +196,7 @@ export default function App() {
       .catch(()=>{})
       .finally(()=>clearTimeout(timer));
     return()=>{clearTimeout(timer);c.abort();};
-  },[]);
+  },[lectureNinja]);
   const [lecture]=useState(()=>{try{return lireEtat(localStorage);}catch{return {etat:etatVide(),erreur:'Stockage inaccessible.'};}});
   const [local,setLocal]=useState(lecture.etat), [storageError,setStorageError]=useState(lecture.erreur);
   const visitePrecedente=useRef(lecture.etat.derniereVisite);
@@ -276,7 +282,7 @@ export default function App() {
   const [arene,ouvrirArene]=useState<null|'choix'|'joute'>(null);
   const passage=useRef<Monde>('nuit');
   useEffect(()=>{
-    const appel=()=>ouvrirArene('joute');
+    const appel=()=>ouvrirArene('choix');
     addEventListener('kami:confrontation',appel);
     return ()=>removeEventListener('kami:confrontation',appel);
   },[]);
@@ -815,7 +821,7 @@ export default function App() {
                 </a>
               </div>
             </dl>}
-            <VeilleLigne vue={veille} actualiser={actualiserVeille}/>
+            <VeilleLigne vue={veille} actualiser={actualiserVeille} catalogue={demo ? undefined : offresOriginales}/>
             <div className="hero-search-hub" role="search" aria-label="Recherche rapide studio">
               <div className="hub-input-wrap">
                 <span className="hub-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></span>
@@ -991,18 +997,18 @@ export default function App() {
           )}
         </>
       )}
-      {panorama&&<div className="kc-actualiser"><VeilleLigne vue={veille} actualiser={actualiserVeille}/></div>}
-      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementProspecteur?' dans le lot Prospecteur publié':seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{(seulementFrance||seulementProspecteur)&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres actives ({toutes.length})</a>}{page==='offres'&&!seulementProspecteur&&<VeilleLigne vue={veille} actualiser={actualiserVeille}/>}</section>}
+      {panorama&&<div className="kc-actualiser"><VeilleLigne vue={veille} actualiser={actualiserVeille} catalogue={demo ? undefined : offresOriginales}/></div>}
+      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementProspecteur?' dans le lot Prospecteur publié':seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{(seulementFrance||seulementProspecteur)&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres actives ({toutes.length})</a>}{page==='offres'&&!seulementProspecteur&&<VeilleLigne vue={veille} actualiser={actualiserVeille} catalogue={demo ? undefined : offresOriginales}/>}</section>}
       {seulementProspecteur&&!demo&&(
         !lectureCatalogueFinie ? <p role="status">Comparaison des pistes avec le catalogue…</p> :
-        !donnees&&!offresVeille ? <p role="alert">Catalogue indisponible. Recharge la page pour comparer les pistes avant de les ajouter.</p> :
+        !donnees&&!offresVeille ? <p role="alert">Catalogue indisponible. Recharge la page pour comparer les pistes avec les annonces générales.</p> :
         <Prospecteur catalogue={offresOriginales}/>
       )}
       {seulementProspecteur&&(
         <section className="cg-prospecteur-bandeau" role="status" aria-label="Statut du lot Prospecteur du Nexus">
           <div>
             <strong>Sélection publiée du 8 décembre</strong>
-            <span>Vérifiées en navigateur jusqu’à la fiche d’origine (08/12/2026) · validées par Nova 5 · 0 doublon dans le catalogue · candidature préparée à la main uniquement : <strong>aucun envoi automatique</strong>.</span>
+            <span>Vérifiées en navigateur jusqu’à la fiche d’origine (08/12/2026) · validées par Nova 5 · 0 doublon dans le catalogue · Une fois tes candidatures choisies et validées, <strong>Super Kami les envoie en lot, une par une</strong>.</span>
           </div>
           <a className="btn" href="#offres">Catalogue actif ({toutes.length})</a>
         </section>
@@ -1176,7 +1182,7 @@ export default function App() {
         offres={toutes} discuter={q=>{location.hash=q==='dark'?'dark-kami':'kami'}}
         enseigne={enseigne} renommer={nom=>{renommer(nom);try{localStorage.setItem('super-enseigne',nom)}catch{}ouvrirArene(null)}}
         editer={admin?()=>{ouvrirArene(null);setEdition(true)}:undefined}
-        contexte={passage.current} pause={decorPause} joute={arene==='joute'&&!masse}
+        contexte={passage.current} pause={decorPause}
         son={soundOn} regler={v=>{setStudioSoundEnabled(v);setSoundOn(v)}}/>
     </Suspense>}
     {immersif&&nexus&&!masse&&!enBureau&&page!=='chambre'&&!darkKami&&!(accueil&&['kami','hologramme','chateau-vivant'].includes(sceneMode))&&<KamiBaladeuse pause={decorPause||portailOuvert} nexus={nexus} ice={ice} eden={eden} dark={dark} teinte={teinte} offres={toutes} onToggleNexus={a=>{if(a!==nexus)basculerNexus(true);}} onToggleIce={a=>{if(a!==ice)basculerGlace();}} onToggleEden={a=>{if(a!==eden)basculerEden();}} onToggleDark={choisirTheme} onChangeTeinte={ecrireTeinteVisiteur} onSelectSpecialite={s=>filtre('specialites',s?[s]:[])} onFilterMot={q=>filtre('lieu',q)}/>}

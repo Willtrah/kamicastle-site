@@ -1,5 +1,5 @@
 import { writeFile, readFile } from 'node:fs/promises';
-import { jobotropo, studios } from './sources';
+import { jobotropo, lireStudio, studios } from './sources';
 import { preparer, type Carte } from './fiches';
 import { classer } from './semantique';
 import { lotSchema, comparer, type Lot, type Piste } from './lot';
@@ -11,24 +11,37 @@ if (!sortie || !sortie.endsWith('prospecteur.json'))
 const genereLe = new Date().toISOString();
 const sources: Lot['sources'] = [];
 let pistes: Piste[] = [];
-async function lire(nom: string, ouvrir: () => Promise<Carte[]>) {
+const uniques=new Set<string>();
+async function lire(nom: string, ouvrir: (repli:()=>void) => Promise<Carte[]>) {
+  let voie:'navigateur'|'api'='navigateur';
   try {
-    const cartes = await ouvrir();
+    const cartes = await ouvrir(()=>{voie='api';});
     for (const c of cartes) {
       const p = preparer(c, genereLe);
-      if (p) pistes.push(p);
+      if (p&&!uniques.has(p.offre.urlOrigine)) {uniques.add(p.offre.urlOrigine);pistes.push(p);}
     }
-    sources.push({ nom, lues: cartes.length, indisponible: false });
+    sources.push({ nom, voie, lues: cartes.length, indisponible: false });
   } catch {
-    sources.push({ nom, lues: 0, indisponible: true });
+    sources.push({ nom, voie, lues: 0, indisponible: true });
   }
 }
 await lire('Jobotropo', jobotropo);
-const agence = await studios().catch(() => null);
-await lire('Socialpoint', () => agence!('spcareers'));
-await lire('NaturalMotion', () => agence!('nmcareers'));
+for(const [nom,slug] of [['Socialpoint','spcareers'],['NaturalMotion','nmcareers']] as const){
+  await lire(nom,async(repli)=>{
+    try {
+      const fiches=await lireStudio(slug);
+      console.log(nom,'· navigateur ·',fiches.length,'fiches publiques détaillées');
+      return fiches;
+    } catch (e) {
+      repli();
+      console.warn(nom,'· vitrine indisponible ou incomplète · repli API');
+      return (await studios())(slug);
+    }
+  });
+}
 console.log(sources);
 if (sources.every((s) => s.indisponible)) throw Error('Aucune source lisible, conserver le dernier lot.');
+if(!pistes.length && sources.some(s=>s.indisponible)) throw Error('Relevé partiel sans pistes, conserver le dernier lot.');
 let moteur: Lot['moteur'] = 'E5';
 try {
   pistes = await classer(pistes);

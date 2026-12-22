@@ -106,6 +106,7 @@ export function liberer(p: Piece) {
       if (!(obj instanceof T.Sprite)) obj.geometry.dispose();
       if(obj instanceof T.InstancedMesh)obj.dispose();
       obj.material.map?.dispose();obj.material.bumpMap?.dispose();
+      obj.material.normalMap?.dispose();obj.material.roughnessMap?.dispose();
       obj.material.dispose();
     }
   });

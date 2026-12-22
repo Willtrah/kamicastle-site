@@ -303,9 +303,6 @@
   color: #34102d;
   border-color: #ffcbe4;
 }
-.pc-palais .pc-nexus .pc-joute {
-  grid-column: span 2;
-}
 @media (max-width: 900px) {
   .kc-trone:has(.pc-palais) {
     display: flex;
@@ -460,144 +457,94 @@ html:has(.pc-palais[data-immersif='true']) {
   }
 }
 
-/* Entrée Chambre d'Émeraude : La Traversée de la Grande Arche.
-   Le château déjà à l'écran devient le passage : zoom verrouillé sur son
-   arche centrale (projetée en cover, voir entree-emeraude.ts), translation
-   finale vers le centre du viewport, surface liquide émeraude/or. */
-.pc-palais .pc-horizon {
-  transition: filter .88s ease;
-  transform-origin: var(--arche-x, 50%) var(--arche-y, 67%);
+
+/* Le fronton prolonge le perron. L'espace réservé garde les cinq tours utilisables. */
+#contenu .pc-palais[data-immersif=false] .pc-horizon:has(.pc-entree-emeraude) {
+  height: calc(clamp(420px, 100svh - 285px, 720px) + 32px);
+  --retrait: 136px;
 }
-.pc-palais[data-entree-emeraude='true'] .pc-horizon {
-  position: relative;
-  z-index: 10001;
-  filter: brightness(1.22) saturate(1.18);
-  pointer-events: none;
-  animation: pc-plongee-arche 1.15s cubic-bezier(.32,0,.25,1) both;
+#contenu .pc-palais[data-immersif=false] .pc-horizon:has(.pc-entree-emeraude) .pc-maquette {
+  height: calc(100% - var(--retrait));
 }
-@keyframes pc-plongee-arche {
-  from { transform: translate(0, 0) scale(1); opacity: 1; }
-  19% { transform: translate(calc(var(--arche-dx, 0px) * .19), calc(var(--arche-dy, 0px) * .19)) scale(1.12); opacity: 1; }
-  52% { transform: translate(calc(var(--arche-dx, 0px) * .52), calc(var(--arche-dy, 0px) * .52)) scale(2.6); opacity: 1; }
-  76% { transform: translate(calc(var(--arche-dx, 0px) * .76), calc(var(--arche-dy, 0px) * .76)) scale(4.2); opacity: .92; }
-  to { transform: translate(var(--arche-dx, 0px), var(--arche-dy, 0px)) scale(4.6); opacity: 0; }
-}
-/* Les voisins s'effacent pour laisser le château devenir le passage. */
-.pc-palais :is(.pc-dimensions, .pc-commandes, .pc-decouvrir, .pc-allier) {
-  transition: opacity .2s ease-out, transform .2s ease-out;
-}
-.pc-palais[data-entree-emeraude='true'] :is(.pc-dimensions, .pc-commandes, .pc-decouvrir, .pc-allier) {
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-}
-.pc-palais[data-entree-emeraude='true'] .pc-horizon :is(.kc-portes, .pc-pilote, .pc-cartouche, .pc-agrandir, .pc-deployer, .pc-guide) {
-  opacity: 0;
-  pointer-events: none;
-}
-/* Bouton plaque scellée du château, gemme qui respire. */
-#contenu .pc-palais .pc-decouvrir a.pc-entree-emeraude {
-  position: relative;
-  overflow: hidden;
+#contenu .pc-palais .pc-horizon a.pc-entree-emeraude {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset-inline: 0;
+  bottom: 102px;
+  margin: auto;
+  width: min(81%, 292px);
+  height: auto;
   min-height: 48px;
-  border: 1px solid #d4af3766;
-  background: linear-gradient(120deg, #050814d9, #044d3959, #050814d9);
-  box-shadow: inset 0 0 0 1px #10b98133, 0 10px 30px -14px #10b98199;
-}
-#contenu .pc-palais .pc-decouvrir a.pc-entree-emeraude svg {
-  color: #34d399;
-  animation: pc-gemme-respire 4s ease-in-out infinite;
-}
-@keyframes pc-gemme-respire { 0%,100% { opacity: .65; } 50% { opacity: 1; filter: drop-shadow(0 0 6px #10b981); } }
-#contenu .pc-palais .pc-decouvrir a.pc-entree-emeraude::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, #f5e6b326 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: pc-emeraude-reflet 3.6s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes pc-emeraude-reflet { 0%,55% { transform: translateX(-120%);} 85%,100% { transform: translateX(120%);} }
-/* La grande arche du château est elle-même touchable. */
-.pc-arche-emeraude {
-  position: absolute;
-  z-index: 5;
-  left: var(--arche-x-pct, 50%);
-  top: var(--arche-y-pct, 67%);
-  width: 17%;
-  height: 30%;
-  transform: translate(-50%, -50%);
-  border: 0;
-  border-radius: 46% 46% 12px 12px / 34% 34% 12px 12px;
-  background: transparent;
-  cursor: pointer;
+  aspect-ratio: 320/68;
+  z-index: 2;
+  padding: 0;
+  border: none;
+  color: #fff3cc;
+  font: 400 clamp(1.05rem, 5.25vw, 1.24rem)/1 'Instrument Serif', Georgia, serif;
+  text-shadow: 0 1px 2px #030e19, 0 2px 3px #010519;
+  text-decoration: none;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
 }
-.pc-arche-emeraude:focus-visible {
-  outline: 2px solid #d4af37;
+#contenu .pc-palais .pc-entree-emeraude svg {
+  grid-area: 1/1; display: block; width: 100%; height: auto;
+  filter: drop-shadow(0 5px 4px #020613aa);
+}
+#contenu .pc-palais .pc-entree-emeraude span {
+  grid-area: 1/1; position: relative; top: 11%;
+  white-space: nowrap; letter-spacing: .025em;
+}
+#contenu .pc-palais .pc-entree-emeraude:focus-visible {
+  outline: 2px solid #9de9ff;
   outline-offset: 3px;
-  background: radial-gradient(closest-side, #10b98133, transparent);
+  border-radius: 7px;
 }
-/* Surface liquide traversée + voile nuit-émeraude, aucun cadre, aucun texte. */
-.pc-traversee-arche {
+#contenu .pc-palais .pc-entree-emeraude:is(:hover, :focus-visible) .pc-gemme {
+  filter: drop-shadow(0 0 6px #49ffd4);
+}
+#contenu .pc-palais .pc-entree-emeraude:active .pc-gemme {
+  transform: translateY(3px);
+}
+@media (max-width: 900px) {
+  #contenu .pc-palais[data-immersif=false] .pc-horizon:has(.pc-entree-emeraude) {
+    height: calc(clamp(316px, min(49svh,97vw),510px) + 36px);
+    --retrait: 136px;
+  }
+}
+@media (max-height: 700px) and (max-width: 900px) {
+  #contenu .pc-palais[data-immersif=false] .pc-horizon:has(.pc-entree-emeraude) {
+    height: calc(clamp(243px,41svh,300px) + 39px);
+    --retrait: 129px;
+  }
+  #contenu .pc-palais .pc-horizon a.pc-entree-emeraude {bottom: 91px;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .pc-palais[data-pause=false] .pc-entree-emeraude .pc-gemme {
+    animation: pc-souffle 4s ease-in-out infinite;
+  }
+  @keyframes pc-souffle {
+    50% {filter: drop-shadow(0 0 4px #74fdd7);}
+  }
+}
+.pc-palais[data-emeraude] .pc-horizon > :not(.pc-maquette, .pc-voile, .pc-poussiere) {
+  opacity: 0;
+  transition: opacity .16s ease;
+}
+html:has(.pc-galerie-emeraude) { overflow: hidden; }
+.pc-galerie-emeraude {
   position: fixed;
   inset: 0;
-  z-index: 10002;
+  z-index: 2147483645;
   width: 100%;
-  height: 100dvh;
-  border: 0;
-  padding: 0;
+  height: 100%;
+  touch-action: none;
+  overflow: hidden;
+  outline: none;
   cursor: pointer;
-  background: radial-gradient(circle at 50% 50%, transparent 0 26%, #03181438 62%, #031814a6 100%);
-  animation: pc-traversee-voile 1.15s ease both;
-  -webkit-tap-highlight-color: transparent;
 }
-@keyframes pc-traversee-voile {
-  from { opacity: 0; }
-  30% { opacity: .72; }
-  76% { opacity: .9; }
-  to { opacity: 1; background: radial-gradient(circle at 50% 50%, #10b98159 0 18%, #031814 72%); }
-}
-.pc-arche-liquide {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 27vmin;
-  aspect-ratio: 4 / 5;
-  transform: translate(-50%, -50%);
-  border-radius: 46% 46% 18px 18px / 34% 34% 18px 18px;
-  background:
-    radial-gradient(circle at 50% 42%, #a7f3d099 0 4%, #10b98159 24%, #044d3966 52%, transparent 74%);
-  mix-blend-mode: screen;
-  animation: pc-arche-liquide 1.15s cubic-bezier(.4,0,.2,1) both;
-  pointer-events: none;
-}
-@keyframes pc-arche-liquide {
-  from { transform: translate(-50%,-50%) scale(.24); opacity: 0; }
-  22% { opacity: .55; }
-  60% { transform: translate(-50%,-50%) scale(1.7); opacity: .88; }
-  to { transform: translate(-50%,-50%) scale(4.6); opacity: 0; }
-}
-.pc-arche-particules { position: absolute; left: 50%; top: 50%; pointer-events: none; }
-.pc-arche-particules i {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #f5e6b3;
-  box-shadow: 0 0 10px #10b981, 0 0 4px #d4af37;
-  animation: pc-arche-particule 1.15s cubic-bezier(.32,0,.25,1) both;
-}
-.pc-arche-particules i:nth-child(even) { background: #34d399; width: 4px; height: 4px; }
-@keyframes pc-arche-particule {
-  from { transform: rotate(var(--angle)) translateY(calc(var(--dist) * -.28)) scale(.5); opacity: 0; }
-  30% { opacity: .72; }
-  to { transform: rotate(var(--angle)) translateY(calc(var(--dist) * -1)) scale(1.25); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pc-traversee-arche { display: none; }
-  .pc-palais .pc-horizon { transition: none; }
-  #contenu .pc-palais .pc-decouvrir a.pc-entree-emeraude::after,
-  #contenu .pc-palais .pc-decouvrir a.pc-entree-emeraude svg { animation: none; }
-}
+.pc-galerie-emeraude canvas { width: 100%; height: 100%; display: block; }

@@ -1,3 +1,4 @@
+import { dateFiche, destinations } from './tableau';
 import { describe, expect, it } from 'vitest';
 import { cible, jour, preparer, type Carte } from './fiches';
 import { comparer, lotSchema, offresDuLot } from './lot';
@@ -84,4 +85,14 @@ describe('publication Agent Ninja dans les annonces générales', () => {
     expect(catalogue).toHaveLength(1);
     expect(catalogue[0]?.sources.some((source) => source.nom === 'Agent Ninja · Jobotropo')).toBe(true);
   });
+});
+
+
+it('lit la date publiée du bon lien et ferme la navigation aux URL étrangères',()=>{
+  const lien='https://job-boards.greenhouse.io/spcareers/jobs/364';
+  expect(destinations('spcareers',[lien,lien,lien+'?retour=x',lien+'/apply',lien.replace('spcareers','nmcareers'),lien.replace('https','http')])).toEqual([lien]);
+  const html=JSON.stringify([{absolute_url:lien+'0',published_at:'2026-01-01T10:00:00Z'},{absolute_url:lien,published_at:'2026-02-20T10:00:00Z'}]);
+  expect(dateFiche(html,lien)).toEqual('2026-02-20');
+  expect(dateFiche(html.replace('02-20','02-31'),lien)).toBe('');
+  expect(dateFiche(html.replaceAll('published_at','updated_at'),lien)).toBe('');
 });

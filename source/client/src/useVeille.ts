@@ -1,3 +1,4 @@
+import { connecterNinja, signalDepart, cloturer } from './prospecteur/mission';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { chargerVeille, demanderRafraichissement, type EtatVeille } from './veille';
 
@@ -55,9 +56,9 @@ export function useVeille(onEtat: (e: EtatVeille) => void): { vue: VeilleVue; ac
       minuteurs.current.push(window.setTimeout(() => {
         void chargerVeille(signal).then(e => {
           if (signal.aborted) return;
-          if (e && e.maj !== depart) { appliquer(e, true); return; }
+          if (e && e.maj !== depart) { appliquer(e, true); cloturer('retour', e); return; }
           if (i + 1 < delais.length) tour(i + 1);
-          else { setVue(v => ({ ...v, enCours: false })); annoncer('La lecture prend plus de temps que prévu : le site garde les annonces déjà vérifiées.'); }
+          else { cloturer('delai'); setVue(v => ({ ...v, enCours: false })); annoncer('La lecture prend plus de temps que prévu : le site garde les annonces déjà vérifiées.'); }
         });
       }, delais[i] ?? 20000));
     };
@@ -92,10 +93,11 @@ export function useVeille(onEtat: (e: EtatVeille) => void): { vue: VeilleVue; ac
 
   const actualiser = useCallback(() => {
     const c = controleur.current;
-    if (!c || c.signal.aborted) return;
+    if (!c || c.signal.aborted) { cloturer('indisponible'); return; }
     setVue(v => ({ ...v, evenement: null }));
     void demanderRafraichissement(true, c.signal).then(r => {
       if (c.signal.aborted) return;
+      signalDepart(r);
       if (r === 'demarre' || r === 'en_cours') {
         setVue(v => ({ ...v, enCours: true }));
         suivre(c.signal, derniere.current.maj);
@@ -106,6 +108,11 @@ export function useVeille(onEtat: (e: EtatVeille) => void): { vue: VeilleVue; ac
       }
     });
   }, [suivre, annoncer]);
+
+  useEffect(() => connecterNinja(() => {
+    if (vue.enCours) signalDepart('en_cours');
+    else actualiser();
+  }), [vue.enCours, actualiser]);
 
   return { vue, actualiser };
 }

@@ -1,21 +1,37 @@
 import {BORD_INTERIEUR,RAYON_MAP_GENESIS} from './genesis-pouvoirs-z';
 import {cretes,dallage,ecrin} from './genesis-relief';
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {Escale} from './genesis-atlas';
+
+// Le dessus opaque du cylindre de la cour est à -0,02, rayon inscrit
+// 52 cos(π/96). On garde une marge sur les deux valeurs. Pour un point du
+// monde du bas, on borne le rayon de son intersection avec ce disque.
+// Au moindre doute (bord, plongée, vol sous le plateau), on garde le dessin.
+export function sousLePlateau(camera:T.Vector3, rayon:number, sommet:number){
+  if(camera.y<.15 || sommet>=-.03)return false;
+  const origine=Math.hypot(camera.x,camera.z);
+  if(origine>=51.8)return false;
+  const t=(camera.y+.03)/(camera.y-sommet);
+  return origine+(rayon-origine)*t<51.8;
+}
 
 export function rivages(scene:T.Object3D) {
   const terre=new T.Group();
   scene.add(terre);
   terre.position.y=-24;
+  const voirie=new T.Group();
+  terre.add(voirie);
   const asphalte=dallage(true);
   const route=new T.MeshStandardMaterial({map:asphalte,roughness:.44,metalness:.38});
   const paves=dallage();paves.repeat.set(28,28);
   const or=new T.MeshBasicMaterial({color:0xffdba0});
   function disque(r:number,fin:number,m:T.Material,y:number) {
     const o=new T.Mesh(new T.RingGeometry(r,fin,384),m);
-    o.rotation.x=-Math.PI/2;o.position.y=y;terre.add(o);return o;
+    o.rotation.x=-Math.PI/2;o.position.y=y;voirie.add(o);return o;
   }
   const mer=disque(0,650,new T.MeshStandardMaterial({color:0x19566a,roughness:.32,metalness:.39}),-.4);
+  terre.add(mer);
   disque(BORD_INTERIEUR,RAYON_MAP_GENESIS,new T.MeshStandardMaterial({map:paves,roughness:.58,metalness:.26}),0);
   for(const r of [54,74,93,135,182,221,234]){
     disque(r,r+.14,or,.018);disque(r+.6,r+.66,or,.018);
@@ -30,7 +46,18 @@ export function rivages(scene:T.Object3D) {
       const a=i*Math.PI/90;
       marques.setMatrixAt(i,new T.Matrix4().makeRotationY(-a).setPosition(r*Math.cos(a),.045,r*Math.sin(a)));
     }
-    terre.add(marques);
+    voirie.add(marques);
+  }
+  // Les filets d'or et les trois routes partagent chacun un matériau.
+  for(const mat of [or,route]){
+    const troncons=voirie.children.filter((o):o is T.Mesh=>o instanceof T.Mesh &&
+      !(o instanceof T.InstancedMesh) && o.material===mat);
+    const geos=troncons.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix)});
+    const lot=mergeGeometries(geos);
+    geos.forEach(g=>g.dispose());
+    if(!lot)continue;
+    troncons.forEach(o=>{o.removeFromParent();o.geometry.dispose()});
+    voirie.add(new T.Mesh(lot,mat));
   }
   const pont=new T.Mesh(new T.CylinderGeometry(52,13,16,64),new T.MeshStandardMaterial({color:0x143948,flatShading:true}));
   pont.position.y=15;terre.add(pont);
@@ -50,10 +77,12 @@ export function rivages(scene:T.Object3D) {
     const a=2*Math.PI*i/288;
     bornes.setMatrixAt(i,new T.Matrix4().makeRotationY(-a).setPosition(Math.cos(a)*163.4,.05,Math.sin(a)*163.4));
   }
-  terre.add(bornes);
+  voirie.add(bornes);
   const solOmbre=new T.PlaneGeometry(19,15),solReflet=new T.PlaneGeometry(4.6,8);
   const lot=new T.Group();terre.add(lot);
-  const secteurs:{centre:T.Group;detail:T.Group;lointain:T.Group;enseigne:T.Sprite;bandes:(visible:boolean)=>void}[]=[];
+  const secteurs:{centre:T.Group;detail:T.Group;lointain:T.Group;rayon:number;toit:number;enseigne?:T.Sprite;inscrire:()=>T.Sprite;bandes:(visible:boolean)=>void}[]=[];
+  const axes=new T.Group();
+  let etages:T.InstancedMesh|undefined;
   const supprimer=()=>{
     lot.traverse(obj=>{
       if(obj.userData.partage)return;
@@ -63,20 +92,21 @@ export function rivages(scene:T.Object3D) {
         if(obj.material.map!==asphalte)obj.material.map?.dispose();obj.material.dispose();
       }
     });
-    lot.clear();secteurs.length=0;
+    lot.clear();axes.clear();secteurs.length=0;
   };
   function installer(escales:Escale[]){
     supprimer();
     const routes=new Set<string>();
-    const etages=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,10),new T.MeshBasicMaterial(),Math.max(1,escales.length*5));
-    etages.count=escales.length*5;etages.frustumCulled=false;
-    lot.add(etages);
+    const lumieres=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,10),new T.MeshBasicMaterial(),Math.max(1,escales.length*5));
+    etages=lumieres;
+    lumieres.count=escales.length*5;lumieres.frustumCulled=false;
+    lot.add(lumieres,axes);
     for(const [index,e] of escales.entries()){
       if(!routes.has(e.pays)){
         routes.add(e.pays);
         const a=e.angle-.046;
         const b=new T.Mesh(new T.BoxGeometry(6,.03,98),route.clone());
-        b.rotation.y=-a;b.position.set(158*Math.sin(a),0,-158*Math.cos(a));lot.add(b);
+        b.rotation.y=-a;b.position.set(158*Math.sin(a),0,-158*Math.cos(a));axes.add(b);
       }
       const centre=new T.Group();lot.add(centre);centre.position.set(e.x,0,e.z);
       centre.rotation.y=-e.angle+(Math.hypot(e.x,e.z)<158?Math.PI:0);
@@ -89,13 +119,13 @@ export function rivages(scene:T.Object3D) {
       const matrices:T.Matrix4[]=[];
       const masque=new T.Matrix4().makeScale(0,0,0);
       const bandes=(visible:boolean)=>{
-        for(let j=0;j<5;j++)etages.setMatrixAt(index*5+j,visible?matrices[j]!:masque);
-        etages.instanceMatrix.needsUpdate=true;
+        for(let j=0;j<5;j++)lumieres.setMatrixAt(index*5+j,visible?matrices[j]!:masque);
+        lumieres.instanceMatrix.needsUpdate=true;
       };
       for(let j=0;j<5;j++){
         const rayon=3.93-j*.255;
         matrices.push(new T.Matrix4().makeScale(rayon,.13,rayon).setPosition(e.x,1.3+j*h*.19,e.z));
-        etages.setColorAt(index*5+j,new T.Color(e.teinte));
+        lumieres.setColorAt(index*5+j,new T.Color(e.teinte));
       }
       bandes(false);lointain.visible=false;
       const masse=new T.Mesh(new T.CylinderGeometry(2.45,3.8,h,10),new T.MeshStandardMaterial({color:0x192844,metalness:.45}));
@@ -108,6 +138,8 @@ export function rivages(scene:T.Object3D) {
       om.userData.partage=true;om.rotation.x=-Math.PI/2;om.position.set(.9,.066,0);centre.add(om);
       const feu=new T.Mesh(solReflet,reflet);
       feu.userData.partage=true;feu.rotation.x=-Math.PI/2;feu.position.set(0,.075,4.6);detail.add(feu);
+      // Reporter le canevas de 1,16 Mio au premier passage près du studio.
+      const inscrire=()=>{
       const panneau=document.createElement('canvas');panneau.width=1024;panneau.height=296;
       const c=panneau.getContext('2d')!;const verre=c.createLinearGradient(0,0,0,296);
       verre.addColorStop(0,'#191933f5');verre.addColorStop(1,'#051426eb');
@@ -120,19 +152,28 @@ export function rivages(scene:T.Object3D) {
       const map=new T.CanvasTexture(panneau);map.colorSpace=T.SRGBColorSpace;
       const label=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}));
       label.scale.set(7.2,2.08,1);label.position.set(0,5.41,4.56);detail.add(label);
-      secteurs.push({centre,detail,lointain,bandes,enseigne:label});
+      return label;
+      };
+      secteurs.push({centre,detail,lointain,bandes,inscrire,rayon:Math.hypot(e.x,e.z)+14,toit:h+4});
     }
   }
-  return {installer,actualiser(p:T.Vector3){
+  return {installer,actualiser(p:T.Vector3,camera:T.Vector3){
     mer.position.set(p.x,-.4,p.z);
     relief.position.set(p.x,2,p.z);
-    for(const {centre,detail,lointain,bandes,enseigne} of secteurs){
+    voirie.visible=!sousLePlateau(camera,RAYON_MAP_GENESIS+1,-23.9);
+    axes.visible=voirie.visible;
+    let eclairer=false;
+    for(const secteur of secteurs){
+      const {centre,detail,lointain,bandes,rayon,toit}=secteur;
       const d=Math.hypot(centre.position.x-p.x,centre.position.z-p.z);
-      centre.visible=d<230;
       detail.visible=d<(detail.visible?85:73);
+      centre.visible=d<230&&!sousLePlateau(camera,rayon,terre.position.y+(detail.visible?18:toit));
       const distant=centre.visible&&!detail.visible;
+      if(distant)eclairer=true;
       if(distant!==lointain.visible){lointain.visible=distant;bandes(distant);}
-      enseigne.visible=d<36;
+      if(d<36&&!secteur.enseigne)secteur.enseigne=secteur.inscrire();
+      if(secteur.enseigne)secteur.enseigne.visible=d<36;
     }
+    if(etages)etages.visible=eclairer;
   }};
 }

@@ -57,7 +57,7 @@ beforeEach(() => {
     lineCap: 'round',
     lineJoin: 'round',
     lineWidth: 2,
-  }) as unknown as CanvasRenderingContext2D);
+  }) as unknown as unknown as ReturnType<HTMLCanvasElement["getContext"]>);
 });
 
 afterEach(() => {

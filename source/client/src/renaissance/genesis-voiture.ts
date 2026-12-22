@@ -13,6 +13,9 @@ export type CommandeVoiture = {
   gaz: number;
   /** -1 gauche, 0 droit, 1 droite. */
   direction: number;
+  nitro?:boolean;
+  usure?:number;
+  tirage?:number;
 };
 
 export const VOITURE_DEPART: EtatVoiture = {
@@ -33,8 +36,8 @@ export const BATIMENT_ANNONCE = {
 };
 
 export const RAYON_ROUTE = 6.48;
-export const VITESSE_MAX_VOITURE = 11;
-export const VITESSE_MAX_MARCHE_ARRIERE = 2.1;
+export const VITESSE_MAX_VOITURE = 29;
+export const VITESSE_MAX_MARCHE_ARRIERE = 5.3;
 
 const borner = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
@@ -50,18 +53,22 @@ export function conduireVoiture(
 ): EtatVoiture {
   const pas = borner(dt, 0, 0.05);
   const gaz = borner(commande.gaz, -1, 1);
-  const direction = borner(commande.direction, -1, 1);
+  const auto = 'distance' in commande;
+  const direction = borner(commande.direction-(commande.tirage??0)*Math.min(1,Math.abs(etat.vitesse)/8), -1, 1);
+  const puissance=1-.55*borner(commande.usure??0,0,1);
+  const pousse=!!commande.nitro&&!auto;
+  const limite=(pousse?42:VITESSE_MAX_VOITURE)*puissance;
   let vitesse = etat.vitesse;
 
   if (gaz > 0.04) {
-    vitesse += gaz * (vitesse < 0 ? 8.5 : 6.2) * pas;
+    vitesse += gaz * (vitesse < 0 ? 10 : auto?6.2:puissance*(pousse?22:12.4)) * pas;
   } else if (gaz < -0.04) {
-    vitesse += gaz * (vitesse > 0.12 ? 8.4 : 3.1) * pas;
+    vitesse += gaz * (vitesse > 0.12 ? auto?8.4:21 : 4.1) * pas;
   } else {
-    const frottement = 1.55 * pas;
+    const frottement = (auto?1.55:4.7+Math.abs(vitesse)*.17) * pas;
     vitesse = Math.abs(vitesse) <= frottement ? 0 : vitesse - Math.sign(vitesse) * frottement;
   }
-  vitesse = borner(vitesse, -VITESSE_MAX_MARCHE_ARRIERE, VITESSE_MAX_VOITURE);
+  vitesse = borner(vitesse, -VITESSE_MAX_MARCHE_ARRIERE, Math.max(limite,etat.vitesse-10*pas));
 
   // À très basse vitesse, le volant ne fait pas pivoter la voiture sur place.
   const efficaciteDirection = borner(Math.abs(vitesse) / 1.35, 0, 1);
@@ -72,7 +79,7 @@ export function conduireVoiture(
 
   // Un léger dérapage en virage rapide. La direction reprend progressivement son adhérence.
   const glisse = borner((vitesse-6.8)/4,0,1)*borner((Math.abs(direction)-.48)*2,0,1);
-  const derive = (etat.derive??0)*Math.exp(-pas*6)+direction*glisse*.42*(1-Math.exp(-pas*6));
+  const derive = (etat.derive??0)*Math.exp(-pas*6)+direction*glisse*.53*(1-Math.exp(-pas*6));
   const x = etat.x + Math.sin(rotationY+derive) * vitesse * pas;
   const z = etat.z + Math.cos(rotationY+derive) * vitesse * pas;
   return { x, z, rotationY, vitesse, derive };

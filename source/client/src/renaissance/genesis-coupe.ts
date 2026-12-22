@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {boule,forme,groupe,plat,souder,tore,trait,tube,type Piece} from './genesis-formes';
+import {boule,tore,trait} from './genesis-chateau';
+import {forme,groupe,plat,souder,tube,type Piece} from './genesis-formes';
 import {profil,surface,type Point} from './genesis-sculpture';
 
 // Coupé à moteur central. Les ailes, le flanc et les optiques partagent les mêmes sections.
@@ -23,7 +24,7 @@ export function coupe(node:Piece){
   };
   const roues:T.Group[]=[];
   for(const s of [-1,1]){
-    forme(node,surface(156,36,(u,v)=>caisse(s,u,v)),laque);
+    forme(node,surface(96,24,(u,v)=>caisse(s,u,v)),laque);
     for(const t of [0,1])forme(node,surface(24,7,(u,v)=>{
       const [x,y,z]=caisse(s,t,u);
       return [x,.144+v*(y-.144),z+(t?1:-1)*.067*Math.sin(v*Math.PI)];
@@ -34,8 +35,8 @@ export function coupe(node:Piece){
       return [s*Math.sin(v*Math.PI/2)*profil(t,[.58,.707,.734,.748,.685,.63])*(1-.12*k),
         profil(t,[.786,.76,.742,.731,.709,.672])+profil(t,[.023,.209,.427,.466,.39,.18,0])*k**.68,z];
     }
-    forme(node,surface(56,24,(u,v)=>bulle(u,v)),verre);
-    forme(node,surface(22,16,(u,v)=>{
+    forme(node,surface(36,16,(u,v)=>bulle(u,v)),verre);
+    forme(node,surface(18,12,(u,v)=>{
       const [x,y,z]=bulle(.275+u*.318,v*.61);return [x,y+.008,z];
     }),laque);
     for(const t of [.235,.618])trait(node,laque,.016,...Array.from({length:11},(_,i)=>bulle(t+(t<.5?-.15:.143)*i/10,i/10*.53+.47)));
@@ -67,6 +68,15 @@ export function coupe(node:Piece){
         trait(rayon,0xc0ad89,.012,[0,.034,0],[-s*.016,.15,.043],[0,.227,.025]);
       }
       souder(jante);
+      // Disque et cerclage partagent le même alliage et la même rotation.
+      const bagues=roue.children.filter((m):m is T.Mesh=>m instanceof T.Mesh && m.material===chrome);
+      const ensemble=groupe(roue);
+      for(const m of bagues){m.material=chrome.clone();ensemble.add(m)}
+      souder(ensemble);
+      for(const m of ensemble.children)if(m instanceof T.Mesh){
+        m.material.dispose();
+        m.material=new T.MeshStandardMaterial({vertexColors:true,metalness:.84,roughness:.27});
+      }
       trait(node,carbone,.014,...Array.from({length:23},(_,i)=>{
         const t=(z+2.04+.353*Math.cos(Math.PI*i/22))/4.08;
         return [s*(largeur(t)*.953),bas(t),dz(t)] as Point;

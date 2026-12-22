@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { comparer, lotSchema, type Lot } from '../../../collector/prospecteur/lot';
+import { MissionNinja } from './MissionNinja';
+import { memeOffre } from '../../../shared/offres';
+import { lotSchema, type Lot } from '../../../collector/prospecteur/lot';
 import type { Offre } from '../../../shared/types';
 import { analyseMemo } from '../scores';
 import './prospecteur.css';
@@ -14,11 +16,19 @@ export function Prospecteur({ catalogue }: Props) {
   const [lot, charger] = useState<Lot | null>(null);
   const [erreur, echec] = useState(false);
   const [essai, refaire] = useState(0);
+  const [precedent, historique] = useState(false);
+  useEffect(() => {
+    const retour = () => refaire(n => n+1);
+    window.addEventListener('kami:ninja-retour', retour);
+    return () => window.removeEventListener('kami:ninja-retour', retour);
+  }, []);
   useEffect(() => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15000);
     let actif = true;
-    fetch(import.meta.env.BASE_URL + 'veille/prospecteur.php', {
+    charger(null);
+    echec(false);
+    fetch(import.meta.env.BASE_URL + 'veille/prospecteur.php?releve=' + (precedent ? 'precedent' : 'dernier'), {
       signal: ctrl.signal,
       cache: 'no-store',
       credentials: 'same-origin',
@@ -41,11 +51,17 @@ export function Prospecteur({ catalogue }: Props) {
       ctrl.abort();
       clearTimeout(timer);
     };
-  }, [essai]);
-  const { aVoir, douteuses, dejaVues } = useMemo(
-    () => comparer(lot?.pistes ?? [], catalogue),
-    [lot, catalogue],
-  );
+  }, [essai, precedent]);
+  const publiees = useMemo(() => {
+    const resultat = new Map<string, Offre>();
+    for(const piste of lot?.pistes ?? []) {
+      const o=piste.offre;
+      const active=catalogue.find(c => c.origine === 'reelle' && (c.id===o.id || memeOffre(c,o)));
+      if(active) resultat.set(o.id,active);
+    }
+    return resultat;
+  }, [lot,catalogue]);
+  const visibles = new Set([...publiees.values()].map(o => o.id)).size;
   const perime = lot && Date.now() - Date.parse(lot.genereLe) > 48 * 3600000;
   const total = lot?.sources.reduce((n, s) => n + s.lues, 0) ?? 0;
   return (
@@ -58,23 +74,18 @@ export function Prospecteur({ catalogue }: Props) {
         </div>
         <div>
           <small>Veille quotidienne · Agent Ninja</small>
-          <h2 id="titre-ninja">
-            {lot
-              ? !aVoir.length
-                ? 'Aucune nouvelle piste'
-                : aVoir.length === 1
-                  ? 'Une nouvelle piste'
-                  : aVoir.length + ' nouvelles pistes'
-              : 'Les pistes du jour'}
-          </h2>
-          <p>
-            En complément des API, Ninja lit des annonces publiques et les rapproche de tes trois métiers. Elles sont publiées directement dans les annonces générales, dédoublonnées, avec leur source.
-          </p>
+          <h2 id="titre-ninja">{precedent ? 'Relevé précédent' : 'Dernier relevé'} du Ninja</h2>
+          <p>Les pistes de Jobotropo et des studios rejoignent les annonces générales chaque jour. Les doublons sont réunis. Tu peux aussi demander une nouvelle lecture des autres sources de veille.</p>
         </div>
       </header>
+      <MissionNinja catalogue={catalogue} />
+      <div className="ninja-archives">
+        <button type="button" aria-pressed={!precedent} onClick={()=>historique(false)}>Dernier relevé</button>
+        <button type="button" aria-pressed={precedent} onClick={()=>historique(true)}>Relevé précédent</button>
+      </div>
       {erreur ? (
         <p role="status">
-          Le dernier relevé est indisponible.{' '}
+          Ce relevé est indisponible.{' '}
           <button
             className="piste-action"
             onClick={() => {
@@ -86,30 +97,19 @@ export function Prospecteur({ catalogue }: Props) {
           </button>
         </p>
       ) : !lot ? (
-        <p role="status">Lecture du dernier relevé…</p>
+        <p role="status">Lecture du relevé…</p>
       ) : (
         <>
+          <p role="status">{lot.pistes.length} pistes recueillies · {visibles} fiches distinctes retrouvées dans le catalogue actif. {lot.pistes.length - publiees.size} sans correspondance active.</p>
           <details className="piste-rapport">
             <summary>
               {date(lot.genereLe)} à {heure(lot.genereLe)} · {total} fiches lues ·{' '}
-              {lot.moteur === 'E5' ? 'IA locale E5' : 'Filtre par métier'}{' '}
+              {!lot.pistes.length ? 'Aucune piste retenue' : lot.moteur === 'E5' ? 'IA locale E5' : 'Filtre par métier'}{' '}
               {lot.sources.some((s) => s.indisponible) && '· collecte partielle'}
             </summary>
             {lot.sources.map((s) => (
               <p key={s.nom}>
-                {s.nom} · {s.indisponible ? 'accès indisponible' : s.lues + ' fiches'}
-              </p>
-            ))}
-            <p>
-              {lot.pistes.length} pistes retenues avant comparaison au catalogue. {dejaVues} déjà présentes.{' '}
-              {douteuses.length} rapprochements à vérifier.
-            </p>
-            {douteuses.map(({ offre: o }) => (
-              <p key={o.id}>
-                <a href={o.urlOrigine} target="_blank" rel="noreferrer">
-                  {o.entreprise} · {o.titre}
-                </a>{' '}
-                · doublon possible
+                {s.nom} · {s.voie==='api' ? 'API Greenhouse · ' : s.voie==='navigateur' ? 'navigateur · ' : ''}{s.indisponible ? 'accès indisponible' : s.lues + ' fiches'}
               </p>
             ))}
             <p>
@@ -121,8 +121,9 @@ export function Prospecteur({ catalogue }: Props) {
             <p role="status">Ce relevé a plus de deux jours. Vérifie que le poste est encore ouvert.</p>
           )}
           <div className="piste-liste">
-            {aVoir.map(({ offre: o, annexe, proche }) => {
-              const analyse = analyseMemo(o);
+            {lot.pistes.map(({ offre: o, annexe, proche }) => {
+              const active = publiees.get(o.id);
+              const analyse = analyseMemo(active ?? o);
               return (
                 <article key={o.id}>
                   <div className="piste-entete">
@@ -149,6 +150,7 @@ export function Prospecteur({ catalogue }: Props) {
                     )}
                   </details>
                   <footer>
+                    {active ? <a href={'#offre/'+encodeURIComponent(active.id)}>Voir sur le site</a> : <small>À vérifier</small>}
                     <a href={o.urlOrigine} target="_blank" rel="noreferrer">
                       Fiche d’origine ↗
                     </a>
@@ -157,7 +159,7 @@ export function Prospecteur({ catalogue }: Props) {
               );
             })}
           </div>
-          {!!aVoir.length && (
+          {!!visibles && (
             <div className="piste-valider">
               <a className="piste-action" href="#offres">Voir dans les annonces générales</a>
               <span>Publication automatique du Ninja. Aucune candidature envoyée.</span>

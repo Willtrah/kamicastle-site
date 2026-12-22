@@ -74,7 +74,7 @@ const destinations: [RegExp, string, string, string][] = [
     /fusion|nexus|joute|dimensions?|chateau|super kami/,
     'today',
     'Château',
-    'Au château, choisis Nexus puis une planète. Tu peux lancer une joute ou maintenir le bouton de fusion pour réunir les deux planètes. Les fréquences ont leur propre commande.',
+    'Au château, choisis Nexus puis une planète. Touche « Discussion » pour lui parler. Pour réunir les deux planètes en Super Kami, garde le doigt sur « Maintenir pour fusionner ».',
   ],
   [
     /\bcode (?:du|de|source)|acces au code|acces a tout le code/,

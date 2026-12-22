@@ -1,5 +1,5 @@
 /* ============================================================================
- * DARK KAMI · SCÈNE THÉÂTRALE PAPIER-DÉCOUPÉ, PORTE INTERDITE & CASSE-PLANÈTES
+ * DARK KAMI · SCÈNE THÉÂTRALE PAPIER-DÉCOUPÉ, PORTE INTERDITE
  * Palette canonique : Obsidienne Nocturne #090714 · Or d'Éclipse #FBE2AF · Cobalt #38BDF8
  * ============================================================================ */
 
@@ -887,95 +887,6 @@ html[data-theme] .shell .dk-scene-card .dk-voix-tiroir :is(button, select):focus
   accent-color: #38bdf8;
 }
 
-/* ── Jeu Casse-Planètes · Pleine Patate ! ── */
-.dk-casse-zone {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.dk-casse-hud {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.79rem;
-}
-
-.dk-casse-hud strong {
-  color: #fde68a;
-}
-
-.dk-casse-toile-cadre {
-  position: relative;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(251, 226, 175, 0.36);
-  background: #070612;
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
-}
-
-.dk-casse-toile {
-  display: block;
-  width: 100%;
-  height: 224px;
-  touch-action: none;
-  cursor: crosshair;
-}
-
-.dk-casse-commandes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.dk-patate-btn {
-  flex: 1;
-  min-width: 195px;
-  min-height: 40px;
-  padding: 6px 16px;
-  border-radius: 999px;
-  border: none;
-  background: linear-gradient(135deg, #fde047, #fb7185 58%, #38bdf8);
-  color: #090614;
-  font: 800 0.82rem/1 'Space Grotesk', system-ui, sans-serif;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(251, 113, 133, 0.32);
-}
-
-.dk-patate-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.dk-casse-replique {
-  margin: 0;
-  padding: 7px 11px;
-  border-radius: 10px;
-  font-size: 0.78rem;
-  line-height: 1.35;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(251, 226, 175, 0.22);
-}
-
-.dk-casse-replique.is-kami {
-  background: rgba(255, 114, 182, 0.14);
-  border-color: rgba(255, 166, 210, 0.42);
-  color: #ffe4f2;
-}
-
-@media (max-width: 760px) {
-  .dk-stage-grid {
-    grid-template-columns: 1fr;
-  }
-  .dk-theatre {
-    height: 215px;
-  }
-}
-
 /* ── ÉCLIPSE NOIRE & OPÉRATION INCARNATION (PR #137 + Acte I Carbon) ── */
 .dk-scene-card {
   --dk-ink: #09090d;
@@ -1153,13 +1064,6 @@ html[data-theme] .shell .dk-scene-card .dk-voix-tiroir :is(button, select):focus
 @keyframes dk-pulsation-neurale {
   from { transform: scale(0.97); stroke-width: 2px; }
   to { transform: scale(1.13); stroke-width: 4.2px; }
-}
-
-.dk-mini-btn--joute {
-  background: linear-gradient(135deg, rgba(245, 212, 135, 0.24), rgba(244, 114, 182, 0.22));
-  border-color: rgba(245, 212, 135, 0.65);
-  color: #fff6e4;
-  font-weight: 700;
 }
 
 .dk-scene-card a.dk-lien-local{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(95deg,#223653,#251e46);color:#cef8ff;border:1px solid #a7ebf66e;border-radius:14px;padding:12px 16px;margin:8px 0 12px;font-weight:750;text-decoration:none}

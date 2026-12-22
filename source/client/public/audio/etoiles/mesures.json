@@ -1,0 +1,57 @@
+{
+  "rho": {
+    "image_x": "https://chandra.si.edu/photo/2026/sonify12/sonify12_rho_xray.jpg",
+    "sha256_x": "96053c16c8417c5072691a1003ef9d5ebe6864fd62232a365c1ab58778863080",
+    "largeur": 5400,
+    "hauteur": 5765,
+    "secondes_utiles": 36,
+    "octets": 304749,
+    "sha256_mp3": "c41b630c302d3281ab30bfeb82d54252895150b27b2a7045fd099ffdb3956a72",
+    "LUFS_I": -23.29,
+    "dBTP": -9.14,
+    "couture_ecart_absolu": 0.0013733
+  },
+  "carina": {
+    "image_x": "https://chandra.si.edu/photo/2026/sonify12/sonify12_carina_xray.jpg",
+    "sha256_x": "ab7e4d24dc6fe701d9ea398c70efcf58af74ea1bf477700103df5e673d1424ad",
+    "largeur": 864,
+    "hauteur": 500,
+    "secondes_utiles": 40,
+    "octets": 336621,
+    "sha256_mp3": "fdd75ed8b032bc7a7b83d281bd3daa157e243bec366295ce6ec6b8f167220ce8",
+    "LUFS_I": -23.21,
+    "dBTP": -9.17,
+    "couture_ecart_absolu": 0.0002614
+  },
+  "orion": {
+    "image_x": "https://chandra.si.edu/photo/2026/sonify12/sonify12_orion_xray.jpg",
+    "sha256_x": "0c978d29e0bfd25b79b2b24ed1bbf195556063d4e23d983b97acaef22f496d17",
+    "largeur": 864,
+    "hauteur": 1104,
+    "secondes_utiles": 44,
+    "octets": 368685,
+    "sha256_mp3": "6fa3db55cf676ea8cdc4a57eb9f352d2d51e1b65a6f41ce873c843f1d4676dd2",
+    "LUFS_I": -23.3,
+    "dBTP": -8.95,
+    "couture_ecart_absolu": 0.0006116
+  },
+  "m82": {
+    "image_x": "https://chandra.si.edu/photo/2026/sonify12/sonify12_m82_xray.jpg",
+    "sha256_x": "6d5113aece60b32c56f9ffa325323c40bc6db96442a16b0db51092e07bb80562",
+    "largeur": 864,
+    "hauteur": 691,
+    "secondes_utiles": 6,
+    "octets": 48621,
+    "sha256_mp3": "277e9e326b465e56dcb40cdcb0eae164b05fb37be46118b27490ee63de2047f1",
+    "LUFS_I": -23.45,
+    "dBTP": -9.66,
+    "couture_ecart_absolu": null
+  },
+  "nexus": {
+    "scenario": "Simulation fixe hors navigateur. Mix au volume initial de 70 %, sphère, sans variation. M82 au démarrage une seule fois. Trois cycles au minimum par couche. Aucune voix ni effet.",
+    "secondes": 132,
+    "LUFS_I": -34.7,
+    "dBTP": -18.31,
+    "LRA": 10.6
+  }
+}

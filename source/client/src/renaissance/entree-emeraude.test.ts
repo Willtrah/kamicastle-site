@@ -1,45 +1,75 @@
-import { describe, expect, it } from 'vitest';
-import { DUREE_ENTREE_EMERAUDE_MS, doitAnimerEntreeEmeraude, projectArchToContainer } from './entree-emeraude';
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DUREE_ENTREE_EMERAUDE_MS, ouverture, traverserEmeraude } from './entree-emeraude';
 
-describe('entrée Chambre d’Émeraude', () => {
-  it('anime le passage dans le tableau en un peu plus d’une seconde', () => {
-    expect(DUREE_ENTREE_EMERAUDE_MS).toBeGreaterThan(900);
-    expect(DUREE_ENTREE_EMERAUDE_MS).toBeLessThan(1500);
-    expect(doitAnimerEntreeEmeraude({ pause: false, mouvementReduit: false, modificateur: false })).toBe(true);
+vi.mock('./galerie-emeraude', () => ({ peindreGalerie: () => vi.fn() }));
+
+describe('Entrée de la Chambre d’Émeraude', () => {
+  const cadre = { x: 382, y: 112, width: 590, height: 330 };
+  const repere = { x: .41, y: .7, rayon: .051 };
+  const seuil = () => document.querySelector('.pc-galerie-emeraude');
+  const lancer = (fixe = false) => traverserEmeraude(
+    document.querySelector('a')!, document.querySelector('canvas'), null, fixe,
+  );
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<div class="pc-palais"><canvas></canvas><a href="#emeraude">Entrer</a></div>';
+    vi.stubGlobal('matchMedia', () => new EventTarget());
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      new Proxy({}, {get: () => () => ({ addColorStop: () => {} })}) as unknown as ReturnType<HTMLCanvasElement["getContext"]>,
+    );
   });
-
-  it('entre directement sans animation si le mouvement est réduit, en pause ou avec un modificateur', () => {
-    expect(doitAnimerEntreeEmeraude({ pause: false, mouvementReduit: true, modificateur: false })).toBe(false);
-    expect(doitAnimerEntreeEmeraude({ pause: true, mouvementReduit: false, modificateur: false })).toBe(false);
-    expect(doitAnimerEntreeEmeraude({ pause: false, mouvementReduit: false, modificateur: true })).toBe(false);
+  afterEach(() => {
+    window.dispatchEvent(new Event('pagehide'));
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    document.body.replaceChildren();
+    history.replaceState(null, '', '/');
   });
-
-  it('projette l’arche en cover et vise le centre du viewport', () => {
-    // Conteneur mobile portrait : l'image source 1600×1000 est recadrée
-    // latéralement, l'arche centrale reste au centre horizontal.
-    const cible = projectArchToContainer({
-      containerWidth: 390,
-      containerHeight: 320,
-      containerLeft: 0,
-      containerTop: 240,
-      viewportWidth: 390,
-      viewportHeight: 844,
-    });
-    expect(cible.x).toBeCloseTo(195);
-    expect(cible.xPct).toBeCloseTo(50);
-    expect(cible.dxEnd).toBeCloseTo(0);
-    // L'arche finit exactement au centre vertical du viewport.
-    expect(240 + cible.y + cible.dyEnd).toBeCloseTo(422);
-    // Conteneur large : recadrage vertical, arche toujours centrée en x.
-    const large = projectArchToContainer({
-      containerWidth: 1200,
-      containerHeight: 400,
-      containerLeft: 40,
-      containerTop: 100,
-      viewportWidth: 1280,
-      viewportHeight: 800,
-    });
-    expect(40 + large.x + large.dxEnd).toBeCloseTo(640);
-    expect(100 + large.y + large.dyEnd).toBeCloseTo(400);
+  it('suit la projection de la serrure avant de rejoindre le point de fuite plein écran', () => {
+    const debut = ouverture(repere, cadre, 1280, 900, .2);
+    expect(debut.x).toBeCloseTo(382 + .41 * 590);
+    expect(debut.y).toBeCloseTo(112 + .7 * 330);
+    const fin = ouverture(repere, cadre, 390, 844, 1);
+    expect(fin.x).toBeCloseTo(195);
+    expect(fin.y).toBeCloseTo(844 * .48);
+    expect(fin.rayon).toBeGreaterThan(844);
+  });
+  it('ne monte aucune galerie si la pause ou le mouvement réduit sont activés', () => {
+    lancer(true);
+    expect(seuil()).toBeNull();
+    expect(location.hash).toBe('#emeraude');
+  });
+  it('attend la première image réelle du monde, même quand son chargement se prolonge', () => {
+    lancer();
+    vi.advanceTimersByTime(DUREE_ENTREE_EMERAUDE_MS + 400);
+    expect(location.hash).toBe('#emeraude');
+    expect(seuil()).not.toBeNull();
+    window.dispatchEvent(new Event('kami:genesis-frame'));
+    vi.advanceTimersByTime(600);
+    expect(seuil()).toBeNull();
+  });
+  it('libère la galerie si le navigateur revient à une autre page', () => {
+    lancer();
+    location.hash = 'offres';
+    window.dispatchEvent(new Event('hashchange'));
+    vi.advanceTimersByTime(6800);
+    expect(seuil()).toBeNull();
+    expect(location.hash).toBe('#offres');
+  });
+  it('passe sur Échap sans accumuler de traversées au double clic', () => {
+    lancer(); lancer();
+    expect(document.querySelectorAll('.pc-galerie-emeraude')).toHaveLength(1);
+    window.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}));
+    expect(location.hash).toBe('#emeraude');
+    expect(seuil()).toBeNull();
+  });
+  it('découvre le plan de repli quand la 3D est indisponible', () => {
+    lancer();
+    vi.advanceTimersByTime(1300);
+    document.body.insertAdjacentHTML('beforeend','<main class="genesis"><nav class="gen-plan"></nav></main>');
+    vi.advanceTimersByTime(1200);
+    expect(seuil()).toBeNull();
   });
 });
