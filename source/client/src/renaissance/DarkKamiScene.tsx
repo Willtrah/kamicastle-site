@@ -29,11 +29,11 @@ import {
 } from '../utils/voix-kami';
 import { texteDark } from '../../../shared/renaissance/repliques-dark';
 import { CarnetMemoirePlanete } from './CarnetMemoirePlanete';
-import { CassePlanetesJeu } from './CassePlanetesJeu';
+
 import './dark-kami.css';
 import './eclipse.css';
 
-type OngletDark = 'dialogue' | 'crayon' | 'contrechamp' | 'casse-planetes';
+type OngletDark = 'dialogue' | 'crayon';
 
 type PoseDark =
   | 'repos'
@@ -335,7 +335,6 @@ export function VisageDarkKami({
  * - Vraie discussion multi-tours (`cerveau-kami.ts`) + voix française locale naturelle (`parlerReponseDarkKami`),
  * - Crayon CV avec surlignage `<mark>` des clichés en direct,
  * - Contrechamp d'Ombre (Genesis VIII),
- * - Jeu refondu à la racine : « Casse-Planètes · Pleine Patate ! » (`CassePlanetesJeu.tsx`).
  */
 export function DarkKamiScene({
   offres,
@@ -381,8 +380,6 @@ export function DarkKamiScene({
   const [copieCv, setCopieCv] = useState(false);
 
   // Contrechamp d'Ombre (Genesis VIII)
-  const [angleLampe, setAngleLampe] = useState(18);
-  const feuilleRattrapee = angleLampe >= 44;
 
   const timersPoseRef = useRef<number[]>([]);
   const demandeRef = useRef<Demande | null>(null);
@@ -501,7 +498,6 @@ export function DarkKamiScene({
     [lireDerniereRepliqueDark, prefVoix.autoParole, viderTimersPose],
   );
 
-  const basculerJouteKamiDark=()=>{arreterVoixKami();window.dispatchEvent(new Event('kami:confrontation'))};
 
   const agirSurPorte = (geste: GestePorte) => {
     setOnglet('dialogue');
@@ -772,14 +768,6 @@ export function DarkKamiScene({
         <div className="dk-header-actions">
           <button
             type="button"
-            className="dk-mini-btn dk-mini-btn--joute"
-            onClick={basculerJouteKamiDark}
-            title="Ouvrir la confrontation dans le Nexus"
-          >
-            Joute Kami × Dark
-          </button>
-          <button
-            type="button"
             className={`dk-mini-btn${carnetOuvert ? ' is-speaking' : ''}`}
             aria-expanded={carnetOuvert}
             onClick={() => setCarnetOuvert(o => !o)}
@@ -1007,12 +995,7 @@ export function DarkKamiScene({
             <button type="button" role="tab" aria-selected={onglet === 'crayon'} className={onglet === 'crayon' ? 'is-active' : ''} onClick={() => setOnglet('crayon')}>
               ✒️ Crayon CV
             </button>
-            <button type="button" role="tab" aria-selected={onglet === 'contrechamp'} className={onglet === 'contrechamp' ? 'is-active' : ''} onClick={() => setOnglet('contrechamp')}>
-              Contrechamp
-            </button>
-            <button type="button" role="tab" aria-selected={onglet === 'casse-planetes'} className={onglet === 'casse-planetes' ? 'is-active' : ''} onClick={() => setOnglet('casse-planetes')}>
-              Casse-Planètes
-            </button>
+
           </div>
 
           {onglet === 'dialogue' && (
@@ -1162,67 +1145,7 @@ export function DarkKamiScene({
             </div>
           )}
 
-          {onglet === 'contrechamp' && (
-            <div className="dk-contrechamp-zone">
-              <p className="dk-sous-texte">
-                <em>Contrechamp d’ombre</em> — Une feuille d’animation glisse du pupitre. Dark Kami garde les yeux fermés… oriente la lampe.
-              </p>
-              <div className={`dk-contrechamp-scene${feuilleRattrapee ? ' est-revele' : ''}`}>
-                <svg viewBox="0 0 320 130" className="dk-contrechamp-svg" aria-hidden="true">
-                  <polygon
-                    points={`40,14 ${120 + angleLampe * 1.9},130 ${30 + angleLampe * 1.1},130`}
-                    fill="rgba(242, 213, 155, 0.14)"
-                  />
-                  <line x1="20" y1="112" x2="300" y2="112" stroke="rgba(242,213,155,0.45)" strokeWidth="2" />
-                  <rect
-                    x={feuilleRattrapee ? '194' : '212'}
-                    y={feuilleRattrapee ? '74' : '88'}
-                    width="42"
-                    height="28"
-                    rx="2"
-                    transform={feuilleRattrapee ? 'rotate(-8 215 88)' : 'rotate(24 230 100)'}
-                    fill="#f8f3ea"
-                    stroke="#38bdf8"
-                    strokeWidth="1.2"
-                  />
-                  <ellipse cx="122" cy="112" rx="34" ry="8" fill="rgba(4,4,12,0.85)" />
-                  <path
-                    d={
-                      feuilleRattrapee
-                        ? 'M140 108 C164 102, 180 94, 198 86 L206 90 C190 102, 170 110, 146 114 Z'
-                        : 'M136 110 L152 111 L148 114 L134 113 Z'
-                    }
-                    fill="rgba(56, 189, 248, 0.42)"
-                    stroke="#38bdf8"
-                    strokeWidth="1.2"
-                  />
-                </svg>
-                <p className="dk-contrechamp-legende">
-                  {feuilleRattrapee
-                    ? '« … C’est un courant d’air. Je ne touchais absolument pas à ton dessin. »'
-                    : 'Dark Kami fait semblant de dormir pendant que la feuille glisse…'}
-                </p>
-              </div>
-              <label className="dk-slider-label">
-                <span>Angle de la lampe d’atelier : <strong>{angleLampe}°</strong></span>
-                <input
-                  type="range"
-                  min={0}
-                  max={90}
-                  value={angleLampe}
-                  onChange={e => {
-                    const v = Number(e.target.value);
-                    setAngleLampe(v);
-                    setPose(v >= 44 ? 'clin' : 'dort');
-                  }}
-                />
-              </label>
-            </div>
-          )}
 
-          {onglet === 'casse-planetes' && (
-            <CassePlanetesJeu onReaction={h => setPose(h)} />
-          )}
         </div>
       </div>
     </section>

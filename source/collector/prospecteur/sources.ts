@@ -1,3 +1,4 @@
+import {domaine, parcourir, type Tableau} from './tableau';
 import { chromium, type Page } from '@playwright/test';
 import robotsParser from 'robots-parser';
 import { decode } from 'html-entities';
@@ -145,4 +146,17 @@ export async function studios() {
       }))
       .filter((c) => new RegExp('^https://job-boards\\.greenhouse\\.io/' + slug + '/jobs/\\d+$').test(c.url));
   };
+}
+
+// Les pages publiques des studios priment. Le flux séparé ne prend le relais
+// que si la vitrine est indisponible ou que sa structure a changé.
+export async function lireStudio(slug:Tableau) {
+  const regle = await regles(domaine);
+  const navigateur=await chromium.launch({channel:process.platform==='win32'?'chrome':undefined});
+  try {
+    const page=await navigateur.newPage({
+      javaScriptEnabled:false,serviceWorkers:'block',acceptDownloads:false,userAgent:headers['User-Agent'],
+    });
+    return await parcourir(page,slug,regle.permet,()=>pause(regle.delai));
+  } finally {await navigateur.close();}
 }

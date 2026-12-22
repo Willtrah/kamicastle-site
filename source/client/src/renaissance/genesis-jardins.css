@@ -97,7 +97,7 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
 
 /* Laisser le visage, les bijoux et les cheveux visibles, y compris au format vertical. */
 .genesis[data-portrait=true] :is(.gen-portes,.gen-aide,.gen-messager,.gen-quete){visibility:hidden}
-.genesis[data-portrait=true] .gen-outils button:not([aria-pressed=true]){display:none}
+.genesis[data-portrait=true] .gen-outils button:not([aria-pressed]){display:none}
 @media(max-width:760px) {
   .genesis:is([data-jardin=Glace],[data-jardin=Sakura]) .gen-quete{left:auto;right:12px;padding:7px 10px;max-width:39vw}
   .genesis:is([data-jardin=Glace],[data-jardin=Sakura]) .gen-quete[data-mode=pied] span:last-of-type{display:none}
@@ -107,4 +107,52 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
   .genesis .gen-saisons>div+div{max-width:96vw}
   .genesis[data-jardin=Nexus] .gen-saisons>div+div button{font-size:11px;padding:6px 8px;line-height:1.22;white-space:normal}
   .genesis .gen-quete{pointer-events:none}
+}
+
+.gen-glisse .roi-tv{top:23%;right:3vw;display:grid;max-width:min(65vw,305px);text-align:left;gap:3px;background:linear-gradient(120deg,#0c212ff5,#133d46f5);border:2px solid #ffdc84;border-radius:12px;animation:flash-tv .23s both}
+.roi-tv b{color:#ffdc84}.roi-tv span{font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roi-tv small{color:#acffdf}
+.roi-choix button{margin:4px}.genesis .gen-saisons button.defi-roi{background:#ffdf92;color:#212333}
+@keyframes flash-tv{from{transform:translateX(60%) skew(-9deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.gen-glisse .roi-tv{animation:none}}
+
+.gen-outils .gen-remise {position:fixed;left:50%;top:32%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;width:min(94vw,480px);padding:16px;background:linear-gradient(125deg,#142130f5,#003e3df5);box-shadow:0 12px 60px #0005;border:1px solid #e8c788;border-radius:20px;pointer-events:auto}
+.gen-remise strong{flex-basis:100%;text-align:center;color:#ffdd97}
+.gen-outils .gen-turbo[aria-pressed=true]{color:#102d32;background:#ffe69d;box-shadow:0 0 22px #ffc75480}
+.gen-vitesse{position:fixed;inset:0;pointer-events:none;background:repeating-conic-gradient(from .25turn,#efffff77 0 .19deg,transparent .21deg 3deg);mask-image:radial-gradient(ellipse at center,transparent 58%,black 92%);animation:gen-sprint .44s ease-out infinite}
+@keyframes gen-sprint{from{transform:scale(.94);opacity:.28}to{transform:scale(1.15);opacity:.85}}
+@media(prefers-reduced-motion:reduce){.gen-vitesse{display:none}}
+
+@media(min-width:1111px) and (min-height:580px){
+ .genesis .gen-saisons{top:26px;left:auto;right:200px;transform:none;justify-items:end}
+ .genesis .gen-saisons button{font-size:13px;padding:7px 10px}
+ .genesis .gen-saisons>div+div{margin-top:5px}
+
+}
+@media(min-width:1111px) and (max-width:1390px) and (min-height:580px){
+ .genesis .gen-saisons{top:95px;right:28px}
+ .genesis .gen-saisons>div:first-child{max-width:none}
+}
+
+.genesis .gen-quete meter{width:100%;height:13px;accent-color:#58ffda}
+.genesis .gen-quete meter::-webkit-meter-optimum-value{background:linear-gradient(95deg,#4dd1cc,#c9ffde 78%,#ffc36d);transition:width .23s}
+.genesis .gen-poster:after{content:'';position:absolute;inset:auto 10% 12%;height:4px;box-shadow:0 0 25px #3efed5;background:linear-gradient(105deg,transparent 35%,#67ffe9 48%,#ffea97 52%,transparent 65%) 100% / 350%}
+@media(prefers-reduced-motion:no-preference){
+ .genesis .gen-poster:after{animation:gen-arrivee 1.1s ease-in-out infinite}
+ .genesis :is(.gen-outils,.gen-saisons,.gen-aide) button,.gen-glisse button{transition:scale .16s ease, box-shadow .22s}
+ .genesis :is(.gen-saisons,.gen-outils,.gen-aide) button:active,.gen-glisse button:active{scale:.91}
+ .genesis .gen-saisons button[aria-pressed=true],.genesis .gen-remise,.gen-glisse section{animation:gen-sceau .26s cubic-bezier(.15,.83,.24,1.42) both}
+ .gen-glisse section{background-image:radial-gradient(#ffe19722 .6px,transparent 1px);background-size:6px 6px}
+}
+@keyframes gen-arrivee{to{background-position:0}}
+@keyframes gen-sceau{from{opacity:0;scale:.84;rotate:-2deg}to{opacity:1;scale:1;rotate:0deg}}
+
+.gen-mesure{white-space:pre-line;position:absolute;bottom:15%;left:10px;z-index:8;background:#04102bef;color:#c3ffec;border-radius:10px;font:11px/1.35 monospace;padding:7px;pointer-events:none}
+@media(min-width:761px) and (max-width:1450px){
+  .genesis .gen-aide:not(:has(button)){max-width:30vw}
+  .genesis .gen-aide:not(:has(button)) :is(em,span){display:none}
+}
+@media(max-width:500px){
+ .genesis header h1{font-size:clamp(23px,7vw,34px)}
+ .genesis .gen-outils .gen-remise{right:auto;width:90vw}
+ .genesis .gen-quete[data-mode=pied]:not(:has(em)){display:none}
 }

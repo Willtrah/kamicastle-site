@@ -97,7 +97,7 @@ export function preparer(c: Carte, maintenant: string) {
     titre: c.titre,
     entreprise: c.studio,
     lieu,
-    teletravail: detecterTeletravail(c.tags),
+    teletravail: detecterTeletravail([c.tags,c.titre,c.lieu,c.pays].join(' ')),
     contrat: detecterContrat(post),
     datePublication: c.date,
     dateCollecte: maintenant,

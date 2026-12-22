@@ -1,3 +1,5 @@
+import { MissionNinja } from '../prospecteur/MissionNinja';
+import type { Offre } from '../../../shared/types';
 import { useEffect, useState } from 'react';
 import type { VeilleVue } from '../useVeille';
 import './veille.css';
@@ -17,16 +19,20 @@ export function depuis(iso: string | null, maintenant = Date.now()): string {
   return j === 1 ? 'hier' : `il y a ${j} jours`;
 }
 
-export function VeilleLigne({ vue, actualiser }: { vue: VeilleVue; actualiser: () => void }) {
+export function VeilleLigne({ vue, actualiser, catalogue }: { vue: VeilleVue; actualiser: () => void; catalogue?: Offre[] }) {
   const [, battre] = useState(0);
   // Le « il y a X min » reste juste sans recharger la page.
   useEffect(() => {
     const t = window.setInterval(() => battre(n => n + 1), 30000);
     return () => window.clearInterval(t);
   }, []);
-  if (!vue.disponible) return null;
+  const mission = catalogue && typeof location !== 'undefined' && location.hash === '#offres'
+    ? <MissionNinja catalogue={catalogue} /> : null;
+  if (!vue.disponible) return mission;
   const n = vue.nbOffres;
   return (
+    <>
+    {mission}
     <div className={`veille-ligne${vue.enCours ? ' est-en-cours' : ''}`} role="status" aria-live="polite">
       <span className="veille-pouls" aria-hidden="true" />
       <p className="veille-texte">
@@ -36,11 +42,12 @@ export function VeilleLigne({ vue, actualiser }: { vue: VeilleVue; actualiser: (
           ? <span>lecture des sources en cours…</span>
           : <span>{n === 0 ? 'aucune annonce vérifiée pour l’instant' : `${n} annonce${n > 1 ? 's' : ''} vérifiée${n > 1 ? 's' : ''}`}, relue {depuis(vue.maj)}</span>}
       </p>
-      <button type="button" className="veille-bouton" onClick={actualiser} disabled={vue.enCours} title="Relire les sources maintenant">
+      {!mission && <button type="button" className="veille-bouton" onClick={actualiser} disabled={vue.enCours} title="Relire les sources maintenant">
         <span aria-hidden="true">↻</span> {vue.enCours ? 'Lecture…' : 'Actualiser'}
-      </button>
+      </button>}
       <a className="veille-lien" href="#sources">Sources</a>
       {vue.evenement && <p className="veille-evenement">{vue.evenement}</p>}
     </div>
+    </>
   );
 }

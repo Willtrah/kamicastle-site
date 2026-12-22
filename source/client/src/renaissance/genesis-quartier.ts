@@ -1,10 +1,12 @@
+import { boule, cercle, tore, regrouperLueurs } from './genesis-chateau';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {coupe} from './genesis-coupe';
 import {dallage} from './genesis-relief';
 import * as T from 'three';
 import { anneauxGenesis, batimentsGenesis, eclatsGenesis } from './genesis-exploration';
 import { BATIMENT_ANNONCE, RAYON_ROUTE, VOITURE_DEPART } from './genesis-voiture';
 import { destructiblesGenesis } from './genesis-pouvoirs-z';
-import { bloc, boule, cercle, forme, groupe, plat, souder, tore, tube, type Piece } from './genesis-formes';
+import { bloc, forme, groupe, plat, souder, tube, type Piece } from './genesis-formes';
 
 const jade = 0x246463, foret = 0x11383f, or = 0xe7ac56, creme = 0xd8e6cf, ardoise = 0x36536b;
 
@@ -164,7 +166,23 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
     bloc(bay, plat(0x568583), 0, 0.055, -2.175, 2.1, 0.02, 0.055);
     bloc(bay, plat(0xf2c14e), 0, 0.054, 2.17, 0.72, 0.022, 0.12);
   }
-  souder(marquage);
+  // Un seul appel pour les treize sections asphaltées. Garder les UV, les
+  // normales, la rugosité et le vernis que la soudure par couleur écarterait.
+  ensemble.updateWorldMatrix(true, true);
+  const inverse = ensemble.matrixWorld.clone().invert();
+  const sections: T.Mesh[] = [];
+  ensemble.traverse(o => {
+    if (o instanceof T.Mesh && o.material === asphalte) sections.push(o);
+  });
+  const parties = sections.map(o =>
+    o.geometry.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inverse, o.matrixWorld))
+  );
+  const chaussée = mergeGeometries(parties);
+  parties.forEach(g => g.dispose());
+  if (chaussée) {
+    sections.forEach(o => { o.removeFromParent(); o.geometry.dispose(); });
+    forme(ensemble, chaussée, asphalte).name = 'Chaussée';
+  }
 
   // Flaques réfléchissantes : un seul InstancedMesh, reflets sans post-traitement.
   const flaqueGeo = new T.CircleGeometry(1, 28);
@@ -203,7 +221,7 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
       reflet.rotation.y = -a;
     }
   }
-  souder(mobilier);
+  souder(ensemble);
 
   // Brume basse en sprites doux, jamais un mur opaque.
   for (let i = 0; i < 12; i++) {
@@ -211,6 +229,7 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
     const brume = haloRoute(lumiere, ensemble, 0xbfeee6, Math.sin(a) * 7.7, 0.48 + (i % 3) * 0.18, -Math.cos(a) * 7.7, 3.4, 0.1);
     brume.scale.y = 0.72;
   }
+  regrouperLueurs(ensemble, lumiere);
   return ensemble;
 }
 
@@ -284,6 +303,7 @@ function batimentAnnonceGenesis(parent: Piece, lumiere: T.Texture) {
     ctx.fillText(poste.length > 44 ? `${poste.slice(0, 43)}…` : poste, 512, 205);
     texture.needsUpdate = true;
   };
+  souder(node);
   definirAnnonce('', '');
   node.traverse((o) => { o.userData.annonceGenesis = true; });
   return { node, definirAnnonce };
@@ -379,6 +399,7 @@ export function quartierGenesis(parent: Piece, lumiere: T.Texture) {
       const angle = (i / 4) * Math.PI * 2;
       boule(node, plat(0xfff0c4), Math.cos(angle) * a.rayon, Math.sin(angle) * a.rayon, 0, 0.11);
     }
+    souder(node);
     return node;
   });
 
@@ -387,6 +408,7 @@ export function quartierGenesis(parent: Piece, lumiere: T.Texture) {
     const gemme = forme(node, new T.OctahedronGeometry(0.3), plat(0x39f2b6));
     gemme.scale.y = 1.65;
     tore(node, plat(or), 0, 0, 0, 0.48, 0.03, 32).rotation.x = Math.PI / 2.4;
+    souder(node);
     return node;
   });
 
@@ -406,10 +428,12 @@ export function quartierGenesis(parent: Piece, lumiere: T.Texture) {
   }
   bloc(messager, 0x8a5a33, 0, -0.58, 0, 0.62, 0.42, 0.62);
   bloc(messager, plat(0xfff6e0), 0.42, -0.38, 0.2, 0.42, 0.3, 0.04).rotation.z = -0.18;
+  souder(messager);
   const corbeau = groupe(messager, -0.95, 0.28, 0.25);
   boule(corbeau, 0x17192b, 0, 0, 0, 0.3, 0.22, 0.18);
   boule(corbeau, 0x17192b, 0.3, 0.14, 0, 0.16);
   forme(corbeau, new T.ConeGeometry(0.07, 0.28, 6), plat(or), 0.52, 0.12, 0).rotation.z = -Math.PI / 2;
+  souder(corbeau);
   const ailesCorbeau = [-1, 1].map((s) => {
     const aile = groupe(corbeau, -0.02, 0.12, s * 0.12);
     bloc(aile, plat(0x23263f), -0.12, 0, s * 0.34, 0.52, 0.045, 0.62).rotation.y = s * 0.18;

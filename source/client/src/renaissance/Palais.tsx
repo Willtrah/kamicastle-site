@@ -11,7 +11,7 @@ import { carillon, Embleme } from './Passerelle';
 import { useMasse } from './nexus/naissance';
 import './passerelle.css';
 import { playSouffleNuageSound } from '../utils/sound';
-import { DUREE_ENTREE_EMERAUDE_MS, doitAnimerEntreeEmeraude, projectArchToContainer, type ArchTarget } from './entree-emeraude';
+import { traverserEmeraude } from './entree-emeraude';
 
 const portes = {
   vigie: 'Vigie',
@@ -71,70 +71,22 @@ export function Palais({
   };
   const [passage, reveler] = useState<Monde | null>(null);
   const delai = useRef(0),
-    sortie = useRef(0),
-    entreeDelai = useRef(0);
-  const [entreeEmeraude, setEntreeEmeraude] = useState(false);
-  const horizonRef = useRef<HTMLDivElement>(null);
-  const [cibleArche, setCibleArche] = useState<ArchTarget | null>(null);
+    sortie = useRef(0);
   useEffect(
     () => () => {
       clearTimeout(delai.current);
       clearTimeout(sortie.current);
-      clearTimeout(entreeDelai.current);
     },
     [],
   );
   const prechargerEmeraude = () => {
     void import('./Genesis').catch(() => undefined);
   };
-  const viserArche = () => {
-    const horizon = horizonRef.current;
-    if (!horizon) return null;
-    const r = horizon.getBoundingClientRect();
-    const cible = projectArchToContainer({
-      containerWidth: r.width,
-      containerHeight: r.height,
-      containerLeft: r.left,
-      containerTop: r.top,
-      viewportWidth: window.innerWidth,
-      viewportHeight: window.innerHeight,
-    });
-    setCibleArche(cible);
-    return cible;
-  };
-  const toucherEmeraude = () => {
-    // Préchargement dès le premier contact, avant même le click.
-    prechargerEmeraude();
-    viserArche();
-  };
-  const ouvrirEmeraude = () => {
-    clearTimeout(entreeDelai.current);
-    window.location.hash = 'emeraude';
-  };
-  const entrerEmeraude = (e: React.MouseEvent<HTMLElement>) => {
-    if (!doitAnimerEntreeEmeraude({
-      pause,
-      mouvementReduit: matchMedia('(prefers-reduced-motion: reduce)').matches,
-      modificateur: e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0,
-    })) return;
+  const entrerEmeraude = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    if (entreeEmeraude) return;
-    prechargerEmeraude();
-    viserArche();
-    try { navigator.vibrate?.(12); } catch { /* haptique optionnelle */ }
-    if (monde !== 'bureau') playSouffleNuageSound();
-    // Laisser les variables d'arche se poser avant de lancer la plongée.
-    requestAnimationFrame(() => requestAnimationFrame(() => setEntreeEmeraude(true)));
-    entreeDelai.current = window.setTimeout(ouvrirEmeraude, DUREE_ENTREE_EMERAUDE_MS);
+    traverserEmeraude(e.currentTarget, ref.current, moteur.current, calme());
   };
-  useEffect(() => {
-    if (!entreeEmeraude) return;
-    const passer = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') ouvrirEmeraude();
-    };
-    window.addEventListener('keydown', passer);
-    return () => window.removeEventListener('keydown', passer);
-  }, [entreeEmeraude]);
   const calme = () => pause || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const franchir = (destination: Monde, action: () => void) => {
     if (passage) return;
@@ -382,17 +334,8 @@ export function Palais({
       data-papier={papier}
       data-immersif={immerge}
       data-traversee={!!vol}
-      data-entree-emeraude={entreeEmeraude}
       data-monde={monde}
       data-pause={pause || monde === 'bureau'}
-      style={cibleArche ? {
-        '--arche-x': cibleArche.x + 'px',
-        '--arche-y': cibleArche.y + 'px',
-        '--arche-x-pct': cibleArche.xPct + '%',
-        '--arche-y-pct': cibleArche.yPct + '%',
-        '--arche-dx': cibleArche.dxEnd + 'px',
-        '--arche-dy': cibleArche.dyEnd + 'px',
-      } as React.CSSProperties : undefined}
     >
       <div className="pc-dimensions" role="group" aria-label="Dimensions du château">
         {mondes.map((m) => (
@@ -416,7 +359,7 @@ export function Palais({
           </button>
         ))}
       </div>
-      <div ref={horizonRef} className="pc-horizon" data-etendu={large} data-envol={!!vol} data-pret={pret} data-repli={repli}>
+      <div className="pc-horizon" data-etendu={large} data-envol={!!vol} data-pret={pret} data-repli={repli}>
         {!vol && pret && !repli && !papier && (
           <button
             type="button"
@@ -479,16 +422,40 @@ export function Palais({
           }
         />
         {repli && <div className="pc-repli" aria-hidden />}
-        {!vol && !large && (
-          <button
-            type="button"
-            className="pc-arche-emeraude"
-            aria-label="Entrer dans la Chambre d’Émeraude par la grande arche du château"
-            onPointerDown={toucherEmeraude}
+        {!immerge && (
+          <a
+            href="#emeraude"
+            className="pc-entree-emeraude"
+            aria-label="Entrer dans la Chambre d’Émeraude"
+            onPointerDown={prechargerEmeraude}
             onPointerEnter={prechargerEmeraude}
             onFocus={prechargerEmeraude}
             onClick={entrerEmeraude}
-          />
+          >
+            <svg viewBox="0 0 320 68" aria-hidden="true" fill="none">
+              <defs>
+                <linearGradient id="pc-pierre" x2="0" y2="1">
+                  <stop stopColor="#0d1932"/><stop offset=".48" stopColor="#214546"/>
+                  <stop offset=".51" stopColor="#102d33"/><stop offset="1" stopColor="#070d1d"/>
+                </linearGradient>
+                <linearGradient id="pc-laiton" x2="0" y2="1">
+                  <stop stopColor="#b57f40"/><stop offset=".28" stopColor="#fff4b5"/>
+                  <stop offset=".62" stopColor="#936138"/><stop offset="1" stopColor="#f4da92"/>
+                </linearGradient>
+              </defs>
+              <path d="M19 30H119Q139 30 160 4Q181 30 201 30H301L283 45L294 55L251 63H69L26 55L37 45Z" fill="#060d21" stroke="#735236"/>
+              <path d="M11 25H125L160 7L195 25H309L272 42L283 55L246 59H74L37 55L48 42Z" stroke="url(#pc-laiton)" strokeWidth="2" fill="url(#pc-pierre)"/>
+              <path d="M32 29H118L160 14L202 29H288L265 40L272 53L239 55H81L48 53L55 40Z" stroke="#dfa869" opacity=".58"/>
+              <path d="M51 43L63 37L74 43L63 49ZM269 43L257 37L246 43L257 49Z" fill="#163a3d" stroke="#cfac6f"/>
+              <path d="M56 43H68M64 39L68 43L64 47M252 43H264M260 39L264 43L260 47" stroke="#fce0a7"/>
+              <g className="pc-gemme">
+                <path d="M144 18L160 1L176 18L160 32Z" fill="#15242c" stroke="url(#pc-laiton)" strokeWidth="2"/>
+                <path d="M150 17L160 6L170 17L160 28Z" fill="#0b806b" stroke="#ffd491"/>
+                <path d="M150 17L160 6V17L170 17L160 28V17Z" fill="#9cffe0"/>
+              </g>
+            </svg>
+            <span>Chambre d’Émeraude</span>
+          </a>
         )}
         {!vol && (
           <nav className="kc-portes" aria-label="Portes du château">
@@ -631,41 +598,12 @@ export function Palais({
           )}
         </div>
       )}
-      <div className="pc-decouvrir">
-        <a
-          href="#emeraude"
-          className="pc-entree-emeraude"
-          aria-label="Entrer dans la Chambre d’Émeraude, explorer en 3D"
-          onClick={entrerEmeraude}
-          onPointerDown={toucherEmeraude}
-          onPointerEnter={prechargerEmeraude}
-          onFocus={prechargerEmeraude}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-            <path d="M2 9l5-6h10l5 6-10 12zM2 9h20M12 21 8 9l4-6 4 6z" />
-          </svg>
-          Chambre d’Émeraude <small>Explorer en 3D</small>
-        </a>
-        {astre && astre !== 'super' && (
+      {astre && astre !== 'super' && (
+        <div className="pc-decouvrir">
           <button type="button" onClick={() => retrouver.current()}>Parler à {astre === 'dark' ? 'Dark Kami' : 'Kami'}</button>
-        )}
-      </div>
-      {monde === 'nexus' && <NexusReacteurHz pause={pause} />}
-      {entreeEmeraude && (
-        <button
-          type="button"
-          className="pc-traversee-arche"
-          aria-label="Traversée de la grande arche, toucher pour entrer tout de suite"
-          onClick={ouvrirEmeraude}
-        >
-          <span className="pc-arche-liquide" aria-hidden="true" />
-          <span className="pc-arche-particules" aria-hidden="true">
-            {Array.from({ length: 12 }, (_, k) => (
-              <i key={k} style={{ '--angle': (k * 30) + 'deg', '--dist': (34 + (k % 4) * 13) + 'vmin' } as React.CSSProperties} />
-            ))}
-          </span>
-        </button>
+        </div>
       )}
+      {monde === 'nexus' && <NexusReacteurHz pause={pause} />}
     </div>
   );
 }

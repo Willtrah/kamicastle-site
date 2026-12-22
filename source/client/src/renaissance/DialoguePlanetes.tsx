@@ -4,7 +4,7 @@ import type { PoseDark } from '../../../shared/renaissance/noyau-dark-kami';
 import { Portraits } from './nexus/Portraits';
 import type { OffreAnalysee } from '../../../shared/types';
 import { guide, type Lien } from './guide';
-import { Arcade } from './Arcade';
+
 import { selectionnerCompagnon } from './nexus/compagnon';
 import { surLePC, verifierPC, genererPC, parisDisponible, paris, genererParis } from './liaison-planetes';
 import { arreterVoixKami, parlerReponseDarkKami, jouerCarillonKawaii } from '../utils/voix-kami';
@@ -276,7 +276,7 @@ export default function DialoguePlanetes({
           <div className="dk-local-nom">
             <h1>{nom}</h1>
             <span>{dark ? 'Éclipse' : 'Aurore'}</span>
-            {dark && <Arcade />}
+
           </div>
         </section>
         <section className="dk-local-salon" aria-label={'Conversation avec ' + nom}>

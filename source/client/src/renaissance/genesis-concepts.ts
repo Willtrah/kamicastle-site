@@ -16,6 +16,7 @@ export type GrandLivre = {
   chapitres: { titre: string; texte: string }[];
   retenir: string;
   motsCles: string[];
+  references?: string[];
 };
 
 export const grandsLivres: GrandLivre[] = [
@@ -95,6 +96,7 @@ export const grandsLivres: GrandLivre[] = [
 
   {
     "id": "carte",
+    "references": ["DfkPjneo5l7", "DgnswLHi5uD", "DgwObJWzTRB", "DgTKtHLtlta", "DVMFIR4iFgl", "DUId2g0D0T4"],
     "titre": "La naissance de la Chambre d’Émeraude",
     "accroche": "Comment faire tenir plusieurs pays sur un téléphone ?",
     "chapitres": [
@@ -113,7 +115,8 @@ export const grandsLivres: GrandLivre[] = [
       {
         "titre": "Les coulisses",
         "texte": "De loin, une silhouette suffit. De près, l’enseigne révèle le studio et le score. La caméra choisit le niveau de détail."
-      }
+      },
+      {"titre": "Où lire ?", "texte": "Le château sert de repère. Franchis sa porte pour entrer dans la bibliothèque. Dehors, chaque quartier regroupe les annonces d’un pays."}
     ],
     "retenir": "Un horizon donne envie de partir. Une enseigne donne une raison de s’arrêter.",
     "motsCles": [
@@ -126,6 +129,7 @@ export const grandsLivres: GrandLivre[] = [
   },
   {
     "id": "pouvoirs",
+    "references": ["DaoOIEHNvKu", "DhDGJYizF3c", "De8b2CcJatN", "DYinUMxhls8", "DUU-qOMjQ4l"],
     "titre": "Pouvoirs Z",
     "accroche": "À quoi reconnais-tu une accélération avant de voir le compteur ?",
     "chapitres": [
@@ -140,7 +144,8 @@ export const grandsLivres: GrandLivre[] = [
       {
         "titre": "Le retour",
         "texte": "Relâche la tension après le choc. Une respiration avant la reprise rend sa force au prochain départ."
-      }
+      },
+      {"titre": "À dos de planète", "texte": "Sur la tête de Kami, suis le signal des éclats. Sur celle de Dark Kami, essaie une poussée de nuit. Observe le même trajet depuis les deux hauteurs."}
     ],
     "retenir": "Essaie le même trajet avec puis sans boost.",
     "motsCles": [
@@ -153,6 +158,7 @@ export const grandsLivres: GrandLivre[] = [
   },
   {
     "id": "asphalte",
+    "references": ["DgHjqmClwbO", "DgVo0hFvpwI", "DgK9pgeh5lB", "DfkPjneo5l7"],
     "titre": "Voiture et Routes",
     "accroche": "Une route raconte déjà le virage qui vient.",
     "chapitres": [
@@ -167,7 +173,8 @@ export const grandsLivres: GrandLivre[] = [
       {
         "titre": "Le saut",
         "texte": "En voiture, choisis les pouvoirs Z. Traverse la rive avec ta voiture et atterris près des studios pour reprendre le volant."
-      }
+      },
+      {"titre": "À l’arrêt", "texte": "Devant le studio, freine puis choisis « Interagir ». Tu peux lire l’offre, la refermer et reprendre ta route."}
     ],
     "retenir": "Pour lire une trajectoire, observe la ligne au sol plutôt que le capot.",
     "motsCles": [
@@ -179,6 +186,7 @@ export const grandsLivres: GrandLivre[] = [
   },
   {
     "id": "halo",
+    "references": ["DhCvCRzMWuJ", "DguQx6eAYWK", "Dc4jtAXPFq0", "DZ5Gw-DNrck", "DgkhYKSBHCm", "De8b2CcJatN"],
     "titre": "Aura et Effets",
     "accroche": "Que reste-t-il d’un impact si tu retires toutes les étincelles ?",
     "chapitres": [
@@ -193,7 +201,8 @@ export const grandsLivres: GrandLivre[] = [
       {
         "titre": "Après",
         "texte": "Les débris retombent, le cristal flotte encore. Sa trajectoire te montre ce que tu peux récupérer."
-      }
+      },
+      {"titre": "Une seule étincelle", "texte": "Dessine trois croquis. Dans le premier, une lueur se rassemble. Dans le second, elle éclate. Dans le dernier, un seul fragment retombe."}
     ],
     "retenir": "Les trois temps du geste comptent davantage que le nombre de particules.",
     "motsCles": [
@@ -206,6 +215,7 @@ export const grandsLivres: GrandLivre[] = [
   },
   {
     "id": "poche",
+    "references": ["DesFKlMO0l6", "Dg5YZC8IuA6", "DhH1dlaxTqQ", "DgQUveIsDeu", "DXugwanDTpO"],
     "titre": "Performance téléphone",
     "accroche": "Un dessin très fin peut saccader. Par quoi commencer ?",
     "chapitres": [
@@ -220,7 +230,8 @@ export const grandsLivres: GrandLivre[] = [
       {
         "titre": "Priorité",
         "texte": "Garde les textes nets et l’avatar lisible. Réduis d’abord les détails éloignés et interromps la scène quand elle est cachée."
-      }
+      },
+      {"titre": "Le même trajet", "texte": "Ouvre un livre, tourne une page et repose-le. Si le retour déplace le personnage, même un écran très rapide peut te désorienter."}
     ],
     "retenir": "Le bon réglage se juge en mouvement, sur le téléphone.",
     "motsCles": [
@@ -240,6 +251,8 @@ export function livresSources(concept: GrandLivre, catalogue: readonly MiniLivre
       const titre = livre.titre.toLocaleLowerCase('fr');
       const mots = livre.mots.toLocaleLowerCase('fr');
       const resume = livre.resume.toLocaleLowerCase('fr');
+      const rang = concept.references?.indexOf(livre.id) ?? -1;
+      if (rang >= 0) return { livre, score: 1000 - rang };
       let score = 0;
       for (const mot of concept.motsCles) {
         if (titre.includes(mot)) score += 5;

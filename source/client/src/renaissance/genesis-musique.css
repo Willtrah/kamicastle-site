@@ -1,0 +1,56 @@
+.gen-etoiles summary {
+  padding: 14px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  border-bottom: 1px solid #ffdd9c70;
+  color: #ffdd9c;
+}
+.gen-etoiles label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5.25rem 1fr 3.5rem;
+  gap: .45rem;
+  min-height: 44px;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+.gen-etoiles label span {
+  text-align: right;
+}
+.gen-etoiles input {
+  width: 100%;
+  min-width: 0;
+  accent-color: #9ceacb;
+  height: 44px;
+}
+.gen-etoiles button {
+  width: 100%;
+  margin: .25rem auto;
+}
+.gen-etoiles p {
+  margin: .6rem 0 0;
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.genesis .gen-etoiles a {
+  display: flex;
+  padding: 6px 0;
+  align-items: center;
+  min-height: 44px;
+  border: none;
+  border-radius: 0;
+  color: #a7f3d9;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  font-size: .88rem;
+  background: none;
+}
+.gen-audio-erreur {
+  position: absolute;
+  z-index: 4;
+  right: 3vw;
+  top: 5rem;
+  padding: .6rem;
+  background: #071923;
+  color: #ffdd9c;
+}

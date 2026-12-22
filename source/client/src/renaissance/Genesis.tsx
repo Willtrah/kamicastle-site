@@ -1,5 +1,4 @@
-import {Defis,type Defi} from './Defis';
-import {Arcade} from './Arcade';
+import {Orbite} from './Orbite';
 import {saisons,type Saison} from './genesis-saisons';
 import {Glissade} from './Glissade';
 import {createPortal} from 'react-dom';
@@ -22,11 +21,12 @@ import { analyseMemo } from '../scores';
 import {
   demarrerMusiqueChambre,
   memoriserMusique,
-  musiqueActivee,
+  lireVolumes,
   type MusiqueChambre,
 } from './genesis-musique';
 import './genesis.css';
 import './genesis-jardins.css';
+import './genesis-musique.css';
 
 type MiniLivre = {
   id: string;
@@ -38,7 +38,7 @@ type MiniLivre = {
   categorie: string;
   mots: string;
 };
-const CATEGORIES = ['Tout', 'Skills curatés', 'Animation & image', 'Web & interface', 'Skills & agents', 'IA & outils'];
+const CATEGORIES = ['Tout', 'Skills curatés', 'Animation & image', 'Web & interface', 'Skills & agents', 'IA & outils', 'Atelier Genesis', 'Agents & automatisation', 'Mémoire & transmission'];
 const PAR_PAGE = 8;
 function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
   const [catalogue, poserCatalogue] = useState<MiniLivre[] | null>(null);
@@ -107,7 +107,7 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
           <h3>Usage dans le château</h3>
           <p>{ouvert.usage}</p>
           <h3>Source</h3>
-          <p>{ouvert.source.startsWith('https://www.instagram.com/reel/') ? <a href={ouvert.source} target="_blank" rel="noopener noreferrer">Voir le reel original ↗</a> : ouvert.source}</p>
+          <p>{/^https:\/\/www\.instagram\.com\/(reel|p)\/[\w-]+\/$/.test(ouvert.source) ? <a href={ouvert.source} target="_blank" rel="noopener noreferrer">Voir la publication d’origine ↗</a> : ouvert.source}</p>
           <p>{ouvert.statut}</p>
         </article>
         <button type="button" onClick={() => ouvrirLivre(null)}>
@@ -122,7 +122,7 @@ function Livre({ offres }: { offres: readonly OffreAnalysee[] }) {
       </small>
       <h2 id="gen-titre">Les livres de la Chambre</h2>
       <Rayonnage choisir={l=>{feuilleter(0);ouvrirConcept(l);}}/>
-      <details className="dos"><summary>Réserve · rechercher parmi les {catalogue?.length??431} mini-livres</summary>
+      <details className="dos"><summary>Réserve · rechercher parmi les {catalogue?.length??443} mini-livres</summary>
       <label className="gen-recherche">
         Rechercher un skill, un outil, un mot-clé
         <input
@@ -247,7 +247,10 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [cinema, cadrerPhoto] = useState(false),
     [orbite, tournerPhoto] = useState(false),
     [portrait, poser] = useState(false),
-    [son, reglerSon] = useState(() => musiqueActivee(window.localStorage)),
+    [solaires, changerSolaires] = useState(()=>localStorage.getItem('kami-solaires')==='1'),
+    [son, reglerSon] = useState(false),
+    [volumes, reglerVolumes] = useState(lireVolumes),
+    [sonIndisponible, signalerIndisponible] = useState(false),
     [batiment, ouvrirBatiment] = useState(-1),
     [pret, poserPret] = useState(false),
     [messagerOuvert, ouvrirMessager] = useState(false),
@@ -259,25 +262,13 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       detruits: 0, etoiles: 0, alerteKami: false, compagnonVol: null, message: '',
     });
   const [dimension,changer]=useState<Saison>(()=>{try{return saisons.find(n=>n===sessionStorage.getItem('genesis-saison'))??'Jade';}catch{return 'Jade';}});
-  const [defi,inviter]=useState<Defi|null>(null);
+  const [sphere,marcherSphere]=useState(false);
   const [glisse,courir]=useState(false),[igloo,abriter]=useState(false);
   useEffect(()=>{
     if(pret)moteur.current?.saison(dimension);
     try{sessionStorage.setItem('genesis-saison',dimension);}catch{/* Navigation privée */}
   },[dimension,pret]);
   const musique = useRef<MusiqueChambre | null>(null);
-  // Un seul appel au secours par alerte, même si on rétablit le son en cours de vol.
-  const alerteJouee = useRef(false);
-  useEffect(() => {
-    if (!exploration.alerteKami) { alerteJouee.current = false; return; }
-    if (alerteJouee.current) return;
-    alerteJouee.current = true;
-    if (!son) return;
-    const voix = new Audio(`${import.meta.env.BASE_URL}audio/kami-voix/envol-kami.mp3`);
-    voix.volume = 0.78;
-    void voix.play().catch(() => { /* Le texte reste visible si le navigateur bloque le son. */ });
-    return () => voix.pause();
-  }, [son, exploration.alerteKami]);
   function objectif(actif:boolean) {
     montrer(false);
     cadrerPhoto(actif);
@@ -291,8 +282,6 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     window.addEventListener('keydown',quitter);
     return ()=>window.removeEventListener('keydown',quitter);
   },[cinema]);
-  const sonRef = useRef(son);
-  sonRef.current = son;
   const fenetre = useRef<HTMLDialogElement>(null);
   const classement = useMemo(
     () =>
@@ -393,7 +382,8 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           ouvrirMessager(true);
           montrer(false);
         },
-        (nom)=>{if(nom==='igloo')abriter(true);else if(nom==='course')inviter('pico');},
+        (nom)=>{if(nom==='igloo')abriter(true);else if(nom==='course')courir(true);},
+        ouvrirFiche,
       );
     } catch {
       echec(true);
@@ -407,22 +397,18 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   useEffect(() => {
     if (pret) moteur.current?.definirAnnonce(trouvaille?.entreprise ?? '', trouvaille?.titre ?? '');
   }, [pret, trouvaille]);
+  const lecture = visite!==-1 || batiment!==-1 || messagerOuvert || !!fiche || igloo;
+  const volPlanete = !!exploration.compagnonVol;
+  const action = exploration.alerteKami || exploration.pouvoirsZ || glisse;
   useEffect(() => {
-    const lancer = () => {
-      if (sonRef.current && !musique.current) musique.current = demarrerMusiqueChambre();
-    };
-    if (!son) {
-      musique.current?.arreter();
-      musique.current = null;
-      return;
-    }
-    window.addEventListener('pointerdown', lancer);
-    window.addEventListener('keydown', lancer);
-    return () => {
-      window.removeEventListener('pointerdown', lancer);
-      window.removeEventListener('keydown', lancer);
-    };
-  }, [son]);
+    musique.current?.adapter({dimension, lecture, vol:volPlanete, action, sphere, volume:volumes.ambiance/100});
+  }, [son, dimension, lecture, volPlanete, action, sphere, volumes.ambiance]);
+  useEffect(() => {
+    musique.current?.appeler(exploration.alerteKami, volumes.voix/100);
+  }, [son, exploration.alerteKami, volumes.voix]);
+  useEffect(() => {
+    musique.current?.moteur(exploration.voiture && !lecture ? exploration.vitesseVoiture : null, volumes.effets/100);
+  }, [son, exploration.voiture, exploration.vitesseVoiture, lecture, volumes.effets]);
   useEffect(
     () => () => {
       musique.current?.arreter();
@@ -431,14 +417,17 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [],
   );
   function basculerSon() {
-    const prochain = !son;
-    reglerSon(prochain);
-    memoriserMusique(window.localStorage, prochain);
-    if (prochain && !musique.current) musique.current = demarrerMusiqueChambre();
-    if (!prochain) {
-      musique.current?.arreter();
+    if (musique.current) {
+      musique.current.arreter();
       musique.current = null;
+      signalerIndisponible(false);
+    } else {
+      musique.current = demarrerMusiqueChambre();
+      signalerIndisponible(!musique.current);
     }
+    const actif = !!musique.current;
+    reglerSon(actif);
+    try { memoriserMusique(localStorage, actif); } catch { /* Navigation privée. */ }
   }
   useEffect(() => {
     const dialog = fenetre.current;
@@ -495,13 +484,12 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           {saisons.map((n,i)=><button type="button" key={n} aria-pressed={dimension===n} onClick={()=>changer(n)}><span aria-hidden="true">{['◇','✿','❄','✦'][i]}</span>{n}</button>)}
         </div>
         {dimension==='Glace'&&<div><button type="button" onClick={()=>abriter(true)}>Igloo des offres</button>
-          <button type="button" onClick={()=>inviter('pico')}>Parler à Pico</button></div>}
-        {dimension==='Nexus'&&<div><button onClick={()=>inviter('nexus')}>Salle des défis</button><Arcade jeu="slalom"/><Arcade jeu="eclipse"/></div>}
-        {dimension==='Sakura'&&<div><button onClick={()=>inviter('sakura')}>Attrape les fleurs</button></div>}
-        {dimension==='Jade'&&<div><button onClick={()=>inviter('jade')}>Carillon de Jade</button></div>}
+          {exploration.roiProche?<button type="button" className="defi-roi" onClick={()=>courir(true)}>♛ Défier le Roi des Penguins</button>
+          :<button type="button" onClick={()=>moteur.current?.allerAuRoi()}>Rejoindre le Roi</button>}</div>}
+        {dimension==='Nexus'&&<div><button type="button" onClick={()=>marcherSphere(true)}>Marcher sur Planète Kami</button></div>}
       </div>}
-      {defi&&createPortal(<Defis mode={defi} fermer={()=>inviter(null)} course={()=>{inviter(null);courir(true);}}/>,document.body)}
-      {glisse&&createPortal(<Glissade fermer={()=>courir(false)}/>,document.body)}
+      {sphere&&createPortal(<Orbite fermer={()=>marcherSphere(false)}/>,document.body)}
+      {glisse&&createPortal(<Glissade offres={classement.filter(o=>o.origine==='reelle')} ouvrir={id=>{courir(false);ouvrirFiche(id);}} fermer={()=>courir(false)}/>,document.body)}
       {cinema && !erreur && (
         <div className="gen-objectifs" role="group" aria-label="Vue cinéma">
           <button type="button" aria-pressed={orbite} onClick={()=>{
@@ -514,7 +502,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       {!pret && !erreur && (
         <div className="gen-poster" role="status">
           <strong>Ouverture de la Chambre d’Émeraude…</strong>
-          <span>Joanna arrive à pied dans une map immense : nuage, voiture et pouvoirs Z sont des fonctions possibles.</span>
+          <span>Le château se dessine. La bibliothèque t’attend sous l’anneau d’or.</span>
         </div>
       )}
       <header>
@@ -529,9 +517,9 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           <button
             type="button"
             className="gen-son"
-            aria-label={son ? 'Couper la musique médiévale' : 'Rallumer la musique médiévale'}
+            aria-label={son ? 'Couper tous les sons' : 'Activer le son des étoiles'}
             aria-pressed={son}
-            title={son ? 'Couper la musique' : 'Rallumer la musique'}
+            title={son ? 'Couper tous les sons' : 'Activer le son des étoiles'}
             onClick={basculerSon}
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -554,6 +542,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           </button>
         </div>
       </header>
+      {sonIndisponible && <p className="gen-audio-erreur" role="status">Audio indisponible sur ce navigateur.</p>}
       <div className="gen-portes" ref={plan} aria-hidden={erreur || visite !== -1 || menu}>
         {lieux.map((site, i) => (
           <button type="button" hidden key={site.nom} onClick={() => aller(i)} title={nom(i)}>
@@ -572,6 +561,26 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               </svg>
             </button>
           </div>}
+          <details className="gen-etoiles">
+            <summary>Le son des étoiles · {son ? 'Actif' : 'Muet'}</summary>
+            {([['ambiance','Ambiance'],['effets','Effets'],['voix','Voix']] as const).map(([id,titre])=>(
+              <label key={id}>{titre}
+                <input type="range" min="0" max="100" step="1" value={volumes[id]}
+                  aria-label={titre} onKeyDown={e=>e.stopPropagation()} onKeyUp={e=>e.stopPropagation()}
+                  onChange={e=>{
+                    const suivant={...volumes,[id]:e.currentTarget.valueAsNumber};
+                    reglerVolumes(suivant);
+                    try { localStorage.setItem('kami.chambre.volumes',JSON.stringify(suivant)); } catch {}
+                  }}/>
+                <span>{volumes[id]} %</span>
+              </label>
+            ))}
+            <button type="button" onClick={basculerSon}>{son?'Tout couper':'Écouter les étoiles'}</button>
+            <p>Les données en rayons X de Chandra deviennent des sons.</p>
+            <a href={import.meta.env.BASE_URL+'audio/etoiles/credits.html'} target="_blank" rel="noopener noreferrer">
+              Observations et crédits NASA · Chandra ↗
+            </a>
+          </details>
           {!erreur && <details className="gen-escales">
             <summary>Atlas des studios · {new Set(pays.map(e=>e.pays)).size} pays</summary>
             <p>Choisis ta destination. Les pouvoirs Z te déposent devant le studio, avec ta voiture si tu conduis.</p>
@@ -580,12 +589,13 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               <span>{e.pays} · {e.studio} <em>{e.titre}</em></span><b>{e.score} %</b>
             </button>)}
           </details>}
+          <a className="gen-parchemin" href="#offres/prospecteur">✧ &nbsp; Mission de l’Agent Ninja</a>
           <small>{erreur ? 'Vue 3D indisponible · Accès direct' : 'Choisis une destination'}</small>
           {lieux.map((site, i) => (
             <button key={site.nom} type="button" onClick={() => aller(i)}>
               <span>
                 {nom(i)}
-                <em>{i === 0 ? '431 mini-livres sourcés' : (choix[i - 1]?.titre ?? 'En attente d’offre')}</em>
+                <em>{i === 0 ? '443 mini-livres sourcés' : (choix[i - 1]?.titre ?? 'En attente d’offre')}</em>
               </span>
               {choix[i - 1] && <b>{choix[i - 1]!.analyse.score}%</b>}
             </button>
@@ -652,9 +662,9 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       {!erreur && (
         <div className="gen-quete" data-mode={exploration.mode} role="status" aria-live="polite">
           <span>{exploration.secteur}</span>
-          <strong>{exploration.queteFinie ? 'Couronne des trois éclats' : `Quête · ${exploration.eclats}/3 éclats`}</strong>
+          {exploration.pouvoirsZ && <meter aria-label="Ki" min={0} max={100} value={exploration.ki}/>}
           <span>{exploration.voiture
-            ? `En voiture · ${Math.abs(Math.round(exploration.vitesseVoiture * 7))} km/h${exploration.annonceArret ? ' · arrêt devant l’annonce' : ''}`
+            ? `En voiture · ${Math.abs(Math.round(exploration.vitesseVoiture * 3.6))} km/h${exploration.annonceArret ? ' · arrêt devant l’annonce' : ''}`
             : exploration.pouvoirsZ
               ? `Pouvoirs Z${exploration.compagnonVol ? ` · sur ${exploration.compagnonVol === 'dark' ? 'Dark Kami' : 'Planète Kami'}` : ''} · Ki ${exploration.ki}% · ${exploration.detruits} tour(s) · ${exploration.etoiles} étoile(s)`
               : exploration.vol
@@ -665,6 +675,16 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       )}
       {!erreur && (
         <div className="gen-outils">
+          {exploration.voiture && <>
+            <button type="button" className="gen-turbo" aria-pressed={!!exploration.nitro} onClick={()=>moteur.current?.nitro()}>Nitro</button>
+            {Math.abs(exploration.vitesseVoiture)>18 && <i aria-hidden="true" className="gen-vitesse"/>}
+            {!!exploration.degats && Math.abs(exploration.vitesseVoiture)<.18 && <aside className="gen-remise">
+              <strong>Choc · {exploration.degats} % de dégâts</strong>
+              <button type="button" onClick={()=>moteur.current?.reparer('garage')}>Retour au garage</button>
+              <button type="button" onClick={()=>moteur.current?.reparer('autre')}>Autre voiture</button>
+              <button type="button" onClick={()=>moteur.current?.reparer('kami')}>Réparer avec Kami</button>
+            </aside>}
+          </>}
           {!exploration.voiture && !exploration.pouvoirsZ && (
             <button type="button" className={exploration.vol ? '' : 'gen-invite-nuage'} onClick={() => moteur.current?.nuage()}>
               {exploration.vol ? 'Atterrir' : 'Nuage'}
@@ -695,7 +715,11 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
                 onPointerLeave={() => moteur.current?.vertical(0)}>↓</button>
             </>
           )}
-          <button type="button" aria-label="Pivoter la caméra" onClick={() => moteur.current?.tourner()}>
+          <button type="button" aria-label={solaires?'Retirer les lunettes de soleil':'Mettre les lunettes de soleil'} aria-pressed={solaires} onClick={()=>{
+            localStorage.setItem('kami-solaires',solaires?'0':'1');
+            changerSolaires(!solaires);
+          }}><svg width="26" height="18" viewBox="0 0 32 18" fill={solaires?'#ba9776':'none'} stroke="currentColor" strokeWidth="2"><path d="M1 4h12v5a5 5 0 0 1-11 0ZM19 4h12l-1 5a5 5 0 0 1-11 0ZM13 7q3-3 6 0"/></svg></button>
+          <button type="button" aria-label="Pivoter la caméra"  onClick={() => moteur.current?.tourner()}>
             ↻
           </button>
           <button

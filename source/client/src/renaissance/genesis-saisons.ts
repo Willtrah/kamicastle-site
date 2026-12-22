@@ -1,10 +1,11 @@
 import * as T from 'three';
-import {bloc,boule,cercle,forme,groupe,liberer,plat,souder,tau,tore,trait,tube} from './genesis-formes';
+import {boule,cercle,tore,trait} from './genesis-chateau';
+import {bloc,forme,groupe,liberer,plat,souder,tau,tube} from './genesis-formes';
 
 export const saisons = ['Jade','Sakura','Glace','Nexus'] as const;
 export type Saison = typeof saisons[number];
 
-export function manchot(root:T.Object3D,x=0,z=0){
+export function manchot(root:T.Object3D,x=0,z=0,roi=false){
   const p=groupe(root,x,0,z),blanc=0xfff9df,bleu=0x172247;
   boule(p,bleu,0,.62,0,.46,.59,.42);
   boule(p,blanc,0,.59,.14,.408,.49,.33);
@@ -19,6 +20,20 @@ export function manchot(root:T.Object3D,x=0,z=0){
   boule(p,0xff9838,0,.986,.414,.13,.068,.134);
   cercle(p,0xef3350,0,.86,0,.39,.074,32);
   bloc(p,0xcd1648,-.25,.693,.36,.158,.39,.082).rotation.z=-.43;
+  if(roi){
+    p.name='Roi des Penguins';
+    const or=0xffbe41;
+    tube(p,or,0,1.48,0,.321,.274,.197,32);
+    cercle(p,0xffef99,0,1.39,0,.29,.038,24);
+    for(let i=0;i<7;i++){
+      const a=i*tau/7;
+      const pointe=groupe(p,.277*Math.sin(a),1.655,.277*Math.cos(a));
+      pointe.rotation.y=a;
+      tube(pointe,or,0,0,0,.008,.148,.294,5).scale.z=.54;
+      boule(pointe,plat(0xffef9c),0,.154,0,.037);
+    }
+    forme(p,new T.OctahedronGeometry(.081),0x00bfa3,0,1.501,.311);
+  }
   souder(p);
   return p;
 }
@@ -29,6 +44,16 @@ export function paysage(parent:T.Group,s:Saison) {
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const danseurs:T.Group[]=[];
   const feu=plat(0xffcc75),bois=0x4a2336;
+  // Les niveaux partagent les mêmes matrices, couleurs et matière.
+  // Seul le maillage change, jamais le nombre ni la position des fleurs.
+  function niveau(lod:T.LOD,original:T.InstancedMesh,geo:T.BufferGeometry,distance:number) {
+    const loin=new T.InstancedMesh(geo,original.material,original.count);
+    loin.instanceMatrix=original.instanceMatrix;
+    loin.instanceColor=original.instanceColor;
+    loin.userData.sansOmbre=original.userData.sansOmbre;
+    loin.position.copy(lod.position).negate();
+    lod.addLevel(loin,distance,.12);
+  }
   function bosquet(x:number,z:number,k:number){
     const tronc=groupe(fixe,x,0,z);tronc.scale.setScalar(k);
     obstacles.push({x,z,r:.92*k,sommet:4.7*k});
@@ -53,9 +78,26 @@ export function paysage(parent:T.Group,s:Saison) {
         g.setColorAt(i*80+j,new T.Color(0xc32967).lerp(new T.Color(0xffddd8),Math.min(1,dy+.38+rand()*.18)));
       }
     }
-    root.add(g);
+    // Même distribution et mêmes couleurs à toute distance. Au-delà de la
+    // canopée, trois quarts des triangles de chaque bouquet deviennent inutiles.
+    const couronne=new T.LOD();
+    couronne.position.set(x,5.25*k,z);
+    const feuillage=new T.IcosahedronGeometry(1.095,0);
+    // Garder les normales radiales des bouquets proches, y compris au niveau 0.
+    feuillage.setAttribute('normal',feuillage.getAttribute('position').clone());
+    feuillage.normalizeNormals();
+    g.position.copy(couronne.position).negate();
+    couronne.addLevel(g,0);
+    niveau(couronne,g,feuillage,8.5*k);
+    const horizon=new T.OctahedronGeometry(1.24);
+    horizon.setAttribute('normal',horizon.getAttribute('position').clone());
+    horizon.normalizeNormals();
+    niveau(couronne,g,horizon,30*k);
+    root.add(couronne);
     // Fleurs étoilées, regroupées sur les bords sous la canopée.
     const petale=new T.CircleGeometry(1,5);
+    // Même pentagone, éventail ancré sur un bord plutôt qu'au centre.
+    petale.setIndex([1,2,3,1,3,4,1,4,5]);
     const fleurs=new T.InstancedMesh(petale,new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.77}),960*3);
     const axe=new T.Vector3(), echelle=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4();
     for(let i=0;i<960;i++){
@@ -69,7 +111,15 @@ export function paysage(parent:T.Group,s:Saison) {
         fleurs.setColorAt(3*i+j,new T.Color([0xffc7cf,0xff6694,0xffece4][j]!));
       }
     }
-    root.add(fleurs);
+    const floraison=new T.LOD();
+    floraison.position.copy(couronne.position);
+    fleurs.position.copy(couronne.position).negate();
+    fleurs.userData.sansOmbre=true;
+    floraison.addLevel(fleurs,0);
+    const eclat=new T.CircleGeometry(1.28,3);
+    eclat.setIndex([1,2,3]);
+    niveau(floraison,fleurs,eclat,14*k);
+    root.add(floraison);
     // Roses en spirale autour du pied, avec une seule géométrie pour tous les pétales.
     const roses=new T.InstancedMesh(new T.IcosahedronGeometry(.137,0),new T.MeshLambertMaterial(),30*13);
     for(let i=0;i<30;i++){
@@ -82,7 +132,13 @@ export function paysage(parent:T.Group,s:Saison) {
         roses.setColorAt(i*13+j,new T.Color(j===12?0x387966:j<6?0xa51243:i%3===0?0xffab9b:0xf84979));
       }
     }
-    root.add(roses);
+    const parterre=new T.LOD();
+    parterre.position.set(x,.5,z);
+    roses.position.copy(parterre.position).negate();
+    roses.userData.sansOmbre=true;
+    parterre.addLevel(roses,0);
+    niveau(parterre,roses,new T.OctahedronGeometry(.16),10);
+    root.add(parterre);
   }
 
   if(s==='Sakura'){
@@ -123,7 +179,7 @@ export function paysage(parent:T.Group,s:Saison) {
     boule(dome,feu,0,1.02,4.48,.91,.93,.1);bloc(dome,feu,0,.5,4.48,1.78,1,.1);
     for(let j=0;j<3;j++){
       const x=j===0?-4.6:4.95+j*.92,z=j===0?-3.3:-5+j;
-      danseurs.push(manchot(root,x,z));obstacles.push({x,z,r:.49,sommet:1.45});
+      danseurs.push(manchot(root,x,z,j===0));obstacles.push({x,z,r:.49,sommet:1.45});
     }
     danseurs[0]!.scale.setScalar(1.34);
     for(let i=0;i<26;i++){
@@ -142,6 +198,11 @@ export function paysage(parent:T.Group,s:Saison) {
       halo.rotation.set(.5+j*.35,.25,j*.65,'ZYX');
       boule(halo,feu,3+j*.52,0,0,.112);
     }
+    // Le globe métallique conserve sa matière physique, les cinq
+    // orbites lumineuses partagent une transformation rigide.
+    sphere.removeFromParent();
+    souder(orrery);
+    orrery.add(sphere);
     for(const c of [-1,1])for(let i=0;i<6;i++){
       const m=cercle(fixe,plat(c<0?0xff88cf:0x46ffff),c*3.35,.052+i*.018,1,1+i*.11,.015);
       m.scale.y=.8;
@@ -156,7 +217,7 @@ export function paysage(parent:T.Group,s:Saison) {
   const pos=new T.Object3D();grain.frustumCulled=false;
   let marque=-100,rafale=-100;
   const cibles=neige?[
-    ...danseurs.map(g=>({centre:g.position.clone().setY(.78),r:1.04,action:'course'})),
+    ...danseurs.slice(0,1).map(g=>({centre:g.position.clone().setY(.78),r:1.04,action:'course'})),
     {centre:new T.Vector3(-8,1.14,-7.9),r:3.72,action:'igloo'}
   ]:rose?[{centre:new T.Vector3(-8,5.9,-6.8),r:4.7,action:'fleurs'},{centre:new T.Vector3(8,4.7,-7.3),r:3.75,action:'fleurs'}]:[];
   const contact=(ray:T.Ray)=>{

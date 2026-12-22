@@ -3,10 +3,10 @@ import type { OffreAnalysee } from '../../../../shared/types';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Reacteur } from './Reacteur';
-import { Joute } from './Joute';
+
 import { Portraits } from './Portraits';
 import { inscrire, useMasse } from './naissance';
-import { voixChoix, voixFusion } from './voixJoute';
+import { voixChoix, voixFusion } from './voixNexus';
 import { useAura } from '../aura';
 import { playPlaneteBulleSound } from '../../utils/sound';
 import type { Monde } from '../dimensions';
@@ -26,7 +26,7 @@ export default function Selection({
   regler,
   pause,
   contexte,
-  joute,
+
 }: {
   offres: readonly OffreAnalysee[];
   editer?: () => void;
@@ -39,7 +39,7 @@ export default function Selection({
   regler: (s: boolean) => void;
   pause: boolean;
   contexte: Monde;
-  joute: boolean;
+
 }) {
   const [titre, saisir] = useState(enseigne);
   const ref = useRef<HTMLDialogElement>(null),
@@ -48,13 +48,13 @@ export default function Selection({
   const masse = useMasse(),
     aura = useAura();
   const compagnon = useCompagnon();
-  const [choix, choisir] = useState<Qui>(compagnon ?? (joute ? 'dark' : 'kami'));
+  const [choix, choisir] = useState<Qui>(compagnon ?? 'kami');
   const [avance, montrer] = useState<Qui | null>(null);
   const [parle, dire] = useState<Qui | 'super' | null>(null),
     [humeur, poser] = useState('');
   const [pression, mesurer] = useState(0),
     [charge, maintenir] = useState(false);
-  const [duel, confronter] = useState(joute),
+  const
     [confirme, confirmer] = useState(false);
   const [phrase, afficher] = useState(''),
     [voix, signaler] = useState(''),
@@ -91,7 +91,7 @@ export default function Selection({
     clearTimeout(sortie.current);
     traverser(false);
     maintenir(false);
-    confronter(false);
+
     dire(null);
     mesurer(0);
     ref.current?.scrollTo(0, 0);
@@ -151,7 +151,7 @@ export default function Selection({
       }}
       data-nee={nee}
       data-seul={!!masse}
-      data-duel={duel}
+
       data-choix={visible}
       data-voix={parle}
       data-voyage={voyage}
@@ -177,7 +177,7 @@ export default function Selection({
         </header>
         <div className="nx-titre">
           <i />
-          <h2>{masse ? 'Super Kami' : duel ? 'Joute vocale' : 'Choisis ta planète'}</h2>
+          <h2>{masse ? 'Super Kami' : 'Choisis ta planète'}</h2>
           <i />
         </div>
         <div className="nx-orbite" data-chaud={pression > 0.55}>
@@ -208,7 +208,7 @@ export default function Selection({
                   className={'nx-astre nx-' + q}
                   aria-label={noms[q]}
                   aria-pressed={choix === q}
-                  disabled={duel || charge}
+                  disabled={charge}
                   onPointerEnter={() => montrer(q)}
                   onPointerLeave={() => montrer(null)}
                   onFocus={() => montrer(q)}
@@ -216,7 +216,7 @@ export default function Selection({
                   onClick={() => selection(q)}
                 >
                   <span>{noms[q]}</span>
-                  {!duel && <small>{q === 'kami' ? 'Intuition · Douceur' : 'Réplique · Audace'}</small>}
+                  {<small>{q === 'kami' ? 'Intuition · Douceur' : 'Réplique · Audace'}</small>}
                 </button>
               ))}
             </>
@@ -274,7 +274,7 @@ export default function Selection({
                     afficher('');
                     signaler('');
                     mesurer(0);
-                    confronter(false);
+
                   }}
                 >
                   Oui, réinitialiser
@@ -287,28 +287,7 @@ export default function Selection({
           </div>
         ) : (
           <>
-            {duel ? (
-              <Joute
-                fermer={fermer}
-                choix={choix}
-                contexte={aura.size ? 'aura' : contexte}
-                son={son}
-                pause={false}
-                onParle={(q, h) => {
-                  dire(q);
-                  poser(h);
-                }}
-                offres={offres}
-                onSortir={() => {
-                  confronter(false);
-                  dire(null);
-                  afficher('');
-                  signaler('');
-                }}
-                pression={pression}
-              />
-            ) : (
-              <>
+            {(<>
                 <dl className="nx-talents">
                   <div>
                     <dt>Talent</dt>
@@ -335,15 +314,7 @@ export default function Selection({
                     Voyager avec {noms[choix]}
                   </button>
                   {discuter && <button onClick={() => traverserVers(discuter)}>Discussion</button>}
-                  <button
-                    onClick={() => {
-                      stop.current();
-                      dire(null);
-                      confronter(true);
-                    }}
-                  >
-                    Joute vocale
-                  </button>
+
                 </div>
               </>
             )}

@@ -686,3 +686,98 @@ Dans Glace, toucher Pico devant l’igloo ou choisir Parler à Pico. Les chevron
 ### Index des idées · 21 décembre
 - `../.github/scripts/idees_vers_issues.py` — lectures bornées et arrêt si réponse indéterminée.
 - `../.github/scripts/test_idees_vers_issues.py` — vérification locale sans identifiant ni serveur.
+
+### Chambre · décembre · Joanna V1.3
+- `client/public/audio/etoiles/carina.mp3` — Son des étoiles.
+- `client/public/audio/etoiles/credits.html` — Son des étoiles.
+- `client/public/audio/etoiles/m82.mp3` — Son des étoiles.
+- `client/public/audio/etoiles/mesures.json` — Son des étoiles.
+- `client/public/audio/etoiles/orion.mp3` — Son des étoiles.
+- `client/public/audio/etoiles/rho.mp3` — Son des étoiles.
+- `client/public/data/bibliotheque.json` — Exploration et interface de la Chambre.
+- `client/public/joanna-v13.glb` — Modèle fourni, articulation et monture amovible.
+- `client/public/matieres/01-maille-BaseColor.webp` — Exploration et interface de la Chambre.
+- `client/public/matieres/01-maille-NormalGL.webp` — Exploration et interface de la Chambre.
+- `client/public/matieres/01-maille-ORM.webp` — Exploration et interface de la Chambre.
+- `client/public/matieres/02-denim-BaseColor.webp` — Exploration et interface de la Chambre.
+- `client/public/matieres/02-denim-NormalGL.webp` — Exploration et interface de la Chambre.
+- `client/public/matieres/02-denim-ORM.webp` — Exploration et interface de la Chambre.
+- `client/public/matieres/03-cuir-BaseColor.webp` — Exploration et interface de la Chambre.
+- `client/public/matieres/03-cuir-NormalGL.webp` — Exploration et interface de la Chambre.
+- `client/public/matieres/03-cuir-ORM.webp` — Exploration et interface de la Chambre.
+- `client/public/veille/prospecteur.php` — Veille et rapport de mission.
+- `client/src/App.tsx` — Exploration et interface de la Chambre.
+- `client/src/components/VeilleLigne.tsx` — Veille et rapport de mission.
+- `client/src/prospecteur/MissionNinja.tsx` — Veille et rapport de mission.
+- `client/src/prospecteur/Prospecteur.tsx` — Veille et rapport de mission.
+- `client/src/prospecteur/mission.css` — Veille et rapport de mission.
+- `client/src/prospecteur/mission.test.tsx` — Veille et rapport de mission.
+- `client/src/prospecteur/mission.ts` — Veille et rapport de mission.
+- `client/src/renaissance/Arcade.tsx` — Retrait des anciens jeux.
+- `client/src/renaissance/CassePlanetesJeu.tsx` — Retrait des anciens jeux.
+- `client/src/renaissance/DarkKamiScene.tsx` — Exploration et interface de la Chambre.
+- `client/src/renaissance/Defis.tsx` — Retrait des anciens jeux.
+- `client/src/renaissance/DialoguePlanetes.tsx` — Exploration et interface de la Chambre.
+- `client/src/renaissance/Genesis.tsx` — Exploration et interface de la Chambre.
+- `client/src/renaissance/Glissade.tsx` — Exploration et interface de la Chambre.
+- `client/src/renaissance/Orbite.tsx` — Exploration et interface de la Chambre.
+- `client/src/renaissance/Palais.tsx` — Exploration et interface de la Chambre.
+- `client/src/renaissance/arcade.css` — Retrait des anciens jeux.
+- `client/src/renaissance/dark-kami.css` — Exploration et interface de la Chambre.
+- `client/src/renaissance/defis.css` — Retrait des anciens jeux.
+- `client/src/renaissance/entree-emeraude.test.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/entree-emeraude.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/galerie-emeraude.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-atlas.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-bibliotheque.test.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-chateau.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-concepts.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-coupe.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-decor.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-exploration.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-formes.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-impact.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-interaction.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-jardins.css` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-joanna.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-lots.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-mesure.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-monde.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-musique.css` — Son des étoiles.
+- `client/src/renaissance/genesis-musique.test.ts` — Son des étoiles.
+- `client/src/renaissance/genesis-musique.ts` — Son des étoiles.
+- `client/src/renaissance/genesis-planetes.test.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-planetes.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-quartier.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-rivages.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-royal.test.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-saisons.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-slalom.test.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-slalom.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-visage.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/genesis-voiture.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/guide.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/joanna-v13.ts` — Modèle fourni, articulation et monture amovible.
+- `client/src/renaissance/medailles.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/neon-refonte.test.tsx` — Exploration et interface de la Chambre.
+- `client/src/renaissance/nexus/Joute.tsx` — Retrait des anciens jeux.
+- `client/src/renaissance/nexus/Selection.tsx` — Exploration et interface de la Chambre.
+- `client/src/renaissance/nexus/bancJoute.ts` — Retrait des anciens jeux.
+- `client/src/renaissance/nexus/joute.css` — Retrait des anciens jeux.
+- `client/src/renaissance/nexus/joute.test.ts` — Retrait des anciens jeux.
+- `client/src/renaissance/nexus/moteurJoute.ts` — Retrait des anciens jeux.
+- `client/src/renaissance/nexus/naissance.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/nexus/selection.css` — Exploration et interface de la Chambre.
+- `client/src/renaissance/nexus/voixNexus.ts` — Exploration et interface de la Chambre.
+- `client/src/renaissance/palais.css` — Exploration et interface de la Chambre.
+- `client/src/renaissance/portrait-cc0.json` — Exploration et interface de la Chambre.
+- `client/src/renaissance/visite.ts` — Exploration et interface de la Chambre.
+- `client/src/studio/essai-exposition.test.tsx` — Exploration et interface de la Chambre.
+- `client/src/useVeille.ts` — Veille et rapport de mission.
+- `client/src/veille.ts` — Exploration et interface de la Chambre.
+- `collector/prospecteur/fiches.ts` — Veille et rapport de mission.
+- `collector/prospecteur/lot.ts` — Veille et rapport de mission.
+- `collector/prospecteur/prospecteur.test.ts` — Veille et rapport de mission.
+- `collector/prospecteur/run.ts` — Veille et rapport de mission.
+- `collector/prospecteur/sources.ts` — Veille et rapport de mission.
+- `collector/prospecteur/tableau.ts` — Veille et rapport de mission.

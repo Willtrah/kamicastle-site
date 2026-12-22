@@ -26,17 +26,18 @@ export function escales(offres:readonly {id:string;origine:string;lieu:{pays?:st
   }));
 }
 // Balayage à petits pas, puis glissement sur la tangente. La chute exige un mode aérien.
-export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boolean,solides:readonly Obstacle[]) {
+export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boolean,solides:readonly Obstacle[],arreter=false) {
   let x=debut.x,z=debut.z;
   const n=Math.max(1,Math.ceil(Math.hypot(fin.x-x,fin.z-z)/.32));
   const dx=(fin.x-x)/n,dz=(fin.z-z)/n;
-  let heurt=false,bord=false;
+  let heurt=false,bord=false,impact:Obstacle|undefined;
   for(let pas=0;pas<n;pas++){
     let a=x+dx,b=z+dz;
     for(let k=0;k<2;k++) for(const o of solides){
       if(y>o.sommet || Math.abs(a-o.x)>o.r+largeur) continue;
       const d=Math.hypot(a-o.x,b-o.z);
       if(d<o.r+largeur){
+        impact??=o;
         if(d<1e-6){a=o.x+o.r+largeur;b=o.z;heurt=true;continue;}
         const q=(o.r+largeur)/d;
         a=o.x+(a-o.x)*q;b=o.z+(b-o.z)*q;heurt=true;
@@ -45,8 +46,9 @@ export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boole
     const r=Math.hypot(a,b);
     if(!vol && (sol(debut)===0 ? r>49-largeur : (r<BORD_INTERIEUR+largeur || r>RAYON_MAP_GENESIS-largeur))){bord=true;break;}
     x=a;z=b;
+    if(arreter&&heurt)break;
   }
-  return {x,z,heurt,bord};
+  return {x,z,heurt,bord,impact};
 }
 
 // Chercher le point libre le plus proche sur la même rive, sans traverser la scène à pied.

@@ -52,7 +52,7 @@ describe('Le col des lucioles',()=>{
     expect(a.chutes).toBe(1);
     expect(a.h).toBe(0);
     expect(a.s).toBeLessThan(avant);
-    expect(rival(a.t)-a.ecart-a.s).toBeLessThanOrEqual(14.01);
+    expect(a.roi-a.s).toBeLessThanOrEqual(14.01);
     expect(a.prises).toBe(prises);
     expect(a.x).toBe(0);
   });

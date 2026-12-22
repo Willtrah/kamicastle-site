@@ -28,6 +28,7 @@ export type EtatRetourGenesis = {
   voitureZ?: number;
   voitureRotationY?: number;
   voitureVitesse?: number;
+  impacts?: {x:number;z:number;v:number}[];
   kiZ?: number;
   detruitsZ?: string[];
 };
@@ -67,9 +68,10 @@ export function lireEtatRetour(brut: string | null): EtatRetourGenesis | null {
             voitureX: lu.voitureX,
             voitureZ: lu.voitureZ,
             voitureRotationY: lu.voitureRotationY,
-            voitureVitesse: Math.max(-2.1, Math.min(6.4, lu.voitureVitesse)),
+            voitureVitesse: Math.max(-5.3, Math.min(42, lu.voitureVitesse)),
           }
         : {}),
+      ...(Array.isArray(lu.impacts)?{impacts:lu.impacts.slice(0,24).filter(c=>c&&nombre(c.x)&&nombre(c.z)&&nombre(c.v)&&Math.abs(c.x)<=1&&Math.abs(c.z)<2.06&&c.v>0&&c.v<=43)}:{}),
       ...(nombre(lu.kiZ) ? { kiZ: Math.max(0, Math.min(100, lu.kiZ)) } : {}),
       ...(Array.isArray(lu.detruitsZ) ? { detruitsZ: lu.detruitsZ.filter((id): id is string => typeof id === 'string') } : {}),
     };

@@ -1,16 +1,13 @@
+import {construireChateau,galerie,boule,cercle,tore,trait,regrouperLueurs} from './genesis-chateau';
 import {pierre} from './genesis-pavage';
 import * as T from 'three';
 import {
   bloc,
-  boule,
-  cercle,
   forme,
   groupe,
   plat,
   souder,
   tau,
-  tore,
-  trait,
   tube,
   type Piece,
   type Tint,
@@ -131,7 +128,9 @@ function kiosque(p: Piece, texture: T.Texture, color: number, lib: boolean, indi
     tube(dome, 0x56384c, 0, 0.85, 0, 0.04, 1.94, 1.98, 12);
   } else {
     boule(dome, lib ? 0x277875 : 0x354c67, 0, 0, 0, step, step * 0.94, step);
-    for (let i = 0; i < 6; i++) tore(dome, or, 0, 0, 0, step, 0.035).rotation.y = (i * Math.PI) / 6;
+    // Les nervures ne descendent pas dans le mur opaque.
+    for (let i = 0; i < 6; i++)
+      forme(dome,new T.TorusGeometry(step,.035,5,32,Math.PI),or).rotation.y=i*Math.PI/6;
   }
   cercle(dome, or, 0, 0.035, 0, step + 0.03, 0.099);
   tube(dome, or, 0, step + 0.26, 0, 0.015, 0.1, 1.04);
@@ -249,7 +248,7 @@ export function construireDecor(scene: T.Scene) {
   const haloOr = plat(0xffdc87),
     veille = plat(0xa6ffe8),
     orbe = plat(0xffebb2);
-  scene.fog = new T.FogExp2(0xaa8296, 0.0061);
+  scene.fog = new T.FogExp2(0xaa8296, 0.0039);
   const ciel = astres(ensemble, lumiere, alea);
   const jour = new T.HemisphereLight(0xffeed9, 0x8977ba, .92);
   const soleil = new T.DirectionalLight(0xffceac, 2.67);
@@ -302,7 +301,8 @@ export function construireDecor(scene: T.Scene) {
     arc.rotation.y = -lieu.a;
     const r = i === 0 ? 3.7 : 2.55;
     const autel = groupe(arc, 0, 0, 3.7 - r);
-    kiosque(autel, lumiere, lieu.teinte, i === 0, i);
+    if(i===0) construireChateau(autel);
+    else kiosque(autel, lumiere, lieu.teinte, false, i);
     souder(arc);
     const chemin = groupe(fixe);
     chemin.rotation.y = -lieu.a;
@@ -346,6 +346,7 @@ export function construireDecor(scene: T.Scene) {
     pendule.rotation.x = i;
   }
   tome(boussole, veille, 0, 0, 0, 0.139);
+  souder(boussole);
   halo(lumiere, boussole, 0x7affce, 0, 0, 0, 1.64);
   return {
     ensemble,
@@ -356,7 +357,7 @@ export function construireDecor(scene: T.Scene) {
       jour.intensity=[.94,1,.97,.68][i]!;
       soleil.intensity=[2.92,2.96,2.3,1.78][i]!;
       ciel.uniforms.saison!.value=i;
-      scene.fog=new T.FogExp2([0xaa8296,0xffbbd0,0x87ceeb,0x392268][i]!,i===3?.008:.0061);
+      scene.fog=new T.FogExp2([0xaa8296,0xffbbd0,0x87ceeb,0x392268][i]!,i===3?.005:.0039);
       jour.color.setHex([0xffeed9,0xffdfec,0xdaefff,0xb9acff][i]!);
       soleil.color.setHex([0xffcd9c,0xffdfaa,0xdaedff,0xfb87d4][i]!);
       lune.color.setHex([0x74ceff,0xff85a6,0x5abaff,0x42dbff][i]!);
@@ -387,7 +388,8 @@ export function salle(scene: T.Scene, texture: T.Texture) {
   const b = plat(0xffcb71),
     l = plat(0x9fffe8),
     livres = [0x75254a, 0xe29d4c, 0x337278, 0x244254, 0x52847a, 0x895034];
-  tube(fixe, ardoise, 0, 3.8, 0, 13, 13, 8, 36);
+  tube(fixe, ardoise, 0, 5, 0, 13, 13, 11, 48);
+  galerie(fixe);
   // Demi-cercle de bibliothèques liées par des ogives de laiton.
   for (let i = -3; i <= 3; i++) {
     const g = groupe(fixe, Math.sin(0.52 * i) * 5, 0, -Math.cos(0.52 * i) * 5);
@@ -440,10 +442,12 @@ export function salle(scene: T.Scene, texture: T.Texture) {
   for (const s of [-1, 1])
     bloc(lutrin, orClair, s * 0.364, 1.386, 0, 0.727, 0.109, 0.887).rotation.z = s * 0.189;
   souder(fixe);
+  regrouperLueurs(fixe, texture);
   const livre = groupe(salle, 0, 2.01, -1.97);
   tore(livre, b, 0, 0, 0, 0.46, 0.017);
   tore(livre, l, 0, 0, 0, 0.33, 0.017);
   tome(livre, l, 0, 0, 0, 0.163);
+  souder(livre);
   halo(texture, livre, 0x9bffb5, 0, 0, 0, 1.4);
   salle.visible = false;
   return { salle, livre };

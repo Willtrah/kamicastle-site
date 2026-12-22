@@ -33,7 +33,7 @@ const poser = (
 
 export const batimentsGenesis: BatimentGenesis[] = [
   poser('observatoire', 'Observatoire des offres', 'Le télescope suit les nouvelles pistes du catalogue et les studios à surveiller.', 'Voir les offres', -0.5, 31, 0x8fd8ff, '#offres'),
-  poser('atelier-ninja', 'Atelier de l’Agent Ninja', 'Ici se préparent les recherches discrètes, les fiches et la table lumineuse.', 'Ouvrir la table lumineuse', 0.5, 24, 0xffc2d4, '#atelier/table'),
+  poser('atelier-ninja', 'Atelier de l’Agent Ninja', 'Consulte les nouvelles pistes de la veille ou affine la recherche par métier, pays et télétravail.', 'Dérouler la mission Ninja', 0.5, 24, 0xffc2d4, '#offres/prospecteur'),
   poser('marche-studios', 'Marché des studios', 'Les pavillons mettent en avant les trois studios les mieux classés du moment.', 'Parcourir le catalogue', -1.48, 38, 0xffbd71, '#offres'),
   poser('tour-planetes', 'Tour des planètes', 'Planète Kami et Dark Kami veillent sur la cour, chacune chez elle. Approche puis choisis Interagir pour parler.', 'Parler à Planète Kami', 1.48, 20, 0xb6acff, '#kami'),
   poser('jardin-fontaine', 'Jardin de la fontaine', 'Un lieu vivant pour souffler, écouter la musique et chercher un éclat d’émeraude.', 'Chercher près de la fontaine', -2.25, 27, 0x7affce),

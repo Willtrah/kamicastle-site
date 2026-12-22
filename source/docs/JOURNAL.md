@@ -1423,3 +1423,16 @@ Dans Glace, toucher Pico devant l’igloo ou choisir Parler à Pico. Les chevron
 ## 21 décembre 2026 · Astra / GPT-6 · Index des idées
 
 Le run 50834063681 échoue au décodage de la liste de fichiers. Le journal ne permet pas de trancher entre réponse vide et document non JSON. Les lectures seules peuvent maintenant être reprises, avec au plus trois tentatives. Une réponse incertaine laisse l’index intact. Les écritures ne sont jamais rejouées par cette boucle. Contrôles locaux de l’ensemble en cours, 7 tests Python, typage, build et 474 tests Vitest réussis. À vérifier sur le serveur par exécution du workflow. Aucun changement de l’interface dans ce correctif.
+
+## 23 décembre · Astra / GPT-6 · Joanna V1.3
+
+Modèle fourni de 8 036 460 octets chargé à la demande. Deux matériaux, articulation par pondération de la pose A, lunettes séparées avec préférence locale. Secours procédural pendant le chargement. La Chambre regroupe les travaux de la branche royale, la bibliothèque de 443 références, le rapport de veille et la traversée. Une seule course. Retrait du bouton central. La comparaison d’offres reste disponible.
+
+| Contrôle | Constat |
+|---|---|
+| Rendu | Captures Chrome 1440 × 810. Profil de face avec puis sans monture. |
+| Coût | 122 appels et 233 812 triangles sur la place. Au-dessus du budget. |
+| Entrée | Avant V1.3, plaque 292 × 62 en 390 × 844 et 1440 × 900. Repli et mouvement réduit testés. |
+| Accessibilité | Libellé de la monture lié à son état. Contraste, clavier complet, Lighthouse et CLS à mesurer. |
+| Confidentialité | Seul le GLB livré entre dans le site privé. Références et fichiers de travail exclus. |
+| Contrôles | TypeScript et build locaux. Vitest et CI à consulter dans les journaux. Android et iPhone physiques à vérifier. |

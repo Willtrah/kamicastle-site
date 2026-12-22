@@ -55,9 +55,7 @@ export function texteCompagnon(rep: ReponseCerveau, masse: number) {
     return 'Colle-moi une phrase de ta lettre entre guillemets. On va la rendre plus précise.';
   if (/dimensions/i.test(texte))
     return 'Le château a cinq dimensions. Nuit, Glace, Sakura, Nexus et Bureau. Mes deux anciennes orbites se retrouvent dans le Nexus.';
-  if (/Casse-Planètes|pétale rose/i.test(texte))
+  if (/pétale rose/i.test(texte))
     return 'Depuis la fusion, je vois deux fois plus de choses à retoucher sur chaque dessin. Ça devait me faire gagner du temps…';
   return 'Je suis Super Kami. J’ai gardé le goût des belles lignes et le réflexe de traquer les petits caractères. On regarde tes croquis ou une annonce ?';
 }
-
-export const ouvrirJoute = () => window.dispatchEvent(new Event('kami:confrontation'));

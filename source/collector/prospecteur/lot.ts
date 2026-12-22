@@ -12,6 +12,7 @@ export const lotSchema = z.object({
         nom: z.string().max(80),
         lues: z.number().int().min(0),
         indisponible: z.boolean(),
+        voie: z.enum(['navigateur', 'api']).optional(),
       }),
     )
     .max(16),

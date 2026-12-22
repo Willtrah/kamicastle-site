@@ -9,6 +9,7 @@ export interface Visite {
   tourner: (direction: number) => void;
   incliner?: (direction: number) => void;
   zoom?: (direction: number) => void;
+  approcherEmeraude?: (avance: number | null) => { x: number; y: number; rayon: number };
   eclairer: (id: Seuil | null) => void;
   deployer: (ouvert: boolean) => void;
   franchir: (id: Seuil) => void;
@@ -149,6 +150,9 @@ export async function installer(
     }
     return null;
   };
+  let seuil: number | null = null;
+  const porte = modele.portes.find(p => p.id === 'observatoire');
+  const centre = { x: .5, y: .72, rayon: .04 };
   let veille = 0;
   function rendu(t: number) {
     clearTimeout(veille);
@@ -170,7 +174,7 @@ export async function installer(
     dernier = t;
     const phase = fixe || !entree ? 1 : Math.max(0, t - debut) / 1150;
     if (phase >= 1 || vol) entree = false;
-    const vise = vol ? 0 : cible;
+    const vise = vol || seuil !== null ? 0 : cible;
     separation += (vise - separation) * (fixe ? 1 : 1 - Math.exp(-dt / (vol ? 72 : 195)));
     if (Math.abs(separation - vise) < 0.001) separation = vise;
     const ouverture = lisser(separation);
@@ -195,13 +199,14 @@ export async function installer(
     }
     angle += (but - angle) * (fixe || doigt !== null ? 1 : 1 - Math.exp(-dt / 115));
     const tr = vol ? Math.max(0, Math.min(1, (t - t0) / 1750)) : 0;
-    const az = vol ? ancre * (1 - lisser(tr / 0.36)) : angle;
+    const aligner = seuil === null ? 1 : 1 - lisser(seuil / .47);
+    const az = seuil !== null ? Math.atan2(Math.sin(angle), Math.cos(angle)) * aligner : vol ? ancre * (1 - lisser(tr / 0.36)) : angle;
     relief += ((fixe ? 0 : visee) - relief) * (1 - Math.exp(-dt / 145));
     const plongee = fixe || vol || canvas.closest('[data-immersif=true]') ? 0 : lisser(defilement);
     const hauteur = (monde === 'bureau' ? 2.1 : 2.86) + ouverture * 1.02 - 1.95 * plongee;
     const recul =
       Math.max(22.7 + ouverture * 2.7, (26.8 + ouverture * 5.7) / camera.aspect) * (1 - 0.27 * plongee);
-    const retour = vol ? 1 - lisser(tr / .32) : 1;
+    const retour = vol ? 1 - lisser(tr / .32) : aligner;
     const elevation = Math.atan2(3.33 + relief + 3.7 * plongee, recul);
     const latitude = T.MathUtils.clamp(elevation + inclinaison * retour, -1.54, 1.54);
     const distance = Math.min(87, Math.max(9.1, Math.hypot(recul, 3.33) / (1 + (facteur - 1) * retour)));
@@ -249,9 +254,27 @@ export async function installer(
         p.halo.material.opacity = accent ? 0.94 : fixe ? 0.5 : 0.48 + 0.19 * Math.sin(t * 0.002 + i);
       }
     }
+    if (seuil !== null && porte) {
+      // Même porte quelle que soit la rotation, y compris au retour d’une vue de dos.
+      const pivot = lisser((seuil - .25) / .4);
+      const destination = porte.point.clone();
+      destination.z += .62;
+      attente.lerp(destination, lisser(seuil) * (1 - .5 * aligner));
+      regard.lerp(porte.point, lisser(seuil / .72));
+      camera.fov += 12 * pivot;
+      porte.battants.forEach((g, j) => { g.rotation.y = (j ? 1 : -1) * pivot * 1.5; });
+      porte.halo.material.opacity *= 1 - pivot;
+    }
     camera.position.copy(attente);
     camera.lookAt(regard);
     camera.updateProjectionMatrix();
+    if (seuil !== null && porte) {
+      camera.updateMatrixWorld();
+      const p = porte.point.clone().project(camera);
+      centre.x = .5 + p.x / 2;
+      centre.y = .5 - p.y / 2;
+      centre.rayon = .24 * camera.projectionMatrix.elements[0]! / camera.position.distanceTo(porte.point);
+    }
     if (habitant) {
       const temps = fixe ? 0 : t / 1000;
       habitant.corps.position.set(
@@ -444,6 +467,13 @@ export async function installer(
     deployer: (ouvert) => {
       cible = ouvert ? 1 : 0;
       reveil();
+    },
+    approcherEmeraude: (avance) => {
+      seuil = avance;
+      if (avance === null) porte?.battants.forEach(g => { g.rotation.y = 0; });
+      resolution = 1;
+      reveil();
+      return centre;
     },
     eclairer: (id) => {
       repere = id;

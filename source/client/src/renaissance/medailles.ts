@@ -1,10 +1,8 @@
-export const medailles={
-  pico:['Clan Pingouin','Bats Pico sur le col des lucioles','❄'],
-  sakura:['Vent de fleurs','Sauve sept fleurs de Sakura','✿'],
-  jade:['Orfèvre de Jade','Reproduis les quatre constellations','◇'],
-  slalom:['Pilote du Nexus','Atteins 60 points à la course des comètes','☄'],
-  eclipse:['Couronne d’éclipse','Atteins 60 points à Éclipse express','☽']
-} as const;
+export const medailles={roi:['Clan du Roi des Penguins','Battre le Roi sur le col des lucioles','♛']} as const;
+export function retirerEssais(stockage: Pick<Storage,'removeItem'>){
+  for(const id of ['jade','sakura','slalom','eclipse','pico']) stockage.removeItem('kami.medaille.'+id);
+}
+try { retirerEssais(localStorage); } catch { /* Stockage privé ou rendu hors navigateur. */ }
 export type Medaille=keyof typeof medailles;
 export const noms=Object.keys(medailles) as Medaille[];
 export const signal='kami-medaille';

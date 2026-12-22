@@ -45,6 +45,16 @@ foreach (['prospecteur-0.json','prospecteur-1.json'] as $nom) {
 }
 if (!$lots) indisponibleProspecteur(503);
 usort($lots, fn($a, $b) => strcmp($b['genereLe'], $a['genereLe']));
+// Consultation d'un seul relevé pour le bilan. L'appel sans paramètre reste
+// la fusion des deux lots utilisée par les annonces générales.
+if (isset($_GET['releve'])) {
+    $releve = $_GET['releve'];
+    if ($releve !== 'dernier' && $releve !== 'precedent') indisponibleProspecteur(400);
+    $rang = $releve === 'dernier' ? 0 : 1;
+    if (!isset($lots[$rang])) indisponibleProspecteur(404);
+    echo json_encode($lots[$rang], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
 $fusion = $lots[0];
 $vues = [];
 $pistes = [];
