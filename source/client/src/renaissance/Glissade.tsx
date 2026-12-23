@@ -157,7 +157,7 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
   useEffect(()=>{const d=element.current!;d.showModal();return ()=>d.close();},[]);
   useEffect(()=>{
     if(!partie||resultat)return;
-    const musique=new Audio(import.meta.env.BASE_URL+'audio/musique-roi-pingouins.mp3');
+    const musique=new Audio(import.meta.env.BASE_URL+'audio/theme-principal.mp3');
     musique.loop=true;musique.volume=.55;void musique.play().catch(()=>{});
     return ()=>{musique.pause();musique.src='';};
   },[partie,resultat]);
