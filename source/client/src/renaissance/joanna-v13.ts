@@ -23,7 +23,7 @@ function capeJoanna(){
   const g=new T.Group();
   const tissu=new T.MeshStandardMaterial({color:0x123c36,roughness:.72,metalness:.08,side:T.DoubleSide});
   const geo=new T.PlaneGeometry(.52,.92,12,16);
-  const pos=geo.attributes.position;
+  const pos=geo.attributes.position!;
   for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i);pos.setZ(i,-.06-Math.abs(x)*.22-(.46-y)*.16);}
   geo.computeVertexNormals();
   const pan=new T.Mesh(geo,tissu);pan.position.set(0,-.48,-.14);g.add(pan);
