@@ -18,11 +18,25 @@ function monture(){
   pont.position.set(0,.005,.006);g.add(pont);
   g.position.set(0,1.552,.123);return g;
 }
+
+function capeJoanna(){
+  const g=new T.Group();
+  const tissu=new T.MeshStandardMaterial({color:0x123c36,roughness:.72,metalness:.08,side:T.DoubleSide});
+  const geo=new T.PlaneGeometry(.52,.92,12,16);
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i);pos.setZ(i,-.06-Math.abs(x)*.22-(.46-y)*.16);}
+  geo.computeVertexNormals();
+  const pan=new T.Mesh(geo,tissu);pan.position.set(0,-.48,-.14);g.add(pan);
+  const col=new T.Mesh(new T.TorusGeometry(.13,.018,8,28),new T.MeshStandardMaterial({color:0xc9a568,roughness:.35,metalness:.5}));
+  col.rotation.x=Math.PI/2.25;g.add(col);
+  g.position.set(0,1.38,0);return g;
+}
 export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
   const {scene}=await new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'joanna-v13.glb');
   const modele=new T.Group(), lunettes=monture();
   modele.scale.set(.94,1,.96); // Joanna amincie un petit peu, demande Nova5, hauteur inchangée.
   modele.add(lunettes);
+  const cape=capeJoanna();modele.add(cape);
   // Pondération continue des articulations de la silhouette en A.
   const os=[new T.Bone(),new T.Bone()];
   os[1]!.position.y=.94;os[0]!.add(os[1]!);
@@ -60,6 +74,7 @@ export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
   const parties=['Cuisse droite','Genou droit','Bras droit','Coude droit','Cuisse gauche','Genou gauche','Bras gauche','Coude gauche'].map(n=>bassin.getObjectByName(n)!);
   const maj=()=>{
     lunettes.visible=localStorage.getItem('kami-solaires')!=='0';
+    cape.visible=localStorage.getItem('kami-cape')==='1';
     os[0]!.position.y=bassin.position.y-.962;
     os[1]!.rotation.copy(buste.rotation);
     parties.forEach((p,i)=>{
