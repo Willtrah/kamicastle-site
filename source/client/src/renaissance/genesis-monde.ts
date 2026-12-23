@@ -1,4 +1,5 @@
 import {mesureLocale} from './genesis-mesure';
+import {ManetteChambre} from './genesis-manette';
 import {regrouperPanneaux} from './genesis-lots';
 import { atelier, pointDeChoc, abri, garage } from './genesis-impact';
 import {paysage,saisons,type Saison} from './genesis-saisons';
@@ -111,6 +112,7 @@ export function mondeGenesis(
   ouvrirAnnonce: () => void = ouvrirMessager,
   explorerSaison: (nom:string)=>void = ()=>{},
   ouvrirEscale: (id:string)=>void = ()=>{},
+  manetteEtat: (connectee:boolean)=>void = ()=>{},
 ) {
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
@@ -229,6 +231,7 @@ export function mondeGenesis(
   const clavier = new Set<string>(),
     direction = new T.Vector2(),
     stick = new T.Vector2(),
+    manette = new ManetteChambre(),
     point = new T.Vector3(),
     suivi = perso.position.clone();
   const doigts = new Map<number, T.Vector2>();
@@ -887,6 +890,19 @@ export function mondeGenesis(
     if (consommes.delete(e.pointerId)) return;
     if (!cadre && !glisse && e.type === 'pointerup' && interieur === -1) auSol(e.clientX, e.clientY);
   }
+  function interagirCommande() {
+    const arretAnnonce = mode === 'voiture'
+      ? arretDevantAnnonce(voiture)
+      : mode === 'pied' && Math.hypot(perso.position.x - BATIMENT_ANNONCE.arretX, perso.position.z - BATIMENT_ANNONCE.arretZ) < 1.72;
+    const studio=aArret() && studioProche();
+    if (studio) ouvrirEscale(studio.id);
+    else if (arretAnnonce) interagirAnnonce();
+    else if (planeteProche && mode === 'pied') rencontrer(planeteProche);
+    else if (mode === 'pied' && voitureProche(perso.position, voiture)) entrerVoiture();
+    else if (mode === 'pied' && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4) monterNuage();
+    else if (batimentProche !== -1 && (mode === 'pied' || (mode === 'voiture' && Math.abs(voiture.vitesse) < 0.18))) ouvrirBatiment(batimentProche);
+    else if (mode === 'pied' && voisin !== -1) entrer(voisin);
+  }
   function touche(e: KeyboardEvent) {
     if(cadre){
       if(e.type==='keydown'){
@@ -913,20 +929,7 @@ export function mondeGenesis(
       basculerVoiture();
       return;
     }
-    if (e.code === 'KeyE' && !e.repeat && e.type === 'keydown') {
-      const arretAnnonce = mode === 'voiture'
-        ? arretDevantAnnonce(voiture)
-        : mode === 'pied' && Math.hypot(perso.position.x - BATIMENT_ANNONCE.arretX, perso.position.z - BATIMENT_ANNONCE.arretZ) < 1.72;
-      const studio=aArret() && studioProche();
-      if (studio) ouvrirEscale(studio.id);
-      else if (arretAnnonce) interagirAnnonce();
-      else if (planeteProche && mode === 'pied') rencontrer(planeteProche);
-      else if (mode === 'pied' && voitureProche(perso.position, voiture)) entrerVoiture();
-      else if (mode === 'pied' && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.4) monterNuage();
-      else if (batimentProche !== -1 && (mode === 'pied' || (mode === 'voiture' && Math.abs(voiture.vitesse) < 0.18))) ouvrirBatiment(batimentProche);
-      else if (mode === 'pied' && voisin !== -1) entrer(voisin);
-      return;
-    }
+    if (e.code === 'KeyE' && !e.repeat && e.type === 'keydown') { interagirCommande(); return; }
     if (!commandes.includes(e.code)) return;
     e.preventDefault();
     interaction = true;
@@ -973,20 +976,29 @@ export function mondeGenesis(
   base.addEventListener('lostpointercapture', arret, options);
   const toucheParmi = (...cle: string[]) => Number(cle.some((c) => clavier.has(c)));
   function avancer(dt: number) {
+    if(manette.actualiser())manetteEtat(manette.etat.connectee);
     if(document.querySelector('dialog[open]')){vider();return;}
+    const pad = manette.etat;
+    if(pad.connectee && !cadre && interieur===-1){
+      if(pad.cameraX||pad.cameraY){interaction=true;yaw-=pad.cameraX*dt*2.1;tilt=limiter(tilt+pad.cameraY*dt*1.4,0.04,1.176);}
+      if(pad.interagir){interaction=true;interagirCommande();}
+      if(pad.pouvoirsZ){interaction=true;basculerZ();}
+      if(pad.voiture){interaction=true;basculerVoiture();}
+    }
     avant.copy(perso.position);
     direction
       .set(
         toucheParmi('KeyD', 'ArrowRight') - toucheParmi('KeyQ', 'KeyA', 'ArrowLeft'),
         toucheParmi('KeyS', 'ArrowDown') - toucheParmi('KeyZ', 'KeyW', 'ArrowUp'),
       )
-      .add(stick);
+      .add(stick)
+      .add(new T.Vector2(pad.deplacementX,pad.deplacementY));
     if(atterrissage || atterrissageZ)direction.set(0,0);
     if(cap!==undefined && direction.length()>.12){cap=undefined;cible=null;}
     let vitesse = 0;
     if (mode === 'z') {
       if(ki<1)boostZBouton=false;
-      const veutBoost = (boostZBouton || toucheParmi('ShiftLeft', 'ShiftRight') > 0) && ki > 0 && !atterrissageZ;
+      const veutBoost = (boostZBouton || pad.sprint || toucheParmi('ShiftLeft', 'ShiftRight') > 0) && ki > 0 && !atterrissageZ;
       const plafond = cap!==undefined?24:vitesseCibleZ(veutBoost, ki) * multiplicateurBoost(boost) * (compagnonVol === 'dark' && veutBoost ? 1.18 : 1);
       const directionZ = new T.Vector3();
       if (direction.length() > 0.12) {
@@ -1009,7 +1021,7 @@ export function mondeGenesis(
           else if (lieu !== -1) { const l = lieu; lieu = -1; entrer(l); return; }
         } else directionZ.normalize();
       }
-      const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton;
+      const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton + pad.vertical;
       if (!atterrissageZ && cap===undefined && montee) altitude = limiter(altitude + montee * dt * (veutBoost ? 11 : 7), 3.4, 24);
       const cibleVitesse = directionZ.multiplyScalar(atterrissageZ || (cap!==undefined && perso.position.y<croisiere(perso.position)+25) ? 0 : plafond);
       vitesseZ.lerp(cibleVitesse, 1 - Math.exp(-dt * (veutBoost ? 3.4 : 5.2)));
@@ -1096,9 +1108,9 @@ export function mondeGenesis(
       publier();
     } else if (mode === 'voiture') {
       const gazManuel =
-        toucheParmi('KeyZ', 'KeyW', 'ArrowUp') - toucheParmi('KeyS', 'ArrowDown') - stick.y;
+        toucheParmi('KeyZ', 'KeyW', 'ArrowUp') - toucheParmi('KeyS', 'ArrowDown') - stick.y - pad.deplacementY;
       const directionManuelle =
-        toucheParmi('KeyD', 'ArrowRight') - toucheParmi('KeyQ', 'KeyA', 'ArrowLeft') + stick.x;
+        toucheParmi('KeyD', 'ArrowRight') - toucheParmi('KeyQ', 'KeyA', 'ArrowLeft') + stick.x + pad.deplacementX;
       let commande = { gaz: limiter(gazManuel, -1, 1), direction: limiter(directionManuelle, -1, 1) };
       if (Math.abs(commande.gaz) > 0.12 || Math.abs(commande.direction) > 0.12) {
         cible = null;
@@ -1125,7 +1137,7 @@ export function mondeGenesis(
         }
       }
       const precedente=voiture;
-      voiture = conduireVoiture(voiture, {...commande,nitro:nitro||!!toucheParmi('ShiftLeft','ShiftRight'),usure:carrosserie.usure,tirage:carrosserie.tirage}, dt);
+      voiture = conduireVoiture(voiture, {...commande,nitro:nitro||pad.sprint||!!toucheParmi('ShiftLeft','ShiftRight'),usure:carrosserie.usure,tirage:carrosserie.tirage}, dt);
       if(securiser(precedente,voiture,sol(precedente),1.74,false)){
         if(porteAuto)return;
         voiture.vitesse=0;voiture.derive=0;cible=null;
@@ -1146,7 +1158,7 @@ export function mondeGenesis(
         lieu = -1;
         batimentCible = -1;
         annonceCible = false;
-        vitesse = (vol ? 9.8 : stick.length() > 0.8 || toucheParmi('ShiftLeft', 'ShiftRight') ? 8.6 : 4.6) * multiplicateurBoost(boost);
+        vitesse = (vol ? 9.8 : stick.length() > 0.8 || pad.sprint || toucheParmi('ShiftLeft', 'ShiftRight') ? 8.6 : 4.6) * multiplicateurBoost(boost);
         direction.rotateAround(new T.Vector2(), -yaw);
       } else if (cible) {
         direction.set(cible.x - perso.position.x, cible.z - perso.position.z);
@@ -1178,7 +1190,7 @@ export function mondeGenesis(
       }
       if((mode as ModeGenesis)==='z')return;
       if (vol) {
-        const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton;
+        const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton + pad.vertical;
         if (!atterrissage && montee) altitude = limiter(altitude + montee * dt * 3.4, 1.45, 18);
         perso.position.y = T.MathUtils.damp(perso.position.y, atterrissage?sol(perso.position):croisiere(perso.position)+altitude, atterrissage ? 2.4 : 3.2, dt);
         // Un vol stationnaire qui perd de l’altitude doit aussi tester le sol et les obstacles.

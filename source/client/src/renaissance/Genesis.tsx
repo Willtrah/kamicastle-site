@@ -255,6 +255,8 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [batiment, ouvrirBatiment] = useState(-1),
     [pret, poserPret] = useState(false),
     [messagerOuvert, ouvrirMessager] = useState(false),
+    [manettePrete, poserManette] = useState(false),
+    [manetteAttente, attendreManette] = useState(false),
     [pistesNinja, poserPistesNinja] = useState<Offre[]>([]),
     [exploration, poserExploration] = useState<EtatExploration>({
       mode: 'pied', vol: false, voiture: false, voitureProche: false, annonceProche: false,
@@ -385,6 +387,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         },
         (nom)=>{if(nom==='igloo')abriter(true);else if(nom==='course')courir(true);},
         ouvrirFiche,
+        (connectee) => { poserManette(connectee); if (connectee) attendreManette(false); },
       );
     } catch {
       echec(true);
@@ -724,6 +727,10 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             localStorage.setItem('kami-cape',cape?'0':'1');
             changerCape(!cape);
           }}>Cape</button>
+          <button type="button" aria-pressed={manettePrete} onClick={() => {
+            attendreManette(true);
+            canvas.current?.focus({preventScroll:true});
+          }}>{manettePrete ? 'Manette prête' : manetteAttente ? 'Appuie sur un bouton de ta manette…' : 'Jouer avec manette'}</button>
           <button type="button" aria-label="Pivoter la caméra"  onClick={() => moteur.current?.tourner()}>
             ↻
           </button>
@@ -768,7 +775,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               <span>{exploration.voiture
                 ? 'Joystick : haut accélère, bas freine/recule, côtés tournent · Clic au sol : destination'
                 : exploration.pouvoirsZ ? 'Touche Boost Z · ↑ ↓ altitude · Kami radar doux, Dark destruction renforcée' : exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, Interagir ou monter sur la planète'}</span>
-              <em>Flèches ou ZQSD · V voiture · N nuage · X pouvoirs Z · Maj boost · E interagir/entrer · Espace monter · F descendre</em>
+              <em>Manette : stick gauche déplacer · stick droit caméra · A interagir · Y pouvoirs Z · RB sprint · Flèches ou ZQSD · V voiture · N nuage · X pouvoirs Z · E interagir</em>
             </>
           ) : (
             <button className="gen-action" type="button" onClick={() => aller(pres)}>
