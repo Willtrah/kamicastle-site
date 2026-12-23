@@ -248,7 +248,6 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [orbite, tournerPhoto] = useState(false),
     [portrait, poser] = useState(false),
     [solaires, changerSolaires] = useState(()=>localStorage.getItem('kami-solaires')!=='0'),
-    [cape, changerCape] = useState(()=>localStorage.getItem('kami-cape')==='1'),
     [son, reglerSon] = useState(false),
     [volumes, reglerVolumes] = useState(lireVolumes),
     [sonIndisponible, signalerIndisponible] = useState(false),
@@ -723,10 +722,6 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             localStorage.setItem('kami-solaires',solaires?'0':'1');
             changerSolaires(!solaires);
           }}><svg width="26" height="18" viewBox="0 0 32 18" fill={solaires?'#ba9776':'none'} stroke="currentColor" strokeWidth="2"><path d="M1 4h12v5a5 5 0 0 1-11 0ZM19 4h12l-1 5a5 5 0 0 1-11 0ZM13 7q3-3 6 0"/></svg></button>
-          <button type="button" aria-label={cape?'Retirer la cape':'Enfiler la cape'} aria-pressed={cape} onClick={()=>{
-            localStorage.setItem('kami-cape',cape?'0':'1');
-            changerCape(!cape);
-          }}>Cape</button>
           <button type="button" aria-pressed={manettePrete} onClick={() => {
             attendreManette(true);
             canvas.current?.focus({preventScroll:true});
