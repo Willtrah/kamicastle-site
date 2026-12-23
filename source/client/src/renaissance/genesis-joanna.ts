@@ -130,6 +130,7 @@ function encolure(buste:Piece,maille:Tint){
 }
 export function joannaGenesis(parent: Piece) {
   const node=groupe(parent), repli=groupe(node), bassin=groupe(repli,0,.962), buste=groupe(bassin);
+  repli.visible=false; // Jamais l'ancien avatar en flash : visible seulement si la V1.3 échoue.
   let synchroniser:(()=>void)|undefined;
   if(typeof window!=='undefined' && typeof WebGL2RenderingContext!=='undefined'){
     import('./joanna-v13').then(async ({installer})=>{
