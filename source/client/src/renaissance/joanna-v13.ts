@@ -21,6 +21,7 @@ function monture(){
 export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
   const {scene}=await new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'joanna-v13.glb');
   const modele=new T.Group(), lunettes=monture();
+  modele.scale.set(.94,1,.96); // Joanna amincie un petit peu, demande Nova5, hauteur inchangée.
   modele.add(lunettes);
   // Pondération continue des articulations de la silhouette en A.
   const os=[new T.Bone(),new T.Bone()];
