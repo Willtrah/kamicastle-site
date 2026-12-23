@@ -58,7 +58,7 @@ export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
   });
   const parties=['Cuisse droite','Genou droit','Bras droit','Coude droit','Cuisse gauche','Genou gauche','Bras gauche','Coude gauche'].map(n=>bassin.getObjectByName(n)!);
   const maj=()=>{
-    lunettes.visible=localStorage.getItem('kami-solaires')==='1';
+    lunettes.visible=localStorage.getItem('kami-solaires')!=='0';
     os[0]!.position.y=bassin.position.y-.962;
     os[1]!.rotation.copy(buste.rotation);
     parties.forEach((p,i)=>{
