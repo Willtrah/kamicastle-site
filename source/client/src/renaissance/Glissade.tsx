@@ -156,6 +156,12 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
   const [partie,lancer]=useState(0),[resultat,conclure]=useState(''),[stat,ecrire]=useState('');
   useEffect(()=>{const d=element.current!;d.showModal();return ()=>d.close();},[]);
   useEffect(()=>{
+    if(!partie||resultat)return;
+    const musique=new Audio(import.meta.env.BASE_URL+'audio/musique-roi-pingouins.mp3');
+    musique.loop=true;musique.volume=.55;void musique.play().catch(()=>{});
+    return ()=>{musique.pause();musique.src='';};
+  },[partie,resultat]);
+  useEffect(()=>{
     const c=canvas.current!,a=depart(),sc=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.08,165);
     const rendu=new T.WebGLRenderer({canvas:c,antialias:true});
     rendu.setPixelRatio(Math.min(1.7,window.devicePixelRatio));
