@@ -781,3 +781,7 @@ Dans Glace, toucher Pico devant l’igloo ou choisir Parler à Pico. Les chevron
 - `collector/prospecteur/run.ts` — Veille et rapport de mission.
 - `collector/prospecteur/sources.ts` — Veille et rapport de mission.
 - `collector/prospecteur/tableau.ts` — Veille et rapport de mission.
+
+## Orbites et réparations des districts
+
+Dans client/src/renaissance, joanna-v13.ts ajuste les lunettes. Genesis.tsx ouvre le Nexus et précise l’état de la carrosserie. Orbite.tsx transporte Joanna entre les deux planètes et sélectionne les annonces des lapins. genesis-atlas.ts et genesis-atlas.test.ts couvrent la collision orientée. genesis-monde.ts distingue les impacts, genesis-relief.ts sépare les fenêtres et genesis-rivages.ts anime la réparation.

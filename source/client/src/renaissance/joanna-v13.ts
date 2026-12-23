@@ -6,7 +6,7 @@ function monture(){
   const or=new T.MeshStandardMaterial({color:0xc9a568,roughness:.33,metalness:.48});
   const verre=new T.MeshStandardMaterial({color:0x151323,roughness:.21,metalness:.33});
   for(const cote of [-1,1]){
-    const f=new T.Group();g.add(f);f.position.x=cote*.033;f.rotation.y=cote*.17;
+    const f=new T.Group();g.add(f);f.position.x=cote*.034;f.rotation.y=cote*.21;
     const cercle=new T.Mesh(new T.TorusGeometry(.028,.0016,7,36),or);
     cercle.scale.y=.82;
     const lens=new T.Mesh(new T.SphereGeometry(1,28,12),verre);
@@ -14,9 +14,9 @@ function monture(){
     const branche=new T.Mesh(new T.BoxGeometry(.0025,.003,.085),or);
     branche.position.set(.063*cote,.009,-.047);g.add(branche);
   }
-  const pont=new T.Mesh(new T.BoxGeometry(.016,.0024,.0025),or);
+  const pont=new T.Mesh(new T.BoxGeometry(.019,.0024,.0025),or);
   pont.position.set(0,.005,.006);g.add(pont);
-  g.position.set(0,1.562,.127);return g;
+  g.position.set(0,1.552,.123);return g;
 }
 export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
   const {scene}=await new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'joanna-v13.glb');
@@ -65,7 +65,7 @@ export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
       os[i+2]!.rotation.copy(p.rotation);
       if(i%4===2)os[i+2]!.rotation.z-=Math.sign(p.position.x)*.46;
     });
-    lunettes.position.set(0,1.562-.94,.127).applyQuaternion(os[1]!.quaternion);
+    lunettes.position.set(0,1.552-.94,.123).applyQuaternion(os[1]!.quaternion);
     lunettes.position.y+=.94+os[0]!.position.y;lunettes.quaternion.copy(os[1]!.quaternion);
   };
   maj();node.add(modele);return maj;

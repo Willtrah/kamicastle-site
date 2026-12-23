@@ -36,3 +36,16 @@ it('rappelle la voiture en bas, loin des murs et du chenal',()=>{
  expect(Math.hypot(q.x-p.x,q.z)).toBeGreaterThan(3.9);
  expect(rappelVoiture({x:0,z:0},[{x:0,z:0,r:11,sommet:2}])).toBeNull();
 });
+
+describe('Carrosserie et façades',()=>{
+ const mur={x:100,z:0,r:3.79,sommet:-5,district:true};
+ const approche=(x:number,angle:number)=>deplacer({x:110,z:0},{x,z:0},-24,1.74,false,[mur],true,angle);
+ it('laisse passer le flanc à cinq mètres du centre',()=>{
+   expect(approche(105,0).heurt).toBe(false);
+   expect(approche(104,0).x).toBeCloseTo(104.69);
+ });
+ it('arrête le nez au pare-chocs même sur un grand pas',()=>{
+   expect(approche(106,Math.PI/2).heurt).toBe(false);
+   expect(approche(90,Math.PI/2).x).toBeCloseTo(105.85);
+ });
+});

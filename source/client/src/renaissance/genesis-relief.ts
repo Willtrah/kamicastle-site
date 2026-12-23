@@ -81,7 +81,7 @@ export function ecrin(p:Piece,forme:number,teinte:number) {
     bloc(pan,or,0,2.02,3.73,.19,3.2,.22);
     if(j){
       const fenetre=groupe(pan);
-      fenetre.rotation.y=Math.PI/n;
+      fenetre.name='Vitrage';fenetre.rotation.y=Math.PI/n;
       for(const x of [-.35,0,.35]){
         bloc(fenetre,plat(x===0?0xffdea6:teinte),x,2.1,3.59,.23,1.58,.1);
         bloc(fenetre,nuit,x,2.56,3.67,.27,.09,.08);
@@ -137,7 +137,11 @@ export function ecrin(p:Piece,forme:number,teinte:number) {
   tube(cour,or,0,haut+2,0,.04,.22,5.3,8);
   const pierre=new T.Mesh(new T.OctahedronGeometry(.55),plat(teinte));
   pierre.position.y=haut+4.72;cour.add(pierre);
-  souder(cour);
+  const vitrage=new T.Group();vitrage.name='Vitrage';
+  const morceaux:T.Object3D[]=[];
+  cour.traverse(o=>{if(o.name==='Vitrage')morceaux.push(o)});
+  for(const morceau of morceaux)vitrage.attach(morceau);
+  souder(vitrage);souder(cour);cour.add(vitrage);
   return cour;
 }
 
