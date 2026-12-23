@@ -317,7 +317,7 @@ export function mondeGenesis(
   let jardin:Saison='Jade';
   let decorSaison:ReturnType<typeof paysage>|undefined;
   function dresser(){
-    solides=fixes.concat(decorSaison?.obstacles??[],escales.map(e=>({...e,r:4.56,sommet:-5})));
+    solides=fixes.concat(decorSaison?.obstacles??[],escales.map(e=>({...e,r:3.79,sommet:-5,district:true})));
   }
   function saison(nom:Saison) {
     jardin=nom;
@@ -343,7 +343,17 @@ export function mondeGenesis(
     const murs=mode==='z'?solides:solides.concat(quartier.destructibles.filter(d=>!detruits.has(d.info.id)).map(({info:o})=>({...o,r:o.rayon,sommet:o.hauteur+1.29})));
     const blocVoiture=mode!=='voiture' && !porteAuto && Math.hypot(a.x-voiture.x,a.z-voiture.z)>1.95
       ? [{x:voiture.x,z:voiture.z,r:1.55,sommet:sol(voiture)+1.8}]:[];
-    const resultat=deplacer(a,b,y,gabarit,air,murs.concat(blocVoiture).concat(astres.filter(a=>a.id!==compagnonVol).map(a=>({x:a.x,z:a.z,r:1,sommet:2.48}))),mode==='voiture');
+    const resultat=deplacer(a,b,y,gabarit,air,murs.filter(o=>!archipel.ruine(o)).concat(blocVoiture).concat(astres.filter(a=>a.id!==compagnonVol).map(a=>({x:a.x,z:a.z,r:1,sommet:2.48}))),mode==='voiture',mode==='voiture'?voiture.rotationY:undefined);
+    const mur=resultat.impact;
+    if(mur?.district){
+      const plein=mode==='z'&&ki>0&&!atterrissageZ&&(boostZBouton||toucheParmi('ShiftLeft','ShiftRight')>0);
+      if(plein|| (mode==='voiture'&&Math.abs(voiture.vitesse)>3)){
+        if(archipel.briser(mur,plein,b)){
+          gelImpact=sobre?0:.05;secousse=sobre?0:.29;
+        }
+        if(plein)return false;
+      }
+    }
     b.x=resultat.x;b.z=resultat.z;
     if(mode==='voiture' && resultat.impact){
       carrosserie.choc(pointDeChoc({...voiture,x:b.x,z:b.z},resultat.impact));

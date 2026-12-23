@@ -1436,3 +1436,7 @@ Modèle fourni de 8 036 460 octets chargé à la demande. Deux matériaux, artic
 | Accessibilité | Libellé de la monture lié à son état. Contraste, clavier complet, Lighthouse et CLS à mesurer. |
 | Confidentialité | Seul le GLB livré entre dans le site privé. Références et fichiers de travail exclus. |
 | Contrôles | TypeScript et build locaux. Vitest et CI à consulter dans les journaux. Android et iPhone physiques à vérifier. |
+
+## Orbites et réparations des districts
+
+Le Nexus ouvre la promenade. Espace saute et X traverse vers l’autre planète. Les lapins utilisent le catalogue réel et une voix française locale si disponible avec le son actif. Dark Kami reste calme. Les dégâts de carrosserie persistent à l’arrêt. Les vitrages des districts et les tours frappées en boost Z se réparent en présence de Kami, après dégagement pour une tour. Vérifications locales sur Chrome et 470 tests réussis. Téléphones physiques à vérifier.

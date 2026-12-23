@@ -1,3 +1,5 @@
+import {liberer} from './genesis-formes';
+import {planetesGenesis} from './genesis-planetes';
 import {BORD_INTERIEUR,RAYON_MAP_GENESIS} from './genesis-pouvoirs-z';
 import {cretes,dallage,ecrin} from './genesis-relief';
 import * as T from 'three';
@@ -84,6 +86,8 @@ export function rivages(scene:T.Object3D) {
   const axes=new T.Group();
   let etages:T.InstancedMesh|undefined;
   const supprimer=()=>{
+    for(const t of travaux.values()){t.effet.removeFromParent();liberer(t.effet)}
+    travaux.clear();
     lot.traverse(obj=>{
       if(obj.userData.partage)return;
       if(obj instanceof T.InstancedMesh)obj.dispose();
@@ -157,8 +161,55 @@ export function rivages(scene:T.Object3D) {
       secteurs.push({centre,detail,lointain,bandes,inscrire,rayon:Math.hypot(e.x,e.z)+14,toit:h+4});
     }
   }
-  return {installer,actualiser(p:T.Vector3,camera:T.Vector3){
-    mer.position.set(p.x,-.4,p.z);
+  type Point={x:number;z:number};
+  const travaux=new Map<typeof secteurs[number],{debut:number;total:boolean;effet:T.Group;ange:T.Object3D;bris:T.InstancedMesh;angle:number}>();
+  function ruine(o:Point){
+    for(const [s,t] of travaux)if(t.total&&s.centre.position.x===o.x&&s.centre.position.z===o.z)return true;
+    return false;
+  }
+  function briser(o:Point,total:boolean,depuis:Point){
+    const s=secteurs.find(s=>s.centre.position.x===o.x&&s.centre.position.z===o.z);
+    if(!s)return false;
+    const ancien=travaux.get(s);
+    if(ancien&&(!total||ancien.total))return false;
+    if(ancien){ancien.effet.removeFromParent();liberer(ancien.effet)}
+    const effet=new T.Group();terre.add(effet);effet.position.copy(s.centre.position);
+    const [angeKami,autre]=planetesGenesis(effet);
+    autre!.node.visible=false;
+    const ange=angeKami!.node;ange.position.set(0,0,0);
+    for(const enfant of ange.children.slice(1))enfant.visible=false;
+    const bris=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({color:total?0xffab5e:0x98faff,emissive:0x284959,metalness:.5}),64);
+    bris.frustumCulled=false;effet.add(bris);
+    s.detail.traverse(o=>{if(o.name==='Vitrage')o.visible=false});
+    travaux.set(s,{debut:performance.now(),total,effet,ange,bris,angle:Math.atan2(depuis.x-o.x,depuis.z-o.z)});
+    return true;
+  }
+  const fragment=new T.Object3D();
+  function reparer(p:Point){
+    for(const [s,t] of travaux){
+      let age=(performance.now()-t.debut)/1000;
+      const libre=Math.hypot(p.x-t.effet.position.x,p.z-t.effet.position.z)>6.3;
+      if(t.total&&!libre&&age>3){age=3;t.debut=performance.now()-3000}
+      const soin=Math.max(0,Math.min(1,(age-3)/2));
+      if(t.total)s.centre.scale.y=Math.max(.001,1-age*2,soin);
+      t.ange.position.set(5*Math.sin(age*3),.9+soin*6,5*Math.cos(age*3));
+      t.ange.rotation.y=age*3;t.ange.scale.setScalar(Math.min(1,Math.max(0,age-1)*3,(5-age>0?5-age:0)*3));
+      for(let i=0;i<64;i++){
+        const a=t.angle+(t.total?i*2.4:Math.sin(i*7)*.85),v=Math.min(1,age*1.6);
+        const r=3.7+(1-soin)*v*(1.9+Math.sin(i)*1.6);
+        fragment.position.set(Math.sin(a)*r,Math.max(.14,(t.total?i%10:2)+age*(i%7)-9*age*age)+soin*(i%7),Math.cos(a)*r);
+        fragment.scale.set(.11,t.total?.51:.23,.06).multiplyScalar(1-soin);
+        fragment.rotation.set(i+v*5,a,age*3);fragment.updateMatrix();t.bris.setMatrixAt(i,fragment.matrix);
+      }
+      t.bris.instanceMatrix.needsUpdate=true;
+      if(soin===1){
+        s.detail.traverse(o=>{if(o.name==='Vitrage')o.visible=true});
+        t.effet.removeFromParent();liberer(t.effet);travaux.delete(s);
+      }
+    }
+  }
+  return {installer,briser,ruine,actualiser(p:T.Vector3,camera:T.Vector3){
+    reparer(p);mer.position.set(p.x,-.4,p.z);
     relief.position.set(p.x,2,p.z);
     voirie.visible=!sousLePlateau(camera,RAYON_MAP_GENESIS+1,-23.9);
     axes.visible=voirie.visible;

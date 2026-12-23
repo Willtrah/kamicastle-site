@@ -1,7 +1,7 @@
 import {BORD_INTERIEUR,RAYON_MAP_GENESIS} from './genesis-pouvoirs-z';
 export type Escale = {id:string; pays:string; studio:string; titre:string; score:number; x:number; z:number; angle:number; teinte:number};
 type Point = {x:number; z:number};
-export type Obstacle = Point & {r:number; sommet:number};
+export type Obstacle = Point & {r:number; sommet:number; district?:boolean};
 export const rayon = (p:Point) => Math.hypot(p.x,p.z);
 export const sol = (p:Point) => rayon(p) < 52 ? 0 : -24;
 export function croisiere(p:Point) {
@@ -26,7 +26,7 @@ export function escales(offres:readonly {id:string;origine:string;lieu:{pays?:st
   }));
 }
 // Balayage à petits pas, puis glissement sur la tangente. La chute exige un mode aérien.
-export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boolean,solides:readonly Obstacle[],arreter=false) {
+export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boolean,solides:readonly Obstacle[],arreter=false,angle?:number) {
   let x=debut.x,z=debut.z;
   const n=Math.max(1,Math.ceil(Math.hypot(fin.x-x,fin.z-z)/.32));
   const dx=(fin.x-x)/n,dz=(fin.z-z)/n;
@@ -34,13 +34,20 @@ export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boole
   for(let pas=0;pas<n;pas++){
     let a=x+dx,b=z+dz;
     for(let k=0;k<2;k++) for(const o of solides){
-      if(y>o.sommet || Math.abs(a-o.x)>o.r+largeur) continue;
-      const d=Math.hypot(a-o.x,b-o.z);
-      if(d<o.r+largeur){
-        impact??=o;
-        if(d<1e-6){a=o.x+o.r+largeur;b=o.z;heurt=true;continue;}
-        const q=(o.r+largeur)/d;
-        a=o.x+(a-o.x)*q;b=o.z+(b-o.z)*q;heurt=true;
+      if(y>o.sommet || Math.abs(a-o.x)>o.r+largeur+2.6) continue;
+      let cx=a-o.x,cz=b-o.z, marge=largeur;
+      if(o.district && angle!==undefined){
+        // Point de la carrosserie le plus proche de la façade, à chaque sous-pas.
+        const s=Math.sin(angle),c=Math.cos(angle);
+        const lat=Math.max(-.84,Math.min(.84,cx*c-cz*s));
+        const axe=Math.max(-2,Math.min(2,cx*s+cz*c));
+        cx-=lat*c+axe*s;cz-=axe*c-lat*s;marge=.06;
+      }
+      const d=Math.hypot(cx,cz), penetration=o.r+marge-d;
+      if(penetration>1e-7){
+        impact??=o;heurt=true;
+        if(d<1e-6){a=o.x+o.r+largeur;continue;}
+        a+=cx*penetration/d;b+=cz*penetration/d;
       }
     }
     const r=Math.hypot(a,b);

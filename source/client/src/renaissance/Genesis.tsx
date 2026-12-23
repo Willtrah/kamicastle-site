@@ -262,7 +262,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       detruits: 0, etoiles: 0, alerteKami: false, compagnonVol: null, message: '',
     });
   const [dimension,changer]=useState<Saison>(()=>{try{return saisons.find(n=>n===sessionStorage.getItem('genesis-saison'))??'Jade';}catch{return 'Jade';}});
-  const [sphere,marcherSphere]=useState(false);
+  const [sphere,marcherSphere]=useState(dimension==='Nexus');
   const [glisse,courir]=useState(false),[igloo,abriter]=useState(false);
   useEffect(()=>{
     if(pret)moteur.current?.saison(dimension);
@@ -481,14 +481,14 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       <div className="gen-vignette" />
       {pret && !erreur && !menu && visite===-1 && !portrait && <div className="gen-saisons">
         <div role="group" aria-label="Dimensions de la Chambre">
-          {saisons.map((n,i)=><button type="button" key={n} aria-pressed={dimension===n} onClick={()=>changer(n)}><span aria-hidden="true">{['◇','✿','❄','✦'][i]}</span>{n}</button>)}
+          {saisons.map((n,i)=><button type="button" key={n} aria-pressed={dimension===n} onClick={()=>{changer(n);marcherSphere(n==='Nexus')}}><span aria-hidden="true">{['◇','✿','❄','✦'][i]}</span>{n}</button>)}
         </div>
         {dimension==='Glace'&&<div><button type="button" onClick={()=>abriter(true)}>Igloo des offres</button>
           {exploration.roiProche?<button type="button" className="defi-roi" onClick={()=>courir(true)}>♛ Défier le Roi des Penguins</button>
           :<button type="button" onClick={()=>moteur.current?.allerAuRoi()}>Rejoindre le Roi</button>}</div>}
         {dimension==='Nexus'&&<div><button type="button" onClick={()=>marcherSphere(true)}>Marcher sur Planète Kami</button></div>}
       </div>}
-      {sphere&&createPortal(<Orbite fermer={()=>marcherSphere(false)}/>,document.body)}
+      {sphere&&createPortal(<Orbite offres={classement} son={son} fermer={()=>marcherSphere(false)}/>,document.body)}
       {glisse&&createPortal(<Glissade offres={classement.filter(o=>o.origine==='reelle')} ouvrir={id=>{courir(false);ouvrirFiche(id);}} fermer={()=>courir(false)}/>,document.body)}
       {cinema && !erreur && (
         <div className="gen-objectifs" role="group" aria-label="Vue cinéma">
@@ -679,7 +679,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             <button type="button" className="gen-turbo" aria-pressed={!!exploration.nitro} onClick={()=>moteur.current?.nitro()}>Nitro</button>
             {Math.abs(exploration.vitesseVoiture)>18 && <i aria-hidden="true" className="gen-vitesse"/>}
             {!!exploration.degats && Math.abs(exploration.vitesseVoiture)<.18 && <aside className="gen-remise">
-              <strong>Choc · {exploration.degats} % de dégâts</strong>
+              <strong>Carrosserie · {exploration.degats} % de dégâts</strong>
               <button type="button" onClick={()=>moteur.current?.reparer('garage')}>Retour au garage</button>
               <button type="button" onClick={()=>moteur.current?.reparer('autre')}>Autre voiture</button>
               <button type="button" onClick={()=>moteur.current?.reparer('kami')}>Réparer avec Kami</button>
