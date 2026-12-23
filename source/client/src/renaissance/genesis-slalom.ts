@@ -69,7 +69,7 @@ function pasCourse(a:Course,dt:number){
       a.boost=1.66;
     }else if(a.h< -9.5||a.s>=longueur){
       // La chute coûte quelques mètres, jamais un retour au sommet. Pas de second bonus à une porte déjà franchie.
-      a.s=Math.min(a.s-1,Math.max(a.dernier,a.s-5,a.roi-13));
+      a.s=Math.max(0,Math.min(a.s-5,a.dernier)); // Jamais devant le Roi : la chute recule, elle ne téléporte pas en avant.
       a.s=Math.max(0,a.s);
       a.x=a.cap=a.h=a.vy=0;a.vol=false;a.chutes++;a.retour=1.25;
       a.v=22;a.boost=1.4;
