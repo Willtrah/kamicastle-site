@@ -247,7 +247,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [cinema, cadrerPhoto] = useState(false),
     [orbite, tournerPhoto] = useState(false),
     [portrait, poser] = useState(false),
-    [solaires, changerSolaires] = useState(()=>localStorage.getItem('kami-solaires')==='1'),
+    [solaires, changerSolaires] = useState(()=>localStorage.getItem('kami-solaires')!=='0'),
     [son, reglerSon] = useState(false),
     [volumes, reglerVolumes] = useState(lireVolumes),
     [sonIndisponible, signalerIndisponible] = useState(false),
