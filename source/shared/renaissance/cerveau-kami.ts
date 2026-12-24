@@ -43,6 +43,7 @@ import {
   type SouvenirPlanete,
 } from './memoire-planetes';
 import { normaliserNomStudio, STUDIOS_SOURCES } from './studio-sources';
+import { epreuveMahoraga, phraseAdaptation, humeurAdaptee, type EpreuveMahoraga, type EtatAdaptationMahoraga } from './mahoraga-dark-kami';
 
 export type PersonaKami = 'kami' | 'dark';
 
@@ -174,6 +175,8 @@ export interface ReponseCerveau {
   memoireMaj?: EtatMemoirePlanetes;
   /** Souvenirs du carnet ayant enrichi la réponse ou la recherche. */
   souvenirsUtilises?: SouvenirPlanete[];
+  /** État de la roue Mahoraga après cette épreuve (Dark Kami uniquement). */
+  adaptationMahoraga?: EtatAdaptationMahoraga;
 }
 
 const propreNom = (t: string) => t.replace(/^\[EXEMPLE\]\s*/i, '').replace(/\s*\(fictif\)/gi, '').trim();
@@ -491,7 +494,25 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
       conserverListeDiscours?: boolean;
     } = {},
   ): ReponseCerveau => {
-    const propre = typo(texte);
+    // Auréole Mahoraga : chaque réponse de Dark Kami est une épreuve,
+    // la roue tourne d'un cran et il s'adapte (état persistant).
+    let adaptation: EtatAdaptationMahoraga | undefined;
+    let humeurFinale = humeur;
+    let texteAdapte = texte;
+    if (estDark) {
+      const epreuve: EpreuveMahoraga =
+        humeur === 'rose' ? 'compliment'
+        : humeur === 'porte' ? 'porte'
+        : humeur === 'dort' || humeur === 'douce' ? 'fatigue'
+        : humeur === 'contente' ? 'celebration'
+        : (opts.offresIds?.length ?? 0) === 0 && opts.sujetDiscours === 'recherche' ? 'recherche-vide'
+        : 'interaction';
+      adaptation = epreuveMahoraga(epreuve);
+      humeurFinale = humeurAdaptee(humeur, adaptation) as HumeurCerveau;
+      const phrase = phraseAdaptation(adaptation);
+      if (phrase && !texte.includes(phrase)) texteAdapte = `${phrase} ${texte}`;
+    }
+    const propre = typo(texteAdapte);
     const ids = opts.offresIds ?? [];
     const prochainDiscours: EtatDiscoursKami = {
       ...(pistes ? { pistes } : {}),
@@ -511,8 +532,8 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
     return {
       texte: propre,
       texteOral: typo(opts.texteOral ?? propre),
-      humeur,
-      emotionVisage: opts.emotionVisage ?? emotionDepuisHumeur(humeur, estDark),
+      humeur: humeurFinale,
+      emotionVisage: opts.emotionVisage ?? emotionDepuisHumeur(humeurFinale, estDark),
       persona,
       offresIds: ids,
       exact: opts.exact ?? true,
@@ -526,6 +547,7 @@ export function repondreCerveauKami(questionBrute: string, ctx: ContexteCerveau)
       ...(opts.coachCv ? { coachCv: opts.coachCv } : {}),
       ...(opts.memoireMaj ? { memoireMaj: opts.memoireMaj } : {}),
       ...(opts.souvenirsUtilises?.length ? { souvenirsUtilises: opts.souvenirsUtilises } : {}),
+      ...(adaptation ? { adaptationMahoraga: adaptation } : {}),
     };
   };
 
