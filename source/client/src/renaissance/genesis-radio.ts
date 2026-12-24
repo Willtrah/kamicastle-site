@@ -11,3 +11,11 @@ export const PISTES_RADIO = [
 export function pisteSuivante(actuelle: number): number {
   return (actuelle + 1) % PISTES_RADIO.length;
 }
+// Coupure franche (bug Nova5 2026-12-24 : radio impossible à couper) :
+// pause, retour au début, plus d'enchaînement automatique. L'appelant repasse l'état à -1.
+export function couperRadio(audio: Pick<HTMLAudioElement, 'pause' | 'currentTime' | 'onended'> | null): void {
+  if (!audio) return;
+  audio.pause();
+  audio.currentTime = 0;
+  audio.onended = null;
+}

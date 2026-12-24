@@ -27,7 +27,7 @@ import {
 import './genesis.css';
 import './genesis-jardins.css';
 import './genesis-musique.css';
-import { PISTES_RADIO, pisteSuivante } from './genesis-radio';
+import { PISTES_RADIO, couperRadio, pisteSuivante } from './genesis-radio';
 import { bouleKi, CLE_ENNEMIS, LIBELLE_TYPE, ennemisActifs, fabriquerEnnemis, lirePosition, sauverPosition, type EnnemiOffre } from './genesis-ennemis-offres';
 import './genesis-ennemis-offres.css';
 
@@ -442,6 +442,8 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     () => () => {
       musique.current?.arreter();
       musique.current = null;
+      couperRadio(radio.current);
+      radio.current = null;
     },
     [],
   );
@@ -772,6 +774,12 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             radio.current.onended = () => { const n = pisteSuivante(suivante); reglerPisteRadio(n); if (radio.current) { radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[n]!.fichier; void radio.current.play(); } };
             void radio.current.play();
           }}>{pisteRadio>=0 ? '📻 ' + PISTES_RADIO[pisteRadio]!.titre : '📻 Radio'}</button>
+          {pisteRadio>=0 && (
+            <button type="button" aria-label="Couper la radio" onClick={() => {
+              couperRadio(radio.current);
+              reglerPisteRadio(-1);
+            }}>⏹ Couper la radio</button>
+          )}
           <button type="button" aria-label="Pivoter la caméra"  onClick={() => moteur.current?.tourner()}>
             ↻
           </button>
