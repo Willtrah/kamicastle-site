@@ -3,7 +3,6 @@ import * as T from 'three';
 import {bloc,forme,groupe,liberer,plat,souder,tore,tube} from './genesis-formes';
 import {surface} from './genesis-sculpture';
 import type {OffreAnalysee} from '../../../shared/types';
-import {decerner} from './medailles';
 import {joannaGenesis} from './genesis-joanna';
 import {manchot} from './genesis-saisons';
 import {longueur,ligne,pente,portes,depart,glisser,largeur,balcon,vires} from './genesis-slalom';
@@ -209,7 +208,6 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
       const info=temps<2?(partie?'Départ dans '+Math.ceil(2-temps):''):`${Math.round(s)} m · ${a.prises}/14 anneaux · ${a.vol?'Chute !':a.retour?'Retour en piste':a.branche?'Raccourci !':a.boost>0?'Turbo !':a.manque?'Raté':s>=p?'En tête':'Le Roi devant'}`;
       if(info!==annonce){annonce=info;ecrire(info);}
       if(a.arrive){
-        if(a.chrono<a.chronoRoi)decerner('roi');
         conclure((a.chrono<a.chronoRoi?'Victoire ! Clan du Roi':'Le Roi garde sa couronne.')+' · '+a.t.toFixed(2)+' s');
       }
       else if(partie)frame=requestAnimationFrame(dessiner);
@@ -229,9 +227,9 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
       <button type="button" autoFocus onClick={reprendre}>Reprendre</button>
       <button type="button" onClick={()=>ouvrir(choix.id)}>Abandonner et voir l’annonce</button>
     </section>}
-    <div className="gl-top">Le Roi des Penguins <small>{stat}</small></div>
+    <div className="gl-top">Le Roi des Pingouins <small>{stat}</small></div>
     {(!partie||resultat)&&<section>{resultat.startsWith('Victoire')&&<i className="gl-prix">❄</i>}<h2>{resultat||'« Mdrrr, jamais tu vas me battre à la course ! »'}</h2>
-    <p>{resultat.startsWith('Victoire')?'« Bon… tu gardes la médaille. Mais je garde la luge. » Retrouve-la dans Profil.':resultat?'« Je t’ai même laissé le raccourci ! » Repère les chevrons dorés.':'Le Roi accélère dans la dernière ligne droite. Vise les anneaux au doigt ou avec ← et →. Les chevrons dorés indiquent une piste en contrebas. Ailleurs, c’est le vide.'}</p>
-    <button type="button" onClick={()=>{conclure('');lancer(partie+1);}}>{partie?'Rejouer':'Défier le Roi des Penguins'}</button></section>}
+    <p>{resultat.startsWith('Victoire')?'« Bon… tu gardes la couronne. Mais je garde la luge. »':resultat?'« Je t’ai même laissé le raccourci ! » Repère les chevrons dorés.':'Le Roi accélère dans la dernière ligne droite. Vise les anneaux au doigt ou avec ← et →. Les chevrons dorés indiquent une piste en contrebas. Ailleurs, c’est le vide.'}</p>
+    <button type="button" onClick={()=>{conclure('');lancer(partie+1);}}>{partie?'Rejouer':'Défier le Roi des Pingouins'}</button></section>}
   </dialog>;
 }

@@ -1,7 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import * as T from 'three';
 import {pasSpherique} from './Orbite';
-import {retirerEssais} from './medailles';
 import {coupe} from './genesis-coupe';
 import {atelier,pointDeChoc} from './genesis-impact';
 import {VOITURE_DEPART,conduireVoiture} from './genesis-voiture';
@@ -15,11 +14,6 @@ describe('Chambre · couronne et gravité',()=>{
     expect(haut.clone().applyQuaternion(q).y).toBeCloseTo(-1);
     for(let i=0;i<100;i++)pasSpherique(q,0,1,Math.PI*9/100);
     expect(haut.clone().applyQuaternion(q).distanceTo(haut)).toBeLessThan(1e-8);
-  });
-  it('retire seulement les trophées de test et préserve toute vraie victoire',()=>{
-    const reste=new Set(['pico','jade','sakura','slalom','eclipse','roi'].map(x=>'kami.medaille.'+x).concat('preferences'));
-    retirerEssais({removeItem:cle=>{reste.delete(cle)}});
-    expect([...reste]).toEqual(['kami.medaille.roi','preferences']);
   });
   it('ne crédite pas un trajet immobile au centre et valide le sprint final du Roi',()=>{
     const a=depart();a.cap=0;
