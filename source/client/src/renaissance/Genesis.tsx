@@ -27,6 +27,7 @@ import {
 import './genesis.css';
 import './genesis-jardins.css';
 import './genesis-musique.css';
+import { PISTES_RADIO, pisteSuivante } from './genesis-radio';
 
 type MiniLivre = {
   id: string;
@@ -271,6 +272,8 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     try{sessionStorage.setItem('genesis-saison',dimension);}catch{/* Navigation privée */}
   },[dimension,pret]);
   const musique = useRef<MusiqueChambre | null>(null);
+  const radio = useRef<HTMLAudioElement | null>(null);
+  const [pisteRadio, reglerPisteRadio] = useState(-1);
   function objectif(actif:boolean) {
     montrer(false);
     cadrerPhoto(actif);
@@ -738,6 +741,14 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             attendreManette(true);
             canvas.current?.focus({preventScroll:true});
           }}>{manettePrete ? 'Manette prête' : manetteAttente ? 'Appuie sur un bouton de ta manette…' : 'Jouer avec manette'}</button>
+          <button type="button" aria-pressed={pisteRadio>=0} onClick={() => {
+            const suivante = pisteSuivante(pisteRadio);
+            reglerPisteRadio(suivante);
+            if (!radio.current) { radio.current = new Audio(); radio.current.volume = .55; }
+            radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[suivante]!.fichier;
+            radio.current.onended = () => { const n = pisteSuivante(suivante); reglerPisteRadio(n); if (radio.current) { radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[n]!.fichier; void radio.current.play(); } };
+            void radio.current.play();
+          }}>{pisteRadio>=0 ? '📻 ' + PISTES_RADIO[pisteRadio]!.titre : '📻 Radio'}</button>
           <button type="button" aria-label="Pivoter la caméra"  onClick={() => moteur.current?.tourner()}>
             ↻
           </button>
