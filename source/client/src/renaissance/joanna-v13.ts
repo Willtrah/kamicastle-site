@@ -35,11 +35,11 @@ export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
   const {scene}=await new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'joanna-v13.glb');
   const modele=new T.Group(), lunettes=monture();
   modele.scale.set(.94,1,.96); // Joanna amincie un petit peu, demande Nova5, hauteur inchangée.
-  modele.add(lunettes);
   const cape=capeJoanna();modele.add(cape);
   // Pondération continue des articulations de la silhouette en A.
   const os=[new T.Bone(),new T.Bone()];
   os[1]!.position.y=.94;os[0]!.add(os[1]!);
+  lunettes.position.set(0,1.552-.94,.123);os[1]!.add(lunettes); // Lunettes soudées au buste/tête : elles suivent la course, jamais détachées.
   for(const s of [-1,1]){
     const hanche=new T.Bone(),genou=new T.Bone(),bras=new T.Bone(),coude=new T.Bone();
     hanche.position.set(s*.093,.83,0);genou.position.y=-.405;
@@ -81,8 +81,6 @@ export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
       os[i+2]!.rotation.copy(p.rotation);
       if(i%4===2)os[i+2]!.rotation.z-=Math.sign(p.position.x)*.46;
     });
-    lunettes.position.set(0,1.552-.94,.123).applyQuaternion(os[1]!.quaternion);
-    lunettes.position.y+=.94+os[0]!.position.y;lunettes.quaternion.copy(os[1]!.quaternion);
   };
   maj();node.add(modele);return maj;
 }
