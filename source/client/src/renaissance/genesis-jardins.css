@@ -156,3 +156,22 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
  .genesis .gen-outils .gen-remise{right:auto;width:90vw}
  .genesis .gen-quete[data-mode=pied]:not(:has(em)){display:none}
 }
+
+/* Interface 2027 (Nova5, 2026-12-24) : verre dépoli, pilules, or champagne, hiérarchie claire. */
+.genesis .gen-outils{gap:6px;max-width:min(240px,46vw)}
+.genesis :is(.gen-outils,.gen-saisons,.gen-aide) button,.genesis .gen-son,.genesis .gen-plan{
+  background:linear-gradient(145deg,rgba(9,32,27,.62),rgba(9,32,27,.42));
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  border:1px solid rgba(47,122,96,.85);border-radius:999px;color:#f4ead2;
+  box-shadow:0 8px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);
+  font-weight:600;letter-spacing:.01em;min-height:48px;padding:10px 16px;
+  transition:transform .16s ease,box-shadow .22s ease,background .22s ease}
+.genesis :is(.gen-outils,.gen-saisons) button[aria-pressed=true]{
+  background:linear-gradient(145deg,#f0d9a0,#dfc388);color:#11161c;border-color:rgba(255,240,200,.9);
+  box-shadow:0 8px 30px rgba(223,195,136,.45),inset 0 1px 0 rgba(255,255,255,.65)}
+.genesis :is(.gen-outils,.gen-saisons,.gen-aide) button:active{transform:scale(.94)}
+.genesis :is(.gen-outils,.gen-saisons) button:focus-visible{outline:2px solid #dfc388;outline-offset:2px}
+.genesis .gen-saisons>div{background:rgba(10,18,26,.55);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid rgba(223,195,136,.3);border-radius:999px;padding:4px;box-shadow:0 10px 32px rgba(0,0,0,.4)}
+.genesis .gen-saisons button{border-color:transparent;box-shadow:none;background:transparent}
+.genesis .gen-aide{background:rgba(10,18,26,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(223,195,136,.25);border-radius:18px}
+@media(max-width:760px){.genesis .gen-outils{max-width:44vw}.genesis .gen-outils button{font-size:13px;padding:9px 13px}}
