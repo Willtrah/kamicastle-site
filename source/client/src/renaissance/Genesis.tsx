@@ -414,6 +414,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   }, [son, exploration.alerteKami, volumes.voix]);
   useEffect(() => {
     musique.current?.moteur(exploration.voiture && !lecture ? exploration.vitesseVoiture : null, volumes.effets/100);
+    if (radio.current) radio.current.volume = exploration.voiture ? .3 : .38;
   }, [son, exploration.voiture, exploration.vitesseVoiture, lecture, volumes.effets]);
   useEffect(
     () => () => {
@@ -737,14 +738,14 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             localStorage.setItem('kami-solaires',solaires?'0':'1');
             changerSolaires(!solaires);
           }}><svg width="26" height="18" viewBox="0 0 32 18" fill={solaires?'#ba9776':'none'} stroke="currentColor" strokeWidth="2"><path d="M1 4h12v5a5 5 0 0 1-11 0ZM19 4h12l-1 5a5 5 0 0 1-11 0ZM13 7q3-3 6 0"/></svg></button>
-          <button type="button" aria-pressed={manettePrete} onClick={() => {
+          <button type="button" aria-label="Jouer avec manette" aria-pressed={manettePrete} onClick={() => {
             attendreManette(true);
             canvas.current?.focus({preventScroll:true});
-          }}>{manettePrete ? 'Manette prête' : manetteAttente ? 'Appuie sur un bouton de ta manette…' : 'Jouer avec manette'}</button>
+          }}>{manettePrete ? '🎮 ✓' : manetteAttente ? '🎮 …' : '🎮'}</button>
           <button type="button" aria-pressed={pisteRadio>=0} onClick={() => {
             const suivante = pisteSuivante(pisteRadio);
             reglerPisteRadio(suivante);
-            if (!radio.current) { radio.current = new Audio(); radio.current.volume = .55; }
+            if (!radio.current) { radio.current = new Audio(); radio.current.volume = .38; }
             radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[suivante]!.fichier;
             radio.current.onended = () => { const n = pisteSuivante(suivante); reglerPisteRadio(n); if (radio.current) { radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[n]!.fichier; void radio.current.play(); } };
             void radio.current.play();

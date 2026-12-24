@@ -1022,7 +1022,8 @@ export function mondeGenesis(
         } else directionZ.normalize();
       }
       const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton + pad.vertical;
-      if (!atterrissageZ && cap===undefined && montee) altitude = limiter(altitude + montee * dt * (veutBoost ? 11 : 7), 3.4, 24);
+      if (!atterrissageZ && cap===undefined && montee) altitude = limiter(altitude + montee * dt * (veutBoost ? 11 : 7), 0, 24);
+      if (!atterrissageZ && cap===undefined && montee<0 && altitude<=.25 && perso.position.y-sol(perso.position)<1.2) desactiverZ();
       const cibleVitesse = directionZ.multiplyScalar(atterrissageZ || (cap!==undefined && perso.position.y<croisiere(perso.position)+25) ? 0 : plafond);
       vitesseZ.lerp(cibleVitesse, 1 - Math.exp(-dt * (veutBoost ? 3.4 : 5.2)));
       perso.position.addScaledVector(vitesseZ, dt);
@@ -1191,7 +1192,8 @@ export function mondeGenesis(
       if((mode as ModeGenesis)==='z')return;
       if (vol) {
         const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton + pad.vertical;
-        if (!atterrissage && montee) altitude = limiter(altitude + montee * dt * 3.4, 1.45, 18);
+        if (!atterrissage && montee) altitude = limiter(altitude + montee * dt * 3.4, 0, 18);
+      if (!atterrissage && montee<0 && altitude<=.2 && perso.position.y-sol(perso.position)<1) { atterrissage = true; altitude = 0; }
         perso.position.y = T.MathUtils.damp(perso.position.y, atterrissage?sol(perso.position):croisiere(perso.position)+altitude, atterrissage ? 2.4 : 3.2, dt);
         // Un vol stationnaire qui perd de l’altitude doit aussi tester le sol et les obstacles.
         if (perso.position.y < avant.y) securiser(avant,perso.position,perso.position.y,.88,true);

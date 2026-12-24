@@ -145,7 +145,7 @@ export function demarrerMusiqueChambre(): MusiqueChambre | null {
     auto.bas.frequency.setTargetAtTime(regime,t,.083);
     auto.haut.frequency.setTargetAtTime(regime*1.51,t,.09);
     auto.filtre.frequency.setTargetAtTime(175+v*17,t,.08);
-    auto.volume.gain.setTargetAtTime(effets*(.016+Math.min(v,34)*.001),t,.08);
+    auto.volume.gain.setTargetAtTime(effets*(.16+Math.min(v,34)*.007),t,.08);
   }
 
   async function lancer(piste:Piste, gain:GainNode) {
