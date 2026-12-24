@@ -419,6 +419,20 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     },
     [],
   );
+  useEffect(() => {
+    // Son activé par défaut à l'arrivée dans la Chambre (ordre Nova5 2026-12-24) :
+    // le navigateur exige un geste, le premier appui démarre le son sauf coupure explicite mémorisée.
+    const demarrer = () => {
+      if (musique.current) return;
+      try { if (localStorage.getItem('kami.chambre.etoiles') === 'coupee') return; } catch {}
+      musique.current = demarrerMusiqueChambre();
+      signalerIndisponible(!musique.current);
+      reglerSon(!!musique.current);
+    };
+    window.addEventListener('pointerdown', demarrer, { once: true });
+    window.addEventListener('keydown', demarrer, { once: true });
+    return () => { window.removeEventListener('pointerdown', demarrer); window.removeEventListener('keydown', demarrer); };
+  }, []);
   function basculerSon() {
     if (musique.current) {
       musique.current.arreter();
@@ -680,13 +694,11 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         <div className="gen-outils">
           {exploration.voiture && <>
             <button type="button" className="gen-turbo" aria-pressed={!!exploration.nitro} onClick={()=>moteur.current?.nitro()}>Nitro</button>
-            {Math.abs(exploration.vitesseVoiture)>18 && <i aria-hidden="true" className="gen-vitesse"/>}
-            {!!exploration.degats && Math.abs(exploration.vitesseVoiture)<.18 && <aside className="gen-remise">
-              <strong>Carrosserie · {exploration.degats} % de dégâts</strong>
-              <button type="button" onClick={()=>moteur.current?.reparer('garage')}>Retour au garage</button>
+            {!!exploration.degats && Math.abs(exploration.vitesseVoiture)<.18 && <>
+              <button type="button" onClick={()=>moteur.current?.reparer('garage')}>🔧 {exploration.degats} % · Garage</button>
               <button type="button" onClick={()=>moteur.current?.reparer('autre')}>Autre voiture</button>
-              <button type="button" onClick={()=>moteur.current?.reparer('kami')}>Réparer avec Kami</button>
-            </aside>}
+            </>}
+            {Math.abs(exploration.vitesseVoiture)>18 && <i aria-hidden="true" className="gen-vitesse"/>}
           </>}
           {!exploration.voiture && !exploration.pouvoirsZ && (
             <button type="button" className={exploration.vol ? '' : 'gen-invite-nuage'} onClick={() => moteur.current?.nuage()}>
