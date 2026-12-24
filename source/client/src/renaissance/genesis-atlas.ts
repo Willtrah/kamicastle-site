@@ -36,7 +36,7 @@ export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boole
     for(let k=0;k<2;k++) for(const o of solides){
       if(y>o.sommet || Math.abs(a-o.x)>o.r+largeur+2.6) continue;
       let cx=a-o.x,cz=b-o.z, marge=largeur;
-      if(o.district && angle!==undefined){
+      if(angle!==undefined){ // Empreinte réelle voiture (demi-largeur .84, demi-longueur 2, marge .06) : si ça passe, ça passe.
         // Point de la carrosserie le plus proche de la façade, à chaque sous-pas.
         const s=Math.sin(angle),c=Math.cos(angle);
         const lat=Math.max(-.84,Math.min(.84,cx*c-cz*s));
