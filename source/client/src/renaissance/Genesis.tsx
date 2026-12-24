@@ -505,7 +505,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           {saisons.map((n,i)=><button type="button" key={n} aria-pressed={dimension===n} onClick={()=>{changer(n);marcherSphere(n==='Nexus')}}><span aria-hidden="true">{['◇','✿','❄','✦'][i]}</span>{n}</button>)}
         </div>
         {dimension==='Glace'&&<div><button type="button" onClick={()=>abriter(true)}>Igloo des offres</button>
-          {exploration.roiProche?<button type="button" className="defi-roi" onClick={()=>courir(true)}>♛ Défier le Roi des Penguins</button>
+          {exploration.roiProche?<button type="button" className="defi-roi" onClick={()=>courir(true)}>♛ Défier le Roi des Pingouins</button>
           :<button type="button" onClick={()=>moteur.current?.allerAuRoi()}>Rejoindre le Roi</button>}</div>}
         {dimension==='Nexus'&&<div><button type="button" onClick={()=>marcherSphere(true)}>Marcher sur Planète Kami</button></div>}
       </div>}

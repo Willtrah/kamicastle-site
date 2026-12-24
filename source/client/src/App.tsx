@@ -1,4 +1,3 @@
-import {Palmares} from './renaissance/Palmares';
 import {SuiteOffres} from './components/SuiteOffres';
 import {etatDiscoursInitial} from '../../shared/renaissance/cerveau-kami';
 import {Pupitre} from './renaissance/Pupitre';
@@ -1164,7 +1163,6 @@ export default function App() {
       {page==='salaires'&&<Salaires offres={toutes} archives={archives}/>}
       {page==='contacts'&&<><p className="intro">Coordonnées publiées dans les annonces.</p>{toutes.filter(o=>o.origine!=='exemple'&&o.contacts.length).map(o=><section className="panel" key={o.id}><h2>{o.entreprise.replace(/\s*\(fictif\)/gi,'')}</h2><a className="text-link" href={`#offre/${o.id}`}>{o.titre.replace(/^\[EXEMPLE\]\s*/i,'')}</a><ContactsPublies offre={o} copier={s=>void copier(s)}/></section>)}{!toutes.some(o=>o.origine!=='exemple'&&o.contacts.length)&&<section className="empty panel"><KamiStatique poseCle={false} className="empty-kami"/><h2>Aucun contact direct enregistré</h2><p>Ajoutez une annonce contenant les coordonnées d’un studio ou d’un recruteur pour les retrouver ici.</p><a className="btn primary" href="#ajouter">Ajouter une annonce</a></section>}</>}
       {page==='profil'&&<>
-        <Palmares/>
         <section className="panel profile-intro"><Perforations/><h2>{profil.identite.prenom_nom}</h2><p className="profile-title">{profil.identite.titre_cv}</p><p className="muted">Profil artistique &amp; technique — Animation 2D, Layout Posing &amp; Vidéo Mapping.</p><p>{profil.identite.disponibilite}</p><p>{profil.identite.modalites}</p><a className="btn" href="#sources">Voir l’état des sources</a></section>
         <section className="panel"><h2>Ce que le CV atteste</h2><div className="speciality-grid">{SPECIALITES.map(s=><article className={`profile-speciality ${s}`} key={s}><h3><i className={`swatch ${s}`}/>{LIBELLE_SPECIALITE[s]}</h3><p>{profil.specialites[s].competences.join(', ')}.</p><p className="muted">Logiciels cités : {profil.specialites[s].logiciels.join(', ')}.</p></article>)}</div><p>Autres logiciels cités : {profil.logiciels_generaux.join(', ')}.</p><p className="gap-note">Formation technicienne mapping et expériences d’animation pour mapping attestées.</p></section>
         <section className="credits-roll"><h2>Le générique</h2><p className="credits-sub">Productions citées dans le CV</p><div className="credits">{[...new Map(SPECIALITES.flatMap(s=>profil.specialites[s].productions).map(p=>[p.titre,p])).values()].map(p=><div key={p.titre}><h3>{p.titre}</h3><p>{p.studio} — {p.ville}</p><span>{p.periode}</span></div>)}</div></section>

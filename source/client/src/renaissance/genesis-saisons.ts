@@ -21,7 +21,7 @@ export function manchot(root:T.Object3D,x=0,z=0,roi=false){
   cercle(p,0xef3350,0,.86,0,.39,.074,32);
   bloc(p,0xcd1648,-.25,.693,.36,.158,.39,.082).rotation.z=-.43;
   if(roi){
-    p.name='Roi des Penguins';
+    p.name='Roi des Pingouins';
     const or=0xffbe41;
     tube(p,or,0,1.48,0,.321,.274,.197,32);
     cercle(p,0xffef99,0,1.39,0,.29,.038,24);
