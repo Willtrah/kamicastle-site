@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { souder, boule, cercle, forme, groupe, plat, tore, type Piece } from './genesis-formes';
+import { angleRoueMahoraga, lireAdaptationMahoraga } from '../../../shared/renaissance/mahoraga-dark-kami';
 
 export type PlaneteGenesis = 'kami' | 'dark';
 export interface AstreGenesis {
@@ -8,6 +9,8 @@ export interface AstreGenesis {
   node: T.Group;
   x: number;
   z: number;
+  /** Roue Mahoraga de Dark Kami (absente chez Planète Kami). */
+  roueMahoraga?: T.Group;
 }
 
 const or = 0xe7ac56;
@@ -68,13 +71,34 @@ function planete(parent: Piece, id: PlaneteGenesis, x: number, z: number): Astre
     boule(fleur, plat(0xffd166), 0, 0, 0.05, 0.08, 0.08, 0.05);
   }
   souder(visage);
+  // Auréole du Général Mahoraga : roue dorée au-dessus de Dark Kami,
+  // elle tourne d'un cran à chaque épreuve et il s'adapte. Groupe séparé
+  // du visage soudé pour pouvoir tourner ; planète kawaii, aucun membre.
+  let roueMahoraga: T.Group | undefined;
+  if (dark) {
+    roueMahoraga = groupe(corps, 0, 1.32, 0);
+    roueMahoraga.name = 'Roue Mahoraga';
+    tore(roueMahoraga, plat(or), 0, 0, 0, 0.42, 0.035, 48);
+    tore(roueMahoraga, plat(0xfde19d), 0, 0, 0, 0.3, 0.018, 40);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const rayon = forme(roueMahoraga, new T.BoxGeometry(0.035, 0.42, 0.035), plat(or),
+        Math.sin(a) * 0.21, Math.cos(a) * 0.21, 0);
+      rayon.rotation.z = -a;
+      boule(roueMahoraga, plat(i === 0 ? 0x8fd8ff : 0xfde19d),
+        Math.sin(a) * 0.42, Math.cos(a) * 0.42, 0, i === 0 ? 0.075 : 0.05);
+    }
+    boule(roueMahoraga, plat(or), 0, 0, 0, 0.07);
+    roueMahoraga.rotation.z = angleRoueMahoraga(lireAdaptationMahoraga());
+    souder(roueMahoraga);
+  }
   // Socle lumineux au sol : zone de rencontre lisible.
   cercle(node, plat(dark ? 0x8fd8ff : 0xffc2d4), 0, 0.06, 0, 1.05, 0.035, 64);
   cercle(node, plat(0xfde19d), 0, 0.065, 0, 1.22, 0.018, 64);
   node.traverse((o) => {
     o.userData.planeteGenesis = id;
   });
-  return { id, nom: node.name, node, x, z };
+  return { id, nom: node.name, node, x, z, ...(roueMahoraga ? { roueMahoraga } : {}) };
 }
 
 export function planetesGenesis(parent: Piece): AstreGenesis[] {
@@ -86,5 +110,14 @@ export function animerPlanetes(astres: AstreGenesis[], t: number, sobre: boolean
     const corps = a.node.children[0]!;
     corps.position.y = 1.55 + (sobre ? 0 : 0.09 * Math.sin(t * 1.4 + i * 2.1));
     corps.rotation.y = sobre ? 0 : 0.16 * Math.sin(t * 0.5 + i * 1.7);
+    if (a.roueMahoraga) {
+      // La roue vise le cran d'adaptation persisté, avec un souffle lent.
+      const cible = angleRoueMahoraga(lireAdaptationMahoraga());
+      const actuel = a.roueMahoraga.rotation.z;
+      let delta = cible - actuel;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      a.roueMahoraga.rotation.z = actuel + delta * 0.04 + (sobre ? 0 : 0.0015);
+    }
   });
 }
