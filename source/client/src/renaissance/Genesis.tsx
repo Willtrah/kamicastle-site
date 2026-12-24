@@ -28,6 +28,8 @@ import './genesis.css';
 import './genesis-jardins.css';
 import './genesis-musique.css';
 import { PISTES_RADIO, pisteSuivante } from './genesis-radio';
+import { bouleKi, CLE_ENNEMIS, LIBELLE_TYPE, ennemisActifs, fabriquerEnnemis, lirePosition, sauverPosition, type EnnemiOffre } from './genesis-ennemis-offres';
+import './genesis-ennemis-offres.css';
 
 type MiniLivre = {
   id: string;
@@ -274,6 +276,20 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   const musique = useRef<MusiqueChambre | null>(null);
   const radio = useRef<HTMLAudioElement | null>(null);
   const [pisteRadio, reglerPisteRadio] = useState(-1);
+  const [ennemisOn, reglerEnnemisOn] = useState(()=>{try{return ennemisActifs(localStorage);}catch{return false;}});
+  const [ennemis, poserEnnemis] = useState<EnnemiOffre[]>([]);
+  const [ennemiOuvert, ouvrirEnnemi] = useState<string|null>(null);
+  const [retourPropose, proposerRetour] = useState(false);
+  const cibleKi = useRef(0);
+  const lancerKiRef = useRef(()=>{});
+  lancerKiRef.current = () => {
+    poserEnnemis((liste)=>{
+      const vivants = liste.filter(e=>e.energie>0);
+      if(!vivants.length) return liste;
+      const cible = vivants[cibleKi.current % vivants.length]!;
+      return liste.map(e=>e.offreId===cible.offreId?bouleKi(e):e);
+    });
+  };
   function objectif(actif:boolean) {
     montrer(false);
     cadrerPhoto(actif);
@@ -390,6 +406,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
         (nom)=>{if(nom==='igloo')abriter(true);else if(nom==='course')courir(true);},
         ouvrirFiche,
         (connectee) => { poserManette(connectee); if (connectee) attendreManette(false); },
+        () => lancerKiRef.current(),
       );
     } catch {
       echec(true);
@@ -403,6 +420,11 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   useEffect(() => {
     if (pret) moteur.current?.definirAnnonce(trouvaille?.entreprise ?? '', trouvaille?.titre ?? '');
   }, [pret, trouvaille]);
+  useEffect(()=>{
+    moteur.current?.definirEnnemisOffres(ennemisOn);
+    if(ennemisOn) poserEnnemis(fabriquerEnnemis(classement));
+    else { poserEnnemis([]); ouvrirEnnemi(null); }
+  },[ennemisOn, classement, pret]);
   const lecture = visite!==-1 || batiment!==-1 || messagerOuvert || !!fiche || igloo;
   const volPlanete = !!exploration.compagnonVol;
   const action = exploration.alerteKami || exploration.pouvoirsZ || glisse;
@@ -803,6 +825,39 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           )}
         </div>
       )}
+      {!erreur && <div className="gen-ennemis-zone">
+        <button type="button" aria-pressed={ennemisOn} className="gen-ennemis-bascule" onClick={()=>{
+          const suivant=!ennemisOn; reglerEnnemisOn(suivant);
+          try{localStorage.setItem(CLE_ENNEMIS, suivant?'1':'0');}catch{}
+        }}>{ennemisOn?'✦ Ennemis-offres · activés':'✦ Faire apparaître les ennemis'}</button>
+        {ennemisOn && ennemis.filter(e=>e.energie>0).map(e=>(
+          <button type="button" key={e.offreId} className={`gen-ennemi gen-ennemi-${e.type}`} style={{left:`${e.x*100}%`,top:`${e.y*100}%`}}
+            aria-label={`Ennemi : poste à pourvoir, ${e.titreMystere}. Ouvrir l'annonce`}
+            onClick={()=>{ if(moteur.current) sauverPosition(localStorage, moteur.current.positionJoanna()); ouvrirEnnemi(e.offreId); }}>
+            <span className="gen-ennemi-planete" aria-hidden="true">{e.type==='kami'?'🌸':'🌑'}{e.type==='dark-kami'&&<i className="gen-roue-mahoraga" style={{transform:`rotate(${e.adaptations*45}deg)`}}>✦</i>}</span>
+            <small>{LIBELLE_TYPE[e.type]}{e.type==='dark-kami'&&e.adaptations>0?` · adapté ×${e.adaptations}`:''}</small>
+            <strong>Poste à pourvoir{e.exemple?' · exemple':''}</strong>
+            <em>{e.titreMystere}</em>
+            <meter aria-label="Énergie de l'ennemi" min={0} max={100} value={e.energie}/>
+          </button>
+        ))}
+        {ennemisOn && <button type="button" className="gen-boule-ki" onClick={()=>lancerKiRef.current()}>△ Boule de ki</button>}
+        {retourPropose && <div className="gen-retour-position" role="alertdialog" aria-label="Récupérer ta dernière position ?">
+          <strong>Récupérer ta dernière position ?</strong>
+          <button type="button" onClick={()=>{ const p=lirePosition(localStorage); if(p) moteur.current?.teleporterJoanna(p); proposerRetour(false); }}>Oui, me téléporter</button>
+          <button type="button" onClick={()=>proposerRetour(false)}>Non, rester ici</button>
+        </div>}
+      </div>}
+      {ennemiOuvert && (()=>{ const o=offres.find(x=>x.id===ennemiOuvert); if(!o) return null; return (
+        <dialog open className="gen-ennemi-popup" aria-modal="true" aria-label="Annonce en pause">
+          <small>Partie en pause · les planètes conseillent avant de postuler</small>
+          <h2>{o.titre}</h2>
+          <p>{o.description.slice(0,420).trim()}{o.description.length>420?'…':''}</p>
+          <p>Correspondance {o.analyse.score} % · {o.analyse.pointsForts.slice(0,2).join(' · ')}</p>
+          <a className="gen-action" href={'#offre/'+encodeURIComponent(o.id)} onClick={()=>moteur.current?.sauverRetour()}>Voir l'annonce dans le château</a>
+          <a className="gen-action" href={o.urlOrigine} target="_blank" rel="noreferrer">Voir / postuler sur le site d'origine ↗</a>
+          <button type="button" onClick={()=>{ouvrirEnnemi(null); proposerRetour(!!lirePosition(localStorage));}}>Reprendre la partie</button>
+        </dialog>); })()}
       <dialog className={visite===0?"gen-bibliotheque":""} onClickCapture={e=>{if((e.target as Element).closest('a[href^="#offre/"]'))moteur.current?.sauverRetour()}}
         ref={fenetre}
         aria-labelledby="gen-titre"
