@@ -711,7 +711,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             </button>
           )}
           {!exploration.vol && (
-            <button type="button" className={exploration.pouvoirsZ ? 'gen-invite-nuage' : ''} onClick={() => moteur.current?.pouvoirsZ()}>
+            <button type="button" aria-pressed={!!exploration.pouvoirsZ} className={exploration.pouvoirsZ ? 'gen-invite-nuage' : ''} onClick={() => moteur.current?.pouvoirsZ()}>
               {exploration.pouvoirsZ ? (exploration.transporte?'Poser la voiture':'Z · Atterrir') : exploration.voiture?'Z · Porter la voiture':'Pouvoirs Z'}
             </button>
           )}
@@ -723,11 +723,11 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               <button type="button" aria-label="Monter dans les airs"
                 onPointerDown={() => moteur.current?.vertical(1)}
                 onPointerUp={() => moteur.current?.vertical(0)}
-                onPointerLeave={() => moteur.current?.vertical(0)}>↑</button>
+                onPointerLeave={() => moteur.current?.vertical(0)} aria-pressed={false}>↑ Monter</button>
               <button type="button" aria-label="Descendre dans les airs"
                 onPointerDown={() => moteur.current?.vertical(-1)}
                 onPointerUp={() => moteur.current?.vertical(0)}
-                onPointerLeave={() => moteur.current?.vertical(0)}>↓</button>
+                onPointerLeave={() => moteur.current?.vertical(0)} aria-pressed={false}>↓ Descendre</button>
             </>
           )}
           <button type="button" aria-label={solaires?'Retirer les lunettes de soleil':'Mettre les lunettes de soleil'} aria-pressed={solaires} onClick={()=>{
@@ -751,7 +751,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               poser(!portrait);
             }}
           >
-            {portrait ? 'Cour' : 'Joanna'}
+            {portrait ? '↩ Retour' : '📷 Joanna'}
           </button>
         </div>
       )}
