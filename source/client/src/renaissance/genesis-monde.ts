@@ -113,7 +113,9 @@ export function mondeGenesis(
   explorerSaison: (nom:string)=>void = ()=>{},
   ouvrirEscale: (id:string)=>void = ()=>{},
   manetteEtat: (connectee:boolean)=>void = ()=>{},
+  bouleKiManette: ()=>void = ()=>{},
 ) {
+  let ennemisOffres = false;
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
   const moteur = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false, depth: true, precision: 'highp' });
@@ -982,7 +984,8 @@ export function mondeGenesis(
     if(pad.connectee && !cadre && interieur===-1){
       if(pad.cameraX||pad.cameraY){interaction=true;yaw-=pad.cameraX*dt*2.1;tilt=limiter(tilt+pad.cameraY*dt*1.4,0.04,1.176);}
       if(pad.interagir){interaction=true;interagirCommande();}
-      if(pad.pouvoirsZ){interaction=true;basculerZ();}
+      if(pad.bouleKi && ennemisOffres){interaction=true;bouleKiManette();}
+      else if(pad.pouvoirsZ){interaction=true;basculerZ();}
       if(pad.voiture){interaction=true;basculerVoiture();}
     }
     avant.copy(perso.position);
@@ -1607,6 +1610,12 @@ export function mondeGenesis(
     atterrir,
     interagir: () => { if (planeteProche && mode === 'pied') rencontrer(planeteProche); },
     sauverRetour,
+    definirEnnemisOffres: (actif:boolean)=>{ennemisOffres=actif;},
+    positionJoanna: () => ({ x: perso.position.x, y: perso.position.y, z: perso.position.z, rotationY: perso.rotation.y }),
+    teleporterJoanna: (p: { x: number; y: number; z: number; rotationY: number }) => {
+      perso.position.set(p.x, p.y, p.z); perso.rotation.y = p.rotationY;
+      suivi.copy(perso.position); cible = null; interaction = true; publier();
+    },
     vertical: (directionVerticale: number) => { verticalBouton = directionVerticale; },
     changerAura: () => {
       progression = { ...progression, aura: (progression.aura + 1) % couleursAura.length };

@@ -13,13 +13,14 @@ export type EtatManette = {
   vertical: number;
   interagir: boolean;
   pouvoirsZ: boolean;
+  bouleKi: boolean;
   voiture: boolean;
 };
 
 const REPOS: EtatManette = {
   connectee: false, nom: '', deplacementX: 0, deplacementY: 0,
   cameraX: 0, cameraY: 0, sprint: false, vertical: 0,
-  interagir: false, pouvoirsZ: false, voiture: false,
+  interagir: false, pouvoirsZ: false, bouleKi: false, voiture: false,
 };
 
 export function zoneMorte(valeur: number, seuil = 0.16): number {
@@ -66,6 +67,7 @@ export function lireManetteBrute(m: ManetteBrute | null, avant: ReadonlySet<numb
       vertical: limiter(pression(m, 7) - pression(m, 6)),
       interagir: nouveau(0) || nouveau(2),
       pouvoirsZ: nouveau(3),
+      bouleKi: nouveau(3), // Triangle/Y : boule de ki quand les ennemis-offres sont actifs
       voiture: nouveau(1),
     },
   };
