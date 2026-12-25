@@ -19,6 +19,22 @@ function monture(){
   g.position.set(0,1.552,.123);return g;
 }
 
+function couronneRoi(){
+  const g=new T.Group();
+  const or=new T.MeshStandardMaterial({color:0xdfc388,roughness:.3,metalness:.55});
+  const gemme=new T.MeshStandardMaterial({color:0x3b8a7e,roughness:.25,metalness:.2});
+  const anneau=new T.Mesh(new T.TorusGeometry(.085,.008,8,40),or);
+  anneau.rotation.x=Math.PI/2;g.add(anneau);
+  for(let i=0;i<5;i++){
+    const a=(i/4-.5)*Math.PI*.95;
+    const pointe=new T.Mesh(new T.ConeGeometry(.016,.075,6),or);
+    pointe.position.set(Math.sin(a)*.085,.04,Math.cos(a)*.085);g.add(pointe);
+    const pierre=new T.Mesh(new T.SphereGeometry(.009,10,8),gemme);
+    pierre.position.set(Math.sin(a)*.088,.005,Math.cos(a)*.088);g.add(pierre);
+  }
+  g.rotation.x=-.26; // assise reculée inclinée, dégage frange et lunettes
+  return g;
+}
 function capeJoanna(){
   const g=new T.Group();
   const tissu=new T.MeshStandardMaterial({color:0x123c36,roughness:.72,metalness:.08,side:T.DoubleSide});
@@ -40,6 +56,7 @@ export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
   const os=[new T.Bone(),new T.Bone()];
   os[1]!.position.y=.94;os[0]!.add(os[1]!);
   lunettes.position.set(0,1.552-.94,.123);os[1]!.add(lunettes); // Lunettes soudées au buste/tête : elles suivent la course, jamais détachées.
+  const couronne=couronneRoi();couronne.position.set(0,1.68-.94,-.02);os[1]!.add(couronne);
   for(const s of [-1,1]){
     const hanche=new T.Bone(),genou=new T.Bone(),bras=new T.Bone(),coude=new T.Bone();
     hanche.position.set(s*.093,.83,0);genou.position.y=-.405;
@@ -74,6 +91,7 @@ export async function installer(node:T.Group,bassin:T.Group,buste:T.Group){
   const parties=['Cuisse droite','Genou droit','Bras droit','Coude droit','Cuisse gauche','Genou gauche','Bras gauche','Coude gauche'].map(n=>bassin.getObjectByName(n)!);
   const maj=()=>{
     lunettes.visible=localStorage.getItem('kami-solaires')!=='0';
+    couronne.visible=localStorage.getItem('kami-couronne-roi')==='1';
     cape.visible=false;
     os[0]!.position.y=bassin.position.y-.962;
     os[1]!.rotation.copy(buste.rotation);
