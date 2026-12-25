@@ -743,10 +743,10 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
                 void radio.current.play();
               }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="1.8"/><path d="M8.6 10.6a4.8 4.8 0 0 0 0 6.8M15.4 10.6a4.8 4.8 0 0 1 0 6.8M6 8a8.5 8.5 0 0 0 0 12M18 8a8.5 8.5 0 0 1 0 12"/></svg><span>Radio</span>{pisteRadio>=0 && <i className="gen-point" aria-hidden="true"/>}</button>
               {pisteRadio>=0 && (
-                <button type="button" className="gen-tiroir-large" aria-label="Couper la radio" onClick={() => {
+                <button type="button" className="gen-tiroir-large" aria-label={'Couper la radio : '+PISTES_RADIO[pisteRadio]!.titre} onClick={() => {
                   couperRadio(radio.current);
                   reglerPisteRadio(-1);
-                }}>Couper la radio · {PISTES_RADIO[pisteRadio]!.titre}</button>
+                }}><strong>⏹ Couper la radio</strong><span>{PISTES_RADIO[pisteRadio]!.titre}</span></button>
               )}
             </div>
           )}

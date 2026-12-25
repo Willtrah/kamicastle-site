@@ -203,7 +203,7 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
   background:radial-gradient(circle at 32% 28%,#b8ffe0,#1d9e6c 45%,#043d2c);box-shadow:0 0 0 1.5px rgba(232,206,155,.75)}
 .genesis .gen-outils .gen-contextuel button{font-size:11.5px;padding-inline:4px}
 .genesis .gen-outils .gen-contextuel-bouton{width:100%}
-.genesis .gen-tiroir{position:absolute;right:0;bottom:calc(100% + 6px);width:188px;display:grid;
+.genesis .gen-tiroir{position:absolute;right:0;bottom:calc(100% + 6px);width:min(188px,calc(100vw - 24px));max-width:calc(100vw - 24px);display:grid;
   grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;border-radius:14px;
   background:rgba(7,19,15,.88);border:1px solid rgba(201,169,97,.35);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 14px 32px rgba(0,0,0,.5)}
@@ -212,7 +212,9 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
 .genesis .gen-tiroir button svg{width:20px;height:20px}
 .genesis .gen-tiroir button.gen-actif{background:rgba(13,92,64,.35);border:1.5px solid rgba(232,206,155,.95);color:#eafff3}
 .genesis .gen-tiroir button.gen-actif svg{color:#f0d9a0}
-.genesis .gen-tiroir .gen-tiroir-large{grid-column:1/-1;height:44px;min-height:44px;flex-direction:row;font-size:11px;letter-spacing:0}
+.genesis .gen-tiroir .gen-tiroir-large{grid-column:1/-1;width:100%;min-width:0;height:auto;min-height:52px;flex-direction:column;gap:1px;padding:6px 8px;font-size:12px;letter-spacing:0;white-space:normal;overflow:hidden;pointer-events:auto;touch-action:manipulation}
+.genesis .gen-tiroir .gen-tiroir-large strong{font-size:12.5px;line-height:1.15;white-space:nowrap}
+.genesis .gen-tiroir .gen-tiroir-large span{max-width:100%;font-size:10.5px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .genesis .gen-point{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#f0d9a0}
 .genesis .gen-point-coin:after{content:"";position:absolute;top:6px;right:8px;width:5px;height:5px;border-radius:50%;background:#f0d9a0}
 .genesis .gen-messager{left:12px;bottom:max(122px,calc(env(safe-area-inset-bottom) + 110px));height:44px;min-height:44px;
@@ -252,5 +254,5 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
 .genesis .gen-outils .gen-rail-row button,.genesis .gen-outils .gen-tiroir button{
   width:auto;flex:1 1 0;min-width:0;padding:6px 2px;font-size:12px}
 .genesis .gen-outils .gen-tiroir button{padding:2px 0;font-size:9.5px}
-.genesis .gen-outils .gen-tiroir .gen-tiroir-large{font-size:11px;padding:6px 4px}
+.genesis .gen-outils .gen-tiroir .gen-tiroir-large{font-size:12px;padding:6px 8px;white-space:normal}
 .genesis .gen-outils .gen-contextuel button{font-size:11.5px}
