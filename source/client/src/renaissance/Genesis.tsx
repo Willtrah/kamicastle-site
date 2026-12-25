@@ -27,7 +27,7 @@ import {
 import './genesis.css';
 import './genesis-jardins.css';
 import './genesis-musique.css';
-import { PISTES_RADIO, couperRadio, pisteSuivante } from './genesis-radio';
+import { PISTES_RADIO, couperRadio, formatTempsRadio, pistePrecedente, pisteSuivante } from './genesis-radio';
 import { bouleKi, CLE_ENNEMIS, LIBELLE_TYPE, ennemisActifs, fabriquerEnnemis, lirePosition, sauverPosition, type EnnemiOffre } from './genesis-ennemis-offres';
 import './genesis-ennemis-offres.css';
 
@@ -277,6 +277,9 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   const musique = useRef<MusiqueChambre | null>(null);
   const radio = useRef<HTMLAudioElement | null>(null);
   const [pisteRadio, reglerPisteRadio] = useState(-1);
+  const [radioEnLecture, reglerRadioEnLecture] = useState(false);
+  const [playerRadioOuvert, ouvrirPlayerRadio] = useState(false);
+  const [progressionRadio, reglerProgressionRadio] = useState({ actuel: 0, duree: 0 });
   const ennemisOn = false; // option ennemis-offres masquée tant que non fonctionnelle (ordre Nova5 2026-12-25)
   const [ennemis, poserEnnemis] = useState<EnnemiOffre[]>([]);
   const [ennemiOuvert, ouvrirEnnemi] = useState<string|null>(null);
@@ -291,6 +294,30 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       return liste.map(e=>e.offreId===cible.offreId?bouleKi(e):e);
     });
   };
+  function jouerPisteRadio(index: number) {
+    if (!radio.current) { radio.current = new Audio(); radio.current.volume = .38; }
+    const audio = radio.current;
+    reglerPisteRadio(index);
+    reglerProgressionRadio({ actuel: 0, duree: 0 });
+    audio.src = import.meta.env.BASE_URL + PISTES_RADIO[index]!.fichier;
+    audio.ontimeupdate = () => reglerProgressionRadio({ actuel: audio.currentTime, duree: Number.isFinite(audio.duration) ? audio.duration : 0 });
+    audio.onloadedmetadata = () => reglerProgressionRadio({ actuel: audio.currentTime, duree: Number.isFinite(audio.duration) ? audio.duration : 0 });
+    audio.onended = () => jouerPisteRadio(pisteSuivante(index));
+    reglerRadioEnLecture(true);
+    void audio.play().catch(() => reglerRadioEnLecture(false));
+  }
+  function basculerLectureRadio() {
+    if (pisteRadio < 0) { jouerPisteRadio(0); return; }
+    if (!radio.current) { jouerPisteRadio(pisteRadio); return; }
+    if (radioEnLecture) { radio.current.pause(); reglerRadioEnLecture(false); }
+    else { reglerRadioEnLecture(true); void radio.current.play().catch(() => reglerRadioEnLecture(false)); }
+  }
+  function couperLaRadio() {
+    couperRadio(radio.current);
+    reglerPisteRadio(-1);
+    reglerRadioEnLecture(false);
+    reglerProgressionRadio({ actuel: 0, duree: 0 });
+  }
   function objectif(actif:boolean) {
     montrer(false);
     cadrerPhoto(actif);
@@ -452,9 +479,9 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     // Bug Nova5 2026-12-25 : le son radio restait en quittant l'application.
     // Dès que la page passe en arrière-plan ou se ferme, coupure franche.
     const couperSiCache = () => {
-      if (document.visibilityState === 'hidden') { couperRadio(radio.current); reglerPisteRadio(-1); }
+      if (document.visibilityState === 'hidden') { couperRadio(radio.current); reglerPisteRadio(-1); reglerRadioEnLecture(false); }
     };
-    const couperSortie = () => { couperRadio(radio.current); reglerPisteRadio(-1); };
+    const couperSortie = () => { couperRadio(radio.current); reglerPisteRadio(-1); reglerRadioEnLecture(false); };
     document.addEventListener('visibilitychange', couperSiCache);
     window.addEventListener('pagehide', couperSortie);
     window.addEventListener('blur', couperSortie);
@@ -735,6 +762,34 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           {exploration.message && <em>{exploration.message}</em>}
         </div>
       )}
+      {!erreur && pisteRadio>=0 && !playerRadioOuvert && (
+        <div className="gen-radio-mini" role="group" aria-label="Mini-player radio">
+          <button type="button" className="gen-radio-mini-titre" onClick={() => ouvrirPlayerRadio(true)} aria-label={'Ouvrir le player radio : '+PISTES_RADIO[pisteRadio]!.titre}>{PISTES_RADIO[pisteRadio]!.titre}</button>
+          <button type="button" onClick={basculerLectureRadio} aria-label={radioEnLecture?'Mettre la radio en pause':'Reprendre la radio'}>{radioEnLecture?'⏸':'▶'}</button>
+          <button type="button" className="gen-radio-stop" onClick={couperLaRadio} aria-label="Couper la radio">⏹ Couper</button>
+        </div>
+      )}
+      {!erreur && playerRadioOuvert && (
+        <section className="gen-radio-player" role="dialog" aria-modal="false" aria-label="Player radio">
+          <button type="button" className="gen-radio-fermer" onClick={() => ouvrirPlayerRadio(false)} aria-label="Fermer le player, la musique continue">×</button>
+          <div className="gen-radio-pochette" aria-hidden="true">♪</div>
+          <h2>{pisteRadio>=0 ? PISTES_RADIO[pisteRadio]!.titre : 'Radio de Joanna'}</h2>
+          <p>{pisteRadio>=0 ? `Piste ${pisteRadio+1} sur ${PISTES_RADIO.length}` : 'Choisis une musique'}</p>
+          <div className="gen-radio-barre" aria-hidden="true"><i style={{width: progressionRadio.duree>0 ? `${Math.min(100, progressionRadio.actuel/progressionRadio.duree*100)}%` : '0%'}}/></div>
+          <div className="gen-radio-temps"><span>{formatTempsRadio(progressionRadio.actuel)}</span><span>{formatTempsRadio(progressionRadio.duree)}</span></div>
+          <div className="gen-radio-controles">
+            <button type="button" onClick={() => jouerPisteRadio(pistePrecedente(pisteRadio))} aria-label="Piste précédente">⏮</button>
+            <button type="button" className="gen-radio-play" onClick={basculerLectureRadio} aria-label={radioEnLecture?'Pause':pisteRadio>=0?'Lecture':'Lancer la radio'}>{radioEnLecture?'⏸':'▶'}</button>
+            <button type="button" onClick={() => jouerPisteRadio(pisteSuivante(pisteRadio))} aria-label="Piste suivante">⏭</button>
+          </div>
+          <button type="button" className="gen-radio-couper" onClick={couperLaRadio} disabled={pisteRadio<0}>⏹ Couper la radio</button>
+          <div className="gen-radio-liste" role="list" aria-label="Playlist radio">
+            {PISTES_RADIO.map((piste, index) => (
+              <button key={piste.fichier} type="button" role="listitem" className={index===pisteRadio?'gen-radio-actif':''} aria-current={index===pisteRadio?'true':undefined} onClick={() => jouerPisteRadio(index)}>{index===pisteRadio?(radioEnLecture?'▶ ':'⏸ '):''}{piste.titre}</button>
+            ))}
+          </div>
+        </section>
+      )}
       {!erreur && (
         <div className="gen-outils">
           {outilsOuverts && (
@@ -750,20 +805,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
               <button type="button" aria-label="Pivoter la caméra" onClick={() => moteur.current?.tourner()}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.2-2h4.6L15.5 7"/></svg><span>Caméra</span>
               </button>
-              <button type="button" className={pisteRadio>=0?'gen-actif':''} aria-label={pisteRadio>=0?'Radio : '+PISTES_RADIO[pisteRadio]!.titre+' — piste suivante':'Écouter la radio'} aria-pressed={pisteRadio>=0} onClick={() => {
-                const suivante = pisteSuivante(pisteRadio);
-                reglerPisteRadio(suivante);
-                if (!radio.current) { radio.current = new Audio(); radio.current.volume = .38; }
-                radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[suivante]!.fichier;
-                radio.current.onended = () => { const n = pisteSuivante(suivante); reglerPisteRadio(n); if (radio.current) { radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[n]!.fichier; void radio.current.play(); } };
-                void radio.current.play();
-              }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="1.8"/><path d="M8.6 10.6a4.8 4.8 0 0 0 0 6.8M15.4 10.6a4.8 4.8 0 0 1 0 6.8M6 8a8.5 8.5 0 0 0 0 12M18 8a8.5 8.5 0 0 1 0 12"/></svg><span>Radio</span>{pisteRadio>=0 && <i className="gen-point" aria-hidden="true"/>}</button>
-              {pisteRadio>=0 && (
-                <button type="button" className="gen-tiroir-large" aria-label={'Couper la radio : '+PISTES_RADIO[pisteRadio]!.titre} onClick={() => {
-                  couperRadio(radio.current);
-                  reglerPisteRadio(-1);
-                }}><strong>⏹ Couper la radio</strong><span>{PISTES_RADIO[pisteRadio]!.titre}</span></button>
-              )}
+              <button type="button" className={pisteRadio>=0?'gen-actif':''} aria-label={pisteRadio>=0?'Ouvrir le player radio : '+PISTES_RADIO[pisteRadio]!.titre:'Ouvrir le player radio'} aria-haspopup="dialog" onClick={() => ouvrirPlayerRadio(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="1.8"/><path d="M8.6 10.6a4.8 4.8 0 0 0 0 6.8M15.4 10.6a4.8 4.8 0 0 1 0 6.8M6 8a8.5 8.5 0 0 0 0 12M18 8a8.5 8.5 0 0 1 0 12"/></svg><span>Radio</span>{pisteRadio>=0 && <i className="gen-point" aria-hidden="true"/>}</button>
             </div>
           )}
           {exploration.voiture && (
