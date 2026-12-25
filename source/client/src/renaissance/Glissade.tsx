@@ -155,9 +155,13 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
   function arreterMusique(){const a=musique.current;if(a){a.pause();a.currentTime=0;}}
   function demarrerMusique(){
     if(!musique.current){musique.current=new Audio(import.meta.env.BASE_URL+'audio/musique-roi-pingouins.opus');musique.current.loop=true;musique.current.volume=.9;}
+    if(!musique.current.paused)return; // déjà en lecture depuis l'entrée : ne pas couper ni repartir à zéro
     musique.current.currentTime=0;void musique.current.play().catch(()=>{});
   }
-  useEffect(()=>()=>arreterMusique(),[]);
+  // Dès l'entrée dans la dimension du jeu (montage, sur le geste « Défier » de la Chambre),
+  // avant l'écran d'intro et le compte à rebours — ordre Nova5 du 2026-12-25.
+  // Si le navigateur bloque l'autoplay, le bouton « Défier/Rejouer » relance avant le compte à rebours.
+  useEffect(()=>{demarrerMusique();return ()=>arreterMusique();},[]);
 
   const element=useRef<HTMLDialogElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const [partie,lancer]=useState(0),[resultat,conclure]=useState(''),[stat,ecrire]=useState('');
