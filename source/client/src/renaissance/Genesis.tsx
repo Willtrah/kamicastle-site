@@ -449,6 +449,22 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [],
   );
   useEffect(() => {
+    // Bug Nova5 2026-12-25 : le son radio restait en quittant l'application.
+    // Dès que la page passe en arrière-plan ou se ferme, coupure franche.
+    const couperSiCache = () => {
+      if (document.visibilityState === 'hidden') { couperRadio(radio.current); reglerPisteRadio(-1); }
+    };
+    const couperSortie = () => { couperRadio(radio.current); reglerPisteRadio(-1); };
+    document.addEventListener('visibilitychange', couperSiCache);
+    window.addEventListener('pagehide', couperSortie);
+    window.addEventListener('blur', couperSortie);
+    return () => {
+      document.removeEventListener('visibilitychange', couperSiCache);
+      window.removeEventListener('pagehide', couperSortie);
+      window.removeEventListener('blur', couperSortie);
+    };
+  }, []);
+  useEffect(() => {
     // Son activé par défaut à l'arrivée dans la Chambre (ordre Nova5 2026-12-24) :
     // le navigateur exige un geste, le premier appui démarre le son sauf coupure explicite mémorisée.
     const demarrer = () => {
@@ -785,13 +801,13 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           {(exploration.vol || exploration.pouvoirsZ) && (
             <div className="gen-rail-row gen-contextuel">
               <button type="button" aria-label="Monter dans les airs"
-                onPointerDown={() => moteur.current?.vertical(1)}
+                onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); moteur.current?.vertical(1); }}
                 onPointerUp={() => moteur.current?.vertical(0)}
-                onPointerLeave={() => moteur.current?.vertical(0)} aria-pressed={false}>↑ Monter</button>
+                onPointerCancel={() => moteur.current?.vertical(0)} aria-pressed={false}>↑ Monter</button>
               <button type="button" aria-label="Descendre dans les airs"
-                onPointerDown={() => moteur.current?.vertical(-1)}
+                onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); moteur.current?.vertical(-1); }}
                 onPointerUp={() => moteur.current?.vertical(0)}
-                onPointerLeave={() => moteur.current?.vertical(0)} aria-pressed={false}>↓ Descendre</button>
+                onPointerCancel={() => moteur.current?.vertical(0)} aria-pressed={false}>↓ Descendre</button>
             </div>
           )}
           <div className="gen-rail-row">

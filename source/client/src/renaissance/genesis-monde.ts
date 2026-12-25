@@ -409,6 +409,32 @@ export function mondeGenesis(
     }
   }
   synchroniserVoiture();
+  // Traces de roues (ordre Nova5 2026-12-25) : dessiner littéralement dans l'herbe.
+  // Pool borné pour le Redmi Note 10 : 500 marques max, les plus anciennes partent.
+  const tracesRoues = new T.Group();
+  const geoTrace = new T.PlaneGeometry(0.34, 0.72);
+  const matTrace = new T.MeshBasicMaterial({ color: 0x173d24, transparent: true, opacity: 0.58, depthWrite: false });
+  let derniereTrace: { x: number; z: number } | null = null;
+  cour.ensemble.add(tracesRoues);
+  function poserTracesRoues() {
+    if (mode !== 'voiture' || Math.abs(voiture.vitesse) < 1.2) return;
+    if (derniereTrace && Math.hypot(voiture.x - derniereTrace.x, voiture.z - derniereTrace.z) < 0.55) return;
+    derniereTrace = { x: voiture.x, z: voiture.z };
+    const lateralX = Math.cos(voiture.rotationY), lateralZ = -Math.sin(voiture.rotationY);
+    const avantX = Math.sin(voiture.rotationY), avantZ = Math.cos(voiture.rotationY);
+    for (const cote of [-0.78, 0.78]) {
+      const marque = new T.Mesh(geoTrace, matTrace);
+      marque.rotation.set(-Math.PI / 2, 0, -voiture.rotationY);
+      marque.position.set(
+        voiture.x + lateralX * cote - avantX * 1.05,
+        sol(voiture) + 0.035,
+        voiture.z + lateralZ * cote - avantZ * 1.05,
+      );
+      marque.renderOrder = 2;
+      tracesRoues.add(marque);
+    }
+    while (tracesRoues.children.length > 500) tracesRoues.remove(tracesRoues.children[0]!);
+  }
   function studioProche(){
     return escales.find(e=>Math.hypot(e.x-perso.position.x,e.z-perso.position.z)<12);
   }
@@ -621,6 +647,7 @@ export function mondeGenesis(
     vider();
     ouvrirAnnonce();
   }
+  let resolutionReduite = false;
   let ratioQualite = ratioPixelInitial(window.devicePixelRatio, mobile, sobre);
   const ajuster = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -1026,7 +1053,7 @@ export function mondeGenesis(
       }
       const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton + pad.vertical;
       if (!atterrissageZ && cap===undefined && montee) altitude = limiter(altitude + montee * dt * (veutBoost ? 11 : 7), 0, 24);
-      if (!atterrissageZ && cap===undefined && montee<0 && altitude<=.25 && perso.position.y-sol(perso.position)<1.2) desactiverZ();
+      if (!atterrissageZ && cap===undefined && montee<0 && altitude<=.25) desactiverZ();
       const cibleVitesse = directionZ.multiplyScalar(atterrissageZ || (cap!==undefined && perso.position.y<croisiere(perso.position)+25) ? 0 : plafond);
       vitesseZ.lerp(cibleVitesse, 1 - Math.exp(-dt * (veutBoost ? 3.4 : 5.2)));
       perso.position.addScaledVector(vitesseZ, dt);
@@ -1152,6 +1179,7 @@ export function mondeGenesis(
       }
       vitesse = Math.abs(voiture.vitesse);
       synchroniserVoiture();
+      poserTracesRoues();
       quartier.rouesVoiture.forEach((roue) => { roue.rotation.x += (voiture.vitesse * dt) / 0.34; });
       quartier.volantVoiture.rotation.z = -commande.direction * 0.72;
       quartier.nuage.position.y = sol(quartier.nuage.position)+0.62 + (sobre ? 0 : 0.08 * Math.sin(temps * 1.6));
@@ -1196,7 +1224,7 @@ export function mondeGenesis(
       if (vol) {
         const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton + pad.vertical;
         if (!atterrissage && montee) altitude = limiter(altitude + montee * dt * 3.4, 0, 18);
-      if (!atterrissage && montee<0 && altitude<=.2 && perso.position.y-sol(perso.position)<1) { atterrissage = true; altitude = 0; }
+      if (!atterrissage && montee<0 && altitude<=.2) { atterrissage = true; altitude = 0; }
         perso.position.y = T.MathUtils.damp(perso.position.y, atterrissage?sol(perso.position):croisiere(perso.position)+altitude, atterrissage ? 2.4 : 3.2, dt);
         // Un vol stationnaire qui perd de l’altitude doit aussi tester le sol et les obstacles.
         if (perso.position.y < avant.y) securiser(avant,perso.position,perso.position.y,.88,true);
@@ -1380,7 +1408,7 @@ export function mondeGenesis(
       const dureeMesure = instant - debutMesureQualite;
       if (dureeMesure >= 3500 && instant - dernierAjustementQualite >= 2500) {
         const fps = (imagesMesurees * 1000) / Math.max(1, dureeMesure);
-        const prochain = ratioPixelAdapte(ratioQualite, fps, window.devicePixelRatio, mobile, sobre);
+        const prochain = ratioPixelAdapte(ratioQualite, fps, window.devicePixelRatio, mobile, sobre, resolutionReduite);
         if (Math.abs(prochain - ratioQualite) >= 0.05) {
           ratioQualite = prochain;
           ajuster();
@@ -1534,6 +1562,12 @@ export function mondeGenesis(
   image = requestAnimationFrame(frame);
   publier();
   return {
+    resolutionReduite: (actif: boolean) => {
+      resolutionReduite = actif;
+      ratioQualite = ratioPixelInitial(window.devicePixelRatio, mobile, sobre, actif);
+      debutMesureQualite = 0; imagesMesurees = 0;
+      ajuster();
+    },
     saison,
     installer:(liste:Escale[])=>{escales=liste;dresser();archipel.installer(liste);},
     voyage,
