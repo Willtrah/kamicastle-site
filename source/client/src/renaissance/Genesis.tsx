@@ -251,6 +251,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
     [orbite, tournerPhoto] = useState(false),
     [portrait, poser] = useState(false),
     [solaires, changerSolaires] = useState(()=>localStorage.getItem('kami-solaires')!=='0'),
+    [outilsOuverts, ouvrirOutils] = useState(false),
     [son, reglerSon] = useState(false),
     [volumes, reglerVolumes] = useState(lireVolumes),
     [sonIndisponible, signalerIndisponible] = useState(false),
@@ -691,7 +692,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           onClick={() => ouvrirMessager(true)}
           aria-label={`Corbeau messager : ${trouvaille.entreprise} recrute, ${trouvaille.titre}. Ouvrir le détail`}
         >
-          <strong>🐦 {trouvaille.entreprise} recrute</strong>
+          <svg className="gen-messager-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/></svg><strong>{trouvaille.entreprise} recrute</strong><svg className="gen-messager-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
           <span>Dernière trouvaille · {trouvaille.titre}</span>
         </button>
       )}
@@ -720,34 +721,69 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       )}
       {!erreur && (
         <div className="gen-outils">
-          {exploration.voiture && <>
-            <button type="button" className="gen-turbo" aria-pressed={!!exploration.nitro} onClick={()=>moteur.current?.nitro()}>Nitro</button>
-            {!!exploration.degats && Math.abs(exploration.vitesseVoiture)<.18 && <>
-              <button type="button" onClick={()=>moteur.current?.reparer('garage')}>🔧 {exploration.degats} % · Garage</button>
-              <button type="button" onClick={()=>moteur.current?.reparer('autre')}>Autre voiture</button>
-            </>}
-            {Math.abs(exploration.vitesseVoiture)>18 && <i aria-hidden="true" className="gen-vitesse"/>}
-          </>}
-          {!exploration.voiture && !exploration.pouvoirsZ && (
-            <button type="button" className={exploration.vol ? '' : 'gen-invite-nuage'} onClick={() => moteur.current?.nuage()}>
-              {exploration.vol ? 'Atterrir' : 'Nuage'}
-            </button>
+          {outilsOuverts && (
+            <div className="gen-tiroir" role="group" aria-label="Outils de la Chambre">
+              <button type="button" className={solaires?'gen-actif':''} aria-label={solaires?'Retirer les lunettes de soleil':'Mettre les lunettes de soleil'} aria-pressed={solaires} onClick={()=>{
+                localStorage.setItem('kami-solaires',solaires?'0':'1');
+                changerSolaires(!solaires);
+              }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 13h4M3 12l1-4M21 12l-1-4"/></svg><span>Lunettes</span>{solaires && <i className="gen-point" aria-hidden="true"/>}</button>
+              <button type="button" className={manettePrete?'gen-actif':''} aria-label="Jouer avec manette" aria-pressed={manettePrete} onClick={() => {
+                attendreManette(true);
+                canvas.current?.focus({preventScroll:true});
+              }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="7.5" width="19" height="10" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4M16 11h.01M18.5 14h.01"/></svg><span>Manette{manettePrete?' ✓':manetteAttente?' …':''}</span>{manettePrete && <i className="gen-point" aria-hidden="true"/>}</button>
+              <button type="button" aria-label="Pivoter la caméra" onClick={() => moteur.current?.tourner()}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.2-2h4.6L15.5 7"/></svg><span>Caméra</span>
+              </button>
+              <button type="button" className={pisteRadio>=0?'gen-actif':''} aria-label={pisteRadio>=0?'Radio : '+PISTES_RADIO[pisteRadio]!.titre+' — piste suivante':'Écouter la radio'} aria-pressed={pisteRadio>=0} onClick={() => {
+                const suivante = pisteSuivante(pisteRadio);
+                reglerPisteRadio(suivante);
+                if (!radio.current) { radio.current = new Audio(); radio.current.volume = .38; }
+                radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[suivante]!.fichier;
+                radio.current.onended = () => { const n = pisteSuivante(suivante); reglerPisteRadio(n); if (radio.current) { radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[n]!.fichier; void radio.current.play(); } };
+                void radio.current.play();
+              }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="1.8"/><path d="M8.6 10.6a4.8 4.8 0 0 0 0 6.8M15.4 10.6a4.8 4.8 0 0 1 0 6.8M6 8a8.5 8.5 0 0 0 0 12M18 8a8.5 8.5 0 0 1 0 12"/></svg><span>Radio</span>{pisteRadio>=0 && <i className="gen-point" aria-hidden="true"/>}</button>
+              {pisteRadio>=0 && (
+                <button type="button" className="gen-tiroir-large" aria-label="Couper la radio" onClick={() => {
+                  couperRadio(radio.current);
+                  reglerPisteRadio(-1);
+                }}>Couper la radio · {PISTES_RADIO[pisteRadio]!.titre}</button>
+              )}
+            </div>
           )}
-          {!exploration.vol && !exploration.pouvoirsZ && (
-            <button type="button" className={exploration.voitureProche ? 'gen-invite-nuage' : ''} onClick={() => moteur.current?.voiture()}>
-              {exploration.voiture ? 'Descendre' : exploration.voitureProche ? 'Voiture':'Appeler la voiture'}
-            </button>
+          {exploration.voiture && (
+            <div className="gen-rail-row gen-contextuel">
+              <button type="button" className="gen-turbo" aria-pressed={!!exploration.nitro} onClick={()=>moteur.current?.nitro()}>Nitro</button>
+              {!!exploration.degats && Math.abs(exploration.vitesseVoiture)<.18 && <>
+                <button type="button" onClick={()=>moteur.current?.reparer('garage')}>{exploration.degats} % · Garage</button>
+                <button type="button" onClick={()=>moteur.current?.reparer('autre')}>Autre voiture</button>
+              </>}
+              {Math.abs(exploration.vitesseVoiture)>18 && <i aria-hidden="true" className="gen-vitesse"/>}
+            </div>
+          )}
+          {(!exploration.voiture || !exploration.vol) && !exploration.pouvoirsZ && (
+            <div className="gen-rail-row">
+              {!exploration.voiture && (
+                <button type="button" className={exploration.vol ? '' : 'gen-invite-nuage'} onClick={() => moteur.current?.nuage()}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 8.6 4.5 4.5 0 0 0 7 18z"/></svg>{exploration.vol ? 'Atterrir' : 'Nuage'}
+                </button>
+              )}
+              {!exploration.vol && (
+                <button type="button" aria-label={exploration.voiture?'Descendre de la voiture':exploration.voitureProche?'Monter dans la voiture':'Appeler la voiture'} className={exploration.voitureProche ? 'gen-invite-nuage' : ''} onClick={() => moteur.current?.voiture()}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 16l1.6-5A2 2 0 0 1 7.5 9.5h9a2 2 0 0 1 1.9 1.5L20 16M4 16h16M4 16v3M20 16v3"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></svg>{exploration.voiture ? 'Descendre' : 'Voiture'}
+                </button>
+              )}
+            </div>
           )}
           {!exploration.vol && (
-            <button type="button" aria-pressed={!!exploration.pouvoirsZ} className={exploration.pouvoirsZ ? 'gen-invite-nuage' : ''} onClick={() => moteur.current?.pouvoirsZ()}>
-              {exploration.pouvoirsZ ? (exploration.transporte?'Poser la voiture':'Z · Atterrir') : exploration.voiture?'Z · Porter la voiture':'Pouvoirs Z'}
+            <button type="button" aria-pressed={!!exploration.pouvoirsZ} className={'gen-pouvoirs-z'+(exploration.pouvoirsZ ? ' gen-invite-nuage' : '')} onClick={() => moteur.current?.pouvoirsZ()}>
+              <span className="gen-gemme" aria-hidden="true"/>{exploration.pouvoirsZ ? (exploration.transporte?'Poser la voiture':'Z · Atterrir') : exploration.voiture?'Z · Porter la voiture':'Pouvoirs Z'}
             </button>
           )}
           {exploration.pouvoirsZ && (
-            <button type="button" aria-pressed={!!exploration.propulsion} onClick={()=>moteur.current?.boostZ()}>Boost Z{exploration.propulsion?' · actif':''}</button>
+            <button type="button" className="gen-contextuel-bouton" aria-pressed={!!exploration.propulsion} onClick={()=>moteur.current?.boostZ()}>Boost Z{exploration.propulsion?' · actif':''}</button>
           )}
           {(exploration.vol || exploration.pouvoirsZ) && (
-            <>
+            <div className="gen-rail-row gen-contextuel">
               <button type="button" aria-label="Monter dans les airs"
                 onPointerDown={() => moteur.current?.vertical(1)}
                 onPointerUp={() => moteur.current?.vertical(0)}
@@ -756,45 +792,25 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
                 onPointerDown={() => moteur.current?.vertical(-1)}
                 onPointerUp={() => moteur.current?.vertical(0)}
                 onPointerLeave={() => moteur.current?.vertical(0)} aria-pressed={false}>↓ Descendre</button>
-            </>
+            </div>
           )}
-          <button type="button" aria-label={solaires?'Retirer les lunettes de soleil':'Mettre les lunettes de soleil'} aria-pressed={solaires} onClick={()=>{
-            localStorage.setItem('kami-solaires',solaires?'0':'1');
-            changerSolaires(!solaires);
-          }}><svg width="26" height="18" viewBox="0 0 32 18" fill={solaires?'#ba9776':'none'} stroke="currentColor" strokeWidth="2"><path d="M1 4h12v5a5 5 0 0 1-11 0ZM19 4h12l-1 5a5 5 0 0 1-11 0ZM13 7q3-3 6 0"/></svg></button>
-          <button type="button" aria-label="Jouer avec manette" aria-pressed={manettePrete} onClick={() => {
-            attendreManette(true);
-            canvas.current?.focus({preventScroll:true});
-          }}>{manettePrete ? '🎮 ✓' : manetteAttente ? '🎮 …' : '🎮'}</button>
-          <button type="button" aria-pressed={pisteRadio>=0} onClick={() => {
-            const suivante = pisteSuivante(pisteRadio);
-            reglerPisteRadio(suivante);
-            if (!radio.current) { radio.current = new Audio(); radio.current.volume = .38; }
-            radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[suivante]!.fichier;
-            radio.current.onended = () => { const n = pisteSuivante(suivante); reglerPisteRadio(n); if (radio.current) { radio.current.src = import.meta.env.BASE_URL + PISTES_RADIO[n]!.fichier; void radio.current.play(); } };
-            void radio.current.play();
-          }}>{pisteRadio>=0 ? '📻 ' + PISTES_RADIO[pisteRadio]!.titre : '📻 Radio'}</button>
-          {pisteRadio>=0 && (
-            <button type="button" aria-label="Couper la radio" onClick={() => {
-              couperRadio(radio.current);
-              reglerPisteRadio(-1);
-            }}>⏹ Couper la radio</button>
-          )}
-          <button type="button" aria-label="Pivoter la caméra"  onClick={() => moteur.current?.tourner()}>
-            ↻
-          </button>
-          <button
-            type="button"
-            aria-label={portrait ? 'Recentrer la vue' : 'Voir Joanna de face'}
-            aria-pressed={portrait}
-            onClick={() => {
-              if (portrait) moteur.current?.recadrer();
-              else moteur.current?.portrait();
-              poser(!portrait);
-            }}
-          >
-            {portrait ? '↩ Retour' : '📷 Joanna'}
-          </button>
+          <div className="gen-rail-row">
+            <button type="button" className={(solaires||manettePrete||pisteRadio>=0)&&!outilsOuverts?'gen-point-coin':''} aria-expanded={outilsOuverts} aria-label={outilsOuverts?'Fermer les outils':'Ouvrir les outils : lunettes, manette, caméra, radio'} onClick={()=>ouvrirOutils(!outilsOuverts)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h9M18 8h1M5 16h3M12 16h7"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg>Outils
+            </button>
+            <button
+              type="button"
+              aria-label={portrait ? 'Recentrer la vue' : 'Voir Joanna de face'}
+              aria-pressed={portrait}
+              onClick={() => {
+                if (portrait) moteur.current?.recadrer();
+                else moteur.current?.portrait();
+                poser(!portrait);
+              }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>{portrait ? 'Retour' : 'Joanna'}
+            </button>
+          </div>
         </div>
       )}
       {!erreur && (
@@ -820,7 +836,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
             <>
               <strong>{exploration.voiture
                 ? exploration.annonceProche ? 'Freine devant le building de la nouvelle annonce' : 'Conduis dans le quartier d’Émeraude'
-                : exploration.pouvoirsZ ? 'Fonce en Boost Z dans les tours d’entraînement' : exploration.vol ? 'Traverse le centre des anneaux dorés' : 'Touche le sol pour marcher, le nuage, la voiture ou les pouvoirs Z'}</strong>
+                : exploration.pouvoirsZ ? 'Fonce en Boost Z dans les tours d’entraînement' : exploration.vol ? 'Traverse le centre des anneaux dorés' : 'Touche le sol pour marcher'}</strong>
               <span>{exploration.voiture
                 ? 'Joystick : haut accélère, bas freine/recule, côtés tournent · Clic au sol : destination'
                 : exploration.pouvoirsZ ? 'Touche Boost Z · ↑ ↓ altitude · Kami radar doux, Dark destruction renforcée' : exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, Interagir ou monter sur la planète'}</span>
