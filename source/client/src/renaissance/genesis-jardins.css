@@ -175,3 +175,82 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
 .genesis .gen-saisons button{border-color:transparent;box-shadow:none;background:transparent}
 .genesis .gen-aide{background:rgba(10,18,26,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(223,195,136,.25);border-radius:18px}
 @media(max-width:760px){.genesis .gen-outils{max-width:44vw}.genesis .gen-outils button{font-size:13px;padding:9px 13px}}
+
+/* Interface itération 6 — validée Nova5 le 2026-12-25 (« publie cette version-là
+   avec les boutons comme tu les as arrangés »). Rail-instrument unique 160 px,
+   tiroir Outils horizontal 188×52 au-dessus du rail, icônes SVG or pâle,
+   pastille offre pillule une ligne, knob joystick verre fumé.
+   Aucune fonction retirée : Nitro/Garage, Boost Z, Monter/Descendre et
+   Couper la radio restent en lignes contextuelles. */
+.genesis .gen-saisons>div{background:rgba(6,24,20,.82);border-color:rgba(232,206,155,.4)}
+.genesis .gen-saisons button{min-height:44px;color:#f7f2e4}
+.genesis .gen-outils,.genesis .gen-outils button,.genesis .gen-tiroir,.genesis .gen-messager{box-sizing:border-box}
+.genesis .gen-outils{position:absolute;z-index:4;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));
+  width:160px;max-width:160px;padding:4px;display:flex;flex-direction:column;align-items:stretch;gap:4px;
+  border-radius:16px;background:rgba(12,27,21,.58);border:1px solid rgba(201,169,97,.24);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.genesis .gen-rail-row{display:flex;gap:4px}
+.genesis .gen-outils button{position:relative;flex:1;min-width:0;min-height:44px;padding:6px 2px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  background:rgba(12,27,21,.58);border:1px solid rgba(201,169,97,.28);color:rgba(247,242,228,.95);
+  font-size:12px;font-weight:700;line-height:1.15;box-shadow:none}
+.genesis .gen-outils button svg{width:18px;height:18px;flex:none;color:#e6d5a8}
+.genesis .gen-outils button[aria-pressed=true]{background:rgba(13,92,64,.4);border-color:rgba(232,206,155,.85);color:#eafff3;box-shadow:none}
+.genesis .gen-outils .gen-pouvoirs-z{min-height:48px;border-radius:12px;font-size:14.5px;font-weight:800;gap:9px;
+  background:rgba(15,59,44,.88);border-color:rgba(79,174,133,.45);color:#eaf6ef;box-shadow:inset 3px 0 0 #3fa97c}
+.genesis .gen-gemme{width:16px;height:16px;flex:none;border-radius:6px;
+  background:radial-gradient(circle at 32% 28%,#b8ffe0,#1d9e6c 45%,#043d2c);box-shadow:0 0 0 1.5px rgba(232,206,155,.75)}
+.genesis .gen-outils .gen-contextuel button{font-size:11.5px;padding-inline:4px}
+.genesis .gen-outils .gen-contextuel-bouton{width:100%}
+.genesis .gen-tiroir{position:absolute;right:0;bottom:calc(100% + 6px);width:188px;display:grid;
+  grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;border-radius:14px;
+  background:rgba(7,19,15,.88);border:1px solid rgba(201,169,97,.35);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 14px 32px rgba(0,0,0,.5)}
+.genesis .gen-tiroir button{height:46px;min-height:46px;border-radius:10px;flex-direction:column;gap:1px;padding:2px 0;
+  font-size:9.5px;letter-spacing:-.3px;overflow:hidden}
+.genesis .gen-tiroir button svg{width:20px;height:20px}
+.genesis .gen-tiroir button.gen-actif{background:rgba(13,92,64,.35);border:1.5px solid rgba(232,206,155,.95);color:#eafff3}
+.genesis .gen-tiroir button.gen-actif svg{color:#f0d9a0}
+.genesis .gen-tiroir .gen-tiroir-large{grid-column:1/-1;height:44px;min-height:44px;flex-direction:row;font-size:11px;letter-spacing:0}
+.genesis .gen-point{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#f0d9a0}
+.genesis .gen-point-coin:after{content:"";position:absolute;top:6px;right:8px;width:5px;height:5px;border-radius:50%;background:#f0d9a0}
+.genesis .gen-messager{left:12px;bottom:max(122px,calc(env(safe-area-inset-bottom) + 110px));height:44px;min-height:44px;
+  max-width:min(220px,58vw);padding:0 12px;border-radius:999px;flex-direction:row;align-items:center;gap:6px;
+  background:rgba(14,38,30,.78);border:1px solid rgba(214,195,142,.4);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f7f2e4}
+.genesis .gen-messager strong{font-size:12px;font-weight:700;color:#f7f2e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.genesis .gen-messager span{display:none}
+.genesis .gen-messager-icone{width:16px;height:16px;flex:none;color:#e6d5a8}
+.genesis .gen-messager-chevron{width:14px;height:14px;flex:none;color:#e6d5a8}
+.genesis .gen-manette{left:16px;bottom:max(14px,env(safe-area-inset-bottom));width:96px;height:96px;
+  background:rgba(10,23,18,.3);border:1.5px solid rgba(201,169,97,.4);box-shadow:none}
+.genesis .gen-manette span{width:32px;height:32px;
+  background:radial-gradient(circle at 35% 30%,rgba(215,224,210,.34),rgba(180,195,175,.16));
+  border:1.5px solid rgba(214,195,142,.65);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.35)}
+.genesis .gen-aide:not(:has(button)){bottom:auto;top:calc(max(86px,calc(env(safe-area-inset-top) + 71px)) + 52px);
+  width:auto;max-width:min(300px,86vw);padding:7px 13px;border-radius:999px;
+  background:rgba(7,19,15,.78);border:1px solid rgba(201,169,97,.35)}
+.genesis .gen-aide:not(:has(button)) strong{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80vw}
+.genesis .gen-aide:has(button){bottom:max(178px,calc(env(safe-area-inset-bottom) + 166px));width:min(320px,88vw);
+  background:rgba(7,19,15,.72);border:1px solid rgba(201,169,97,.3);border-radius:16px}
+@media(max-width:760px){
+  .genesis .gen-outils{width:160px;max-width:160px}
+  .genesis .gen-messager{bottom:max(122px,calc(env(safe-area-inset-bottom) + 110px));max-width:min(200px,calc(100vw - 188px))}
+  .genesis .gen-aide:has(button){width:min(320px,88vw);left:50%}
+}
+@media(max-width:340px){
+  .genesis .gen-outils{width:148px;max-width:148px}
+  .genesis .gen-tiroir{width:176px}
+  .genesis .gen-manette{width:88px;height:88px;left:10px}
+}
+@media(prefers-reduced-motion:reduce){.genesis .gen-outils button{transition:none}}
+
+/* Surcharge des anciennes règles genesis.css (:first-child, Pivoter, Monter)
+   qui écrasaient Nuage/Outils/Lunettes/Caméra — vérifié sur capture 390. */
+.genesis .gen-outils .gen-rail-row button,.genesis .gen-outils .gen-tiroir button{
+  width:auto;flex:1 1 0;min-width:0;padding:6px 2px;font-size:12px}
+.genesis .gen-outils .gen-tiroir button{padding:2px 0;font-size:9.5px}
+.genesis .gen-outils .gen-tiroir .gen-tiroir-large{font-size:11px;padding:6px 4px}
+.genesis .gen-outils .gen-contextuel button{font-size:11.5px}
