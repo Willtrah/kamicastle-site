@@ -154,12 +154,20 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
   const element=useRef<HTMLDialogElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const [partie,lancer]=useState(0),[resultat,conclure]=useState(''),[stat,ecrire]=useState('');
   useEffect(()=>{const d=element.current!;d.showModal();return ()=>d.close();},[]);
-  useEffect(()=>{
-    if(!partie||resultat)return;
+  const musiqueRoi=useRef<HTMLAudioElement|null>(null);
+  function demarrerMusiqueRoi(){
+    musiqueRoi.current?.pause();
     const musique=new Audio(import.meta.env.BASE_URL+'audio/musique-roi-pingouins.mp3');
-    musique.loop=true;musique.volume=.55;void musique.play().catch(()=>{});
-    return ()=>{musique.pause();musique.src='';};
-  },[partie,resultat]);
+    musique.loop=true;musique.volume=.8;musique.preload='auto';
+    musiqueRoi.current=musique;
+    void musique.play().catch(()=>{});
+  }
+  function arreterMusiqueRoi(){
+    const musique=musiqueRoi.current;musiqueRoi.current=null;
+    if(musique){musique.pause();musique.currentTime=0;musique.src='';}
+  }
+  useEffect(()=>{if(resultat)arreterMusiqueRoi();},[resultat]);
+  useEffect(()=>()=>arreterMusiqueRoi(),[]);
   useEffect(()=>{
     const c=canvas.current!,a=depart(),sc=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.08,165);
     const rendu=new T.WebGLRenderer({canvas:c,antialias:true});
@@ -208,7 +216,9 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
       const info=temps<2?(partie?'Départ dans '+Math.ceil(2-temps):''):`${Math.round(s)} m · ${a.prises}/14 anneaux · ${a.vol?'Chute !':a.retour?'Retour en piste':a.branche?'Raccourci !':a.boost>0?'Turbo !':a.manque?'Raté':s>=p?'En tête':'Le Roi devant'}`;
       if(info!==annonce){annonce=info;ecrire(info);}
       if(a.arrive){
-        conclure((a.chrono<a.chronoRoi?'Victoire ! Clan du Roi':'Le Roi garde sa couronne.')+' · '+a.t.toFixed(2)+' s');
+        const victoire=a.chrono<a.chronoRoi;
+        if(victoire){localStorage.setItem('kami-roi-vaincu','1');localStorage.setItem('kami-couronne-roi','1');autre.rotation.x+=.55;} // révérence du Roi vaincu
+        conclure((victoire?'Victoire ! Clan du Roi':'Le Roi garde sa couronne.')+' · '+a.t.toFixed(2)+' s');
       }
       else if(partie)frame=requestAnimationFrame(dessiner);
     };
@@ -216,7 +226,7 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
     return ()=>{window.removeEventListener("blur",relacher);cancelAnimationFrame(frame);resize.disconnect();c.removeEventListener('pointerdown',diriger);c.removeEventListener('pointermove',diriger);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);liberer(sc);rendu.dispose();};
   },[partie]);
   return <dialog className="gen-glisse" ref={element} onCancel={e=>{if(choix){e.preventDefault();reprendre();}else fermer();}} aria-label="Le col des lucioles">
-    <canvas ref={canvas}/><button type="button" className="gl-sortir" onClick={fermer}>Quitter</button>
+    <canvas ref={canvas}/><button type="button" className="gl-sortir" onClick={()=>{arreterMusiqueRoi();fermer();}}>Quitter</button>
     {tv&&!choix&&!resultat&&<button className="roi-tv" type="button" onClick={()=>{pause.current=true;demander(tv)}}>
       <b>TV · {tv.entreprise}</b><span>{tv.titre} · {tv.analyse.score}%</span>
       <small>{[tv.lieu.pays,tv.teletravail==='total'?'Télétravail':tv.teletravail==='hybride'?'Hybride':'',tv.datePublication?.slice(0,10)].filter(Boolean).join(' · ')}</small>
@@ -230,6 +240,6 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
     <div className="gl-top">Le Roi des Pingouins <small>{stat}</small></div>
     {(!partie||resultat)&&<section>{resultat.startsWith('Victoire')&&<i className="gl-prix">❄</i>}<h2>{resultat||'« Mdrrr, jamais tu vas me battre à la course ! »'}</h2>
     <p>{resultat.startsWith('Victoire')?'« Bon… tu gardes la couronne. Mais je garde la luge. »':resultat?'« Je t’ai même laissé le raccourci ! » Repère les chevrons dorés.':'Le Roi accélère dans la dernière ligne droite. Vise les anneaux au doigt ou avec ← et →. Les chevrons dorés indiquent une piste en contrebas. Ailleurs, c’est le vide.'}</p>
-    <button type="button" onClick={()=>{conclure('');lancer(partie+1);}}>{partie?'Rejouer':'Défier le Roi des Pingouins'}</button></section>}
+    <button type="button" onClick={()=>{demarrerMusiqueRoi();conclure('');lancer(partie+1);}}>{partie?'Rejouer':'Défier le Roi des Pingouins'}</button></section>}
   </dialog>;
 }
