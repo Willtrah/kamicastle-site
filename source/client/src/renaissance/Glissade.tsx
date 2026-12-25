@@ -150,6 +150,14 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
   const [indice,afficher]=useState(-1),[choix,demander]=useState<OffreAnalysee|null>(null);
   const pause=useRef(false), tv=offres[indice];
   function reprendre(){pause.current=false;demander(null);}
+  // Musique exacte fournie par Nova5 (videoplayback_0_lra4.m4a, boucle 70,967 s) — aucun substitut.
+  const musique=useRef<HTMLAudioElement|null>(null);
+  function arreterMusique(){const a=musique.current;if(a){a.pause();a.currentTime=0;}}
+  function demarrerMusique(){
+    if(!musique.current){musique.current=new Audio(import.meta.env.BASE_URL+'audio/musique-roi-pingouins.opus');musique.current.loop=true;musique.current.volume=.9;}
+    musique.current.currentTime=0;void musique.current.play().catch(()=>{});
+  }
+  useEffect(()=>()=>arreterMusique(),[]);
 
   const element=useRef<HTMLDialogElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const [partie,lancer]=useState(0),[resultat,conclure]=useState(''),[stat,ecrire]=useState('');
@@ -202,6 +210,7 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
       const info=temps<2?(partie?'Départ dans '+Math.ceil(2-temps):''):`${Math.round(s)} m · ${a.prises}/14 anneaux · ${a.vol?'Chute !':a.retour?'Retour en piste':a.branche?'Raccourci !':a.boost>0?'Turbo !':a.manque?'Raté':s>=p?'En tête':'Le Roi devant'}`;
       if(info!==annonce){annonce=info;ecrire(info);}
       if(a.arrive){
+        arreterMusique();
         const victoire=a.chrono<a.chronoRoi;
         if(victoire){localStorage.setItem('kami-roi-vaincu','1');localStorage.setItem('kami-couronne-roi','1');autre.rotation.x+=.55;} // révérence du Roi vaincu
         conclure((victoire?'Victoire ! Clan du Roi':'Le Roi garde sa couronne.')+' · '+a.t.toFixed(2)+' s');
@@ -211,8 +220,8 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
     dessiner(dernier);
     return ()=>{window.removeEventListener("blur",relacher);cancelAnimationFrame(frame);resize.disconnect();c.removeEventListener('pointerdown',diriger);c.removeEventListener('pointermove',diriger);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);liberer(sc);rendu.dispose();};
   },[partie]);
-  return <dialog className="gen-glisse" ref={element} onCancel={e=>{if(choix){e.preventDefault();reprendre();}else fermer();}} aria-label="Le col des lucioles">
-    <canvas ref={canvas}/><button type="button" className="gl-sortir" onClick={fermer}>Quitter</button>
+  return <dialog className="gen-glisse" ref={element} onCancel={e=>{if(choix){e.preventDefault();reprendre();}else{arreterMusique();fermer();}}} aria-label="Le col des lucioles">
+    <canvas ref={canvas}/><button type="button" className="gl-sortir" onClick={()=>{arreterMusique();fermer();}}>Quitter</button>
     {tv&&!choix&&!resultat&&<button className="roi-tv" type="button" onClick={()=>{pause.current=true;demander(tv)}}>
       <b>TV · {tv.entreprise}</b><span>{tv.titre} · {tv.analyse.score}%</span>
       <small>{[tv.lieu.pays,tv.teletravail==='total'?'Télétravail':tv.teletravail==='hybride'?'Hybride':'',tv.datePublication?.slice(0,10)].filter(Boolean).join(' · ')}</small>
@@ -221,11 +230,11 @@ export function Glissade({fermer,offres,ouvrir}:{fermer:()=>void;offres:readonly
       <h2>Voulez-vous abandonner la course pour voir l’annonce ?</h2>
       <p>{choix.entreprise} · {choix.titre}</p>
       <button type="button" autoFocus onClick={reprendre}>Reprendre</button>
-      <button type="button" onClick={()=>ouvrir(choix.id)}>Abandonner et voir l’annonce</button>
+      <button type="button" onClick={()=>{arreterMusique();ouvrir(choix.id);}}>Abandonner et voir l’annonce</button>
     </section>}
     <div className="gl-top">Le Roi des Pingouins <small>{stat}</small></div>
     {(!partie||resultat)&&<section>{resultat.startsWith('Victoire')&&<i className="gl-prix">❄</i>}<h2>{resultat||'« Mdrrr, jamais tu vas me battre à la course ! »'}</h2>
     <p>{resultat.startsWith('Victoire')?'« Bon… tu gardes la couronne. Mais je garde la luge. »':resultat?'« Je t’ai même laissé le raccourci ! » Repère les chevrons dorés.':'Le Roi accélère dans la dernière ligne droite. Vise les anneaux au doigt ou avec ← et →. Les chevrons dorés indiquent une piste en contrebas. Ailleurs, c’est le vide.'}</p>
-    <button type="button" onClick={()=>{conclure('');lancer(partie+1);}}>{partie?'Rejouer':'Défier le Roi des Pingouins'}</button></section>}
+    <button type="button" onClick={()=>{demarrerMusique();conclure('');lancer(partie+1);}}>{partie?'Rejouer':'Défier le Roi des Pingouins'}</button></section>}
   </dialog>;
 }
