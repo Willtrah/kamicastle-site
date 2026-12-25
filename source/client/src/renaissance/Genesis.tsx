@@ -276,7 +276,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
   const musique = useRef<MusiqueChambre | null>(null);
   const radio = useRef<HTMLAudioElement | null>(null);
   const [pisteRadio, reglerPisteRadio] = useState(-1);
-  const [ennemisOn, reglerEnnemisOn] = useState(()=>{try{return ennemisActifs(localStorage);}catch{return false;}});
+  const ennemisOn = false; // option ennemis-offres masquée tant que non fonctionnelle (ordre Nova5 2026-12-25)
   const [ennemis, poserEnnemis] = useState<EnnemiOffre[]>([]);
   const [ennemiOuvert, ouvrirEnnemi] = useState<string|null>(null);
   const [retourPropose, proposerRetour] = useState(false);
@@ -684,7 +684,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           <a href="#offres">Toutes les offres</a>
         </nav>
       )}
-      {!erreur && trouvaille && !exploration.alerteKami && (
+      {!erreur && trouvaille && !exploration.alerteKami && !ennemisOn && (
         <button
           type="button"
           className="gen-messager"
@@ -799,7 +799,7 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
       )}
       {!erreur && (
         <div className="gen-aide" role="status">
-          {escale ? <button className="gen-action gen-interagir" type="button" onClick={()=>{ouvrirFiche(escale.id)}}>△ Interagir · {escale.studio} · {escale.score} %</button> : exploration.annonceArret && trouvaille ? (
+          {escale ? <button className="gen-action gen-interagir" type="button" onClick={()=>{ouvrirFiche(escale.id)}}>△ Interagir · {ennemisOn ? 'annonce mystérieuse' : escale.studio} · {escale.score} %</button> : exploration.annonceArret && trouvaille && !ennemisOn ? (
             <button className="gen-action gen-interagir" type="button" onClick={() => moteur.current?.interagirAnnonce()}>
               △ Interagir · {trouvaille.entreprise} recrute
             </button>
@@ -833,29 +833,6 @@ export default function Genesis({ offres }: { offres: readonly OffreAnalysee[] }
           )}
         </div>
       )}
-      {!erreur && <div className="gen-ennemis-zone">
-        <button type="button" aria-pressed={ennemisOn} className="gen-ennemis-bascule" onClick={()=>{
-          const suivant=!ennemisOn; reglerEnnemisOn(suivant);
-          try{localStorage.setItem(CLE_ENNEMIS, suivant?'1':'0');}catch{}
-        }}>{ennemisOn?'✦ Ennemis-offres · activés':'✦ Faire apparaître les ennemis'}</button>
-        {ennemisOn && ennemis.filter(e=>e.energie>0).map(e=>(
-          <button type="button" key={e.offreId} className={`gen-ennemi gen-ennemi-${e.type}`} style={{left:`${e.x*100}%`,top:`${e.y*100}%`}}
-            aria-label={`Ennemi : poste à pourvoir, ${e.titreMystere}. Ouvrir l'annonce`}
-            onClick={()=>{ if(moteur.current) sauverPosition(localStorage, moteur.current.positionJoanna()); ouvrirEnnemi(e.offreId); }}>
-            <span className="gen-ennemi-planete" aria-hidden="true">{e.type==='kami'?'🌸':'🌑'}{e.type==='dark-kami'&&<i className="gen-roue-mahoraga" style={{transform:`rotate(${e.adaptations*45}deg)`}}>✦</i>}</span>
-            <small>{LIBELLE_TYPE[e.type]}{e.type==='dark-kami'&&e.adaptations>0?` · adapté ×${e.adaptations}`:''}</small>
-            <strong>Poste à pourvoir{e.exemple?' · exemple':''}</strong>
-            <em>{e.titreMystere}</em>
-            <meter aria-label="Énergie de l'ennemi" min={0} max={100} value={e.energie}/>
-          </button>
-        ))}
-        {ennemisOn && <button type="button" className="gen-boule-ki" onClick={()=>lancerKiRef.current()}>△ Boule de ki</button>}
-        {retourPropose && <div className="gen-retour-position" role="alertdialog" aria-label="Récupérer ta dernière position ?">
-          <strong>Récupérer ta dernière position ?</strong>
-          <button type="button" onClick={()=>{ const p=lirePosition(localStorage); if(p) moteur.current?.teleporterJoanna(p); proposerRetour(false); }}>Oui, me téléporter</button>
-          <button type="button" onClick={()=>proposerRetour(false)}>Non, rester ici</button>
-        </div>}
-      </div>}
       {ennemiOuvert && (()=>{ const o=offres.find(x=>x.id===ennemiOuvert); if(!o) return null; return (
         <dialog open className="gen-ennemi-popup" aria-modal="true" aria-label="Annonce en pause">
           <small>Partie en pause · les planètes conseillent avant de postuler</small>
