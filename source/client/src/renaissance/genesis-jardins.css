@@ -275,9 +275,9 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
 .genesis .gen-radio-liste{margin-top:10px;display:grid;gap:6px;overflow-y:auto;min-height:0;padding-right:2px}
 .genesis .gen-radio-liste button{text-align:left;min-height:44px;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .genesis .gen-radio-liste .gen-radio-actif{background:#14532d;border-color:#37d99a}
-.genesis .gen-radio-mini{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 196px);z-index:25;background:rgba(8,28,23,.96);border:1px solid rgba(232,206,155,.55);border-radius:18px;padding:10px;display:flex;gap:8px;align-items:center;color:#f7f2e4;pointer-events:auto;box-shadow:0 12px 36px rgba(0,0,0,.4)}
-.genesis .gen-radio-mini button{border:1px solid rgba(232,206,155,.5);background:#0d352b;color:#f7f2e4;border-radius:14px;min-height:48px;min-width:48px;padding:0 12px;font-size:15px;cursor:pointer;touch-action:manipulation}
-.genesis .gen-radio-mini .gen-radio-mini-titre{flex:1;min-width:0;text-align:left;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.genesis .gen-radio-mini{position:absolute;left:12px;width:min(236px,64vw);bottom:calc(env(safe-area-inset-bottom) + 238px);z-index:25;background:rgba(8,28,23,.94);border:1px solid rgba(232,206,155,.55);border-radius:14px;padding:4px;display:flex;gap:4px;align-items:center;color:#f7f2e4;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.genesis .gen-radio-mini button{border:1px solid rgba(232,206,155,.5);background:#0d352b;color:#f7f2e4;border-radius:10px;min-height:44px;min-width:44px;padding:0 8px;font-size:13px;cursor:pointer;touch-action:manipulation}
+.genesis .gen-radio-mini .gen-radio-mini-titre{flex:1 1 auto;min-width:0;text-align:left;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .genesis .gen-radio-mini .gen-radio-stop{background:#7a1f1f;border-color:#ffb3a7;font-weight:800}
 @media(max-width:410px){.genesis .gen-radio-player{padding:12px}.genesis .gen-radio-player h2{font-size:17px}}
 .genesis .gen-radio-player>*{flex:none}
