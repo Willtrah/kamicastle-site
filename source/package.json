@@ -6,7 +6,7 @@
   "description": "Veille emploi privée de Joanna Albert : trouve, trie, note et présente les offres. Ne postule jamais.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/preparer-dark-local.mjs",
+    "build": "vite build && node scripts/preparer-dark-local.mjs && node scripts/preparer-joanna-mobile.mjs",
     "preview": "vite preview",
     "check": "tsc --noEmit",
     "test": "vitest run",
@@ -44,6 +44,7 @@
     "html-entities": "^2.6.0",
     "jsdom": "^29.1.1",
     "lighthouse": "^13.5.0",
+    "sharp": "0.34.5",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

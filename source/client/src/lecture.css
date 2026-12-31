@@ -56,3 +56,49 @@ html[data-presentation="lecture"] .offers { grid-template-columns:1fr; }
 .historique-offres li a { color:var(--ink); text-decoration:underline; }
 .historique-offres small { display:block; color:var(--graphite); margin-top:4px; }
 .archive-avertissement { padding:18px; border:2px solid #b88c37; }
+
+#contenu .page-heading .lien-historique {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 6px 6px 6px 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid #deb973ab;
+  color: #ffe3a1;
+  background: #0c202a;
+  -webkit-text-fill-color: currentColor;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.archive-avertissement .liens-archive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.archive-avertissement .liens-archive a {
+  display: inline-flex;
+  flex: 1 1 210px;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid #78b6a7;
+  border-radius: 12px;
+  background: #103339;
+  color: #ffedc3;
+  -webkit-text-fill-color: currentColor;
+  text-align: center;
+  text-underline-offset: 3px;
+  font-weight: 650;
+}
+.archive-avertissement .liens-archive a:is(:hover, :focus-visible) {
+  background: #17494b;
+  outline: 2px solid #ffe3a1;
+  outline-offset: 2px;
+}

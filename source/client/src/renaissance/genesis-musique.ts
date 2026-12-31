@@ -1,10 +1,10 @@
 import type { Saison } from './genesis-saisons';
 
-// La préférence est consultable mais le lecteur ne démarre qu’au geste sur le bouton Son.
+// Le geste sur le sceau active le contexte avant le chargement de la scène.
 export const CLE_MUSIQUE_CHAMBRE = 'kami.chambre.etoiles';
 export function musiqueActivee(stockage: Pick<Storage,'getItem'> | null): boolean {
-  try { return stockage?.getItem(CLE_MUSIQUE_CHAMBRE) === 'active'; }
-  catch { return false; }
+  try { return stockage?.getItem(CLE_MUSIQUE_CHAMBRE) !== 'coupee'; }
+  catch { return true; }
 }
 
 export function memoriserMusique(stockage: Pick<Storage,'setItem'> | null, active: boolean) {
@@ -19,6 +19,7 @@ type Mix = {
   vol?: boolean;
   sphere?: boolean;
   volume?: number;
+  vent?: 0 | 1 | 2;
 };
 
 const durees = { rho: 36, carina: 40, orion: 44, m82: 6 };
@@ -54,6 +55,88 @@ export function raccorder(pcm: Float32Array, frequence: number, duree: number) {
   }
 }
 
+// Une seule boucle de jardin pour Jade et Sakura. Le souffle est un bruit
+// filtré continu : il suit la vitesse sans relancer un fichier à chaque geste.
+export function paysage(mix: Mix) {
+  const d = mix.dimension;
+  const niveau = Math.max(0, Math.min(1, mix.volume ?? .7)) * (mix.lecture ? .08 : 1);
+  const espace = mix.sphere || d === 'Nexus';
+  const air = mix.vent ?? 0;
+  return {
+    oiseaux: espace || d === 'Glace' ? 0 : niveau * (air ? .16 : d === 'Sakura' ? .86 : .74),
+    souffle: espace ? 0 : niveau * ([.026, .085, .15][air]! + (d === 'Glace' ? .049 : 0)),
+    frequence: [350, 710, 1340][air]!,
+  };
+}
+
+function installerJardins(c: AudioContext, sortie: AudioNode, signal: AbortSignal) {
+  const jardin = c.createGain(), air = c.createGain();
+  jardin.gain.value = air.gain.value = 0;
+  jardin.connect(sortie);
+  air.connect(sortie);
+  const bruit = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+  const canal = bruit.getChannelData(0);
+  for (let i=0; i<canal.length; i++) canal[i] = Math.random() * 2 - 1;
+  const source = c.createBufferSource(), filtre = c.createBiquadFilter();
+  filtre.type = 'bandpass';
+  filtre.Q.value = .63;
+  source.buffer = bruit;
+  source.loop = true;
+  source.connect(filtre).connect(air);
+  const rafale = c.createOscillator(), profondeur = c.createGain();
+  rafale.frequency.value = .137;
+  profondeur.gain.value = 87;
+  rafale.connect(profondeur).connect(filtre.frequency);
+  rafale.start();
+  source.start();
+
+  let demarre = false;
+  async function aube() {
+    try {
+      const rep = await fetch(import.meta.env.BASE_URL+'audio/jardins-aube.mp3', { signal, redirect:'error' });
+      if(!rep.ok) throw Error();
+      const son = await c.decodeAudioData(await rep.arrayBuffer());
+      if(signal.aborted) return;
+      raccorder(son.getChannelData(0),son.sampleRate,21);
+      const boucle = c.createBufferSource();
+      boucle.buffer = son;
+      boucle.loop = true;
+      boucle.loopStart = 1;
+      boucle.loopEnd = 22;
+      boucle.connect(jardin);
+      boucle.start(0,1);
+    } catch { /* Même hors réseau le souffle reste disponible. */ }
+  }
+  let dernier = -1;
+  return {
+    adapter(mix: Mix) {
+      const p = paysage(mix), t = c.currentTime;
+      if(p.oiseaux && !demarre){demarre=true;void aube()}
+      jardin.gain.setTargetAtTime(p.oiseaux,t,p.oiseaux ? .55 : .05);
+      filtre.frequency.setTargetAtTime(p.frequence,t,.23);
+      air.gain.setTargetAtTime(p.souffle,t,.12);
+    },
+    toucher(effets: number) {
+      // Déclic de verre, sans solliciter un autre contexte audio sur mobile.
+      const t = c.currentTime;
+      if(signal.aborted || effets<=0 || c.state!=='running' || t-dernier<.06) return;
+      dernier = t;
+      const clic = c.createBufferSource(), verre = c.createBiquadFilter(), env = c.createGain();
+      clic.buffer = bruit;
+      verre.type = 'bandpass';
+      verre.frequency.setValueAtTime(2760,t);
+      verre.frequency.exponentialRampToValueAtTime(960,t+.052);
+      verre.Q.value = 5;
+      env.gain.setValueAtTime(0,t);
+      env.gain.linearRampToValueAtTime(.32*effets,t+.002);
+      env.gain.exponentialRampToValueAtTime(.0001,t+.082);
+      clic.connect(verre).connect(env).connect(sortie);
+      clic.onended=()=>{clic.disconnect();verre.disconnect();env.disconnect()};
+      clic.start(t,0,.09);
+    }
+  };
+}
+
 export const defauts = { ambiance:70, effets:65, voix:78 };
 export type Volumes = typeof defauts;
 export function lireVolumes(): Volumes {
@@ -70,22 +153,48 @@ export function lireVolumes(): Volumes {
 
 export type MusiqueChambre = {
   arreter: () => void;
+  reveiller: () => void;
+  enLecture: () => boolean;
   adapter: (mix: Mix) => void;
+  toucher: (effets: number) => void;
   moteur: (vitesse: number | null, effets: number) => void;
   appeler: (alerte:boolean, volume:number) => void;
 };
 
-export function demarrerMusiqueChambre(): MusiqueChambre | null {
-  const Constructeur = window.AudioContext ??
+let reserve: AudioContext | undefined;
+export function sonChoisi(){
+  try {return musiqueActivee(window.localStorage)} catch {return true}
+}
+function creerContexte(){
+  const Constructeur=window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Constructeur) return null;
-  let contexte: AudioContext;
-  try { contexte = new Constructeur(); }
-  catch { return null; }
+  if (!Constructeur) return;
+  try {return new Constructeur()} catch {return}
+}
+export function amorcerChambre(){
+  if(!sonChoisi() || reserve)return;
+  const contexte=creerContexte();
+  if(!contexte)return;
+  reserve=contexte;
+  void contexte.resume().catch(()=>{});
+  window.setTimeout(()=>{
+    if(reserve===contexte){reserve=undefined;void contexte.close().catch(()=>{})}
+  },20000);
+}
+export function demarrerMusiqueChambre(): MusiqueChambre | null {
+  const disponible = reserve ?? creerContexte();
+  reserve=undefined;
+  if (!disponible) return null;
+  const contexte:AudioContext = disponible;
+  const reveiller=()=>{
+    if(contexte.state!=='running'&&contexte.state!=='closed')void contexte.resume().catch(()=>{});
+  };
+  reveiller();
 
   const annulation = new AbortController();
   const sortie = contexte.createGain();
   sortie.connect(contexte.destination);
+  const jardins = installerJardins(contexte,sortie,annulation.signal);
   let mix: Mix = { dimension: 'Jade' };
   const bus = new Map<Piste,GainNode>();
   let revelee = false;
@@ -103,7 +212,7 @@ export function demarrerMusiqueChambre(): MusiqueChambre | null {
     secours=undefined;
     if(!alerte || !volume) return;
     void fetch(import.meta.env.BASE_URL+'audio/kami-voix/envol-kami.mp3',
-      {signal:annulation.signal,credentials:'omit',redirect:'error'})
+      {signal:annulation.signal,credentials:'same-origin',redirect:'error'})
       .then(reponse=>reponse.arrayBuffer())
       .then(donnees=>contexte.decodeAudioData(donnees))
       .then(buffer=>{
@@ -151,7 +260,7 @@ export function demarrerMusiqueChambre(): MusiqueChambre | null {
   async function lancer(piste:Piste, gain:GainNode) {
     try {
       const rep = await fetch(import.meta.env.BASE_URL+'audio/etoiles/'+piste+'.mp3',
-        { signal:annulation.signal, credentials:'omit', redirect:'error' });
+        { signal:annulation.signal, credentials:'same-origin', redirect:'error' });
       if (!rep.ok) throw new Error('Piste indisponible');
       const son = await contexte.decodeAudioData(await rep.arrayBuffer());
       if (annulation.signal.aborted) return;
@@ -181,6 +290,7 @@ export function demarrerMusiqueChambre(): MusiqueChambre | null {
     if (annulation.signal.aborted) return;
     const avant = niveaux(mix);
     mix = suivant;
+    jardins.adapter(mix);
     const apres = niveaux(mix);
     for (const piste of Object.keys(durees) as Piste[]) {
       const gain = bus.get(piste);
@@ -199,14 +309,10 @@ export function demarrerMusiqueChambre(): MusiqueChambre | null {
       }
     }
   }
-  function visibilite() {
-    if (document.hidden) void contexte.suspend().catch(()=>{});
-    else void contexte.resume().catch(()=>{});
-  }
-  visibilite();
-  document.addEventListener('visibilitychange',visibilite,{signal:annulation.signal});
+  // Si le système a interrompu le contexte, tenter de reprendre sans recréer les pistes.
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reveiller()}, {signal:annulation.signal});
   return {
-    adapter, moteur, appeler,
+    adapter, toucher:jardins.toucher, moteur, appeler, reveiller, enLecture:()=>contexte.state==='running',
     arreter() {
       if (annulation.signal.aborted) return;
       annulation.abort();

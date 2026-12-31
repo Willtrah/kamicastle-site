@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { enDefilement, pasScene } from '../utils/sobriete';
 import type { OffreAnalysee, Specialite } from '../../../shared/types';
+import { ecrireFrequence, frequenceLocale, singularite } from '../frequence-nexus';
 import { ecrireFusion, lireFusion, reinitialiserFusionZero, type TeinteNexus } from '../nexus';
 import { ouvrirTiroirChambre } from '../studio/Chambre';
 import { useStudio } from '../studio/Studio';
@@ -200,8 +201,9 @@ export function KamiBaladeuse({
     setHumeur(admin ? 'super' : 'normal');
   }, [admin]);
 
+  useEffect(() => { if (nexus) voixPropre.current?.(); }, [nexus]);
   const parlerKawaii = (cleOuTexte: CleVoixKami | string, forcer = false) => {
-    if (!voixActive && !forcer) return;
+    if (nexus || (!voixActive && !forcer)) return;
     voixPropre.current = parlerVoixKami(cleOuTexte, {
       forcer,
       carillon: true,
@@ -492,7 +494,7 @@ export function KamiBaladeuse({
       document.documentElement.style.setProperty('--kami-custom-glow', 'rgba(56, 189, 248, 0.35)');
       return {
         reponse:
-          "Éclat du décor au minimum. La simulation reste indépendante.",
+          "Le Nexus est revenu à 0 Hz. Les signes reprennent leur rythme de repos.",
         cleVoix: 'aide',
       };
     }
@@ -506,9 +508,11 @@ export function KamiBaladeuse({
       q.includes('overclock') ||
       q.includes('monte')
     ) {
+      const hz = frequenceLocale();
+      ecrireFrequence(hz < singularite ? singularite : hz * 10n);
       ecrireFusion(100);
       return {
-        reponse: 'Le décor du Nexus est à pleine intensité. La fusion se joue dans le duel.',
+        reponse: 'La pluie de signes accélère. Tu peux reprendre la charge au château.',
         cleVoix: 'nexus',
       };
     }
@@ -766,7 +770,7 @@ export function KamiBaladeuse({
         id: `k-${Date.now()}`,
         auteur: 'kami',
         texte:
-          "Ton navigateur mobile bloque la reconnaissance vocale directe, mais tu peux utiliser le micro du clavier de ton téléphone dans le champ juste en bas et je te répondrai avec ma vraie voix kawaii ! 🎤💖",
+          "Ton navigateur mobile bloque la reconnaissance vocale directe, mais tu peux utiliser le micro du clavier de ton téléphone dans le champ juste en bas et je te répondrai ici !",
         cleVoix: 'aide',
       };
       setMessages(prev => [...prev, msg]);
@@ -1071,7 +1075,7 @@ export function KamiBaladeuse({
               <span className={`kami-chat-orbe${superSkin ? ' est-super' : ''}${enParole ? ' parle' : ''}`} aria-hidden="true" />
               <div>
                 <strong>{superSkin ? 'Kami solaire' : 'Kami'}</strong>
-                <small>{voixActive ? 'Voix activée' : 'Voix coupée'} · {dimensionLabel}</small>
+                <small>{nexus ? 'Texte seul' : voixActive ? 'Voix activée' : 'Voix coupée'} · {dimensionLabel}</small>
               </div>
             </div>
             <div className="kami-chat-header-actions">
@@ -1081,10 +1085,10 @@ export function KamiBaladeuse({
               <button type="button" className={`kami-icon-btn${superSkin ? ' is-on' : ''}`} onClick={basculerSuper} aria-pressed={superSkin}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10l1 5h4l1-4h2l1 4h4l1-5" /></svg><span>Lunettes</span>
               </button>
-              <button type="button" className={`kami-icon-btn${voixActive ? ' is-on' : ''}`} aria-pressed={voixActive}
+              {!nexus && <button type="button" className={`kami-icon-btn${voixActive ? ' is-on' : ''}`} aria-pressed={voixActive}
                 onClick={() => { const next = !voixActive; setVoixActive(next); if (!next) voixPropre.current?.(); }}>
                 {voixActive ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></svg>}<span>Voix</span>
-              </button>
+              </button>}
               <button type="button" className={`kami-icon-btn${baladeActive ? ' is-on' : ''}`} aria-pressed={baladeActive} onClick={() => setBaladeActive(b => !b)}>
                 {baladeActive ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-20 12 12)" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3zM12 12v8" /></svg>}<span>{baladeActive ? 'Balade' : 'Posée'}</span>
               </button>
@@ -1110,7 +1114,7 @@ export function KamiBaladeuse({
                 className={`kami-msg ${m.auteur === 'kami' ? 'kami-msg-kami' : 'kami-msg-user'}`}
               >
                 <div>{m.texte}</div>
-                {m.auteur === 'kami' && (
+                {!nexus && m.auteur === 'kami' && (
                   <button
                     type="button"
                     className="kami-msg-replay"

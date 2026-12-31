@@ -5,10 +5,25 @@
  */
 import { offreSchema, offresFichierSchema, sourcesFichierSchema, type Offre, type OffresFichier, type SourcesFichier } from '../../shared/types';
 
+import { z } from 'zod';
+import type { FicheConservee } from './historique';
+
+const entier = z.number().int().nonnegative();
+const bilanNinjaSchema = z.object({
+  date: z.union([z.iso.date(), z.iso.datetime({offset:true})]),
+  activesAvant: entier, activesApres: entier, totalConserve: entier,
+  baisse: entier, entrees: entier, sorties: entier,
+  // PHP peut sérialiser un tableau associatif vide sous la forme [].
+  motifs: z.preprocess(v=>Array.isArray(v)&&v.length===0?{}:v, z.record(z.string(), entier)),
+});
+export type BilanNinja = z.infer<typeof bilanNinjaSchema>;
+
 export interface EtatVeille {
   offres: OffresFichier;
   sources: SourcesFichier | null;
-  historique?: OffresFichier;
+  historique?: Omit<OffresFichier, 'offres'> & {offres: FicheConservee[]};
+  ninja?: BilanNinja;
+  aReverifier?: Set<string>;
   /** Date de la dernière lecture réussie (ISO). */
   maj: string;
   ageSec: number;
@@ -46,6 +61,23 @@ function lireOffres(brut: unknown, maj: string): OffresFichier | null {
   return { version: 1, origine: 'reelle', genereLe: maj, offres: valides };
 }
 
+/** Les motifs sont facultatifs. Une note mal formée ne doit pas invalider une fiche. */
+export function lireHistorique(brut: unknown, maj: string) {
+  const fiches = lireOffres(brut, maj);
+  if (!fiches || fiches.origine !== 'reelle') return;
+  const notes = new Map<string, Pick<FicheConservee, 'motifArchive' | 'fusionneeAvec'>>();
+  for (const fiche of (brut as {offres: unknown[]}).offres) {
+    if (!fiche || typeof fiche !== 'object') continue;
+    const {id, motifArchive, fusionneeAvec} = fiche as Record<string, unknown>;
+    if (typeof id !== 'string') continue;
+    notes.set(id, {
+      motifArchive: typeof motifArchive === 'string' ? motifArchive.trim() : undefined,
+      fusionneeAvec: typeof fusionneeAvec === 'string' ? fusionneeAvec.trim() : undefined,
+    });
+  }
+  return {...fiches, offres: fiches.offres.map(o => ({...o, ...notes.get(o.id)}))};
+}
+
 /** Dernier état connu de la veille ; null si le serveur ne répond pas ou n'a encore rien lu. */
 export async function chargerVeille(signal?: AbortSignal): Promise<EtatVeille | null> {
   const lecture = limiter(signal);
@@ -59,7 +91,11 @@ export async function chargerVeille(signal?: AbortSignal): Promise<EtatVeille | 
     const sources = sourcesFichierSchema.safeParse(j.sources);
     return {
       offres,
-      historique: lireOffres(j.historique, j.maj) ?? undefined,
+      historique: lireHistorique(j.historique, j.maj),
+      aReverifier: new Set((j.offres as {offres: Record<string,unknown>[]}).offres
+        .filter(o=>o?.statutFraicheur==='a_reverifier' && typeof o.id==='string')
+        .map(o=>o.id as string)),
+      ninja: bilanNinjaSchema.safeParse((j.qualite as {ninja?: unknown} | null)?.ninja).data,
       sources: sources.success ? sources.data : null,
       maj: j.maj,
       ageSec: typeof j.ageSec === 'number' ? j.ageSec : 0,

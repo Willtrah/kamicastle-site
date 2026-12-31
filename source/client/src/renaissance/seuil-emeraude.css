@@ -1,0 +1,85 @@
+.seuil-kami {
+  position: fixed;
+  inset: 0;
+  z-index: 301;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow: auto;
+  padding: calc(60px + env(safe-area-inset-top)) 12px calc(42px + env(safe-area-inset-bottom));
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 42%, #199a814d, transparent 56%),
+    radial-gradient(ellipse at 50% 30%, #0c4349, #071726 62%, #040c18);
+  color: #ffe4a3;
+  font: 500 16px/1.35 'Atkinson Next', sans-serif;
+}
+.seuil-kami > svg {
+  flex: none;
+  width: min(91vw, 54vh, 430px);
+  height: auto;
+  margin-bottom: 12px;
+}
+.seuil-kami span {
+  display: block;
+  text-indent: .34em;
+  font: 700 12px/1.5 'Atkinson Next', sans-serif;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+}
+.seuil-kami strong {
+  display: block;
+  font: italic 400 clamp(38px, 13vw, 68px)/1.16 'Instrument Serif', Georgia, serif;
+  color: #fff4d8;
+}
+.seuil-kami p {
+  margin: 20px 0 0;
+  color: #b6f3df;
+}
+.seuil-kami > a, .seuil-kami > button {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 8px 18px;
+  min-height: 46px;
+  border: 1px solid #efcd8982;
+  border-radius: 30px;
+  background: #041624c9;
+  color: #fff1d2;
+  text-decoration: none;
+  cursor: pointer;
+  font: 700 16px/1.3 'Atkinson Next', sans-serif;
+  touch-action: manipulation;
+}
+.seuil-kami > a {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: calc(14px + env(safe-area-inset-left));
+}
+.seuil-kami > button {
+  margin-top: 16px;
+  color: #08232c;
+  background: #ffdd9c;
+}
+.seuil-kami > :is(a,button):focus-visible {
+  outline: 3px solid #9bfddd;
+  outline-offset: 3px;
+}
+@media (max-height: 520px) {
+  .seuil-kami { padding-block: 12px; }
+  .seuil-kami > svg { width: min(48vh, 45vw); margin-bottom: 4px; }
+  .seuil-kami strong { font-size: 38px; }
+  .seuil-kami p { margin-top: 8px; }
+}
+@media (max-height: 520px) and (max-width: 545px) {
+  .seuil-kami { padding-top: calc(66px + env(safe-area-inset-top)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seuil-orbite {
+    transform-origin: 180px 149px;
+    animation: seuil-orbite 16s linear infinite;
+  }
+}
+@keyframes seuil-orbite { to { transform: rotate(360deg); } }

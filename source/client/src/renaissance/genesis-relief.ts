@@ -40,29 +40,41 @@ export function dallage(route=false) {
 
 // Les montagnes sont un décor d’horizon. Elles suivent la caméra comme la voûte céleste.
 export function cretes(p:Piece) {
-  const geo=new T.BufferGeometry(), sommets:number[]=[],couleurs:number[]=[];
-  const base=new T.Color(),rang=230;
-  const cols=[0x222d50,0x324d69,0x506182,0x857699,0xf2bcaf,0xffe6ca];
-  function point(i:number,j:number){
-    const a=i*tau/rang;
-    const h=14*Math.sin(a*7)+7*Math.cos(a*17)+5*Math.sin(a*38)+4*Math.cos(a*72);
-    const r=168+j*8+6*Math.cos(21*a+j*.9);
-    const hauteur=[-60,-3+h*.27,9+h*.61,18+h,24+h][j]!;
-    sommets.push(r*Math.sin(a),hauteur,r*Math.cos(a));
-    const k=j<4?j:hauteur>33?5:3;
-    base.setHex(cols[k]!).multiplyScalar(.76+.22*Math.sin(45*a+j));
-    couleurs.push(base.r,base.g,base.b);
-  }
-  for(let i=0;i<rang;i++)for(let j=0;j<4;j++){
-    point(i,j);point(i+1,j);point(i,j+1);
-    point(i+1,j);point(i+1,j+1);point(i,j+1);
+  // Trois plans en un seul maillage. Les plis convergent au sommet,
+  // une limite de neige irrégulière suit les couloirs rocheux en altitude.
+  const geo=new T.BufferGeometry(), sommets:number[]=[],couleurs:number[]=[], indices:number[]=[];
+  const base=new T.Color(),rang=288;
+  for(let couche=0;couche<3;couche++){
+    const depart=sommets.length/3, distance=126+couche*29;
+    for(let i=0;i<rang;i++){
+      const a=i*tau/rang, phase=a+couche*1.74;
+      const crans=Math.abs(Math.sin(7*phase+.86*Math.cos(4*a)));
+      const pli=Math.sin(47*a+2*Math.cos(15*phase));
+      const h=7+couche*17+6*Math.cos(4*phase)-crans*(6+couche*8)+pli*2.7+Math.sin(21*phase)*3;
+      const limite=Math.min(h-.25,22+3.4*Math.cos(23*a)+pli*3);
+      const hauteurs=[-64,Math.min(h-18,limite-4),limite-2,limite,h];
+      for(let j=0;j<5;j++){
+        const r=distance+(j-2)*5+(1-j*.16)*10*pli+5*Math.sin(13*phase);
+        const angle=a+.013*(4-j)*Math.sin(17*phase);
+        sommets.push(r*Math.sin(angle),hauteurs[j]!,r*Math.cos(angle));
+        const neige=h>limite+1&&j>=3;
+        base.setHex(neige?(j===4?0xfff5dc:0xb8cede):[0x1e4b59,0x405273,0x6a7597][couche]!);
+        base.multiplyScalar((.73+.24*Math.cos(phase*13)+.18*pli)*(.63+.12*j));
+        couleurs.push(base.r,base.g,base.b);
+        if(j>0){
+          const k=depart+i*5+j, prochain=depart+((i+1)%rang)*5+j;
+          indices.push(k-1,prochain-1,k,k,prochain-1,prochain);
+        }
+      }
+    }
   }
   geo.setAttribute('position',new T.Float32BufferAttribute(sommets,3));
   geo.setAttribute('color',new T.Float32BufferAttribute(couleurs,3));
-  const montagne=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  const montagne=new T.Mesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
+  montagne.userData.sansOmbre=true;
   p.add(montagne);return montagne;
 }
-
 export function ecrin(p:Piece,forme:number,teinte:number) {
   const cour=groupe(p), or=0xe6a558, bronze=0x875536, nuit=0x16243f;
   const vitre=[0x265078,0x435979,0x146064,0x643457][forme]!;

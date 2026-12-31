@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CLE_MUSIQUE_CHAMBRE, memoriserMusique, musiqueActivee, niveaux, raccorder } from './genesis-musique';
+import { CLE_MUSIQUE_CHAMBRE, memoriserMusique, musiqueActivee, niveaux, paysage, raccorder } from './genesis-musique';
 
 describe('Écoute des cartes stellaires', () => {
-  it('reste muette par défaut et si le stockage est refusé', () => {
-    expect(musiqueActivee(null)).toBe(false);
-    expect(musiqueActivee({getItem(){throw Error()}})).toBe(false);
-    expect(musiqueActivee({getItem:()=>null})).toBe(false);
+  it('démarre dès l’entrée sauf si le son a été coupé volontairement', () => {
+    expect(musiqueActivee(null)).toBe(true);
+    expect(musiqueActivee({getItem(){throw Error()}})).toBe(true);
+    expect(musiqueActivee({getItem:()=>null})).toBe(true);
     const valeurs = new Map<string,string>();
     const stockage = {
       getItem: (cle:string) => valeurs.get(cle) ?? null,
@@ -37,5 +37,21 @@ describe('Écoute des cartes stellaires', () => {
     expect(flux[15]).toBeCloseTo(30);
     expect(flux[20]).toBe(20);
     expect(()=>raccorder(flux,10,4)).toThrow('incomplète');
+  });
+});
+
+describe('Du jardin à l’orbite', () => {
+  it('réserve le chant des oiseaux aux jardins, coupe tout en orbite et respecte le silence', () => {
+    expect(paysage({dimension:'Sakura'}).oiseaux).toBeGreaterThan(0);
+    expect(paysage({dimension:'Glace'}).oiseaux).toBe(0);
+    for(const mix of [{dimension:'Nexus' as const},{dimension:'Jade' as const,sphere:true},{dimension:'Glace' as const,volume:0}])
+      expect(paysage({...mix,vent:2})).toMatchObject({oiseaux:0,souffle:0});
+  });
+  it('renforce le vent en vol et en Boost, laisse lire au calme', () => {
+    const jade = {dimension:'Jade' as const};
+    const vol = paysage({...jade,vent:1});
+    expect(vol.souffle).toBeGreaterThan(paysage(jade).souffle);
+    expect(paysage({...jade,vent:2}).souffle).toBeGreaterThan(vol.souffle);
+    expect(paysage({...jade,lecture:true}).oiseaux).toBeLessThan(paysage(jade).oiseaux);
   });
 });

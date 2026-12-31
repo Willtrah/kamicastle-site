@@ -66,3 +66,22 @@ it('annule une préparation dépassée et sait calculer hors ligne sans Worker',
   await preparerScores(offres, new AbortController().signal);
   expect(analyseMemo(offres[0]!)).toEqual(analyserOffre(offres[0]!, profil));
 });
+
+it('rend la main et interrompt le repli sans Worker dès que la vue disparaît', async () => {
+  vi.stubGlobal('Worker', undefined);
+  const c = new AbortController();
+  const horloge = vi.spyOn(performance, 'now');
+  let t = 0;
+  horloge.mockImplementation(() => (t += 10));
+  try {
+    const premiere = lot('tranches');
+    const appel = preparerScores(premiere, c.signal);
+    await Promise.resolve();
+    c.abort();
+    await appel;
+    expect(horloge.mock.calls.length).toBeLessThan(premiere.length);
+    expect(analyseMemo(premiere[0]!)).toEqual(analyserOffre(premiere[0]!, profil));
+  } finally {
+    horloge.mockRestore();
+  }
+});

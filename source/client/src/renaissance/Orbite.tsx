@@ -1,3 +1,4 @@
+import {ManetteChambre} from './genesis-manette';
 import type {OffreAnalysee} from '../../../shared/types';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
@@ -12,10 +13,10 @@ export function pasSpherique(cap:T.Quaternion,droite:number,avant:number,distanc
  if(axe.lengthSq()>0)cap.multiply(new T.Quaternion().setFromAxisAngle(axe.normalize(),distance/9)).normalize();
  return cap;
 }
-export function Orbite({fermer,offres,son}:{fermer:()=>void;offres:readonly OffreAnalysee[];son:boolean}){
+export function Orbite({fermer,offres}:{fermer:()=>void;offres:readonly OffreAnalysee[];son:boolean}){
  const [nuit,changer]=useState(false),[vol,partir]=useState(false),[annonce,dire]=useState('');
  const actions=useRef({saut:()=>{},voyage:()=>{}});
- const donnees=useRef({offres,son});donnees.current={offres,son};
+ const donnees=useRef({offres});donnees.current={offres};
  const ref=useRef<HTMLDialogElement>(null),surface=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
    const d=ref.current!,c=surface.current!;
@@ -79,15 +80,14 @@ export function Orbite({fermer,offres,son}:{fermer:()=>void;offres:readonly Offr
    const depart=new T.Quaternion(),zenith=new T.Quaternion();
    const face=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),1.48);
    let sombre=false,transit=-1,saut=0,prochain=1,piste=0,z=5,index=0,poussee=0;
-   let voix:SpeechSynthesisUtterance|undefined;
    actions.current={
      saut(){if(!saut&&transit<0)saut=.001},
      voyage(){
        if(transit>=0)return;
        depart.copy(repere.quaternion);transit=0;partir(true);dire('');z=5;saut=poussee=0;
-       if(voix)window.speechSynthesis.cancel();
      }
    };
+   const pad=new ManetteChambre();
    const touches=new Set<string>(),stick=new T.Vector2();
    const down=(e:KeyboardEvent)=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)actions.current.saut();return}
      if(e.code==='KeyX'&&!e.repeat)actions.current.voyage();
@@ -111,7 +111,10 @@ export function Orbite({fermer,offres,son}:{fermer:()=>void;offres:readonly Offr
      frame=requestAnimationFrame(boucle);
      const dt=Math.min(.07,(t-derniere)/1000);derniere=t;
      if(document.hidden)return;
-     v.set(actif('KeyD','ArrowRight')-actif('KeyQ','KeyA','ArrowLeft'),actif('KeyW','KeyZ','ArrowUp')-actif('KeyS','ArrowDown')).add(stick).clampLength(0,1);
+     pad.actualiser();
+     if(pad.etat.interagir)actions.current.saut();
+     if(pad.etat.pouvoirsZ)actions.current.voyage();
+     v.set(actif('KeyD','ArrowRight')-actif('KeyQ','KeyA','ArrowLeft'),actif('KeyW','KeyZ','ArrowUp')-actif('KeyS','ArrowDown')).add(stick);v.x+=pad.etat.deplacementX;v.y-=pad.etat.deplacementY;v.clampLength(0,1);
      const q=repere.quaternion;
      ciel.rotation.y=t*.00009;
      lapin.visible=false;
@@ -137,10 +140,6 @@ export function Orbite({fermer,offres,son}:{fermer:()=>void;offres:readonly Offr
            const lieu=[o.lieu.ville||o.lieu.pays,o.teletravail==='total'?'télétravail':o.teletravail==='hybride'?'hybride':''].filter(Boolean).join(' · ');
            const texte=[lieu,o.entreprise+' recrute',o.titre].filter(Boolean).join(' · ');
            dire(texte);
-           const locale=window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.startsWith('fr'));
-           if(donnees.current.son&&locale&&!window.speechSynthesis.speaking){
-             voix=new SpeechSynthesisUtterance(texte);voix.voice=locale;window.speechSynthesis.speak(voix);
-           }
          }
        }
        if(z<4){
@@ -162,7 +161,7 @@ export function Orbite({fermer,offres,son}:{fermer:()=>void;offres:readonly Offr
      rendu.render(monde,cam);
    }
    frame=requestAnimationFrame(boucle);
-   return ()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',repos);c.removeEventListener('pointerdown',pointer);c.removeEventListener('pointermove',pointer);c.removeEventListener('lostpointercapture',repos);if(voix)window.speechSynthesis.cancel();liberer(monde);rendu.dispose();d.close()};
+   return ()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',repos);c.removeEventListener('pointerdown',pointer);c.removeEventListener('pointermove',pointer);c.removeEventListener('lostpointercapture',repos);liberer(monde);rendu.dispose();d.close()};
  },[]);
  return <dialog className="gen-orbite gen-glisse" ref={ref} onCancel={fermer} aria-label="Planète Kami géante">
    <canvas ref={surface}/><div className="gl-top">{vol?'Traversée Z':nuit?'Dark Kami':'Planète Kami'}<small>{vol?'En orbite…':nuit?'Le jardin des constellations · Promenade libre':annonce||'Évite les lapins messagers en glissant de côté.'}</small></div>

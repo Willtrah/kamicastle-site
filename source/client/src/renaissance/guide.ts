@@ -1,7 +1,8 @@
-import type { OffreAnalysee as Offre } from '../../../shared/types';
+import { LIBELLE_TELETRAVAIL, type OffreAnalysee as Offre, type Statut } from '../../../shared/types';
 import type { Planete } from '../../../shared/renaissance/dialogue-planetes';
+import { reconnaitreStudioParEntreprise } from '../../../shared/renaissance/studio-sources';
 
-export type Lien = { href: string; nom: string };
+export type Lien = { href: string; nom: string; detail?: string };
 export type ReponseGuide = { texte: string; liens: Lien[] };
 const normalise = (s: string) =>
   s
@@ -41,7 +42,7 @@ const destinations: [RegExp, string, string, string][] = [
     'Ouvre Annonce pour conserver une piste sur ton appareil.',
   ],
   [
-    /prospecteur|ninja|agent ia|collecte|api |sources?/,
+    /prospecteur|mission ninja|ninja|agent ia|collecte|api |sources?/,
     'offres/prospecteur',
     'Prospecteur',
     'La veille rassemble les annonces. Le Prospecteur cherche aussi des pistes sur les pages de studios. Tu peux examiner les sources et garder les annonces qui t’intéressent.',
@@ -89,10 +90,38 @@ export const fiche = (o: Offre): Lien => ({
     .filter(Boolean)
     .join(' · '),
 });
-export function guide(planete: Planete, catalogue: () => readonly Offre[]) {
+// Les deux conseillers travaillent sur le score déjà calculé sur l'appareil.
+// Ni CV, ni coordonnées, ni historique de candidature dans le contexte du modèle.
+type Suivi = Readonly<Record<string, Statut>>;
+const disponible = (o: Offre, suivi: Suivi) =>
+  !['ecartee', 'postule', 'reponse'].includes(suivi[o.id] ?? '') && !o.analyse.plafond;
+const dateOffre = (o: Offre) => o.datePublication || o.dateCollecte || '';
+const annonce = (o: Offre) => {
+  const date = dateOffre(o).slice(0, 10).split('-').reverse().join('/');
+  return [
+    o.contrat && o.contrat !== 'Inconnu' ? o.contrat : '',
+    LIBELLE_TELETRAVAIL[o.teletravail],
+    o.sources?.[0]?.nom,
+    date && (o.datePublication ? 'publié le ' : 'repéré le ') + date,
+  ].filter(Boolean).join(' · ');
+};
+function conseil(o: Offre, dark: boolean): Lien {
+  const point = o.analyse.manques?.[0];
+  const atouts = o.analyse.pointsForts?.slice(0, 2).join(' · ');
+  const avis = dark
+    ? point
+      ? 'À vérifier avant de répondre — ' + point.terme
+      : o.teletravail === 'inconnu'
+        ? 'Demande combien de jours de présence sont attendus.'
+        : 'Vérifie sur l’annonce si les candidatures sont encore ouvertes.'
+    : atouts ? 'En commun avec ton profil — ' + atouts : 'Ouvre le détail du score pour vérifier le rapprochement.';
+  return { ...fiche(o), detail: [annonce(o), avis].filter(Boolean).join('\n') };
+}
+export function guide(planete: Planete, catalogue: () => readonly Offre[], suivi: () => Suivi = () => ({})) {
   let liste: Offre[] = [],
     debut = 0,
-    sujet = false;
+    sujet = false,
+    conseils = false;
   return (message: string): ReponseGuide | undefined => {
     const q = normalise(message),
       dark = planete === 'dark';
@@ -122,14 +151,32 @@ export function guide(planete: Planete, catalogue: () => readonly Offre[]) {
     }
     if (/^(?:je vais te (?:debrancher|couper)|au revoir|bye|a plus)\b/.test(q))
       return { texte: dark ? 'À plus. Je reprends ma sieste.' : 'À bientôt !', liens: [] };
+    if (/\b(ton role|ta mission|a quoi tu sers|a quoi sers tu)\b/.test(q)) return {
+      texte: dark
+        ? 'Je compare tes pistes deux par deux. Je regarde le score, les conditions et les points à vérifier avant de répondre.'
+        : 'Je cherche les annonces qui correspondent à ton profil. Je te montre les points communs et tu choisis quoi ouvrir.',
+      liens: [{ href: '#offres', nom: 'Explorer les offres' }],
+    };
     const suite =
       sujet &&
       /^(et |plutot |les autres|la suite|encore|plus |suivant|d autres|compare|la premiere|la deuxieme|le premier|la seconde|pourquoi|celle|details|decris|montre moi|la derniere)/.test(
         q,
       );
+    if (/pingouin|manchot|couronne du roi/.test(q))return {
+      texte:'Ouvre Glace dans la Chambre. Le Roi vient à ta rencontre. Tu peux le laisser passer, refuser ou accepter son tour de piste. Après une victoire, sa couronne est dans les outils.',
+      liens:[{href:'#emeraude',nom:'Chambre d’Émeraude'}],
+    };
+    if (/candidatures?/.test(q)&&/comment|fonctionne|lot|validation|automatique/.test(q))return {
+      texte:'Tu choisis les candidatures et tu valides le lot. Super Kami les envoie ensuite automatiquement une par une avec la progression. Ce message ne déclenche aucun envoi.',
+      liens:[{href:'#offres',nom:'Examiner les offres'}],
+    };
+    const similaires = /\b(?:autres studios|studios similaires|entreprises similaires)\b/.test(q);
+    const selection = similaires || /\b(mes meilleures pistes|comparer mes pistes|quelles pistes pour moi|conseille moi une offre|recommande moi une offre)\b/.test(q)
+      || /\b(offres?|postes?|annonces?)\b/.test(q) && /\b(pour moi|mon profil|mon cv|me correspondent)\b/.test(q);
+    const entreprise = /\b(entreprises?|ankama)\b|^(?:chez|studio) /.test(q);
     const repere = destinations.find(([re]) => re.test(q));
     const demande =
-      /\b(offres?|postes?|emplois?|boulot|annonces?|jobs?|recrute|recrutent|embauche|travailler|ankama|cut out|layout|posing|mapping)\b/.test(
+      selection || entreprise || /\b(offres?|postes?|emplois?|vigie|dispos?|boulot|annonces?|jobs?|recrute|recrutent|embauche|travailler|cut out|layout|posing|mapping)\b/.test(
         q,
       );
     if (repere && (!demande || ['offres/prospecteur', 'ajouter', 'contacts'].includes(repere[1]))) {
@@ -153,11 +200,19 @@ export function guide(planete: Planete, catalogue: () => readonly Offre[]) {
     }
     const lien = { href: '#offres', nom: 'Toutes les offres' };
     const actives = catalogue().filter(catalogueActif);
-    if (!actives.length)
+    if (!actives.length) {
+      liste=[];debut=0;sujet=false;
       return {
         texte: 'Je n’ai pas encore de fiche réelle à te montrer. Vérifie la veille ici.',
         liens: [lien],
       };
+    }
+    if (suite && liste.length) {
+      const statuts = suivi();
+      const actuelles=new Map(actives.filter(o=>!conseils || disponible(o,statuts)).map(o=>[o.id,o]));
+      liste=liste.flatMap(o=>actuelles.get(o.id)??[]);
+      debut=Math.min(debut,Math.max(0,liste.length-1));
+    }
     if (
       suite &&
       liste.length &&
@@ -166,8 +221,8 @@ export function guide(planete: Planete, catalogue: () => readonly Offre[]) {
       const choix = q.includes('compare')
         ? liste.slice(debut, debut + 2)
         : liste.slice(
-            debut + (/deuxieme|seconde/.test(q) ? 1 : 0),
-            debut + (/deuxieme|seconde/.test(q) ? 2 : 1),
+            /derniere/.test(q)?liste.length-1:debut + (/deuxieme|seconde/.test(q) ? 1 : 0),
+            /derniere/.test(q)?liste.length:debut + (/deuxieme|seconde/.test(q) ? 2 : 1),
           );
       return {
         texte: choix.length
@@ -185,19 +240,22 @@ export function guide(planete: Planete, catalogue: () => readonly Offre[]) {
               )
               .join('\n\n')
           : 'Je n’ai pas de deuxième fiche dans cette sélection.',
-        liens: choix.map(fiche),
+        liens: choix.map(o => conseil(o, dark)),
       };
     }
     if (suite && /les autres|la suite|encore|suivant|d autres/.test(q)) {
-      if (debut + 3 >= liste.length)
+      const taille = conseils && dark ? 2 : 3;
+      if (debut + taille >= liste.length)
         return {
           texte: 'On a fait le tour de cette sélection. Tu veux élargir la recherche ?',
           liens: [lien],
         };
-      debut += 3;
+      debut += taille;
     } else {
       debut = 0;
       sujet = true;
+      conseils = selection;
+      const statuts = suivi();
       const spec = /mapping/.test(q)
         ? 'video_mapping'
         : /layout|posing/.test(q)
@@ -210,7 +268,7 @@ export function guide(planete: Planete, catalogue: () => readonly Offre[]) {
         .filter(
           (x) =>
             x.length > 2 &&
-            !/^(les|des|qui|moi|une|pour|est|sur|voir|offres?|peux|dans|plus|quelles|quelle|donne|par|chez|ville|aux|avec|cherche|mes|ton|mon|meilleures|montre|jobs?|annonces?|postes?)$/.test(
+            !/^(site|acces|toutes|tous|tout|catalogue|voir|vigie|sais|connais|combien|dispo|teletravail|les|des|qui|moi|une|pour|est|sur|voir|offres?|peux|dans|plus|quelles|quelle|donne|par|chez|ville|aux|avec|cherche|mes|ton|mon|meilleures|montre|jobs?|annonces?|postes?)$/.test(
               x,
             ),
         );
@@ -221,11 +279,14 @@ export function guide(planete: Planete, catalogue: () => readonly Offre[]) {
       const villes = new Set(
         actives.filter((o) => nomme(o.lieu.ville) || nomme(o.lieu.pays)).map((o) => o.id),
       );
-      const studios = new Set(actives.filter((o) => nomme(o.entreprise)).map((o) => o.entreprise));
-      const inconnu = q.match(/\b(?:a|en) ([a-z0-9 ]+)$/)?.[1];
+      const studios = new Set(actives.filter((o) => nomme(o.entreprise)
+        && !/^(?:studio|entreprise)$/.test(normalise(o.entreprise))).map((o) => o.entreprise));
+      const inconnu = q.replace(/\bacces a (?:toutes? )?(?:les?|la|des?|mon|ma|mes|ton|ta|tes) /g,'').match(/\b(?:a|en) ([a-z0-9 ]+)$/)?.[1];
 
       const distance = /teletravail|remote|distance/.test(q);
-      const cible = q.match(/(?:chez|studio|pour le studio) ([a-z0-9 ]+)/)?.[1];
+      const cible = q.match(/\b(?:chez|studio|entreprise) ([a-z0-9 ]+)/)?.[1];
+      const exacte = cible && actives.some(o => normalise(o.entreprise) === cible);
+      const ankama = !similaires && /\bankama\b/.test(q);
       const tri = (o: Offre) =>
         normalise(o.titre + ' ' + o.entreprise)
           .split(' ')
@@ -233,34 +294,79 @@ export function guide(planete: Planete, catalogue: () => readonly Offre[]) {
       liste = actives
         .filter(
           (o) =>
+            (!conseils || disponible(o,statuts)) &&
             (!spec || correspond(o, spec)) &&
-            (!distance || /teletravail|remote|distance/.test(normalise(o.titre + ' ' + o.description))) &&
+            (!distance || o.teletravail === 'total' || (o.teletravail==='hybride'&&!/100|total|integral/.test(q))) &&
             (villes.size
               ? villes.has(o.id)
               : !inconnu ||
                 /^(2d|cut|layout|animation|posing|video|mapping|teletravail|europe|distance|jour|voir|me |pourvoir)/.test(
                   inconnu,
                 )) &&
-            (!studios.size || studios.has(o.entreprise)) &&
-            (!/ankama/.test(q) || /ankama/i.test(o.entreprise)) &&
-            (!cible || studios.size || normalise(o.entreprise).includes(cible)),
+            (similaires
+              ? reconnaitreStudioParEntreprise(o.entreprise)?.id !== 'ankama'
+                && !/^(?:|inconnu|non precise|employeur non precise|confidentiel)$/.test(normalise(o.entreprise))
+                && (correspond(o,'cut_out_2d') || correspond(o,'layout_posing'))
+              : ankama
+              ? reconnaitreStudioParEntreprise(o.entreprise)?.id === 'ankama'
+              : exacte ? normalise(o.entreprise) === cible
+              : studios.size ? studios.has(o.entreprise)
+                : !cible || (' ' + normalise(o.entreprise) + ' ').includes(' ' + cible + ' ')),
         )
         .sort((a, b) =>
-          /recent|derniere/.test(q)
+          conseils
+            ? b.analyse.score - a.analyse.score || dateOffre(b).localeCompare(dateOffre(a))
+            : /recent|derniere/.test(q)
             ? (b.datePublication || '').localeCompare(a.datePublication || '')
             : tri(b) - tri(a) || b.analyse.score - a.analyse.score,
         );
+      if(similaires) {
+        const vus=new Set<string>();
+        liste=liste.filter(o=>{
+          const cle=reconnaitreStudioParEntreprise(o.entreprise)?.id ?? normalise(o.entreprise);
+          if(vus.has(cle)) return false;
+          vus.add(cle);
+          return true;
+        });
+      }
     }
+    if (!liste.length && !similaires && /\bankama\b/.test(q))
+      return {
+        texte: 'Aucune fiche correspondante dans cette sélection pour Ankama ou MadLab. Je peux aussi te montrer les archives du château.',
+        liens: [{ href: '#offres/historique', nom: 'Consulter les archives' }, lien],
+      };
     if (!liste.length)
       return {
         texte:
           'Je ne trouve aucune fiche qui corresponde dans le catalogue actif. Je peux élargir à un autre studio ou métier.',
         liens: [lien],
       };
-    const extrait = liste.slice(debut, debut + 3);
+    const extrait = liste.slice(debut, debut + (conseils && dark ? 2 : 3));
+    const premiere=extrait[0]!;
+    if (conseils) {
+      const seconde = extrait[1];
+      const ecart = seconde && premiere.analyse.score - seconde.analyse.score;
+      const lecture = dark
+        ? !seconde
+          ? 'Une seule piste ici. Voilà ce que je vérifierais avant de répondre.'
+          : ecart === 0
+            ? 'Égalité au score. Je regarderais les conditions de travail pour les départager.'
+            : 'La première a ' + ecart + (ecart === 1 ? ' point' : ' points') + ' d’avance. Je regarderais aussi ces détails.'
+        : 'J’ai classé ces pistes selon ton profil. À score égal, la plus récente passe devant.';
+      return {
+        texte: (similaires ? 'Animation 2D et layout, une offre par autre entreprise. ' : '') + lecture + (debut + extrait.length < liste.length ? ' Écris « la suite » pour continuer.' : ''),
+        liens: [...extrait.map(o => conseil(o,dark)), lien],
+      };
+    }
+    if(/combien|acces|dispo|vigie/.test(q))return {
+      texte:(dark?'J’ai vérifié la Vigie. ':'Je vois la Vigie. ')+liste.length+
+        (liste.length>1?' fiches':' fiche')+(liste.length===actives.length?' chargées sur cet appareil':' dans cette sélection sur '+actives.length)+
+        '. En tête, '+premiere.titre+' · '+premiere.analyse.score+' %. Ouvre la fiche pour vérifier sa source.',
+      liens:[...extrait.map(fiche),lien],
+    };
     return {
       texte:
-        (dark ? 'J’ai ouvert la Vigie. ' : 'Oui, je vois la Vigie ! ') +
+        (/\bankama\b/.test(q) ? 'Ankama et MadLab · ' : dark ? 'J’ai ouvert la Vigie. ' : 'Voici ce que j’ai trouvé. ') +
         liste.length +
         ' fiche' +
         (liste.length > 1 ? 's' : '') +

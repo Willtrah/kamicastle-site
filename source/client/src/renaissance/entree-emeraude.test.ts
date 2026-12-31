@@ -72,4 +72,22 @@ describe('Entrée de la Chambre d’Émeraude', () => {
     vi.advanceTimersByTime(1200);
     expect(seuil()).toBeNull();
   });
+  it('révèle le retour au château en cas d’échec avant le premier rendu', () => {
+    lancer();
+    vi.advanceTimersByTime(1300);
+    document.body.insertAdjacentHTML('beforeend','<section class="seuil-kami"><div role="alert"></div></section>');
+    vi.advanceTimersByTime(1200);
+    expect(seuil()).toBeNull();
+    expect(location.hash).toBe('#emeraude');
+  });
+  it('libère la galerie après le délai sans masquer le chargement en cours', () => {
+    lancer();
+    vi.advanceTimersByTime(1300);
+    document.body.insertAdjacentHTML('beforeend','<section class="seuil-kami"><div role="status"></div></section>');
+    vi.advanceTimersByTime(4800);
+    expect(seuil()).not.toBeNull();
+    vi.advanceTimersByTime(500);
+    expect(seuil()).toBeNull();
+    expect(document.querySelector('.seuil-kami [role=status]')).not.toBeNull();
+  });
 });

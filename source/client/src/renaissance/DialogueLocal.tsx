@@ -1,3 +1,4 @@
+import { epreuveMahoraga } from '../../../shared/renaissance/mahoraga-dark-kami';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { VisageDarkKami } from './DarkKamiScene';
 import type { SortieLocale } from './dark-local.worker';
@@ -101,6 +102,8 @@ export default function DialogueLocal() {
       setPose(r.pose);
       setMuet(r.silence);
       setNotes(r.notes);
+      // Le worker ne peut pas accéder à la mémoire de l’onglet.
+      if (!r.silence && r.texte && r.texte !== '…' && r.statut !== 'protection') epreuveMahoraga('interaction');
       if (r.texte && r.texte !== '…') setDialogue((d) => [...d, { auteur: 'Dark Kami' as const, texte: r.texte }]);
       if (!r.silence && autorise.current && isStudioSoundEnabled() && r.texte && r.texte !== '…') {
         parlerReponseDarkKami(r.texte, {

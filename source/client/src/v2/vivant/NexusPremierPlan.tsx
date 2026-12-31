@@ -66,6 +66,8 @@ export function NexusPremierPlan() {
     }
 
     const auClic = (e: PointerEvent) => {
+      // Les signes de premier plan ne doivent pas masquer la valeur sous le doigt.
+      if (e.target instanceof Element && e.target.closest('.nx-hz')) { arreter(); return; }
       if (!e.isPrimary || e.button > 0 || !possible()) return;
       lireEncres();
       anneaux.push({ x: e.clientX, y: e.clientY, r: 6, life: 0, maxLife: 34 });

@@ -194,7 +194,7 @@ export function joannaGenesis(parent: Piece) {
     respiration = 0;
   return {
     node,
-    animer(delta: number, t: number, vitesse: number, vol = false, voiture = false, porteAuto = false, monte=false) {
+    animer(delta: number, t: number, vitesse: number, vol = false, voiture = false, porteAuto = false, monte=false, sortie?:{appui:number;reception:number;cote:number}) {
       allure = T.MathUtils.damp(allure, voiture ? 0 : Math.min(vitesse / 2.5, 1), 12, delta);
       const course = voiture ? 0 : T.MathUtils.clamp((vitesse - 2.5) / 3, 0, 1);
       phase += delta * (7.4 + 4.25 * course) * allure;
@@ -218,6 +218,20 @@ export function joannaGenesis(parent: Piece) {
         bras.rotation.x = porteAuto ? -Math.PI : voiture ? -0.92 : vol ? -0.35 : -s * bal * (0.46 + 0.28 * course);
         bras.rotation.z = s * (porteAuto ? .23 : voiture ? 0.34 : monte ? .58+.25*Math.sin(t*2) : vol ? 0.95 : 0.095 + 0.034 * Math.sin(t * 2) + course * 0.13);
         coude.rotation.x = porteAuto ? .16 : voiture ? -0.42 : -0.14 - allure * (0.34 + course * 0.72);
+      }
+      if(sortie){
+        // Appui latéral du bras intérieur puis absorption du poids par les deux jambes.
+        const {appui,reception,cote}=sortie;
+        bassin.position.y=.962-.112*appui-.175*reception;
+        buste.rotation.set(.28*appui+.39*reception,-.3*cote*appui,.34*cote*appui);
+        for(const {s,jambe,genou,bras,coude} of membres){
+          const interieur=s===-cote;
+          jambe.rotation.x=-(interieur?.5:1.04)*appui-.59*reception;
+          genou.rotation.x=(interieur?1.22:1.53)*appui+1.24*reception;
+          bras.rotation.z=s*(.11+(interieur?.63:1.25)*appui+.43*reception);
+          bras.rotation.x=(interieur?.32:-.55)*appui-.42*reception;
+          coude.rotation.x=-.16-.37*(appui+reception);
+        }
       }
       synchroniser?.();
     },

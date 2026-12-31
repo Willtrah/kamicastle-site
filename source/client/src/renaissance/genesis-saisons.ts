@@ -1,3 +1,4 @@
+import {parement} from './genesis-matieres';
 import * as T from 'three';
 import {boule,cercle,tore,trait} from './genesis-chateau';
 import {bloc,forme,groupe,liberer,plat,souder,tau,tube} from './genesis-formes';
@@ -5,8 +6,20 @@ import {bloc,forme,groupe,liberer,plat,souder,tau,tube} from './genesis-formes';
 export const saisons = ['Jade','Sakura','Glace','Nexus'] as const;
 export type Saison = typeof saisons[number];
 
+export function tiare(){
+  const g=new T.Group(),or=0xdfc388;
+  cercle(g,or,0,0,0,.29,.025,24);
+  for(let i=0;i<5;i++){
+    const a=i*tau/5,x=.29*Math.sin(a),z=.29*Math.cos(a);
+    const pic=groupe(g,x,0,z);pic.rotation.y=a;
+    tube(pic,or,0,.09,0,.006,.11,.21,5).scale.z=.3;
+    forme(pic,new T.OctahedronGeometry(.037),0x3b8a7e,0,.08,.03);
+  }
+  souder(g);g.name='Couronne';return g;
+}
+
 export function manchot(root:T.Object3D,x=0,z=0,roi=false){
-  const p=groupe(root,x,0,z),blanc=0xfff9df,bleu=0x172247;
+  const p=groupe(root,x,0,z),blanc=0xe4dfd4,bleu=0x161e29;
   boule(p,bleu,0,.62,0,.46,.59,.42);
   boule(p,blanc,0,.59,.14,.408,.49,.33);
   boule(p,bleu,0,1.08,0,.418,.39,.39);
@@ -15,30 +28,26 @@ export function manchot(root:T.Object3D,x=0,z=0,roi=false){
     boule(p,0x15122b,s*.144,1.1,.39,.054,.084,.031);
     boule(p,plat(0xffffff),s*.144+.008,1.13,.418,.015);
     boule(p,0xfaae43,s*.22,.08,.15,.159,.079,.26);
-    boule(p,bleu,s*.51,.69,0,.136,.342,.136).rotation.z=s*.65;
+    if(!roi||s<0)boule(p,bleu,s*.51,.69,0,.136,.342,.136).rotation.z=s*.65;
   }
   boule(p,0xff9838,0,.986,.414,.13,.068,.134);
-  cercle(p,0xef3350,0,.86,0,.39,.074,32);
-  bloc(p,0xcd1648,-.25,.693,.36,.158,.39,.082).rotation.z=-.43;
+  cercle(p,0xdfc388,0,.86,0,.39,.074,32);
+  bloc(p,0x1d3d39,-.25,.693,.36,.158,.39,.082).rotation.z=-.43;
   if(roi){
     p.name='Roi des Pingouins';
-    const or=0xffbe41;
-    tube(p,or,0,1.48,0,.321,.274,.197,32);
-    cercle(p,0xffef99,0,1.39,0,.29,.038,24);
-    for(let i=0;i<7;i++){
-      const a=i*tau/7;
-      const pointe=groupe(p,.277*Math.sin(a),1.655,.277*Math.cos(a));
-      pointe.rotation.y=a;
-      tube(pointe,or,0,0,0,.008,.148,.294,5).scale.z=.54;
-      boule(pointe,plat(0xffef9c),0,.154,0,.037);
-    }
-    forme(p,new T.OctahedronGeometry(.081),0x00bfa3,0,1.501,.311);
+    tube(p,0x1d3d39,0,.73,-.09,.39,.57,.34,20);
+    cercle(p,0xdfc388,0,.56,-.09,.56,.018,24);
   }
   souder(p);
+  if(roi){
+    const bijou=tiare();bijou.position.y=1.39;p.add(bijou);p.scale.setScalar(.87);
+    const aile=boule(p,bleu,.59,.78,0,.11,.34,.12);
+    aile.name='Salut';aile.rotation.z=.65;aile.position.set(.51,.69,0);
+  }
   return p;
 }
 
-export function paysage(parent:T.Group,s:Saison) {
+export function paysage(parent:T.Group,s:Saison,place?:{x:number;z:number;y:number;r:number}) {
   const root=groupe(parent),fixe=groupe(root),obstacles:{x:number;z:number;r:number;sommet:number}[]=[];
   let seed=127;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -179,9 +188,9 @@ export function paysage(parent:T.Group,s:Saison) {
     boule(dome,feu,0,1.02,4.48,.91,.93,.1);bloc(dome,feu,0,.5,4.48,1.78,1,.1);
     for(let j=0;j<3;j++){
       const x=j===0?-4.6:4.95+j*.92,z=j===0?-3.3:-5+j;
-      danseurs.push(manchot(root,x,z,j===0));obstacles.push({x,z,r:.49,sommet:1.45});
+      danseurs.push(manchot(root,x,z,j===0));if(j)obstacles.push({x,z,r:.49,sommet:1.45});
     }
-    danseurs[0]!.scale.setScalar(1.34);
+
     for(let i=0;i<26;i++){
       const x=9+rand()*2.6,z=-8+rand()*5.4;
       const gemme=forme(fixe,new T.OctahedronGeometry(1),bleu[i%4]!,x,.1,z);
@@ -209,6 +218,7 @@ export function paysage(parent:T.Group,s:Saison) {
     }
   }
   souder(fixe);
+  if(s==='Glace')parement(true)(fixe);
   const neige=s==='Glace',rose=s==='Sakura';
   const n=s==='Jade'?0:rose?560:900;
   const grain=new T.InstancedMesh(rose?new T.SphereGeometry(1,5,3):new T.OctahedronGeometry(1),plat(rose?0xffadd3:neige?0xeaffff:0x6eedff),n);
@@ -217,18 +227,41 @@ export function paysage(parent:T.Group,s:Saison) {
   const pos=new T.Object3D();grain.frustumCulled=false;
   let marque=-100,rafale=-100;
   const cibles=neige?[
-    ...danseurs.slice(0,1).map(g=>({centre:g.position.clone().setY(.78),r:1.04,action:'course'})),
     {centre:new T.Vector3(-8,1.14,-7.9),r:3.72,action:'igloo'}
   ]:rose?[{centre:new T.Vector3(-8,5.9,-6.8),r:4.7,action:'fleurs'},{centre:new T.Vector3(8,4.7,-7.3),r:3.75,action:'fleurs'}]:[];
+  // Si une construction de la nouvelle saison recouvre Joanna, présenter
+  // le même décor dans un autre quartier. Tourner aussi ses collisions
+  // et ses cibles, en gardant la marche du Roi en coordonnées du monde.
+  if(place){
+    const roi=neige?danseurs[0]:undefined;
+    const emprises=roi?[...obstacles,{x:roi.position.x,z:roi.position.z,r:.52,sommet:1.55}]:obstacles;
+    const angle=[0,Math.PI,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4].find(a=>
+      emprises.every(o=>place.y>o.sommet||Math.hypot(
+        o.x*Math.cos(a)+o.z*Math.sin(a)-place.x,
+        o.z*Math.cos(a)-o.x*Math.sin(a)-place.z
+      )>o.r+place.r));
+    if(angle){
+      const fond=new T.Group();
+      for(const enfant of [...root.children])if(enfant!==roi)fond.add(enfant);
+      root.add(fond);fond.rotation.y=angle;
+      const axe=new T.Vector3(0,1,0);
+      for(const c of cibles)c.centre.applyAxisAngle(axe,angle);
+      roi?.position.applyAxisAngle(axe,angle);
+      for(const o of obstacles){
+        const p=new T.Vector3(o.x,0,o.z).applyAxisAngle(axe,angle);
+        o.x=p.x;o.z=p.z;
+      }
+    }
+  }
   const contact=(ray:T.Ray)=>{
     for(const c of cibles)if(ray.intersectsSphere(new T.Sphere(c.centre,c.r))){
       if(c.action==='fleurs')rafale=marque;
       return c.action;
     }
   };
-  return {root,obstacles,contact,animer(t:number){
+  return {roi:neige?danseurs[0]:undefined,root,obstacles,contact,animer(t:number){
     if(!n||Math.abs(t-marque)<.032)return;marque=t;
-    danseurs.forEach((g,i)=>{g.rotation.y=Math.sin(t*.81+i)*.51;g.rotation.z=Math.sin(t*3+i)*.092;g.position.y=.12*Math.max(0,Math.sin(t*3+i));});
+    danseurs.forEach((g,i)=>{if(!i)return;g.rotation.y=Math.sin(t*.81+i)*.51;g.rotation.z=Math.sin(t*3+i)*.092;g.position.y=.12*Math.max(0,Math.sin(t*3+i));});
     orrery.rotation.y=t*.27;
     const vent=rose?Math.max(0,1-(t-rafale)/3):0;
     particules.forEach(([x,y,z,v,a],i)=>{

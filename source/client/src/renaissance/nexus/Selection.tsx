@@ -6,7 +6,7 @@ import { Reacteur } from './Reacteur';
 
 import { Portraits } from './Portraits';
 import { inscrire, useMasse } from './naissance';
-import { voixChoix, voixFusion } from './voixNexus';
+import { repliqueNexus } from './voixNexus';
 import { useAura } from '../aura';
 import { playPlaneteBulleSound } from '../../utils/sound';
 import type { Monde } from '../dimensions';
@@ -57,7 +57,6 @@ export default function Selection({
   const
     [confirme, confirmer] = useState(false);
   const [phrase, afficher] = useState(''),
-    [voix, signaler] = useState(''),
     [alerte, avertir] = useState(''),
     [nee, naitre] = useState(false);
   const [voyage, traverser] = useState(false);
@@ -97,10 +96,9 @@ export default function Selection({
     ref.current?.scrollTo(0, 0);
     if (nee) {
       dire('super');
-      const v = voixFusion(choix, son, () => dire(null), signaler);
+      const v = repliqueNexus(choix, 'fusion', () => dire(null));
       stop.current = v.arreter;
       afficher(v.texte);
-      signaler(v.etat);
     }
   }, [masse, nee]);
   const selection = (q: Qui) => {
@@ -114,9 +112,8 @@ export default function Selection({
       navigator.vibrate?.(16);
       if (son) playPlaneteBulleSound(q === 'kami');
     }
-    const v = voixChoix(q, son, () => dire(null), signaler);
+    const v = repliqueNexus(q, 'choix', () => dire(null));
     afficher(v.texte);
-    signaler(v.etat);
     stop.current = v.arreter;
   };
   const traverserVers = (action: (q: Qui) => void) => {
@@ -169,7 +166,6 @@ export default function Selection({
               stop.current();
               dire(null);
               regler(!son);
-              signaler('');
             }}
           >
             {son ? 'Son actif' : 'Son coupé'}
@@ -232,7 +228,7 @@ export default function Selection({
             </p>
             {nee && (
               <p>
-                {phrase} <small>{voix}</small>
+                {phrase}
               </p>
             )}
             <a className="nx-primaire" href="#chambre" onClick={fermer}>
@@ -272,8 +268,7 @@ export default function Selection({
                     avertir(inscrire(0) ? '' : 'Réinitialisation dans cet onglet seulement.');
                     confirmer(false);
                     afficher('');
-                    signaler('');
-                    mesurer(0);
+                          mesurer(0);
 
                   }}
                 >
@@ -307,7 +302,6 @@ export default function Selection({
                     (visible === 'kami'
                       ? '« Je repère les pépites. Tu viens ? »'
                       : '« Je vois les petites lignes. Même dans le noir. »')}
-                  <small>{voix}</small>
                 </div>
                 <div className="nx-actions">
                   <button className="nx-primaire" onClick={() => traverserVers(entrer)}>

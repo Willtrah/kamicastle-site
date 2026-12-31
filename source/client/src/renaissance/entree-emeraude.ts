@@ -1,3 +1,4 @@
+import { amorcerChambre } from './genesis-musique';
 import type { Visite } from './visite';
 import { peindreGalerie } from './galerie-emeraude';
 
@@ -52,6 +53,7 @@ export function traverserEmeraude(
   lien: HTMLAnchorElement, scene: HTMLCanvasElement | null, visite: Visite | null, fixe: boolean,
 ) {
   if (actif) return;
+  amorcerChambre();
   const palais = lien.closest<HTMLElement>('.pc-palais');
   const ouvrir = () => { location.hash = 'emeraude'; };
   if (fixe || !scene || !palais) { ouvrir(); return; }
@@ -128,7 +130,7 @@ export function traverserEmeraude(
     const age = Math.max(0, t - debut);
     if (!monte && (!lien.isConnected || location.hash !== depart)) { liberer(); return; }
     if (monte && location.hash !== '#emeraude') { liberer(); return; }
-    if (monte && !pret && document.querySelector('.genesis .gen-plan')) pret = true;
+    if (monte && !pret && document.querySelector('.genesis .gen-plan, .seuil-kami [role=alert]')) pret = true;
     if (pret && !sortie && age >= APPROCHE + GALERIE) sortie = t;
     const entree = borner(age / APPROCHE);
     const fin = sortie ? borner((t - sortie) / ARRIVEE) : 0;
@@ -169,7 +171,10 @@ export function traverserEmeraude(
     if (fin > 0) {
       // La dernière arcade ouvre sur l'image réelle, même si sa compilation a pris du temps.
       c!.save();
-      arche(c!, {x:w*.5, y:h*.48, rayon:Math.hypot(w,h) * (.041 + .9 * fin ** 2)});
+      const r=Math.hypot(w,h)*(.019+.99*doux(fin));
+      c!.beginPath();c!.moveTo(w*.5,h*.48-r*1.35);c!.lineTo(w*.5+r,h*.48);
+      c!.lineTo(w*.5,h*.48+r*1.35);c!.lineTo(w*.5-r,h*.48);c!.closePath();
+      c!.strokeStyle='#a5ffdf';c!.lineWidth=2;c!.stroke();
       c!.globalCompositeOperation = 'destination-out';
       c!.globalAlpha = doux(fin * 2.8);
       c!.fill();

@@ -1,5 +1,101 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## 31 décembre 2026 — Astra — Chambre, Nexus et salons
+
+| Fichier | Intervention |
+|---|---|
+| ../.github/workflows/publier.yml | Construction sans secret, lot borné et restauration automatique du frontal. |
+| MANIFEST.md | Inventaire de la passe. |
+| client/public/audio/jardins-aube.mp3 | Ambiance originale des jardins, 24 s, mono, 80 kbit/s. |
+| client/src/App.tsx | Transmet le suivi local des offres aux deux salons. |
+| client/src/components/HistoriqueOffres.tsx | Recherche par identifiant, source, pays et texte avec bilan des variations. |
+| client/src/components/KamiBaladeuse.tsx | Suspend la voix du compagnon en Nexus. |
+| client/src/components/NexusCanvas.tsx | Défilement des signes et des libellés selon la charge. |
+| client/src/components/Offre.tsx | Affiche le statut à revérifier sur les cartes. |
+| client/src/components/historique.css | Adapte le panneau de recherche et les résultats aux petits écrans. |
+| client/src/frequence-nexus.ts | Compteur entier, synchronisation des onglets et vitesse du décor. |
+| client/src/historique.test.tsx | Couvre les trois sources secondaires, la lecture du bilan et la recherche. |
+| client/src/historique.ts | Sépare les actives des archives par ID avant dédoublonnage des lots de secours. |
+| client/src/lecture.css | Sépare les cibles tactiles de retour et d’ouverture de la fiche regroupée. |
+| client/src/main.tsx | Écoute des contrôleurs dès l’accueil. |
+| client/src/nexus.ts | Remise à zéro du compteur et de la lumière. |
+| client/src/renaissance/AccesChambre.test.tsx | Vérifie la continuité du même élément pendant le chargement. |
+| client/src/renaissance/AccesChambre.tsx | Garde le sceau jusqu’au premier rendu ou au plan. Retour et nouvel essai volontaires. |
+| client/src/renaissance/Arene.tsx | Recherche, choix, conservation et résultat du Face à face. |
+| client/src/renaissance/CadranChambre.tsx | Instruments solaires et onde de la radio. |
+| client/src/renaissance/DialogueLocal.tsx | Prise en compte de l’interaction avec Dark Kami dans le fil local. |
+| client/src/renaissance/DialoguePlanetes.tsx | Conseils des deux planètes, raccourcis et retour vers la Chambre. |
+| client/src/renaissance/Genesis.tsx | Radio immédiate, lecture privée, équipement et commandes directes. |
+| client/src/renaissance/Glissade.tsx | Accord du Roi et fin de la revanche après victoire. |
+| client/src/renaissance/NexusReacteurHz.test.tsx | Tests des très grands nombres, de la pluie, du maintien et de la remise à zéro. |
+| client/src/renaissance/NexusReacteurHz.tsx | Maintien, pas variables, multiplication et retour au repos. |
+| client/src/renaissance/Orbite.tsx | Conserve les messages à l’écran sans les prononcer. |
+| client/src/renaissance/Palais.tsx | Sceau intégré à l’entrée et liaison avec le passage. |
+| client/src/renaissance/VeilleDePoche.tsx | Nom accessible du bouton de score fondé sur son libellé visible. |
+| client/src/renaissance/arene.css | Lisibilité du comparateur et des choix tactiles. |
+| client/src/renaissance/cadran-chambre.css | Ceinture tactile et station de radio en portrait et paysage. |
+| client/src/renaissance/dialogue-planetes.css | Présentation des recommandations et des actions des deux salons. |
+| client/src/renaissance/entree-emeraude.test.ts | Vérifie le délai et la sortie en cas d’erreur. |
+| client/src/renaissance/entree-emeraude.ts | Libère la galerie quand le chargement signale une erreur. |
+| client/src/renaissance/galerie-emeraude.ts | Perspective de la galerie et lumière du seuil. |
+| client/src/renaissance/genesis-chateau.ts | Vantaux incrustés, vitrail, bannières et marquages plans. |
+| client/src/renaissance/genesis-cour.test.ts | Contrôles du soleil, des UV et de l’arrivée en Glace. |
+| client/src/renaissance/genesis-decor.ts | Éclairage astronomique, lumière centrée, façades et cour. |
+| client/src/renaissance/genesis-equipement.ts | État de session et persistance des accessoires. |
+| client/src/renaissance/genesis-interaction.test.ts | Proximité, priorité, voiture arrêtée, nuage, Z et propulsion. |
+| client/src/renaissance/genesis-interaction.ts | Détection du studio et de la dernière annonce, restauration du Boost Z. |
+| client/src/renaissance/genesis-jardins.css | Sépare le plan du style des boutons et retire l’ancienne animation d’attente. |
+| client/src/renaissance/genesis-joanna.ts | Appui, genoux et réception du saut de portière. |
+| client/src/renaissance/genesis-manette.test.ts | Triangle, Rond, Options et boost maintenu. |
+| client/src/renaissance/genesis-manette.ts | Affectations standard et fronts d’appui. |
+| client/src/renaissance/genesis-matieres.ts | Textures originales de pierre, glace et eau avec relief et rugosité. |
+| client/src/renaissance/genesis-mesure.ts | Chronométrage séparé de la préparation du premier rendu. |
+| client/src/renaissance/genesis-monde.ts | Poursuite sur les deux niveaux, changement de saison et repères. |
+| client/src/renaissance/genesis-musique.css | Commande de lecture compacte. |
+| client/src/renaissance/genesis-musique.test.ts | Contrôles des ambiances par dimension, du vent et du silence. |
+| client/src/renaissance/genesis-musique.ts | Boucle des oiseaux, souffle du vol et déclic de verre. |
+| client/src/renaissance/genesis-pavage.ts | Veines, grain et rugosité du sol de jade. |
+| client/src/renaissance/genesis-planetes.ts | Roue forgée, huit orbes, index et dégagement de la cavalière. |
+| client/src/renaissance/genesis-poursuite.test.ts | Raccords de chaussée, marquages et façades des bâtiments. |
+| client/src/renaissance/genesis-qualite.test.ts | Résolution réduite sur écrans de faible densité. |
+| client/src/renaissance/genesis-qualite.ts | Rapport de pixels et adaptation de la résolution. |
+| client/src/renaissance/genesis-quartier.ts | Trois plans de montagnes aux arêtes et à la neige irrégulières. |
+| client/src/renaissance/genesis-relief.ts | Tests du trajet long, du dénivelé, des obstacles et de la décision. |
+| client/src/renaissance/genesis-rivages.ts | Mer ancrée au monde et enseignes visibles de face. |
+| client/src/renaissance/genesis-roi.test.ts | Contournement, victoire, tour fermé, fréquences et drapeau. |
+| client/src/renaissance/genesis-roi.ts | Chemin local, gabarit et invitation conditionnelle. |
+| client/src/renaissance/genesis-roue.test.ts | Encombrement et regroupement en deux maillages. |
+| client/src/renaissance/genesis-saisons.ts | Placement du décor en préservant la position de Joanna, givre sur l’igloo. |
+| client/src/renaissance/genesis-slalom.ts | Trajectoires, raccourcis, chutes et arrivée. |
+| client/src/renaissance/genesis-sortie.test.ts | Marche arrière, vide, obstacle et réception. |
+| client/src/renaissance/genesis-sortie.ts | Choix du côté libre et trajectoire de sortie. |
+| client/src/renaissance/genesis.css | Rend aux destinations leur hauteur et dégage le plan. Retire l’ancien écran d’attente. |
+| client/src/renaissance/guide.test.ts | Cas de recherche par studio, de comparaison et de protection du profil. |
+| client/src/renaissance/guide.ts | Comparaisons, raisons du score, entreprise réelle et métiers voisins. |
+| client/src/renaissance/joanna-v13.ts | Chargement tactile de la variante avec secours sur le fichier original. |
+| client/src/renaissance/nexus-reacteur.css | Commandes de Fusion lisibles sur petits écrans. |
+| client/src/renaissance/nexus/Selection.tsx | Sélection d’un compagnon sans voix. |
+| client/src/renaissance/nexus/voixNexus.ts | Durée de lecture des répliques, sans requête audio. |
+| client/src/renaissance/seuil-emeraude.css | Dessin aux couleurs du château, petits écrans et préférence de mouvement réduit. |
+| client/src/renaissance/soleil-annemasse.ts | Coordonnées du soleil et phases du jour à Annemasse. |
+| client/src/renaissance/visite.ts | Rubans de la maquette liés à la charge. |
+| client/src/scores.test.ts | Test de restitution du contrôle et d’annulation du repli. |
+| client/src/scores.ts | Calcul coopératif en cas d’absence du Worker. |
+| client/src/utils/sound.ts | Effets sans coupure pilotée par la visibilité. |
+| client/src/utils/voix-kami.test.ts | Régression sur la visibilité et la lecture. |
+| client/src/utils/voix-kami.ts | Poursuite de la voix au changement d’onglet. |
+| client/src/v2/fiche/FicheOffre.tsx | Affiche le statut de fraîcheur de la fiche. |
+| client/src/v2/vivant/NexusPremierPlan.tsx | Évite les projections devant la commande de charge. |
+| client/src/veille.ts | Valide les données du bilan et les motifs sans exclure une fiche lisible. |
+| docs/CARNET_DU_PROPRIETAIRE.md | Décisions du 31 décembre. |
+| docs/JOURNAL.md | Résultats et vérifications à poursuivre. |
+| package-lock.json | Référence directe à Sharp 0.34.5 déjà verrouillé. |
+| package.json | Étape de compilation et déclaration directe de Sharp. |
+| scripts/preparer-joanna-mobile.mjs | Production et contrôle du GLB tactile hors navigateur. |
+| shared/offres.ts | Normalisation limitée aux filtres réellement utilisés. |
+| shared/renaissance/dialogue-planetes.ts | Routage des questions explicites vers le guide local. |
+| tests/publication_statique.py | Rejeu du transfert et des échecs sans réseau. |
+
 ## 18 décembre 2026 — Salons Paris
 
 | Chemin | Intervention |

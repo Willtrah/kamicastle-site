@@ -15,8 +15,51 @@ export interface AstreGenesis {
 
 const or = 0xe7ac56;
 
+// Huit crans. La jante pivote dans son propre plan, indépendant du visage.
+// Deux lots de rendu, métal éclairé et points d’émail lumineux.
+export function roueEclipse(parent:T.Group) {
+  const cadre=groupe(parent,0,1.4,0);
+  cadre.rotation.set(-.99,0,-.055,'ZXY');
+  const roue=groupe(cadre);
+  roue.name='Roue Mahoraga';
+  const bronze=0x9b5423,laiton=0xf5b94c,ivoire=0xffe6a3;
+  const anneau=(r:number,epaisseur:number,z:number,c:number)=>{
+    forme(roue,new T.TorusGeometry(r,epaisseur,7,48),c,0,0,z);
+  };
+  anneau(.619,.044,0,bronze);
+  anneau(.621,.034,.027,laiton);
+  anneau(.621,.034,-.027,laiton);
+  anneau(.58,.009,0,ivoire);
+  for(let i=0;i<8;i++){
+    const bras=groupe(roue);
+    bras.rotation.z=i*Math.PI/4;
+    forme(bras,new T.CylinderGeometry(.026,.046,.53,8),laiton,0,.37,0);
+    forme(bras,new T.CylinderGeometry(.052,.031,.09,8),ivoire,0,.548,0);
+    forme(bras,new T.CylinderGeometry(.051,.055,.064,8),bronze,0,.674,0);
+    forme(bras,new T.SphereGeometry(.094,12,8),laiton,0,.771,0);
+    forme(bras,new T.TorusGeometry(.09,.009,5,16),ivoire,0,.771,0).rotation.x=Math.PI/2;
+    forme(bras,new T.SphereGeometry(.022,6,4),plat(i?0xffefb9:0x9cfbec),-.021,.797,.086);
+    if(!i)forme(bras,new T.OctahedronGeometry(.052),plat(0x86ffe2),0,.439,.017);
+  }
+  forme(roue,new T.CylinderGeometry(.156,.156,.121,24),bronze).rotation.x=Math.PI/2;
+  for(const cote of [-1,1]){
+    anneau(.143,.024,cote*.059,ivoire);
+    forme(roue,new T.SphereGeometry(.112,16,8),laiton,0,0,.051*cote).scale.z=.65;
+    forme(roue,new T.OctahedronGeometry(.078),plat(0xffe4a0),0,0,.093*cote);
+  }
+  souder(roue);
+  for(const m of roue.children){
+    if(m instanceof T.Mesh && m.material.isMeshLambertMaterial){
+      m.material.dispose();
+      m.material=new T.MeshStandardMaterial({vertexColors:true,metalness:.52,roughness:.31,emissive:0x532100,emissiveIntensity:.42});
+    }
+  }
+  roue.rotation.z=angleRoueMahoraga(lireAdaptationMahoraga());
+  return roue;
+}
+
 // Les deux planètes sauvées de l’ancienne Chambre : sphères kawaii à visage,
-// anneau doré incliné, aucun membre. Dark Kami obsidienne couronnée,
+// anneau doré incliné, aucun membre. Dark Kami obsidienne surmontée de sa roue,
 // Planète Kami rose à fleur blanche.
 function planete(parent: Piece, id: PlaneteGenesis, x: number, z: number): AstreGenesis {
   const dark = id === 'dark';
@@ -46,22 +89,7 @@ function planete(parent: Piece, id: PlaneteGenesis, x: number, z: number): Astre
   anneau.rotation.set(Math.PI / 2.35, 0, dark ? -0.32 : 0.32);
   const anneau2 = tore(visage, plat(0xfde19d), 0, 0, 0, 1.26, 0.02, 72);
   anneau2.rotation.copy(anneau.rotation);
-  if (dark) {
-    // Couronne dorée.
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
-      const pointe = forme(
-        visage,
-        new T.ConeGeometry(0.09, 0.3, 6),
-        plat(or),
-        Math.sin(a) * 0.34,
-        0.92,
-        Math.cos(a) * 0.34,
-      );
-      pointe.rotation.set(Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35);
-    }
-    tore(visage, plat(or), 0, 0.8, 0, 0.36, 0.05, 32).rotation.x = Math.PI / 2;
-  } else {
+  if (!dark) {
     // Fleur blanche.
     const fleur = groupe(visage, 0.42, 0.68, 0.34);
     for (let i = 0; i < 5; i++) {
@@ -71,27 +99,7 @@ function planete(parent: Piece, id: PlaneteGenesis, x: number, z: number): Astre
     boule(fleur, plat(0xffd166), 0, 0, 0.05, 0.08, 0.08, 0.05);
   }
   souder(visage);
-  // Auréole du Général Mahoraga : roue dorée au-dessus de Dark Kami,
-  // elle tourne d'un cran à chaque épreuve et il s'adapte. Groupe séparé
-  // du visage soudé pour pouvoir tourner ; planète kawaii, aucun membre.
-  let roueMahoraga: T.Group | undefined;
-  if (dark) {
-    roueMahoraga = groupe(corps, 0, 1.32, 0);
-    roueMahoraga.name = 'Roue Mahoraga';
-    tore(roueMahoraga, plat(or), 0, 0, 0, 0.42, 0.035, 48);
-    tore(roueMahoraga, plat(0xfde19d), 0, 0, 0, 0.3, 0.018, 40);
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      const rayon = forme(roueMahoraga, new T.BoxGeometry(0.035, 0.42, 0.035), plat(or),
-        Math.sin(a) * 0.21, Math.cos(a) * 0.21, 0);
-      rayon.rotation.z = -a;
-      boule(roueMahoraga, plat(i === 0 ? 0x8fd8ff : 0xfde19d),
-        Math.sin(a) * 0.42, Math.cos(a) * 0.42, 0, i === 0 ? 0.075 : 0.05);
-    }
-    boule(roueMahoraga, plat(or), 0, 0, 0, 0.07);
-    roueMahoraga.rotation.z = angleRoueMahoraga(lireAdaptationMahoraga());
-    souder(roueMahoraga);
-  }
+  const roueMahoraga=dark?roueEclipse(corps):undefined;
   // Socle lumineux au sol : zone de rencontre lisible.
   cercle(node, plat(dark ? 0x8fd8ff : 0xffc2d4), 0, 0.06, 0, 1.05, 0.035, 64);
   cercle(node, plat(0xfde19d), 0, 0.065, 0, 1.22, 0.018, 64);
@@ -112,12 +120,19 @@ export function animerPlanetes(astres: AstreGenesis[], t: number, sobre: boolean
     corps.rotation.y = sobre ? 0 : 0.16 * Math.sin(t * 0.5 + i * 1.7);
     if (a.roueMahoraga) {
       // La roue vise le cran d'adaptation persisté, avec un souffle lent.
-      const cible = angleRoueMahoraga(lireAdaptationMahoraga());
+      const roue=a.roueMahoraga;
+      // La roue surplombe la cavalière, sans traverser ses jambes.
+      roue.parent!.position.y=a.node.userData.montee?3.06:1.4;
+      if(roue.userData.prochaineLecture===undefined||t>=roue.userData.prochaineLecture){
+        roue.userData.cible=angleRoueMahoraga(lireAdaptationMahoraga());
+        roue.userData.prochaineLecture=t+.2;
+      }
+      const cible = roue.userData.cible as number;
       const actuel = a.roueMahoraga.rotation.z;
       let delta = cible - actuel;
       while (delta > Math.PI) delta -= Math.PI * 2;
       while (delta < -Math.PI) delta += Math.PI * 2;
-      a.roueMahoraga.rotation.z = actuel + delta * 0.04 + (sobre ? 0 : 0.0015);
+      roue.rotation.z = sobre ? cible : actuel + delta * .105;
     }
   });
 }

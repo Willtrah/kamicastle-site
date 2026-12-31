@@ -1,3 +1,6 @@
+import {choisirSortie,poseSortie} from './genesis-sortie';
+import {equipement} from './genesis-equipement';
+import {hauteurRoi,QueteRoyale} from './genesis-roi';
 import {mesureLocale} from './genesis-mesure';
 import {ManetteChambre} from './genesis-manette';
 import {regrouperPanneaux} from './genesis-lots';
@@ -13,11 +16,10 @@ import { cercle, forme, groupe, liberer, plat } from './genesis-formes';
 import { construireDecor, lieux, salle } from './genesis-decor';
 import { animerPlanetes, planetesGenesis, type PlaneteGenesis } from './genesis-planetes';
 import { quartierGenesis } from './genesis-quartier';
-import { lireEtatRetour, planeteAInteragir, positionMessager, SPAWN_JOANNA, type EtatRetourGenesis } from './genesis-interaction';
+import { annonceAccessible, studioAccessible, lireEtatRetour, planeteAInteragir, positionMessager, SPAWN_JOANNA, type EtatRetourGenesis } from './genesis-interaction';
 import { ratioPixelAdapte, ratioPixelInitial } from './genesis-qualite';
 import {
-  arretDevantAnnonce,
-  BATIMENT_ANNONCE,
+  arretDevantAnnonce, BATIMENT_ANNONCE,
   commandeVersCible,
   conduireVoiture,
   presAnnonce,
@@ -114,7 +116,11 @@ export function mondeGenesis(
   ouvrirEscale: (id:string)=>void = ()=>{},
   manetteEtat: (connectee:boolean)=>void = ()=>{},
   bouleKiManette: ()=>void = ()=>{},
+  optionsManette: ()=>void = ()=>{},
+  effetsActifs: ()=>boolean = ()=>true,
 ) {
+  const debutRendu = performance.now();
+  let premiereImage = true;
   let ennemisOffres = false;
   const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(pointer:coarse)').matches;
@@ -142,11 +148,11 @@ export function mondeGenesis(
   const joueur = joannaGenesis(monde),
     perso = joueur.node;
   const astres = planetesGenesis(cour.ensemble);
-  const quartier = quartierGenesis(cour.ensemble, cour.lumiere);
+  const quartier = quartierGenesis(cour.ensemble, cour.lumiere, cour.habiller);
   regrouperPanneaux(quartier.voiture);
   const carrosserie=atelier(quartier.voiture);
   abri(cour.ensemble);
-  let nitro=false,derniereOmbre=-1;
+  let nitro=false,derniereOmbre=-1,roiEnMarche=false;
   const derniereCible=new T.Vector3();
   moteur.shadowMap.autoUpdate=false;
   moteur.shadowMap.needsUpdate=true;
@@ -168,11 +174,7 @@ export function mondeGenesis(
   );
   aura.rotation.x = Math.PI / 2;
   aura.position.y = 0.18;
-  const couronne = new T.Mesh(new T.TorusGeometry(0.34, 0.045, 8, 32), new T.MeshBasicMaterial({ color: 0xf2c14e }));
-  couronne.rotation.x = Math.PI / 2.25;
-  couronne.position.y = 2.02;
-  couronne.visible = queteTerminee(progression);
-  perso.add(aura, couronne);
+  perso.add(aura);
   const auraZ = new T.Group();
   const trainée = sobre ? null : panache(auraZ);
   const choc = new T.Mesh(new T.RingGeometry(.87,1,72),new T.MeshBasicMaterial({
@@ -209,9 +211,6 @@ export function mondeGenesis(
         quartier.voiture.position.set(etatRetour.voitureX, 0, etatRetour.voitureZ);
         quartier.voiture.rotation.y = etatRetour.voitureRotationY;
       }
-      // Restauré une seule fois : une entrée fraîche ne doit pas réinitialiser
-      // ni reprendre un ancien point de la Chambre.
-      sessionStorage.removeItem('genesis-position');
     }
   } catch { /* position par défaut */ }
   const ombre = forme(
@@ -280,7 +279,18 @@ export function mondeGenesis(
   let annonceCible = false;
   let ki = etatRetour?.kiZ ?? 100;
   let attenteKi = 0;
-  let boostZBouton = false;
+  let boostZBouton = etatRetour?.propulsion ?? false;
+  let consulter = false, attendreRepos = !!etatRetour;
+  let sortie: (NonNullable<ReturnType<typeof choisirSortie>> & {phase:number;sol:number})|null=null;
+  function boostActif(){
+    return mode==='z'&&boostZBouton&&ki>=1&&!atterrissageZ;
+  }
+  function basculerBoost(){
+    if(mode!=='z'||atterrissageZ||ki<1)return;
+    boostZBouton=!boostZBouton;
+    message=boostZBouton?'Boost Z actif · traverse les bâtiments en vol.':'Boost Z coupé.';
+    publier();
+  }
   let vitesseZ = new T.Vector3();
   let vitesseActuelleZ = 0;
   let atterrissageZ = false;
@@ -299,10 +309,11 @@ export function mondeGenesis(
       d.fragments.visible = true;
     }
   });
-  const archipel=rivages(cour.ensemble);
+  const archipel=rivages(cour.ensemble, cour.habiller);
   let porteAuto=etatRetour?.porteAuto ?? false;
   let escales:Escale[]=[];
   let cap:Escale|null|undefined;
+  let hauteurArriveeZ:number|undefined;
   let cadre:{yaw:number;tilt:number;distance:number;orbite:boolean}|null=null;
   const fixes:Obstacle[]=[
     ...[-3,3].flatMap(dx=>Array.from({length:11},(_,i)=>({x:garage.x+dx,z:garage.z+(i-5)*.57,r:.35,sommet:3.64}))),
@@ -324,34 +335,28 @@ export function mondeGenesis(
   function dresser(){
     solides=fixes.concat(decorSaison?.obstacles??[],escales.map(e=>({...e,r:3.79,sommet:-5,district:true})));
   }
+  let quete=new QueteRoyale((equipement('kami-roi-vaincu')==='1'));
   function saison(nom:Saison) {
+    if(sortie)terminerSortie();
+    if(nom==='Glace'&&jardin!==nom)quete=new QueteRoyale((equipement('kami-roi-vaincu')==='1'));
     jardin=nom;
     decorSaison?.detruire();
-    decorSaison=nom==='Jade'?undefined:paysage(cour.ensemble,nom);
+    const centre=mode==='voiture'?voiture:perso.position;
+    decorSaison=nom==='Jade'?undefined:paysage(cour.ensemble,nom,{
+      x:centre.x,z:centre.z,y:perso.position.y,r:mode==='voiture'||porteAuto?2.24:.48
+    });
     if(decorSaison)eclairer(decorSaison.root);
     moteur.shadowMap.needsUpdate=true;
     cour.saison(saisons.indexOf(nom));
     dresser();
-    // Une nouvelle saison ne doit pas faire apparaître un mur sur Joanna.
-    if(!decorSaison)return;
-    const r=mode==='voiture'?1.74:porteAuto?1.85:.48;
-    const centre=mode==='voiture'?voiture:perso.position;
-    if(decorSaison.obstacles.some(o=>perso.position.y<=o.sommet&&Math.hypot(o.x-centre.x,o.z-centre.z)<o.r+r)){
-      const libre=rappelVoiture(centre,[...solides,...astres.map(a=>({...a,r:1,sommet:3}))]);
-      if(libre){
-        centre.x=libre.x;centre.z=libre.z;
-        if(mode==='voiture')synchroniserVoiture();
-      }
-    }
   }
-  function securiser(a:{x:number;z:number},b:{x:number;z:number},y:number,gabarit:number,air:boolean){
+  function securiser(a:{x:number;z:number},b:{x:number;z:number},y:number,gabarit:number,air:boolean,plein=false){
     const murs=mode==='z'?solides:solides.concat(quartier.destructibles.filter(d=>!detruits.has(d.info.id)).map(({info:o})=>({...o,r:o.rayon,sommet:o.hauteur+1.29})));
     const blocVoiture=mode!=='voiture' && !porteAuto && Math.hypot(a.x-voiture.x,a.z-voiture.z)>1.95
       ? [{x:voiture.x,z:voiture.z,r:1.55,sommet:sol(voiture)+1.8}]:[];
-    const resultat=deplacer(a,b,y,gabarit,air,murs.filter(o=>!archipel.ruine(o)).concat(blocVoiture).concat(astres.filter(a=>a.id!==compagnonVol).map(a=>({x:a.x,z:a.z,r:1,sommet:2.48}))),mode==='voiture',mode==='voiture'?voiture.rotationY:undefined);
+    const resultat=deplacer(a,b,y,gabarit,air,murs.filter(o=>!archipel.ruine(o)).concat(blocVoiture).concat(decorSaison?.roi&&mode==='pied'?[{x:decorSaison.roi.position.x,z:decorSaison.roi.position.z,r:.48,sommet:1.38}]:[]).concat(astres.filter(a=>a.id!==compagnonVol).map(a=>({x:a.x,z:a.z,r:1,sommet:2.48}))),mode==='voiture',mode==='voiture'?voiture.rotationY:undefined);
     const mur=resultat.impact;
     if(mur?.district){
-      const plein=mode==='z'&&ki>0&&!atterrissageZ&&(boostZBouton||toucheParmi('ShiftLeft','ShiftRight')>0);
       if(plein|| (mode==='voiture'&&Math.abs(voiture.vitesse)>3)){
         if(archipel.briser(mur,plein,b)){
           gelImpact=sobre?0:.05;secousse=sobre?0:.29;
@@ -377,6 +382,8 @@ export function mondeGenesis(
     return resultat.bord || resultat.heurt;
   }
   function voyage(e:Escale|null){
+    // L’Atlas ne prend pas l’initiative de poser une voyageuse déjà en vol Z.
+    hauteurArriveeZ=e && mode==='z' ? limiter(altitude,1.2,24) : undefined;
     if(mode==='nuage'){mode='pied';vol=false;atterrissage=false;}
     if(mode!=='z')activerZ(null);
     atterrissageZ=false; cap=e;altitude=27;interaction=true;
@@ -436,21 +443,20 @@ export function mondeGenesis(
     while (tracesRoues.children.length > 500) tracesRoues.remove(tracesRoues.children[0]!);
   }
   function studioProche(){
-    return escales.find(e=>Math.hypot(e.x-perso.position.x,e.z-perso.position.z)<12);
+    return studioAccessible(perso.position,escales,mode,voiture.vitesse);
   }
-  function aArret(){
-    return mode==='pied'||(mode==='voiture' && Math.abs(voiture.vitesse)<.18);
+  function proximiteAnnonce(){
+    return annonceAccessible(perso.position,mode,voiture);
   }
   function publier() {
-    const annonceArret = mode === 'voiture'
-      ? arretDevantAnnonce(voiture)
-      : mode === 'pied' && Math.hypot(perso.position.x - BATIMENT_ANNONCE.arretX, perso.position.z - BATIMENT_ANNONCE.arretZ) < 1.72;
+    if(premiereImage)return; // Garder le fond de chargement jusqu’au premier rendu.
+    const annonceArret = proximiteAnnonce();
     const proximite=studioProche();
     const region=proximite??escales.find(e=>Math.hypot(e.x-perso.position.x,e.z-perso.position.z)<39);
     const etat: EtatExploration = {
       secteur:region?.pays ?? (distanceIle(perso.position)>52?'Mer de jade':'Île céleste'),
-      escale: aArret()?proximite?.id:undefined,
-      transporte:porteAuto,propulsion:boostZBouton,
+      escale: proximite?.id,
+      transporte:porteAuto,propulsion:boostActif(),
       mode,
       vol,
       voiture: mode === 'voiture',
@@ -458,7 +464,7 @@ export function mondeGenesis(
       annonceProche: mode === 'voiture' ? presAnnonce(voiture) : annonceArret,
       annonceArret,
       degats:Math.round(carrosserie.usure*100),
-      nitro:mode==='voiture'&&(nitro||!!toucheParmi('ShiftLeft','ShiftRight')),
+      nitro:mode==='voiture'&&(nitro||manette.etat.sprint||!!toucheParmi('ShiftLeft','ShiftRight')),
       vitesseVoiture: mode === 'voiture' ? voiture.vitesse : 0,
       boost,
       eclats: progression.eclats.length,
@@ -470,7 +476,7 @@ export function mondeGenesis(
       ki: Math.round(ki),
       detruits: detruits.size,
       etoiles,
-      roiProche:jardin==='Glace'&&mode==='pied'&&Math.hypot(perso.position.x+4.6,perso.position.z+3.3)<2.78,
+      roiProche:jardin==='Glace'&&quete.proche,
       alerteKami: alerteKami > 0,
       compagnonVol,
       message,
@@ -484,6 +490,7 @@ export function mondeGenesis(
     try { localStorage.setItem('genesis-exploration', JSON.stringify(progression)); } catch { /* choix de session seulement */ }
   }
   function chime(niveau: number) {
+    if(!effetsActifs())return;
     try {
       const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new Ctx();
@@ -497,6 +504,7 @@ export function mondeGenesis(
     } catch { /* retour visuel seulement */ }
   }
   function monterNuage() {
+    if(sortie)terminerSortie();
     if (mode !== 'pied') return;
     mode = 'nuage'; vol = true; atterrissage = false; altitude = 2.55; cible = null; lieu = -1; batimentCible = -1; annonceCible = false;
     message = 'Joanna est sur le nuage. Traverse le centre des anneaux dorés pour accélérer.';
@@ -514,6 +522,7 @@ export function mondeGenesis(
     publier();
   }
   function activerZ(compagnon: PlaneteGenesis | null = null) {
+    if(sortie)terminerSortie();
     if(compagnon&&(porteAuto||mode==='voiture')){message='Gare la voiture et descends pour monter sur une planète.';publier();return;}
     if(mode==='z'&&atterrissageZ)return;
     if (mode === 'z') {
@@ -545,7 +554,7 @@ export function mondeGenesis(
       ? 'Pouvoirs Z ! Planète Kami te porte : radar doux, étoiles aimantées.'
       : compagnon === 'dark'
         ? 'Pouvoirs Z ! Dark Kami te porte : boost de nuit et destruction renforcée.'
-        : 'Pouvoirs Z ! Joanna vole. Touche Boost Z pour foncer et traverser les tours d’entraînement.';
+        : '';
     chime(6);
     publier();
   }
@@ -577,36 +586,58 @@ export function mondeGenesis(
     interaction = true;
     yaw = voiture.rotationY + Math.PI - 0.55;
     synchroniserVoiture();
-    message = 'Joanna conduit. Joystick ou ZQSD, clic au sol pour rouler, V pour descendre à l’arrêt.';
+    message = 'Joanna conduit. Joystick ou ZQSD, clic au sol pour rouler, Triangle ou V pour descendre, même en marche.';
     publier();
+  }
+  function terminerSortie(){
+    if(!sortie)return;
+    perso.position.set(sortie.fin.x,sortie.sol,sortie.fin.z);
+    sortie=null;
+    delete canvas.dataset.sortie;
+    joueur.animer(0,temps,0);
+    message='Joanna est descendue. La voiture attend ici.';
+    publier();
+  }
+  function animerSortie(dt:number){
+    if(!sortie)return;
+    sortie.phase=Math.min(1,sortie.phase+dt/.72);
+    const {debut,fin,sol,cote,phase}=sortie;
+    const geste=poseSortie(phase);
+    perso.position.set(T.MathUtils.lerp(debut.x,fin.x,geste.avance),sol+geste.hauteur,T.MathUtils.lerp(debut.z,fin.z,geste.avance));
+    ombre.position.set(perso.position.x,sol+.065,perso.position.z);
+    ombre.scale.set(1,.74,1);
+    joueur.animer(dt,temps,0,false,false,false,false,{...geste,cote});
+    if(phase===1)terminerSortie();
   }
   function sortirVoiture() {
-    if (mode !== 'voiture') return;
-    if (Math.abs(voiture.vitesse) > 0.35) {
-      message = 'Freine complètement avant de descendre de la voiture.';
-      publier();
-      return;
-    }
-    voiture = { ...voiture, vitesse: 0 };
-    mode = 'pied'; cible = null; annonceCible = false;
-    const lateralX = Math.cos(voiture.rotationY), lateralZ = -Math.sin(voiture.rotationY);
-    const places=[-1,1].map(s=>({x:voiture.x+s*lateralX*2.1,z:voiture.z+s*lateralZ*2.1}));
-    const place=places.find(a=>{
-      const r=distanceIle(a);
-      if(sol(voiture)===0?r>48.6:r<54.4 || r>234.6)return false;
-      if(astres.some(o=>Math.hypot(a.x-o.x,a.z-o.z)<1.4))return false;
-      if(quartier.destructibles.some(({info:o})=>!detruits.has(o.id)&&Math.hypot(a.x-o.x,a.z-o.z)<o.rayon+.5))return false;
-      return !solides.some(o=>Math.hypot(a.x-o.x,a.z-o.z)<o.r+.5);
+    if(mode!=='voiture')return;
+    const roi=decorSaison?.roi?.position;
+    const niveau=sol(voiture);
+    const place=choisirSortie(voiture,[
+      ...solides.filter(o=>!archipel.ruine(o)),
+      ...astres.map(o=>({x:o.x,z:o.z,r:1})),
+      ...quartier.destructibles.filter(d=>!detruits.has(d.info.id)).map(({info:o})=>({x:o.x,z:o.z,r:o.rayon})),
+      ...(roi?[{x:roi.x,z:roi.z,r:.48}]:[]),
+    ],p=>{
+      const r=distanceIle(p);
+      return niveau===0 ? r<=48.6 : r>=54.4&&r<=234.6;
     });
-    if(!place){mode='voiture';message='Décale la voiture pour libérer la portière.';publier();return;}
-    perso.position.set(place.x,sol(voiture),place.z);
-    perso.rotation.y = voiture.rotationY;
-    perso.scale.setScalar(1);
+    if(!place){message='Décale la voiture pour libérer la portière.';publier();return;}
+    const enMarche=Math.abs(voiture.vitesse)>.35;
+    voiture={...voiture,vitesse:0,derive:0};nitro=false;
+    mode='pied';cible=null;annonceCible=false;lieu=batimentCible=-1;
+    perso.rotation.y=voiture.rotationY;
+    perso.visible=true;perso.scale.setScalar(1);
     synchroniserVoiture();
-    message = 'Joanna est descendue. La voiture attend ici.';
-    publier();
+    sortie={...place,phase:0,sol:niveau};
+    if(enMarche&&!sobre){
+      canvas.dataset.sortie='appui';
+      message='Sortie en mouvement';
+      animerSortie(0);publier();
+    }else terminerSortie();
   }
   function basculerVoiture() {
+    if(sortie)return;
     if (mode === 'voiture') { sortirVoiture(); return; }
     if (mode !== 'pied') {
       message = mode === 'z' ? 'Désactive tes pouvoirs Z avant de prendre la voiture.' : 'Atterris avant de prendre la voiture.';
@@ -629,26 +660,46 @@ export function mondeGenesis(
     }else entrerVoiture();
   }
   function allerAnnonce() {
+    cap=undefined;
     interaction = true;
     cible = new T.Vector3(BATIMENT_ANNONCE.arretX, 0, BATIMENT_ANNONCE.arretZ);
     batimentCible = -1; lieu = -1; annonceCible = true;
     repere.position.copy(cible);
     message = mode === 'voiture'
       ? 'Direction le building de la nouvelle annonce. Arrête-toi devant, puis choisis Interagir.'
-      : 'Joanna marche vers le building de la nouvelle annonce.';
+      : mode==='pied' ? 'Joanna marche vers le building de la nouvelle annonce.'
+      : 'En vol vers la dernière annonce. Choisis Interagir pour la lire.';
     publier();
   }
-  function interagirAnnonce() {
-    const arret = mode === 'voiture'
-      ? arretDevantAnnonce(voiture)
-      : mode === 'pied' && Math.hypot(perso.position.x - BATIMENT_ANNONCE.arretX, perso.position.z - BATIMENT_ANNONCE.arretZ) < 1.72;
-    if (!arret) return;
-    sauverRetour();
+  // Immobiliser Joanna sur le point choisi avant l’ouverture de la fiche.
+  // Une ancienne destination du plan ne doit pas provoquer un atterrissage au retour.
+  function suspendreTrajet(){
+    interaction=true;
     vider();
+    verticalBouton=0;
+    cible=null; cap=undefined; annonceCible=false;
+    lieu=batimentCible=-1;
+    repere.visible=false;
+    atterrissage=atterrissageZ=false;
+    vitesseZ.set(0,0,0); vitesseActuelleZ=0;
+    if(mode==='z'||mode==='nuage') altitude=perso.position.y-croisiere(perso.position);
+    if(mode==='voiture'){voiture.vitesse=0;voiture.derive=0;nitro=false;}
+    attendreRepos=true;
+  }
+  function lireStudio(id:string){
+    if(consulter||studioProche()?.id!==id)return;
+    suspendreTrajet();
+    consulter=true;
+    ouvrirEscale(id);
+  }
+  function interagirAnnonce(){
+    if(consulter||!proximiteAnnonce())return;
+    suspendreTrajet();
+    consulter=true;
     ouvrirAnnonce();
   }
-  let resolutionReduite = false;
-  let ratioQualite = ratioPixelInitial(window.devicePixelRatio, mobile, sobre);
+  let resolutionReduite = equipement('kami-definition-basse')==='1';
+  let ratioQualite = ratioPixelInitial(window.devicePixelRatio, mobile, sobre, resolutionReduite);
   const ajuster = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
@@ -665,7 +716,11 @@ export function mondeGenesis(
   visibilite.observe(canvas);
   ajuster();
 
+  const base = manche.parentElement!;
+  let doigtStick:number|null=null;
   function vider() {
+    if(doigtStick!==null && base.hasPointerCapture(doigtStick))base.releasePointerCapture(doigtStick);
+    doigtStick=null;
     stick.set(0, 0);
     clavier.clear();
     doigts.clear();
@@ -694,7 +749,7 @@ export function mondeGenesis(
     rentrer(i);
     ouverture(i);
   }
-  function sauverRetour() {
+  function sauverRetour(offre?:string) {
     try {
       const etat: EtatRetourGenesis = {
         x: perso.position.x,
@@ -717,11 +772,14 @@ export function mondeGenesis(
         voitureRotationY: voiture.rotationY,
         voitureVitesse: voiture.vitesse,
         impacts:carrosserie.journal,
-        kiZ: ki,
+        kiZ: ki,propulsion:boostActif(),
         detruitsZ: [...detruits],
       };
       sessionStorage.setItem('genesis-position', JSON.stringify(etat));
-      sessionStorage.setItem('genesis-retour', '1');
+      if(offre){
+        sessionStorage.setItem('genesis-offre',offre);
+        sessionStorage.removeItem('genesis-retour');
+      }else sessionStorage.setItem('genesis-retour', '1');
     } catch { /* retour château par défaut */ }
   }
   // Appelé uniquement par un toucher explicite sur la planète, le bouton
@@ -819,10 +877,7 @@ export function mondeGenesis(
     const evenement=decorSaison?.contact(rayon.ray);
     if(evenement){
       if(evenement==='fleurs')chime(4);
-      else if(evenement==='course'){
-        if(mode==='pied'&&Math.hypot(perso.position.x+4.6,perso.position.z+3.3)<2.78)explorerSaison('course');
-        else allerAuRoi();
-      }else explorerSaison(evenement);
+      else explorerSaison(evenement);
       return;
     }
     const toucheBatiment = rayon.intersectObjects(quartier.sites, true)[0];
@@ -920,11 +975,9 @@ export function mondeGenesis(
     if (!cadre && !glisse && e.type === 'pointerup' && interieur === -1) auSol(e.clientX, e.clientY);
   }
   function interagirCommande() {
-    const arretAnnonce = mode === 'voiture'
-      ? arretDevantAnnonce(voiture)
-      : mode === 'pied' && Math.hypot(perso.position.x - BATIMENT_ANNONCE.arretX, perso.position.z - BATIMENT_ANNONCE.arretZ) < 1.72;
-    const studio=aArret() && studioProche();
-    if (studio) ouvrirEscale(studio.id);
+    const arretAnnonce = proximiteAnnonce();
+    const studio=studioProche();
+    if (studio) lireStudio(studio.id);
     else if (arretAnnonce) interagirAnnonce();
     else if (planeteProche && mode === 'pied') rencontrer(planeteProche);
     else if (mode === 'pied' && voitureProche(perso.position, voiture)) entrerVoiture();
@@ -933,6 +986,7 @@ export function mondeGenesis(
     else if (mode === 'pied' && voisin !== -1) entrer(voisin);
   }
   function touche(e: KeyboardEvent) {
+    if(consulter || (e.repeat && !clavier.has(e.code)))return;
     if(cadre){
       if(e.type==='keydown'){
         if(e.code==='ArrowLeft') yaw+=.05;
@@ -953,6 +1007,10 @@ export function mondeGenesis(
       else if (mode === 'pied' && Math.hypot(quartier.nuage.position.x - perso.position.x, quartier.nuage.position.z - perso.position.z) < 2.6) monterNuage();
       return;
     }
+    if(mode==='z'&&(e.code==='ShiftLeft'||e.code==='ShiftRight')){
+      if(!e.repeat&&e.type==='keydown')basculerBoost();
+      clavier.delete(e.code);return;
+    }
     if (e.code === 'KeyX' && !e.repeat && e.type === 'keydown') { basculerZ(); return; }
     if (e.code === 'KeyV' && !e.repeat && e.type === 'keydown') {
       basculerVoiture();
@@ -965,13 +1023,15 @@ export function mondeGenesis(
     if (e.type === 'keydown') clavier.add(e.code);
     else clavier.delete(e.code);
   }
-  const base = manche.parentElement!;
   function tactile(e: PointerEvent) {
+    if(consulter)return;
     if (e.type === 'pointerdown') {
+      if(doigtStick!==null)return;
+      doigtStick=e.pointerId;
       base.setPointerCapture(e.pointerId);
       interaction = true;
     }
-    if (!base.hasPointerCapture(e.pointerId)) return;
+    if (doigtStick!==e.pointerId || !base.hasPointerCapture(e.pointerId)) return;
     const r = base.getBoundingClientRect();
     stick
       .set(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2)
@@ -979,7 +1039,9 @@ export function mondeGenesis(
       .clampLength(0, 1);
     manche.style.transform = 'translate(' + stick.x * 28 + 'px,' + stick.y * 28 + 'px)';
   }
-  function arret() {
+  function arret(e:PointerEvent) {
+    if(doigtStick!==e.pointerId)return;
+    doigtStick=null;
     stick.set(0, 0);
     manche.style.transform = '';
   }
@@ -1008,12 +1070,20 @@ export function mondeGenesis(
     if(manette.actualiser())manetteEtat(manette.etat.connectee);
     if(document.querySelector('dialog[open]')){vider();return;}
     const pad = manette.etat;
+    if(attendreRepos){
+      attendreRepos=!!(pad.deplacementX||pad.deplacementY||pad.vertical||pad.cameraX||pad.cameraY);
+      // Consommer aussi les pressions déjà présentes au remontage de la Chambre.
+      return;
+    }
+    if(pad.options&&interieur===-1&&!cadre)optionsManette();
+    if(sortie){animerSortie(dt);return}
     if(pad.connectee && !cadre && interieur===-1){
       if(pad.cameraX||pad.cameraY){interaction=true;yaw-=pad.cameraX*dt*2.1;tilt=limiter(tilt+pad.cameraY*dt*1.4,0.04,1.176);}
-      if(pad.interagir){interaction=true;interagirCommande();}
+      if(pad.interagir){interaction=true;interagirCommande();if(consulter)return;}
       if(pad.bouleKi && ennemisOffres){interaction=true;bouleKiManette();}
       else if(pad.pouvoirsZ){interaction=true;basculerZ();}
-      if(pad.voiture){interaction=true;basculerVoiture();}
+      if(pad.voiture){interaction=true;basculerVoiture();if(sortie)return}
+      if(pad.boost)basculerBoost();
     }
     avant.copy(perso.position);
     direction
@@ -1028,7 +1098,7 @@ export function mondeGenesis(
     let vitesse = 0;
     if (mode === 'z') {
       if(ki<1)boostZBouton=false;
-      const veutBoost = (boostZBouton || pad.sprint || toucheParmi('ShiftLeft', 'ShiftRight') > 0) && ki > 0 && !atterrissageZ;
+      const veutBoost = boostActif();
       const plafond = cap!==undefined?24:vitesseCibleZ(veutBoost, ki) * multiplicateurBoost(boost) * (compagnonVol === 'dark' && veutBoost ? 1.18 : 1);
       const directionZ = new T.Vector3();
       if (direction.length() > 0.12) {
@@ -1043,7 +1113,14 @@ export function mondeGenesis(
           const arrivee=cap;tilt=.17;distance=9;perso.position.x=cible.x;perso.position.z=cible.z;
           yaw=arrivee?-arrivee.angle+(distanceIle(arrivee)<158?Math.PI:0):0;
           perso.rotation.y=yaw+Math.PI;
-          desactiverZ();return;
+          if(arrivee && hauteurArriveeZ!==undefined){
+            altitude=hauteurArriveeZ;
+            cap=undefined; cible=null; repere.visible=false;
+            vitesseZ.set(0,0,0); vitesseActuelleZ=0;
+            message='En vol devant '+arrivee.studio+' · Choisis Interagir pour lire son offre.';
+            publier();
+          }else desactiverZ();
+          return;
         }
         if (directionZ.length() < 1.1) {
           cible = null;
@@ -1058,9 +1135,11 @@ export function mondeGenesis(
       vitesseZ.lerp(cibleVitesse, 1 - Math.exp(-dt * (veutBoost ? 3.4 : 5.2)));
       perso.position.addScaledVector(vitesseZ, dt);
       const hauteur=atterrissageZ?sol(perso.position):croisiere(perso.position)+altitude;
-      perso.position.y=T.MathUtils.damp(perso.position.y,hauteur,atterrissageZ?3.6:5,dt);
+      // Ne pas réinterpoler deux hauteurs égales au retour d’une offre.
+      if(Math.abs(perso.position.y-hauteur)>1e-8)
+        perso.position.y=T.MathUtils.damp(perso.position.y,hauteur,atterrissageZ?3.6:5,dt);
       if(!atterrissageZ)perso.position.y=Math.max(perso.position.y,croisiere(perso.position)+.15);
-      securiser(avant,perso.position,perso.position.y-(compagnonVol?1.56:0),porteAuto?2.16:compagnonVol?1.31:.48,true);
+      securiser(avant,perso.position,perso.position.y-(compagnonVol?1.56:0),porteAuto?2.16:compagnonVol?1.31:.48,true,veutBoost);
       if(porteAuto){
         voiture.x=perso.position.x;voiture.z=perso.position.z;voiture.rotationY=perso.rotation.y;
         quartier.voiture.position.copy(perso.position);quartier.voiture.position.y+=2.03;
@@ -1225,7 +1304,9 @@ export function mondeGenesis(
         const montee = toucheParmi('Space', 'KeyR', 'PageUp') - toucheParmi('KeyF', 'PageDown') + verticalBouton + pad.vertical;
         if (!atterrissage && montee) altitude = limiter(altitude + montee * dt * 3.4, 0, 18);
       if (!atterrissage && montee<0 && altitude<=.2) { atterrissage = true; altitude = 0; }
-        perso.position.y = T.MathUtils.damp(perso.position.y, atterrissage?sol(perso.position):croisiere(perso.position)+altitude, atterrissage ? 2.4 : 3.2, dt);
+        const hauteur=atterrissage?sol(perso.position):croisiere(perso.position)+altitude;
+        if(Math.abs(perso.position.y-hauteur)>1e-8)
+          perso.position.y=T.MathUtils.damp(perso.position.y,hauteur,atterrissage?2.4:3.2,dt);
         // Un vol stationnaire qui perd de l’altitude doit aussi tester le sol et les obstacles.
         if (perso.position.y < avant.y) securiser(avant,perso.position,perso.position.y,.88,true);
         quartier.nuage.position.set(perso.position.x, perso.position.y + 0.22, perso.position.z);
@@ -1278,9 +1359,8 @@ export function mondeGenesis(
         progression = ajouterEclat(progression, eclatsGenesis[i]!.id);
         node.visible = false;
         sauverProgression();
-        couronne.visible = queteTerminee(progression);
         message = queteTerminee(progression)
-          ? 'Quête terminée : Joanna porte la couronne des trois éclats.'
+          ? 'Les trois éclats sont réunis.'
           : `${eclatsGenesis[i]!.nom} trouvé : ${progression.eclats.length} sur 3.`;
         chime(3 + progression.eclats.length);
         publier();
@@ -1313,13 +1393,36 @@ export function mondeGenesis(
     joueur.animer(dt,temps,vitesse,vol||mode==='z',mode==='voiture',porteAuto,mode==='z'&&!!compagnonVol);
     publier();
   }
-  function allerAuRoi(){
-    if(jardin!=='Glace')return;
-    if(mode!=='pied'){message='Rejoins le Roi à pied, devant l’igloo.';publier();return;}
-    lieu=batimentCible=-1;annonceCible=false;
-    cible=new T.Vector3(-4.37,0,-1.59);
-    message='Le Roi t’attend devant l’igloo. Approche et défie-le.';
-    interaction=true;publier();
+  function suivre(dt:number){
+    roiEnMarche=false;
+    const roi=decorSaison?.roi;
+    if(!roi)return;
+    if(quete.vaincu&&!quete.salut){
+      roi.getObjectByName('Couronne')!.visible=false;
+      return;
+    }
+    if(quete.refus&&quete.retrait<=0)return;
+    const avant=quete.proche;
+    if(!quete.vaincu&&(equipement('kami-roi-vaincu')==='1'))quete.gagner();
+    const murs=solides.filter(o=>!o.district||!archipel.ruine(o));
+    for (const {info:o} of quartier.destructibles) {
+      if(!detruits.has(o.id))murs.push({x:o.x,z:o.z,r:o.rayon,sommet:o.hauteur});
+    }
+    if(mode!=='voiture')murs.push({x:voiture.x,z:voiture.z,r:1.75,sommet:2});
+    for(const a of astres)murs.push({x:a.x,z:a.z,r:1,sommet:2});
+    const p=roi.position,c=perso.position,x=p.x,z=p.z;
+    const angle=quete.avancer(p,c,c.y-hauteurRoi(p),dt,murs,mode==='pied'&&!sortie);
+    const marche=x!==p.x||z!==p.z;
+    roiEnMarche=marche||quete.salut>0;
+    if(!quete.refus&&!quete.vaincu)roi.rotation.y=marche?angle:Math.atan2(c.x-x,c.z-z);
+    roi.rotation.z=marche&&!sobre?.11*Math.sin(temps*8):0;
+    p.y=hauteurRoi(p)+(marche&&!sobre?.052*Math.abs(Math.sin(temps*8)):0);
+    roi.rotation.x=quete.salut?.57*Math.sin(Math.PI*quete.salut/2):quete.retrait>1.4?.23*Math.sin((2-quete.retrait)*Math.PI/.6):0;
+    roi.getObjectByName('Couronne')!.visible=!quete.vaincu;
+    const aile=roi.getObjectByName('Salut')!;
+    aile.position.y=quete.proche?.91:.69;
+    aile.rotation.z=quete.proche?-1.03+.23*Math.sin(temps*6):.65;
+    if(avant!==quete.proche)publier();
   }
   function cadrer(dt: number) {
     if(mode!=='z'){
@@ -1347,13 +1450,15 @@ export function mondeGenesis(
     // Au repos seuls les petits balancements changent l'ombre. Lors d'un
     // déplacement, suivre le joueur à pleine cadence (24 Hz sur tactile).
     const enMouvement=suivi.distanceToSquared(derniereCible)>.0001 || alerteKami>0 || fragmentsActifs.length>0;
-    const intervalle=enMouvement?(mobile?1/24:0):1/8;
+    // Au repos en tactile, garder les silhouettes et l’ombre de contact complète.
+    // Seule la carte des ombres portées peut attendre. Un Roi en marche reste animé.
+    const intervalle=enMouvement?(mobile?1/24:0):mobile&&!roiEnMarche?1/3:1/8;
     if(moteur.shadowMap.needsUpdate || temps-derniereOmbre>=intervalle || (sobre&&enMouvement)){
       moteur.shadowMap.needsUpdate=true;
       derniereOmbre=temps;
       derniereCible.copy(suivi);
     }
-    cour.soleil.position.set(suivi.x-14,suivi.y+17,suivi.z+14);
+    cour.soleil.position.copy(suivi).add(cour.direction);
     camera.updateMatrixWorld();
     lieux.forEach((l, i) => {
       const site = cour.sites[i]!,
@@ -1366,6 +1471,9 @@ export function mondeGenesis(
         point.z < 0 ||
         Math.abs(point.x) > 0.978 ||
         point.y > 0.71 ||
+        // Laisser les repères hors des commandes fixes en format étroit.
+        (canvas.clientHeight<580 && point.y>.14 && Math.abs(point.x)>.33) ||
+        (canvas.clientWidth<600 && (1-point.y)*canvas.clientHeight<390) ||
         (Math.abs(point.x)>.38 && point.y>.4) ||
         point.y < -0.6;
       el.hidden = hors;
@@ -1376,19 +1484,26 @@ export function mondeGenesis(
       }
     });
   }
-  let premiereImage = true;
   function rendreScene() {
     if(interieur===-1)archipel.actualiser(perso.position,camera.position);
     moteur.render(monde, camera);
     if (premiereImage && !moteur.getContext().isContextLost()) {
       premiereImage = false;
+      // Consommer le retour seulement après une image réussie. En développement,
+      // StrictMode peut démonter la première instance avant son premier rendu.
+      if(etatRetour)try{
+        sessionStorage.removeItem('genesis-position');
+        sessionStorage.removeItem('genesis-offre');
+      }catch{ /* stockage indisponible */ }
+      if(mesure)canvas.dataset.premierRenduMs=String(Math.round(performance.now()-debutRendu));
+      publier();
       window.dispatchEvent(new Event('kami:genesis-frame'));
     }
   }
   function frame(instant: number) {
     if (!actif) return;
     image = requestAnimationFrame(frame);
-    if(document.querySelector("dialog.gen-glisse[open],dialog.gen-orbite[open]") || (interieur===-1 && document.querySelector('dialog[open]'))){mesure?.pause();dernier=instant;vider();return;}
+    if(consulter||document.querySelector("dialog.gen-glisse[open],dialog.gen-orbite[open]") || (interieur===-1 && document.querySelector('dialog[open]'))){mesure?.pause();dernier=instant;vider();return;}
     if(document.hidden||!visibleEcran){mesure?.pause();return;}
     if(sobre&&instant-dernier<30)return;
     let dt = limiter((instant - dernier) * 0.001, 0.001, 0.2);
@@ -1430,6 +1545,8 @@ export function mondeGenesis(
         tilt+=((paysageEtroit?.315:.142)-tilt)*interpolation;
       }
       avancer(dt);
+      if(consulter)return;
+      suivre(dt);
       cadrer(dt);
       cour.animer(temps);
       decorSaison?.animer(sobre?0:temps);
@@ -1559,10 +1676,21 @@ export function mondeGenesis(
     rendreScene();
     mesure?.image(instant);
   }
-  image = requestAnimationFrame(frame);
-  publier();
+  // Faire lier les programmes en parallèle pendant la traversée. Sur un
+  // navigateur sans cette extension le premier dessin reste le chemin normal.
+  const preparation=moteur.extensions.has('KHR_parallel_shader_compile')
+    ? moteur.compileAsync(monde,camera).catch(()=>undefined)
+    : undefined;
+  const commencer=()=>{
+    if(!actif)return;
+    dernier=performance.now();
+    image=requestAnimationFrame(frame);
+  };
+  if(preparation)void preparation.then(commencer);
+  else commencer();
   return {
     resolutionReduite: (actif: boolean) => {
+      if(resolutionReduite===actif)return;
       resolutionReduite = actif;
       ratioQualite = ratioPixelInitial(window.devicePixelRatio, mobile, sobre, actif);
       debutMesureQualite = 0; imagesMesurees = 0;
@@ -1597,7 +1725,11 @@ export function mondeGenesis(
         window.setTimeout(()=>URL.revokeObjectURL(url),20000);
       },'image/jpeg',.965);
     },
-    allerAuRoi,
+    refuserRoi(){quete.refuser();publier()},
+    defierRoi(){
+      if(jardin==='Glace' && interieur===-1 && mode==='pied' && !sortie && !cadre
+          && quete.peutDefier() && equipement('kami-roi-vaincu')!=='1') explorerSaison('course');
+    },
     visiter: rendreVisite,
     visiterBatiment,
     nuage: () => {
@@ -1624,6 +1756,7 @@ export function mondeGenesis(
     pouvoirsZ: basculerZ,
     volerAvec: (planete: PlaneteGenesis) => activerZ(planete),
     resetPosition: () => {
+      sortie=null;delete canvas.dataset.sortie;
       mode = 'pied'; vol = false; atterrissage = false; atterrissageZ = false;
       altitude = 0; boost = 0; boostAge = 0; boostZBouton = false;
       compagnonVol = null; porteAuto = false; cap = undefined; cible = null;
@@ -1637,9 +1770,17 @@ export function mondeGenesis(
       message = 'Joanna est revenue au point de départ, au centre de la cour.';
       canvas.focus({ preventScroll: true }); publier();
     },
-    boostZ: () => { boostZBouton = !boostZBouton; publier(); },
+    boostZ: basculerBoost,
     allerAnnonce,
     interagirAnnonce,
+    lireStudio,
+    suspendreVol:()=>{
+      if(!consulter && (mode==='z'||mode==='nuage')){
+        suspendreTrajet();
+        consulter=true;
+      }
+    },
+    reprendreApresOffre:()=>{if(consulter){consulter=false;dernier=performance.now();vider();}},
     definirAnnonce: quartier.definirAnnonce,
     atterrir,
     interagir: () => { if (planeteProche && mode === 'pied') rencontrer(planeteProche); },
@@ -1687,9 +1828,16 @@ export function mondeGenesis(
       controle.abort();
       dimension.disconnect();
       visibilite.disconnect();
-      cour.soleil.shadow.dispose();environnement.dispose();liberer(monde);
       mesure?.fin();
-      moteur.dispose();
+      // Three consulte encore les programmes si on ressort en pleine compilation.
+      const nettoyer=()=>{
+        cour.soleil.shadow.dispose();
+        environnement.dispose();
+        liberer(monde);
+        moteur.dispose();
+      };
+      if(preparation)void preparation.then(nettoyer);
+      else nettoyer();
     },
   };
 }

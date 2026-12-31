@@ -1,5 +1,7 @@
-import {construireChateau,galerie,boule,cercle,tore,trait,regrouperLueurs} from './genesis-chateau';
+import {parement} from './genesis-matieres';
+import {construireChateau,galerie,boule,cercle,filet,tore,trait,regrouperLueurs} from './genesis-chateau';
 import {pierre} from './genesis-pavage';
+import {soleilAnnemasse} from './soleil-annemasse';
 import * as T from 'three';
 import {
   bloc,
@@ -55,7 +57,7 @@ function textureLueur() {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const ctx = c.getContext('2d')!,
-    gr = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
   gr.addColorStop(0, '#ffffff');
   gr.addColorStop(0.15, '#ffffff9e');
   gr.addColorStop(0.41, '#ffffff40');
@@ -168,13 +170,19 @@ function tome(p: Piece, c: Tint, x: number, y: number, z: number, r: number) {
   const m = forme(p, new T.OctahedronGeometry(r), c, x, y, z);
   m.scale.y = 1.5;
 }
-function astres(p: Piece, _lueur: T.Texture, alea: () => number) {
+function astres(p: Piece, alea: () => number) {
   const fond = new T.ShaderMaterial({
-    uniforms: { t: { value: 0 }, saison:{value:0} },
+    uniforms: {
+      t: { value: 0 }, saison: { value: 0 },
+      axeSolaire: { value: new T.Vector3() }, jour: { value: 0 },
+      or: { value: 0 }, disque: { value: 0 },
+    },
     depthWrite: false,
     side: T.BackSide,
     vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec3 v;uniform float t;uniform float saison;
+   uniform vec3 axeSolaire;
+   uniform float jour, or, disque;
    float hash2(vec2 p) {
      vec3 k=fract(vec3(p.xyx)*.1031);
      k+=dot(k,k.yzx+33.33);
@@ -188,36 +196,52 @@ function astres(p: Piece, _lueur: T.Texture, alea: () => number) {
    }
    void main(){
     vec3 n=normalize(v);float h=n.y;float a=atan(n.z,n.x);
-    vec3 c=mix(vec3(.99,.62,.49),vec3(.39,.28,.54),smoothstep(-.05,.145,h));
-    c=mix(c,vec3(.046,.10,.245),smoothstep(.06,.32,h));
-    c=mix(c,vec3(.008,.025,.10),smoothstep(.2,.8,h));
     vec2 uv=n.xz/(max(h,0.)+.19)+t*.008;
     float f=.52*bruit(uv*3.)+.28*bruit(uv*6.35)+.14*bruit(uv*13.4)+.06*bruit(uv*26.);
-    float nuage=smoothstep(.43,.75,f)*(1.-smoothstep(.0,.44,h));
-    c=mix(c,vec3(.99,.72,.63),nuage*.69);
+    float nuage=smoothstep(.43,.75,f)*(1.-smoothstep(.0,.56,h));
     float l=h-.36-.08*sin(4.*a+t)-.07*cos(3.*a-.41*t);
     float bands=.7+.11*sin(39.*a+l)+.06*sin(214.*a+.5*t);
-    c+=mix(vec3(.05,.71,.40),vec3(.3,.15,.44),.5+.5*cos(3.*a))*bands*exp(-abs(l)*10.)*smoothstep(.05,.28,h);
-    vec3 lune=normalize(vec3(-.44,.285,-1.));
-    float d=distance(n,lune);
-    c+=vec3(.98,.56,.27)*exp(-d*6.);
-    float r=distance(n,normalize(vec3(-.393,.314,-1.)));
-    float disque=1.-smoothstep(.096,.097,d);
-    c=mix(c,vec3(1.,.945,.799),disque*smoothstep(.073,.092,r));
-    c+=vec3(.95,.68,.44)*(.4*exp(-abs(d-.131)*451.)+.17*exp(-abs(d-.146)*602.));
+    float d=distance(n,axeSolaire);
+    float proche=exp(-d*2.7);
+    vec3 horizon=vec3(.78,.93,.97), zenith=vec3(.055,.32,.61);
+    vec3 brume=vec3(.19,.24,.46), hauteNuit=vec3(.008,.025,.10);
+    vec3 soie=vec3(.99,.97,.90);
     if(saison==1.) {
-      c=mix(vec3(1.,.72,.63),vec3(.31,.44,.81),smoothstep(.0,.48,h));
-      c=mix(c,vec3(1.,.83,.92),smoothstep(.36,.78,f)*.92);
-      c+=vec3(.42,.28,.14)*exp(-d*6.)+vec3(.6,.56,.25)*disque;
+      horizon=vec3(1.,.79,.78); zenith=vec3(.32,.44,.81);
+      brume=vec3(.41,.19,.38); hauteNuit=vec3(.07,.04,.19);
+      soie=vec3(1.,.87,.94);
+      nuage=smoothstep(.38,.76,f)*.88;
     }else if(saison==2.){
-      c=mix(vec3(.77,.91,1.),vec3(.042,.11,.34),smoothstep(-.04,.46,h));
-      c+=vec3(.13,.96,.78)*bands*exp(-abs(l)*8.)+vec3(.92,.9,.98)*disque;
+      horizon=vec3(.86,.95,1.); zenith=vec3(.09,.36,.66);
+      brume=vec3(.14,.37,.52); hauteNuit=vec3(.015,.05,.22);
+      soie=vec3(.93,.98,1.);
     }else if(saison==3.){
-      float bras=h-.25-.26*cos(a*2.);
-      c=vec3(.042,.022,.16)+vec3(.28,.11,.48)*nuage;
-      c+=mix(vec3(.98,.18,.62),vec3(.08,.51,1.),smoothstep(-.6,.6,n.x))*exp(-abs(bras)*5.)*f*1.72;
-      c+=vec3(.96,.57,1.)*pow(bruit(uv*62.),9.)*exp(-abs(bras)*3.);
+      horizon=vec3(.53,.43,.83); zenith=vec3(.05,.06,.29);
+      brume=vec3(.19,.08,.37); hauteNuit=vec3(.04,.02,.15);
+      nuage*=.32;
     }
+    vec3 c=mix(mix(brume,horizon,jour),mix(hauteNuit,zenith,jour),smoothstep(-.04,.58,h));
+    float rasant=or*exp(-abs(h)*5.)*(.54+.46*proche);
+    c=mix(c,vec3(1.,.43,.23),rasant);
+    vec3 argent=mix(brume*.71,soie,jour);
+    c=mix(c,mix(argent,vec3(1.,.67,.51),or*.86),nuage*.78);
+    // Le croissant est l’emblème du château. Il s’efface au lever du jour.
+    if(saison==3.){
+      float bras=h-.25-.26*cos(a*2.);
+      float voie=exp(-abs(bras)*5.);
+      c+=mix(vec3(.98,.18,.62),vec3(.08,.51,1.),smoothstep(-.6,.6,n.x))*voie*f*(1.72-.78*jour);
+      c+=vec3(.96,.57,1.)*pow(bruit(uv*62.),9.)*voie;
+    }else if(jour<1.){
+      float dm=distance(n,normalize(vec3(-.44,.285,-1.)));
+      float ombre=distance(n,normalize(vec3(-.393,.314,-1.)));
+      float croissant=(1.-smoothstep(.094,.097,dm))*smoothstep(.073,.092,ombre);
+      vec3 aurore=saison==2.?vec3(.13,.96,.78):mix(vec3(.05,.71,.40),vec3(.3,.15,.44),.5+.5*cos(3.*a));
+      c+=(1.-jour)*(aurore*bands*exp(-abs(l)*10.)*smoothstep(.05,.28,h)+vec3(.67,.54,.35)*exp(-dm*7.));
+      c=mix(c,vec3(1.,.945,.799),croissant*(1.-jour));
+    }
+    vec3 chaleur=mix(vec3(1.,.94,.76),vec3(1.,.61,.26),or);
+    c+=chaleur*(proche*(.18*jour+.51*or)+.82*disque*exp(-d*18.));
+    c=mix(c,vec3(1.,.97,.83),disque*(1.-smoothstep(.031,.035,d)));
     gl_FragColor=vec4(c,1.);
    }`,
   });
@@ -233,8 +257,13 @@ function astres(p: Piece, _lueur: T.Texture, alea: () => number) {
   }
   const ciel = new T.BufferGeometry();
   ciel.setAttribute('position', new T.Float32BufferAttribute(points, 3));
-  p.add(new T.Points(ciel, new T.PointsMaterial({ color: 0xffffcd, size: 0.145, sizeAttenuation: true, fog: false })));
-  return fond;
+  const etoiles = new T.Points(ciel, new T.PointsMaterial({
+    color: 0xffffdf, size: 0.145, sizeAttenuation: true, fog: false, transparent:true, depthWrite:false,
+  }));
+  etoiles.frustumCulled=false;
+  etoiles.onBeforeRender=(_r,_s,cam)=>etoiles.matrixWorld.setPosition(cam.position);
+  p.add(etoiles);
+  return {fond,etoiles};
 }
 export function construireDecor(scene: T.Scene) {
   let seed = 21;
@@ -248,19 +277,59 @@ export function construireDecor(scene: T.Scene) {
   const haloOr = plat(0xffdc87),
     veille = plat(0xa6ffe8),
     orbe = plat(0xffebb2);
-  scene.fog = new T.FogExp2(0xaa8296, 0.0039);
-  const ciel = astres(ensemble, lumiere, alea);
-  const jour = new T.HemisphereLight(0xffeed9, 0x8977ba, .92);
-  const soleil = new T.DirectionalLight(0xffceac, 2.67);
-  soleil.position.set(-11, 14, 9);
-  const lune = new T.DirectionalLight(0x74ceff, 1.74);
-  lune.position.set(1, 6, -11);
-  scene.add(jour, soleil, soleil.target, lune);
+  const brume = new T.FogExp2(0x303d75, .0039);
+  scene.fog = brume;
+  const {fond:ciel,etoiles} = astres(ensemble, alea);
+  const jour = new T.HemisphereLight();
+  const soleil = new T.DirectionalLight();
+  const rebond = new T.DirectionalLight();
+  rebond.position.set(6,4,-8);
+  scene.add(jour, soleil, soleil.target, rebond);
   soleil.castShadow=true;
   Object.assign(soleil.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:65});
   soleil.shadow.normalBias=.018;soleil.shadow.bias=-.00022;soleil.shadow.radius=2;
-  soleil.position.set(-14,17,14);
-  lune.position.set(6,4,-8);
+
+  // Jour, reflets, ombres et ciel partagent une horloge. Le rendu peut être
+  // suspendu ou en mouvement réduit sans désynchroniser l’heure solaire.
+  const direction = new T.Vector3(), teinte = new T.Color();
+  const lune = new T.Vector3(-.44, .45, -1).normalize();
+  let intervalle = -1;
+  let saison = 0;
+  function eclairer(i: number) {
+    const instant = Date.now(), tranche = Math.floor(instant/5000);
+    if (intervalle===tranche && i===saison) return;
+    intervalle = tranche;
+    saison = i;
+    const s = soleilAnnemasse(instant);
+    const axe = ciel.uniforms.axeSolaire!.value as T.Vector3;
+    axe.set(s.est,s.haut,s.sud);
+    ciel.uniforms.saison!.value=i;
+    ciel.uniforms.jour!.value=s.jour;
+    ciel.uniforms.or!.value=s.or;
+    ciel.uniforms.disque!.value=s.disque;
+    etoiles.material.opacity=i===3 ? .6+.4*s.etoiles : s.etoiles;
+    etoiles.visible=etoiles.material.opacity>.001;
+    brume.density=i===3?.005:.0039;
+    brume.color.setHex([0x303d75,0x683061,0x245e85,0x31145e][i]!)
+      .lerp(teinte.setHex([0xc7edf8,0xffcaca,0xdaf3ff,0x886ed3][i]!),s.jour)
+      .lerp(teinte.setHex(0xff805a),s.or*.55);
+    jour.intensity=.68+s.jour*[.36,.4,.32,.19][i]!;
+    jour.groundColor.setHex(0x655187).lerp(teinte.setHex(0x9888ae),s.jour);
+    jour.color.setHex(0x9cb8ff).lerp(teinte.setHex([0xfff8ec,0xffdfec,0xdaefff,0xb9acff][i]!),s.jour);
+    soleil.intensity=1.38+s.jour*[1.54,1.58,.92,.4][i]!;
+    soleil.color.setHex(0xa6c8ff).lerp(teinte.setHex([0xffedcd,0xffdfbf,0xe4f3ff,0xfb87d4][i]!),s.jour)
+      .lerp(teinte.setHex(0xffb16f),s.or*.88);
+    rebond.color.setHex([0x82cfff,0xff99bb,0x7dc7ff,0x42dbff][i]!);
+    rebond.intensity=1.1+.36*s.jour;
+    scene.environmentIntensity=.27+.25*s.jour;
+    // Au ras de l’horizon, limiter la longueur des ombres dans la carte
+    // mobile de 24 m. La nuit, le croissant reprend le rôle de la source.
+    direction.copy(axe);
+    direction.y=Math.max(.16,direction.y);
+    direction.normalize().lerp(lune,1-T.MathUtils.smoothstep(s.altitude,-8,-.83)).setLength(27);
+    soleil.position.copy(soleil.target.position).add(direction);
+  }
+  eclairer(0);
   // Une cour en marqueterie de jade, sur une mer de nuages.
   tube(fixe, foret, 0, -0.72, 0, 52, 49, 1.4, 96);
   for (let r = 1; r < 13; r++) {
@@ -272,8 +341,8 @@ export function construireDecor(scene: T.Scene) {
     }
   }
   for (const r of [1.35, 1.51, 3.15, 3.43, 6.26, 6.41, 9.24, 9.36, 12.25, 12.67])
-    cercle(fixe, orClair, 0, 0.012, 0, r, 0.024, 96);
-  for (const r of [16, 24, 32, 40, 47.5]) cercle(fixe, r % 16 ? 0x2e7d6b : orClair, 0, 0.006, 0, r, 0.09, 128);
+    filet(fixe, orClair, 0.014, r, 0.024, 96);
+  for (const r of [16, 24, 32, 40, 47.5]) filet(fixe, r % 16 ? 0x2e7d6b : orClair, 0.009, r, 0.09, 128);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * tau;
     const avenue = groupe(fixe, Math.sin(a) * 29, 0, -Math.cos(a) * 29);
@@ -296,14 +365,24 @@ export function construireDecor(scene: T.Scene) {
   rayons(fixe, 96, 6.32, (g, i) =>
     bloc(g, i % 4 ? or : orClair, 0, 0.017, 0, 0.048, 0.019, i % 4 ? 0.078 : 0.245),
   );
+  const habiller = parement();
   const sites = lieux.map((lieu, i) => {
     const arc = groupe(ensemble, Math.sin(lieu.a) * 39.5, 0, -Math.cos(lieu.a) * 39.5);
     arc.rotation.y = -lieu.a;
     const r = i === 0 ? 3.7 : 2.55;
     const autel = groupe(arc, 0, 0, 3.7 - r);
-    if(i===0) construireChateau(autel);
+    if(i===0) {
+      construireChateau(autel);
+      for(const s of [-1,1]){
+        halo(lumiere,autel,0x52ffdd,s*2.94,3.62,5.17,2.4,.48);
+        for(let j=0;j<4;j++)halo(lumiere,autel,0xffbb60,s*2,.81,5.6+j*2.115,1.57,.29);
+      }
+      halo(lumiere,autel,0x77ffd7,0,2.44,1.5,4.4,.48);
+    }
     else kiosque(autel, lumiere, lieu.teinte, false, i);
+    regrouperLueurs(arc,lumiere);
     souder(arc);
+    habiller(arc);
     const chemin = groupe(fixe);
     chemin.rotation.y = -lieu.a;
     for (const s of [-1, 1]) {
@@ -351,16 +430,12 @@ export function construireDecor(scene: T.Scene) {
   return {
     ensemble,
     sites,
+    habiller,
     lumiere,
     soleil,
+    direction,
     saison(i:number){
-      jour.intensity=[.94,1,.97,.68][i]!;
-      soleil.intensity=[2.92,2.96,2.3,1.78][i]!;
-      ciel.uniforms.saison!.value=i;
-      scene.fog=new T.FogExp2([0xaa8296,0xffbbd0,0x87ceeb,0x392268][i]!,i===3?.005:.0039);
-      jour.color.setHex([0xffeed9,0xffdfec,0xdaefff,0xb9acff][i]!);
-      soleil.color.setHex([0xffcd9c,0xffdfaa,0xdaedff,0xfb87d4][i]!);
-      lune.color.setHex([0x74ceff,0xff85a6,0x5abaff,0x42dbff][i]!);
+      eclairer(i);
       const nuance=new T.Color([0,0xa35e88,0x86b9dd,0x343376][i]!);
       teintes.array.set(original);
       if(i)for(let k=0;k<teintes.count;k++){
@@ -377,6 +452,7 @@ export function construireDecor(scene: T.Scene) {
       lucioles.rotation.y = t * 0.026;
       lucioles.position.y = 0.23 * Math.sin(t * 0.6);
       ciel.uniforms.t!.value = t * 0.1;
+      eclairer(saison);
     },
   };
 }

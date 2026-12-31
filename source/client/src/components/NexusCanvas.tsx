@@ -1,6 +1,7 @@
 import { cadenceToile } from '../utils/cadence-toile';
 import { dprDecor, partDecor } from '../utils/sobriete';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { frequenceLocale, suivreFrequence, vitessePluie } from '../frequence-nexus';
 import { encresNexus } from '../nexus';
 
 /**
@@ -26,6 +27,13 @@ interface NParticle { x: number; y: number; vx: number; vy: number; alpha: numbe
 interface MatrixCol { x: number; y: number; speed: number; chars: string[]; alpha: number; }
 
 export function NexusCanvas({ active, etiquettes }: { active: boolean; etiquettes?: string[] }) {
+  const [reduit, reduire] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const maj = () => reduire(media.matches);
+    media?.addEventListener('change', maj);
+    return () => media?.removeEventListener('change', maj);
+  }, []);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const etiquettesRef = useRef<string[]>([]);
   etiquettesRef.current = (etiquettes ?? []).filter(Boolean).slice(0, 8).map(e => (e.length > 20 ? `${e.slice(0, 19)}…` : e));
@@ -34,7 +42,7 @@ export function NexusCanvas({ active, etiquettes }: { active: boolean; etiquette
     if (!active) return;
     const cv = cvRef.current;
     if (!cv) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (reduit) return;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
 
@@ -54,14 +62,23 @@ export function NexusCanvas({ active, etiquettes }: { active: boolean; etiquette
     window.addEventListener('resize', resize);
 
     // ── Pluie matricielle ─────────────────────────────────────────────────
+    let vitesse = vitessePluie(frequenceLocale());
+    const quitter = suivreFrequence(hz => { vitesse = vitessePluie(hz); });
     const COL_W = 18;
+    // Un filet sur quatre transporte une véritable étiquette du catalogue.
+    const signes = (i: number) => {
+      const liste = etiquettesRef.current;
+      const nom = i % 4 === 0 && liste.length ? liste[(i / 4) % liste.length]! : '';
+      const texte = Array.from(nom);
+      return Array.from({ length: 32 }, (_, j) => texte[j - (30 - texte.length)] ?? MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)]!);
+    };
     const initCols = (): MatrixCol[] => {
       const count = Math.ceil(window.innerWidth / COL_W) + 4;
       return Array.from({ length: count }, (_, i) => ({
         x: i * COL_W + Math.random() * 6,
         y: -(Math.random() * window.innerHeight * 1.5),
         speed: 0.6 + Math.random() * 2.2,
-        chars: Array.from({ length: 32 }, () => MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)]!),
+        chars: signes(i),
         alpha: 0.09 + Math.random() * 0.28,
       }));
     };
@@ -183,12 +200,13 @@ export function NexusCanvas({ active, etiquettes }: { active: boolean; etiquette
       // ── Pluie matricielle ─────────────────────────────────────────────────
       const matFontSize = 14;
       ctx.font = `${matFontSize}px monospace`;
-      for (const col of matrixCols) {
-        col.y += col.speed * k * (1 + chaos * 1.5);
+      for (let i = 0; i < matrixCols.length; i++) {
+        const col = matrixCols[i]!;
+        col.y += col.speed * k * vitesse;
         if (col.y > H + col.chars.length * matFontSize * 1.2) {
           col.y = -col.chars.length * matFontSize - Math.random() * 600;
           col.x = Math.random() * W;
-          col.chars = col.chars.map(() => MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)]!);
+          col.chars = signes(i);
         }
         for (let ci = 0; ci < col.chars.length; ci++) {
           const fy = col.y + ci * matFontSize * 1.12;
@@ -204,7 +222,7 @@ export function NexusCanvas({ active, etiquettes }: { active: boolean; etiquette
             ctx.fillStyle = `hsla(${E.a},100%,62%,${al})`;
           }
           ctx.fillText(col.chars[ci]!, col.x, fy);
-          if (Math.random() < 0.003 + chaos * 0.006) col.chars[ci] = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)]!;
+          if (i % 4 && Math.random() < 0.003 + chaos * 0.006) col.chars[ci] = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)]!;
         }
       }
 
@@ -373,14 +391,15 @@ export function NexusCanvas({ active, etiquettes }: { active: boolean; etiquette
 
     return () => {
       cancelAnimationFrame(raf);
+      quitter();
       cadence.arreter();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onMove);
       matrixCols = [];
     };
-  }, [active]);
+  }, [active, reduit]);
 
-  if (!active) return null;
+  if (!active || reduit) return null;
 
   return (
     <canvas

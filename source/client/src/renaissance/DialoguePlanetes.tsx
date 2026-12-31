@@ -1,9 +1,10 @@
+import {epreuveMahoraga} from '../../../shared/renaissance/mahoraga-dark-kami';
 import { useState, useRef, useEffect, type FormEvent } from 'react';
 import { creerFil, type Planete, type Source } from '../../../shared/renaissance/dialogue-planetes';
 import type { PoseDark } from '../../../shared/renaissance/noyau-dark-kami';
 import { Portraits } from './nexus/Portraits';
-import type { OffreAnalysee } from '../../../shared/types';
-import { guide, type Lien } from './guide';
+import type { OffreAnalysee, Statut } from '../../../shared/types';
+import { catalogueActif, guide, type Lien } from './guide';
 
 import { selectionnerCompagnon } from './nexus/compagnon';
 import { surLePC, verifierPC, genererPC, parisDisponible, paris, genererParis } from './liaison-planetes';
@@ -23,10 +24,15 @@ const origine: Record<Source, string> = {
 export default function DialoguePlanetes({
   planete,
   offres,
+  statuts = {},
+  chargement=false,
 }: {
+  chargement?:boolean;
   planete: Planete;
   offres: readonly OffreAnalysee[];
+  statuts?: Readonly<Record<string, Statut>>;
 }) {
+  const disponibles=offres.filter(catalogueActif).length;
   const dark = planete === 'dark',
     nom = dark ? 'Dark Kami' : 'Kami';
   const [modele, connecter] = useState(parisDisponible ? paris : '');
@@ -45,14 +51,18 @@ export default function DialoguePlanetes({
   const [long, prevoir] = useState(false);
   const [incident, alerter] = useState(false);
   const [depuisChambre] = useState(() => {
-    try { return sessionStorage.getItem('genesis-retour') === '1'; } catch { return false; }
+    try {
+      return sessionStorage.getItem('genesis-retour') === '1' && !!sessionStorage.getItem('genesis-position');
+    } catch { return false; }
   });
   const catalogue = useRef(offres),
+    suivi = useRef(statuts),
     liens = useRef<Lien[]>([]);
   catalogue.current = offres;
+  suivi.current = statuts;
   useEffect(() => selectionnerCompagnon(planete), [planete]);
   function nouveau() {
-    const lire = guide(planete, () => catalogue.current);
+    const lire = guide(planete, () => catalogue.current, () => suivi.current);
     return creerFil(planete, (q) => {
       const rep = lire(q);
       liens.current = rep?.liens ?? [];
@@ -145,9 +155,11 @@ export default function DialoguePlanetes({
     alerter(false);
     zone.current?.focus();
   }
-  async function envoyer(e: FormEvent) {
+  function envoyer(e: FormEvent) {
     e.preventDefault();
-    const brut = texte.trim();
+    void interroger(texte.trim());
+  }
+  async function interroger(brut: string, raccourci = false) {
     if (!brut || test || operation.current) return;
     const ctrl = new AbortController();
     operation.current = ctrl;
@@ -157,7 +169,7 @@ export default function DialoguePlanetes({
     demander(false);
     patienter(true);
     prevoir(false);
-    ecrire('');
+    if (!raccourci) ecrire('');
     // Les messages sensibles sont masqués avant le premier affichage.
 
     let montre = false;
@@ -173,7 +185,7 @@ export default function DialoguePlanetes({
       liens.current = [];
       const r = await cerveau.current(
         brut,
-        modele
+        modele && !raccourci
           ? (demande, signal) => {
               ajouter(brut);
               return (modele === paris ? genererParis : genererPC)(demande, signal);
@@ -192,9 +204,11 @@ export default function DialoguePlanetes({
       compter(r.notes);
       taire(r.silence);
       if (r.texte && !r.silence && r.texte !== '…') {
+        if(dark)epreuveMahoraga('interaction');
         const pistes = liens.current;
         maj((d) => [...d, { auteur: nom, texte: r.texte, liens: pistes }]);
-        if (sonVoulu.current && isStudioSoundEnabled()) {
+        if (!pistes.length && document.documentElement.dataset.nexus !== 'true' &&
+            sonVoulu.current && isStudioSoundEnabled()) {
           if (dark) parlerReponseDarkKami(r.texte, { onEtat: (e) => voix(e.etat === 'parle') });
           else jouerCarillonKawaii(2);
         }
@@ -300,11 +314,11 @@ export default function DialoguePlanetes({
           )}
           {!dialogue.length && (
             <div className="dk-local-debut">
-              <h2>{dark ? 'Tu as mon attention.' : 'Raconte-moi ton idée.'}</h2>
+              <h2>{dark ? 'On lit les petites lignes ?' : 'On cherche ta prochaine équipe ?'}</h2>
               <p>
                 {dark
-                  ? 'Je faisais semblant de dormir. Enfin… presque.'
-                  : 'Même une toute petite idée. On peut commencer par une couleur.'}
+                  ? 'Je compare deux offres et je repère ce qui mérite une question au studio.'
+                  : 'Je repère les offres qui collent à ton profil et je t’explique pourquoi.'}
               </p>
               <p>
                 {modele === paris
@@ -312,7 +326,7 @@ export default function DialoguePlanetes({
                   : modele
                     ? 'Le modèle tourne sur ce PC.'
                     : 'Le mode léger répond sans téléchargement.'}{' '}
-                Demande-moi les offres ou une visite du château. Le fil s’efface en quittant le salon.
+                Les boutons de recherche utilisent le catalogue sur cet appareil. Le fil s’efface à la sortie.
               </p>
             </div>
           )}
@@ -322,13 +336,33 @@ export default function DialoguePlanetes({
                 <strong>{l.auteur}</strong>
                 <p>{l.texte}</p>
                 {l.liens?.map((v) => (
-                  <a className="piste-guide" key={v.href} href={v.href}>
-                    {v.nom}
+                  <a className="piste-guide" key={v.href} href={v.href}
+                    onClick={(event) => {
+                      if (!depuisChambre || !v.href.startsWith('#offre/') ||
+                          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      // La fiche réutilise le retour existant sans réécrire la position de Joanna.
+                      try { sessionStorage.setItem('genesis-offre', v.href); } catch { /* stockage indisponible */ }
+                    }}>
+                    <span>{v.nom}</span>
+                    {v.detail && <small>{v.detail}</small>}
                   </a>
                 ))}
               </li>
             ))}
           </ol>
+          <div className="missions-planetes" role="group" aria-label="Conseils sur cet appareil">
+            <button type="button" disabled={test || attente || silence || (chargement && !disponibles)}
+              onClick={() => void interroger(dark ? 'Comparer mes pistes' : 'Mes meilleures pistes', true)}>
+              <span aria-hidden="true">{dark ? '◐' : '✦'}</span>
+              {dark ? 'Comparer mes pistes' : 'Mes meilleures pistes'}
+            </button>
+            <button type="button" disabled={test || attente || silence || (chargement && !disponibles)}
+              onClick={() => void interroger('Offres chez Ankama', true)}>Ankama</button>
+            {dialogue.at(-2)?.texte==='Offres chez Ankama'&&<button type="button" className="autres-studios"
+              disabled={test || attente || silence} onClick={() => void interroger('Autres studios', true)}>
+              Explorer d’autres studios d’animation
+            </button>}
+          </div>
           {incident && <p role="alert">Réponse interrompue. Réessaie ou ouvre un nouveau fil.</p>}
           {parisDisponible && (!modele || modele === paris) && !test && !dialogue.length && (
             <div className="choix-pc">
@@ -374,7 +408,7 @@ export default function DialoguePlanetes({
                     : 'Carnet de session'}
             </span>
             <span>
-              {notes} {notes > 1 ? 'notes' : 'note'}
+              {notes>0 ? notes+(notes>1?' notes':' note') : chargement ? 'Chargement des offres…' : disponibles+' offre'+(disponibles===1?'':'s')+' chargée'+(disponibles===1?'':'s')}
             </span>
           </div>
           <form onSubmit={envoyer}>

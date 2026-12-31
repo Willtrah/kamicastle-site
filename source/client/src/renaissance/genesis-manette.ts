@@ -10,6 +10,8 @@ export type EtatManette = {
   cameraX: number;
   cameraY: number;
   sprint: boolean;
+  boost: boolean;
+  options: boolean;
   vertical: number;
   interagir: boolean;
   pouvoirsZ: boolean;
@@ -19,7 +21,7 @@ export type EtatManette = {
 
 const REPOS: EtatManette = {
   connectee: false, nom: '', deplacementX: 0, deplacementY: 0,
-  cameraX: 0, cameraY: 0, sprint: false, vertical: 0,
+  cameraX: 0, cameraY: 0, sprint: false, boost:false, options:false, vertical: 0,
   interagir: false, pouvoirsZ: false, bouleKi: false, voiture: false,
 };
 
@@ -44,8 +46,8 @@ const axe = (m: ManetteBrute, i: number) => zoneMorte(m.axes[i] ?? 0);
 
 // Lit une manette brute (standard ou générique) en commandes de la Chambre.
 // Stick gauche et croix : déplacer. Stick droit : caméra.
-// A/Croix et X/Carré : interagir. Y/Triangle : pouvoirs Z. B/Rond : voiture.
-// RB/R1 ou stick gauche enfoncé : sprint/boost. RT monter, LT descendre.
+// A/Croix et X/Carré : interagir. Y/Triangle : monter et descendre. B/Rond : pouvoirs Z.
+// RB/R1 ou L3 : sprint et nitro, bascule du boost en vol. RT monter, LT descendre.
 export function lireManetteBrute(m: ManetteBrute | null, avant: ReadonlySet<number>): { etat: EtatManette; presses: Set<number> } {
   if (!m || !m.connected) return { etat: REPOS, presses: new Set() };
   const presses = new Set<number>();
@@ -64,13 +66,35 @@ export function lireManetteBrute(m: ManetteBrute | null, avant: ReadonlySet<numb
       cameraX: axe(m, 2),
       cameraY: axe(m, 3),
       sprint: bouton(m, 5) || bouton(m, 10),
+      boost: nouveau(5) || nouveau(10),
+      options: nouveau(9),
       vertical: limiter(pression(m, 7) - pression(m, 6)),
       interagir: nouveau(0) || nouveau(2),
-      pouvoirsZ: nouveau(3),
-      bouleKi: nouveau(3), // Triangle/Y : boule de ki quand les ennemis-offres sont actifs
-      voiture: nouveau(1),
+      pouvoirsZ: nouveau(1),
+      bouleKi: nouveau(4), // L1 / LB
+      voiture: nouveau(3),
     },
   };
+}
+
+let prefere=-1;
+export function choisirManette(liste:(Gamepad|null)[]){
+  const connectees=liste.filter((m):m is Gamepad=>!!m?.connected);
+  const active=connectees.find(m=>m.buttons.some(b=>b.pressed))
+    ?? connectees.find(m=>m.axes.slice(0,2).some(v=>Math.abs(v)>.22))
+    ?? connectees.find(m=>m.axes.slice(2,4).some(v=>Math.abs(v)>.22));
+  const m=active??connectees.find(g=>g.index===prefere)??connectees[0]??null;
+  prefere=m?.index??-1;return m;
+}
+export function ecouterSeuil(){
+  if(!navigator.getGamepads)return;
+  const lire=()=>{
+    if(document.hidden)return;
+    try{choisirManette(Array.from(navigator.getGamepads()))}catch{/* permission du navigateur */}
+  };
+  lire();window.addEventListener('gamepadconnected',lire);
+  window.addEventListener('gamepaddisconnected',lire);
+  window.setInterval(lire,350);
 }
 
 export class ManetteChambre {
@@ -82,11 +106,9 @@ export class ManetteChambre {
   actualiser(): boolean {
     let liste: (Gamepad | null)[] = [];
     try { liste = navigator.getGamepads ? Array.from(navigator.getGamepads()) : []; } catch { liste = []; }
-    let brute: Gamepad | null = this.index >= 0 ? liste[this.index] ?? null : null;
-    if (!brute || !brute.connected) {
-      brute = liste.find((g) => g && g.connected) ?? null;
-      this.index = brute ? brute.index : -1;
-    }
+    const brute=choisirManette(liste);
+    if(this.index!==(brute?.index??-1)||this.etat.nom!==(brute?.id??''))this.presses.clear();
+    this.index=brute?.index??-1;
     const avantConnectee = this.etat.connectee;
     const { etat, presses } = lireManetteBrute(brute, this.presses);
     this.presses = presses;

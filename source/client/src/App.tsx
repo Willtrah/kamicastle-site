@@ -16,7 +16,7 @@ import { analyserOffre } from '../../collector/scoring/score';
 import { normaliser } from '../../collector/scoring/normaliser';
 import { analyseMemo, preparerScores } from './scores';
 import { preparerImport, type ImportSaisie } from '../../shared/import-manuel';
-import { dedoublonner, estOffreEnFrance, filtrer, filtresInitiaux, fusionnerOffresActives, indexOffres, memeOffre, repartitionVillesFrance, villeOffreEnFrance, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
+import { estOffreEnFrance, filtrer, filtresInitiaux, memeOffre, repartitionVillesFrance, villeOffreEnFrance, VILLES_PRIORITAIRES, type Filtres } from '../../shared/offres';
 import { regrouperOffresAffichees } from '../../shared/offres-affichage';
 import { offresFichierSchema, sourcesFichierSchema, SPECIALITES, LIBELLE_SPECIALITE, LIBELLE_STATUT, LIBELLE_CONTRAT, LIBELLE_TELETRAVAIL, type Offre, type OffreAnalysee, type SourcesFichier, type OffresFichier, type Statut } from '../../shared/types';
 import { etatVide, lireEtat, ecrireEtat, avecImport, avecStatut } from './state';
@@ -31,7 +31,7 @@ import { ordrePublication } from './ordre-publication';
 const Igloo = lazy(() => import('./components/Igloo'));
 // La Planète Kami (dessin 2D) et le Sanctuaire Sakura.
 const Planetes = lazy(()=>import('./renaissance/DialoguePlanetes'));
-const Genesis = lazy(()=>import('./renaissance/Genesis'));
+import { AccesChambre } from './renaissance/AccesChambre';
 import { Prospecteur } from './prospecteur/Prospecteur';
 import { lotSchema, offresDuLot } from '../../collector/prospecteur/lot';
 import { selectionnerCompagnon } from './renaissance/nexus/compagnon';
@@ -90,6 +90,9 @@ import {
 import { chercher, comprendre, lexiqueOffres, type Demande } from '../../shared/dialogue-planete';
 import { Chambre, Dock, EtatSauvegarde, ouvrirPostulerPartout, ouvrirTiroirChambre } from './studio/Chambre';
 import { useVeille } from './useVeille';
+import { catalogueHorsArchives, conserverParId, fichesHorsCatalogue, type FicheConservee } from './historique';
+import { lireHistorique, type BilanNinja } from './veille';
+const HistoriqueOffres = lazy(() => import('./components/HistoriqueOffres').then(m=>({default:m.HistoriqueOffres})));
 import { VeilleLigne } from './components/VeilleLigne';
 import { VillesFrance } from './components/VillesFrance';
 import { noterConsultee } from './utils/consultees';
@@ -235,9 +238,9 @@ export default function App() {
   useEffect(()=>{
     void prepareIceSound();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    const quiet=()=>{if(document.hidden||reduced.matches)stopIceSound();};
-    reduced.addEventListener('change',quiet);document.addEventListener('visibilitychange',quiet);
-    return()=>{stopIceSound();reduced.removeEventListener('change',quiet);document.removeEventListener('visibilitychange',quiet);};
+    const quiet=()=>{if(reduced.matches)stopIceSound();};
+    reduced.addEventListener('change',quiet);
+    return()=>{stopIceSound();reduced.removeEventListener('change',quiet);};
   },[]);
   const [nexusActivating,setNexusActivating]=useState(false);
   const nexusTimer=useRef<number|undefined>(undefined);
@@ -308,7 +311,12 @@ export default function App() {
   const veilleRecue=useRef(false);
   // Une collecte partielle peut arriver avant le catalogue complet du château.
   const [lectureCatalogueFinie,finLectureCatalogue]=useState(false);
-  const [historique,setHistorique]=useState<Offre[]>([]);
+  const [historique,setHistorique]=useState<FicheConservee[]>([]);
+  const [idsArchives,setIdsArchives]=useState<Set<string>>(()=>new Set());
+  const [aReverifier,setAReverifier]=useState<Set<string>>(()=>new Set());
+  const [bilanNinja,setBilanNinja]=useState<BilanNinja>();
+  const [rechercheArchive,chercherArchive]=useState('');
+  const [initialLu,finInitial]=useState(false);
   // L'accueil immersif ne lit aucune archive. Attendre la première sortie de
   // cette vue pour ne pas analyser deux catalogues pendant le montage 3D.
   const vueDePoche=route==='today'&&immersif&&!bureau&&!edition&&sceneMode==='chateau-vivant';
@@ -318,10 +326,11 @@ export default function App() {
     if(!historiqueDemande)return;
     const c=new AbortController();
     void fetch(`${import.meta.env.BASE_URL}data/historique_initial.json`,{signal:c.signal}).then(r=>{if(!r.ok)throw Error('archive');return r.json();}).then(async j=>{
-      const r=offresFichierSchema.safeParse(j);
-      if(r.success)await preparerScores(r.data.offres,c.signal);
-      if(r.success&&!c.signal.aborted)setHistorique(prev=>dedoublonner([...prev,...r.data.offres]));
-    }).catch(()=>{/* Le serveur fournit aussi son historique, indépendamment de cette archive initiale. */});
+      const archive=lireHistorique(j,new Date().toISOString());
+      if(archive)await preparerScores(archive.offres,c.signal);
+      if(archive&&!c.signal.aborted)setHistorique(prev=>conserverParId(prev,archive.offres));
+    }).catch(()=>{/* La veille fournit aussi son historique. */})
+      .finally(()=>{if(!c.signal.aborted)finInitial(true);});
     return()=>c.abort();
   },[historiqueDemande]);
   useEffect(()=>{
@@ -369,11 +378,14 @@ export default function App() {
     calculVeille.current?.abort();
     const c=new AbortController();
     calculVeille.current=c;
-    if(e.offres.offres.length>0){
+    if(e.offres.offres.length>0 || e.historique?.offres.length){
       veilleRecue.current=true;
       await preparerScores(e.offres.offres,c.signal);
       if(c.signal.aborted)return;
       setOffresVeille(e.offres.offres);
+      if(e.historique)setIdsArchives(new Set(e.historique.offres.map(o=>o.id)));
+      setAReverifier(e.aReverifier ?? new Set());
+      setBilanNinja(e.ninja);
       setDataError('');
       setAuthExpired(false);
     }
@@ -383,7 +395,7 @@ export default function App() {
     const ancien=e.historique?.offres;
     if(ancien){
       await preparerScores(ancien,c.signal);
-      if(!c.signal.aborted)setHistorique(prev=>dedoublonner([...ancien,...prev]));
+      if(!c.signal.aborted)setHistorique(prev=>conserverParId(ancien,prev));
     }
   });
   const enregistrer=(e:typeof local):boolean=>{if(storageError){setNotice('Enregistrement bloqué pour préserver les données locales.');return false;}try{ecrireEtat(localStorage,e);setLocal(e);return true;}catch{setNotice('Enregistrement impossible : stockage bloqué ou plein. Rien n’a été confirmé.');return false;}};
@@ -435,9 +447,11 @@ export default function App() {
   // Prospecteur vient en dernier, après les imports. Fusion et dédoublonnage
   // partagent ainsi le même index et le même ordre de priorité.
   const offresOriginales=useMemo(()=>{
-    const ajouts=demo?local.imports:[...local.imports,...(lotProspecteur??[]),...lotQuotidien];
-    return fusionnerOffresActives(offresVeille,donnees,ajouts).map(o=>({...o,analyse:analyseMemo(o)}));
-  },[donnees,offresVeille,local.imports,demo,lotProspecteur,lotQuotidien]);
+    return catalogueHorsArchives({
+      veille:offresVeille, donnees, imports:local.imports, idsArchives,
+      prospecteur:demo?null:lotProspecteur, quotidien:demo?[]:lotQuotidien,
+    }).map(o=>({...o,analyse:analyseMemo(o)}));
+  },[donnees,offresVeille,local.imports,demo,lotProspecteur,lotQuotidien,idsArchives]);
   const toutes=useMemo(()=>regrouperOffresAffichees(offresOriginales,local.statuts),[offresOriginales,local.statuts]);
   /** Offres auxquelles « Postuler partout » peut écrire : seulement celles qui publient un e-mail. */
   const nbPartout=useMemo(()=>offresOriginales.filter(o=>o.origine==='reelle'&&o.contacts.some(c=>c.type==='email')).length,[offresOriginales]);
@@ -445,10 +459,22 @@ export default function App() {
   const repartitionFrance=useMemo(()=>repartitionVillesFrance(seulementFrance?toutes:[]),[seulementFrance,toutes]);
   // Historique : index des offres actuelles (au lieu de comparer chaque fiche à chacune) et analyses gardées en mémoire.
   // L'historique n'est préparé qu'une fois la page affichée et le téléphone au repos (ou tout de suite pour une fiche ou les salaires).
-  const [archivesPretes,setArchivesPretes]=useState(()=>/^(offre\/|salaires)/.test(route));
-  useEffect(()=>{if(archivesPretes)return;if(/^(offre\/|salaires)/.test(route)){setArchivesPretes(true);return;}const viaRepos=typeof window.requestIdleCallback==='function';const id=viaRepos?window.requestIdleCallback(()=>setArchivesPretes(true),{timeout:4000}):window.setTimeout(()=>setArchivesPretes(true),2500);return()=>{if(viaRepos)window.cancelIdleCallback(id);else clearTimeout(id);};},[archivesPretes,route]);
+  const [archivesPretes,setArchivesPretes]=useState(()=>/^(offre\/|offres\/historique|salaires)/.test(route));
+  useEffect(()=>{if(archivesPretes)return;if(/^(offre\/|offres\/historique|salaires)/.test(route)){setArchivesPretes(true);return;}const viaRepos=typeof window.requestIdleCallback==='function';const id=viaRepos?window.requestIdleCallback(()=>setArchivesPretes(true),{timeout:4000}):window.setTimeout(()=>setArchivesPretes(true),2500);return()=>{if(viaRepos)window.cancelIdleCallback(id);else clearTimeout(id);};},[archivesPretes,route]);
 
-  const archives=useMemo(()=>{if(!archivesPretes||vueDePoche)return [];const actuelle=indexOffres(offresOriginales);return dedoublonner(historique).filter(o=>!actuelle(o)).map(o=>({...o,analyse:analyseMemo(o)})).sort(ordrePublication);},[vueDePoche,historique,offresOriginales,archivesPretes]);
+  const archives=useMemo(()=>{
+    if(!archivesPretes||vueDePoche)return [];
+    const brutes=[...(offresVeille??[]),...(lotProspecteur??[]),...lotQuotidien];
+    return fichesHorsCatalogue(offresOriginales,historique,brutes,donnees?.offres??[])
+      .map(o=>({...o,analyse:analyseMemo(o)}));
+  },[vueDePoche,historique,offresOriginales,archivesPretes,offresVeille,lotProspecteur,lotQuotidien,donnees]);
+  // Les cartes regroupées pour l’affichage conservent aussi un accès par ID.
+  const registre=useMemo(()=>{
+    if(route!=='offres/historique')return [];
+    const cartes=new Set(toutes.map(o=>o.id));
+    return [...archives,...offresOriginales.filter(o=>o.origine==='reelle'&&!cartes.has(o.id))
+      .map(o=>({...o,motifArchive:'Regroupée dans le catalogue'}))].sort(ordrePublication);
+  },[archives,offresOriginales,toutes,route]);
   const [revoirSi,setRevoirSi]=useState<RegistreRevoirSi>(()=>lireQuestionsRevoirSi(localStorage).registre);
   const [seulementRevoirSi,setSeulementRevoirSi]=useState(false);
   const [kamiOuvert,setKamiOuvert]=useState(false);
@@ -512,7 +538,10 @@ export default function App() {
     return map;
   },[resultatKami]);
 
-  const offresProspecteurAnalysees=useMemo(()=>(lotProspecteur??[]).map(o=>({...o,analyse:analyseMemo(o)})),[lotProspecteur]);
+  const offresProspecteurAnalysees=useMemo(()=>{
+    const ids = new Set((lotProspecteur??[]).map(o=>o.id));
+    return offresOriginales.filter(o=>ids.has(o.id));
+  },[lotProspecteur,offresOriginales]);
 
   const visibles=useMemo(()=>{
     if(vueDePoche)return toutes;
@@ -548,7 +577,12 @@ export default function App() {
   const nouvelles=toutes.filter(o=>o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)).length, pertinentes=toutes.filter(o=>o.analyse.poseCle).length, sauvees=toutes.filter(o=>local.statuts[o.id]==='a_regarder').length;
   const filtre=<K extends keyof Filtres>(k:K,v:Filtres[K])=>setF(current=>({...current,[k]:v}));
   const detailIdBrut=route.startsWith('offre/')?route.slice(6):null, detailId=detailIdBrut?(()=>{try{return decodeURIComponent(detailIdBrut);}catch{return detailIdBrut;}})():null, detail=detailId?[...offresOriginales,...archives,...offresProspecteurAnalysees].find(o=>o.id===detailId):null;
-  const estDetailProspecteur=Boolean(detail&&detail.id.startsWith('prospecteur-'));
+  const depuisChambre=!!detailId && (()=>{
+    try{return sessionStorage.getItem('genesis-offre')===location.hash && !!sessionStorage.getItem('genesis-position');}
+    catch{return false;}
+  })();
+  const archiveOuverte=detailId?archives.find(o=>o.id===detailId):undefined;
+  const estDetailProspecteur=Boolean(!archiveOuverte&&detail&&detail.id.startsWith('prospecteur-'));
   // Une offre ouverte rejoint « Vues récemment » (igloo de la Glace) : on la retrouve sans chercher parmi les cubes.
   useEffect(()=>{if(detail&&detail.origine!=='exemple')noterConsultee(detail.id);},[detail?.id]);
   // Si Joanna rouvre une fiche suivie par « Revoir si… », comparer localement la version observée.
@@ -560,7 +594,7 @@ export default function App() {
     if(modifiee)sauvegarderRevoirSi({...revoirSi,[detail.id]:entree});
   },[detail?.id,detail?.description]);
   const sepRoute=route.indexOf('/'), routeBase=sepRoute>=0?route.slice(0,sepRoute):route, sousRoute=sepRoute>=0?route.slice(sepRoute+1):'';
-  const page=detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:(seulementFrance||seulementProspecteur)?'offres':navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
+  const page=route==='offres/historique'?'historique':detailId?'detail':routeBase==='atelier'||routeBase==='chambre'?routeBase:(seulementFrance||seulementProspecteur)?'offres':navigation.some(([id])=>id===route)||route==='sources'?route:'inconnue';
   useEffect(()=>{
     if(page==='atelier'){
       setAtelierMonte(true);
@@ -573,7 +607,7 @@ export default function App() {
       setDerniereRouteOffres({href:'#today',libelle:'Accueil'});
     }
   },[page,sousRoute,route,detail?.id]);
-  const titres:Record<string,string>={atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementProspecteur?'Prospecteur du Nexus':seulementFrance?(villeSelection==='__sans_ville__'?'Offres sans ville précisée':villeDemandee?`Offres à ${villeDemandee}`:'Offres en France'):'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
+  const titres:Record<string,string>={historique:'Historique des offres',atelier:'L’atelier de Kami',chambre:'La chambre de Kami',today:'Opportunités du jour',offres:seulementProspecteur?'Prospecteur du Nexus':seulementFrance?(villeSelection==='__sans_ville__'?'Offres sans ville précisée':villeDemandee?`Offres à ${villeDemandee}`:'Offres en France'):'Toutes les offres',contacts:'Les contacts publiés',salaires:'Les salaires publiés',profil:'Le profil & le CV',ajouter:'Ajouter une annonce',sources:'État des sources',detail:detail?.titre.replace(/^\[EXEMPLE\] /,'')??'Offre introuvable',inconnue:'Page introuvable'};
   const analyser=(e:FormEvent)=>{e.preventDefault();setImportError('');try{setApercu(preparerImport(saisie,new Date().toISOString()));}catch(e){setApercu(null);setImportError(e instanceof Error&&!e.message.startsWith('[')?e.message:'Vérifiez le lien HTTP(S), le titre et le texte.');}};
   const importer=()=>{if(!apercu)return;if(offresOriginales.some(o=>memeOffre(o,apercu))){setImportError('Cette annonce est déjà présente. Aucun doublon ajouté.');return;}if(enregistrer(avecImport(local,apercu))){location.hash=`offre/${apercu.id}`;setApercu(null);setSaisie({titre:'',entreprise:'',url:'',texte:''});setNotice('Annonce enregistrée localement, non vérifiée. Aucun envoi.');}};
   const saisir=(k:keyof ImportSaisie,v:string)=>{setSaisie(s=>({...s,[k]:v}));setApercu(null);};
@@ -622,7 +656,7 @@ export default function App() {
   const isFloreActive=f.specialites.length===2&&f.specialites.includes('video_mapping')&&f.specialites.includes('layout_posing');
   /** Le son du givre au survol d'une fiche (Glace, souris seulement). */
   const sonGivre=(event:React.PointerEvent<HTMLDivElement>)=>{if(!ice||event.pointerType!=='mouse')return;const card=event.target instanceof Element?event.target.closest('.offer-panel, .fiche'):null;const from=event.relatedTarget instanceof Node?event.relatedTarget:null;if(card&&event.currentTarget.contains(card)&&(!from||!card.contains(from)))playIceCrackHoverSound();};
-  const carteOffre=(o:typeof visibles[number],i:number)=>immersif?<FicheOffre key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)} questionRevoirSi={revoirSi[o.id]??null} onEnregistrerRevoirSi={enregistrerRevoirSi} onEtatRevoirSi={changerEtatRevoirSi} onRetirerRevoirSi={retirerRevoirSi} noteKami={notesKamiParOffre.get(o.id)}/>:<OffreCarte key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} vedette={accueil&&i===0} statut={local.statuts[o.id]??'nouvelle'} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)}/>;
+  const carteOffre=(o:typeof visibles[number],i:number)=>immersif?<FicheOffre key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} statut={local.statuts[o.id]??'nouvelle'} aReverifier={aReverifier.has(o.id)} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)} questionRevoirSi={revoirSi[o.id]??null} onEnregistrerRevoirSi={enregistrerRevoirSi} onEtatRevoirSi={changerEtatRevoirSi} onRetirerRevoirSi={retirerRevoirSi} noteKami={notesKamiParOffre.get(o.id)}/>:<OffreCarte key={o.id} offre={o} afficherScore={tri==='score'} salaireEnAvant={tri==='salaire'} rang={rangsSalaire.get(o.id)} vedette={accueil&&i===0} statut={local.statuts[o.id]??'nouvelle'} aReverifier={aReverifier.has(o.id)} nouveau={o.origine!=='exemple'&&(!visitePrecedente.current||o.dateCollecte>visitePrecedente.current)} onStatut={s=>statut(o.id,s)}/>;
   const hrefAtelierNav=dernierSousAtelier?`#atelier/${dernierSousAtelier}`:'#atelier';
   const executerDestinationPorte=(id:PorteChateauId)=>{
     if(id==='vigie')location.hash='#offres';
@@ -723,10 +757,10 @@ export default function App() {
             teinte={<BoutonTeinte teinte={teinte} onTeinte={ecrireTeinteVisiteur} variante="barre"/>}/>
   );
 
-  if(route==='emeraude')return <Suspense fallback={<p role="status">Entrée dans la Chambre…</p>}><Genesis offres={toutes}/></Suspense>;
+  if(route==='emeraude')return <AccesChambre offres={toutes} />;
   if(['kami','dark-kami','dark-kami-e5'].includes(route))return (
     <Suspense fallback={<p role="status">Entrée en orbite…</p>}>
-      <Planetes key={route} planete={route==='kami'?'kami':'dark'} offres={toutes} />
+      <Planetes statuts={local.statuts} key={route} planete={route==='kami'?'kami':'dark'} offres={toutes} chargement={!lectureCatalogueFinie&&!offresVeille||veille.enCours} />
     </Suspense>
   );
   return <>
@@ -997,7 +1031,7 @@ export default function App() {
         </>
       )}
       {panorama&&<div className="kc-actualiser"><VeilleLigne vue={veille} actualiser={actualiserVeille} catalogue={demo ? undefined : offresOriginales}/></div>}
-      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='offres'?(`${visibles.length} résultat(s)${seulementProspecteur?' dans le lot Prospecteur publié':seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{(seulementFrance||seulementProspecteur)&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres actives ({toutes.length})</a>}{page==='offres'&&!seulementProspecteur&&<VeilleLigne vue={veille} actualiser={actualiserVeille} catalogue={demo ? undefined : offresOriginales}/>}</section>}
+      </>:(page==='atelier'||page==='chambre')?null:<section className="page-heading"><p className="page-context">{page==='historique'?'Veille et archives':page==='offres'?(`${visibles.length} résultat(s)${seulementProspecteur?' dans le lot Prospecteur publié':seulementFrance?' en France':' dans la sélection'}`):page==='detail'?'Feuille d’exposition 24 ips':page==='salaires'?'Rémunérations publiées':'Atelier Studio'}</p><h1 tabIndex={-1} ref={heading}>{titres[page]}</h1>{(seulementFrance||seulementProspecteur)&&<a className="text-link offres-france-retour" href="#offres" onClick={()=>{setF(filtresInitiaux);setSelection(false);}}>Voir toutes les offres actives ({toutes.length})</a>}{page==='offres'&&<a className="lien-historique" href="#offres/historique">Historique des offres{bilanNinja?.baisse ? ' · −'+bilanNinja.baisse+' en veille active' : ''}</a>}{page==='offres'&&!seulementProspecteur&&<VeilleLigne vue={veille} actualiser={actualiserVeille} catalogue={demo ? undefined : offresOriginales}/>}</section>}
       {seulementProspecteur&&!demo&&(
         !lectureCatalogueFinie ? <p role="status">Comparaison des pistes avec le catalogue…</p> :
         !donnees&&!offresVeille ? <p role="alert">Catalogue indisponible. Recharge la page pour comparer les pistes avec les annonces générales.</p> :
@@ -1006,8 +1040,9 @@ export default function App() {
       {seulementProspecteur&&(
         <section className="cg-prospecteur-bandeau" role="status" aria-label="Statut du lot Prospecteur du Nexus">
           <div>
-            <strong>Sélection publiée du 8 décembre</strong>
-            <span>Vérifiées en navigateur jusqu’à la fiche d’origine (08/12/2026) · validées par Nova 5 · 0 doublon dans le catalogue · Une fois tes candidatures choisies et validées, <strong>Super Kami les envoie en lot, une par une</strong>.</span>
+            <strong>Sélection du 8 décembre</strong>
+            <span>Les offres encore actives figurent ici. Retrouve les anciennes fiches dans <a className="text-link" href="#offres/historique">l’historique des offres</a>.</span>
+            <span>Une fois tes candidatures choisies et validées, <strong>Super Kami les envoie en lot, une par une</strong>.</span>
           </div>
           <a className="btn" href="#offres">Catalogue actif ({toutes.length})</a>
         </section>
@@ -1045,6 +1080,10 @@ export default function App() {
         </div>
       )}
       {page==='chambre'&&<Chambre headingRef={heading} offres={offresOriginales} archives={archives}/>}
+      {page==='historique'&&<Suspense fallback={<p role="status">Ouverture de l’historique…</p>}>
+        <HistoriqueOffres fiches={registre} ninja={bilanNinja} recherche={rechercheArchive}
+          chercher={chercherArchive} chargement={!archivesPretes||!initialLu||!lectureCatalogueFinie}/>
+      </Suspense>}
       {page==='offres'&&poche&&<Pupitre offres={visibles} statuts={local.statuts} garder={statut}/>}
       {((page==='today'&&!panorama&&!enBureau)||page==='offres')&&<div className="board">
         <section className={`filters${filtersOpen?' is-expanded':''}`} aria-label="Filtrer les offres">
@@ -1091,11 +1130,7 @@ export default function App() {
             onReinitialiser={reinitialiserKami}
             onOuvrirDarkKami={deuxPlanetes?()=>allerScene('dark-kami'):undefined}
           />
-          {!seulementProspecteur&&<details className="historique-offres panel">
-            <summary>Historique · {archives.length} fiches à revérifier</summary>
-            <p>Ces fiches ne figurent pas dans la collecte actuelle. Elles restent accessibles, mais leur disponibilité et leurs informations ne sont pas confirmées. Certaines anciennes entrées renvoient à une page de studio.</p>
-            {archives.length===0?<p>Aucune fiche absente enregistrée pour le moment.</p>:<ul>{archives.map(o=><li key={o.id}><a href={'#offre/'+o.id}>{o.titre} — {o.entreprise}</a><small>{dateLisible(o.datePublication??o.dateCollecte)} · Non reconfirmée</small></li>)}</ul>}
-          </details>}
+          {accueil&&<a className="text-link historique-offres" href="#offres/historique">Historique des offres</a>}
           {accueil&&salairesDuMoment.length>0&&<section className="panel salaires-moment" aria-labelledby="salaires-moment-titre">
             <div className="salaires-moment-tete"><h2 id="salaires-moment-titre">Les salaires du moment</h2><a className="text-link" href="#salaires">Tous les salaires ({nbSalairesPublies})</a></div>
             <ol className="salaires-moment-liste">{salairesDuMoment.map(({o,s},i)=><li key={o.id}><span className="salaires-moment-rang" aria-hidden="true">{i+1}</span><span className="salaires-moment-annonce"><a href={`#offre/${encodeURIComponent(o.id)}`}>{o.titre.replace(/^\[EXEMPLE\]\s*/i,'')}</a><span>{o.entreprise.replace(/\s*\(fictif\)/gi,'')}</span></span><strong className="salaires-moment-montant">{formaterSalaire(s)}</strong></li>)}</ol>
@@ -1123,6 +1158,7 @@ export default function App() {
           {accueil&&enBureau&&visibles.length>0&&<a className="bureau-toutes" href="#offres">Toutes les offres <span>({visibles.length})</span></a>}
         </div>
       </div>}
+      {page==='detail'&&depuisChambre&&<a className="btn primary" href="#emeraude">‹ Reprendre dans la Chambre</a>}
       {page==='detail'&&(detail?<>
         {estDetailProspecteur&&(
           <section className="cg-prospecteur-bandeau" role="status">
@@ -1133,8 +1169,16 @@ export default function App() {
             <a className="btn" href="#offres/prospecteur">← Retour au lot Prospecteur</a>
           </section>
         )}
-        {archives.some(o=>o.id===detail.id)&&<p className="archive-avertissement panel" role="status"><strong>Archive — disponibilité non confirmée.</strong> Cette fiche est conservée pour votre suivi. Vérifiez l’existence du poste et ses conditions sur la source avant de préparer une candidature.</p>}
-        <a className="text-link back" href={estDetailProspecteur?'#offres/prospecteur':'#offres'}>{estDetailProspecteur?'Retour au lot Prospecteur':'Retour aux offres'}</a>
+        {archiveOuverte&&<section className="archive-avertissement panel" role="status">
+          <strong>{archiveOuverte.motifArchive || 'Archive · disponibilité non confirmée'}</strong>
+          <p>Cette fiche reste dans ton historique. Vérifie la disponibilité du poste à la source.</p>
+          <div className="liens-archive">
+            {archiveOuverte.fusionneeAvec&&<a href={'#offre/'+encodeURIComponent(archiveOuverte.fusionneeAvec)}>Voir la fiche regroupée</a>}
+            <a href="#offres/historique">Retour à l’historique</a>
+          </div>
+        </section>}
+        {!archiveOuverte&&aReverifier.has(detail.id)&&<p className="archive-avertissement panel" role="status">À revérifier · Cette offre reste dans le catalogue malgré l’absence de confirmation récente.</p>}
+        {!depuisChambre&&<a className="text-link back" href={estDetailProspecteur?'#offres/prospecteur':'#offres'}>{estDetailProspecteur?'Retour au lot Prospecteur':'Retour aux offres'}</a>}
         <ActionsCandidature key={detail.id} offre={detail} />
         <div className="detail-grid">
           <div className="detail-main">

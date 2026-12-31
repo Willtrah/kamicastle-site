@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { dprScene, niveauGraphique } from '../utils/sobriete';
 import { batir } from './architecture';
-import { BORNE_HZ, frequenceLocale } from './NexusReacteurHz';
+import { frequenceLocale, intensiteOnde, suivreFrequence } from '../frequence-nexus';
 import { astre } from './nexus/Portraits';
 import type { Monde, Seuil } from './dimensions';
 
@@ -54,7 +54,7 @@ export async function installer(
   const reduit = matchMedia('(prefers-reduced-motion: reduce)');
   const ctrl = new AbortController(),
     options = { signal: ctrl.signal };
-  let frequence = monde === 'nexus' ? frequenceLocale() : 0;
+  let amplitude = monde === 'nexus' ? intensiteOnde(frequenceLocale()) : 0;
   // Deux rubans harmoniques autour du socle, indépendants de la masse du compagnon.
   const rubans = monde === 'nexus' ? ['#ff98ba','#71eeff'].map((couleur) => {
     const chemin = new T.BufferGeometry();
@@ -66,10 +66,13 @@ export async function installer(
     scene.add(fil);
     return fil;
   }) : [];
-  window.addEventListener('kami:frequence', (ev) => {
-    frequence = (ev as CustomEvent<number>).detail;
-    reveil();
-  }, options);
+  if (monde === 'nexus') {
+    const quitter = suivreFrequence(hz => {
+      amplitude = intensiteOnde(hz);
+      reveil();
+    });
+    ctrl.signal.addEventListener('abort', quitter, { once: true });
+  }
   let finPassage = 0;
   let repere: Seuil | null = null;
   let separation = 0,
@@ -287,10 +290,10 @@ export async function installer(
       habitant.anime(temps, false, surAstre, false);
     }
     for (const [k, fil] of rubans.entries()) {
-      fil.visible = !vol && frequence > 0;
+      const h = amplitude;
+      fil.visible = !vol && h > 0;
       if (!fil.visible) continue;
       const coords = fil.geometry.getAttribute('position');
-      const h = Math.sqrt(frequence / BORNE_HZ);
       const phase = fixe ? 0 : (1 + h * 2) * t * .001;
       for (let i=0; i<coords.count; i++) {
         const a = i * Math.PI * 2 / coords.count;

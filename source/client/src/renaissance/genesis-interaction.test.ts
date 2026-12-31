@@ -1,7 +1,9 @@
+import { BATIMENT_ANNONCE } from './genesis-voiture';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Offre } from '../../../shared/types';
 import {
+  annonceAccessible, studioAccessible,
   derniereTrouvaille,
   lireEtatRetour,
   planeteAInteragir,
@@ -63,6 +65,9 @@ describe('interaction explicite dans la Chambre', () => {
       voitureRotationY: 0.99, voitureVitesse: 0,
     };
     expect(lireEtatRetour(JSON.stringify(etat))).toEqual(etat);
+    const booste={...etat,mode:'z',vol:false,propulsion:true};
+    expect(lireEtatRetour(JSON.stringify(booste))).toEqual(booste);
+    expect(lireEtatRetour(JSON.stringify({...etat,mode:'pied',propulsion:true}))?.propulsion).toBeUndefined();
     expect(lireEtatRetour('{"x":1,"z":2}')).toBeNull();
     expect(lireEtatRetour('cassé')).toBeNull();
   });
@@ -88,5 +93,23 @@ describe('interaction explicite dans la Chambre', () => {
     expect(a.y).toBeGreaterThan(4.7);
     expect(b).not.toEqual(a);
     expect(positionMessager(20, true)).toEqual(positionMessager(0, true));
+  });
+});
+
+describe('Accès volontaire à un studio depuis le ciel',()=>{
+  const proches=[{x:0,z:10,id:'a'},{x:0,z:-5,id:'b'}];
+  const auto={x:0,z:0,rotationY:0,vitesse:0};
+  it.each(['pied','z','nuage'] as const)('choisit le bâtiment le plus proche en mode %s',mode=>{
+    expect(studioAccessible({x:0,z:0},proches,mode,12)?.id).toBe('b');
+    expect(studioAccessible({x:12,z:10},proches,mode,0)).toBeUndefined();
+  });
+  it('conserve le freinage obligatoire au volant',()=>{
+    expect(studioAccessible(auto,proches,'voiture',-.18)).toBeUndefined();
+    expect(studioAccessible(auto,proches,'voiture',.01)?.id).toBe('b');
+  });
+  it('ouvre aussi la dernière annonce en vol et garde le seuil piéton',()=>{
+    const toit={x:BATIMENT_ANNONCE.x,z:BATIMENT_ANNONCE.z};
+    for (const mode of ['nuage','z'] as const)expect(annonceAccessible(toit,mode,auto)).toBe(true);
+    expect(annonceAccessible(toit,'pied',auto)).toBe(false);
   });
 });

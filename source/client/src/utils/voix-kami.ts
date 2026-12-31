@@ -18,7 +18,7 @@ let arretCarillon: (() => void) | null = null;
 export function jouerCarillonKawaii(longueur = 3) {
   try {
     arretCarillon?.();
-    if (!isStudioSoundEnabled() || document.hidden || arretCourant) return;
+    if (!isStudioSoundEnabled() || arretCourant) return;
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -48,16 +48,13 @@ export function jouerCarillonKawaii(longueur = 3) {
       ferme = true;
       clearTimeout(timer);
       window.removeEventListener('kami-studio-sound-change', surSon);
-      document.removeEventListener('visibilitychange', surVisibilite);
       if (arretCarillon === fermer) arretCarillon = null;
       void ctx.close().catch(() => {});
     };
     const surSon = () => { if (!isStudioSoundEnabled()) fermer(); };
-    const surVisibilite = () => { if (document.hidden) fermer(); };
     const timer = setTimeout(fermer, nb * 85 + 220);
     arretCarillon = fermer;
     window.addEventListener('kami-studio-sound-change', surSon);
-    document.addEventListener('visibilitychange', surVisibilite);
   } catch {
     /* Audio bloqué ou indisponible */
   }
@@ -67,7 +64,7 @@ export function jouerCarillonKawaii(longueur = 3) {
 export function jouerAccordEclipse() {
   try {
     arretCarillon?.();
-    if (!isStudioSoundEnabled() || document.hidden || arretCourant) return;
+    if (!isStudioSoundEnabled() || arretCourant) return;
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -227,7 +224,7 @@ export function jouerFichierAudioNeural(
     onFin?: () => void;
   },
 ): () => void {
-  if (!isStudioSoundEnabled() || document.hidden) {
+  if (!isStudioSoundEnabled()) {
     arreterVoixKami();
     options?.onFin?.();
     return () => {};
@@ -245,13 +242,11 @@ export function jouerFichierAudioNeural(
   let audio: HTMLAudioElement | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const surSon = () => { if (!isStudioSoundEnabled()) finir(); };
-  const surVisibilite = () => { if (document.hidden) finir(); };
   const finir = () => {
     if (termine) return;
     termine = true;
     clearTimeout(timer);
     window.removeEventListener('kami-studio-sound-change', surSon);
-    document.removeEventListener('visibilitychange', surVisibilite);
     if (audio) {
       audio.onended = null;
       audio.onerror = null;
@@ -269,13 +264,12 @@ export function jouerFichierAudioNeural(
   };
   const debut = () => {
     if (termine || arretCourant !== finir) { audio?.pause(); return; }
-    if (!isStudioSoundEnabled() || document.hidden) { finir(); return; }
+    if (!isStudioSoundEnabled()) { finir(); return; }
     if (!commence) { commence = true; options?.onDebut?.(); }
   };
   arretCourant = finir;
   fichierCourant = fichier;
   window.addEventListener('kami-studio-sound-change', surSon);
-  document.addEventListener('visibilitychange', surVisibilite);
   try {
     // Les mêmes noms existaient avec d’autres paroles dans le cache du château.
     const version = dossier === 'dark-voix' ? '?v=dk-151' : '';
@@ -312,7 +306,7 @@ export function parlerVoixKami(
 ): () => void {
   const fichier = fichierVoixKami(cleOuTexte);
   if (!fichier) {
-    if (!isStudioSoundEnabled() || document.hidden) arreterVoixKami();
+    if (!isStudioSoundEnabled()) arreterVoixKami();
     options?.onFin?.();
     return () => {};
   }
@@ -390,20 +384,19 @@ export function jouerJouteKamiDark(callbacks?: {
   onTour?: (info: EtapeJouteVocale) => void;
   onFin?: () => void;
 }): () => void {
-  if (!isStudioSoundEnabled() || (typeof document !== 'undefined' && document.hidden)) {
+  if (!isStudioSoundEnabled()) {
     callbacks?.onFin?.();
     return () => {};
   }
   let annule = false;
   let stopActuel: (() => void) | null = null;
   let timerPause: ReturnType<typeof setTimeout> | undefined;
-  const verifier = () => { if (!isStudioSoundEnabled() || document.hidden) annuler(); };
+  const verifier = () => { if (!isStudioSoundEnabled()) annuler(); };
   const annuler = () => {
     if (annule) return;
     annule = true;
     clearTimeout(timerPause);
     window.removeEventListener('kami-studio-sound-change', verifier);
-    document.removeEventListener('visibilitychange', verifier);
     stopActuel?.();
     callbacks?.onFin?.();
   };
@@ -424,7 +417,6 @@ export function jouerJouteKamiDark(callbacks?: {
     });
   };
   window.addEventListener('kami-studio-sound-change', verifier);
-  document.addEventListener('visibilitychange', verifier);
   lancerEtape(0);
   return annuler;
 }

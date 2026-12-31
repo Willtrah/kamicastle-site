@@ -84,6 +84,7 @@ export function OffreCarte({
   offre: o,
   statut,
   nouveau,
+  aReverifier,
   vedette = false,
   afficherScore = true,
   salaireEnAvant = false,
@@ -93,6 +94,7 @@ export function OffreCarte({
   offre: OffreAnalysee;
   statut: Statut;
   nouveau: boolean;
+  aReverifier?: boolean;
   vedette?: boolean;
   afficherScore?: boolean;
   /** Tri par salaire : le montant à la place du score, avec son rang. */
@@ -128,7 +130,7 @@ export function OffreCarte({
           {spec ? LIBELLE_SPECIALITE[spec] : 'Studio & Pipeline'}
         </span>
         <span className="badge">
-          {afficherScore && o.analyse.poseCle
+          {aReverifier ? 'À revérifier' : afficherScore && o.analyse.poseCle
             ? 'Pose clé'
             : o.origine === 'import_manuel'
               ? 'Ajout Studio'

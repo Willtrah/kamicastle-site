@@ -14,7 +14,7 @@ export function setStudioSoundEnabled(enabled: boolean): void {
   if (!enabled) { stopIceSound(); void sharedCtx?.suspend().catch(() => {}); }
 }
 function getAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined' || !soundEnabled || document.hidden) return null;
+  if (typeof window === 'undefined' || !soundEnabled) return null;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioCtx) return null;
@@ -85,7 +85,7 @@ export function playFreezeShockwaveSound(enteringIce: boolean): void {
   try {
     const ctx = getAudioContext(); if (!ctx) return;
     void decodeIce(ctx).then(buffer => {
-      if (generation !== iceGeneration || !soundEnabled || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (generation !== iceGeneration || !soundEnabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (buffer) playIceBuffer(ctx, buffer, .72);
       // Si la ressource manque, conserver le silence plutôt qu'un bip de remplacement.
     });
@@ -96,7 +96,7 @@ export function playIceCrackClickSound(): void {
 }
 let lastHover = -Infinity;
 export function playIceCrackHoverSound(): void {
-  if (!soundEnabled || !sharedCtx || sharedCtx.state !== 'running' || !iceBuffer || voice || document.hidden) return;
+  if (!soundEnabled || !sharedCtx || sharedCtx.state !== 'running' || !iceBuffer || voice) return;
   if (!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
   if (performance.now() - lastHover < 300) return;
   lastHover = performance.now();

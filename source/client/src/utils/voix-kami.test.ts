@@ -67,12 +67,13 @@ it('coupe immédiatement la voix au bouton Son coupé, même avec forcer', () =>
   parlerVoixKami('planete-bonjour', { forcer: true });
   expect(Lecteur.instances).toHaveLength(1);
 });
-it('arrête la parole quand la page est masquée', () => {
+it('préserve la parole quand la page est masquée', () => {
   const fin = vi.fn();
   parlerVoixKami('aide', { onFin: fin });
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
   document.dispatchEvent(new Event('visibilitychange'));
-  expect(Lecteur.instances[0]!.pause).toHaveBeenCalledOnce();
+  expect(Lecteur.instances[0]!.pause).not.toHaveBeenCalled();
+  Lecteur.instances[0]!.onended?.();
   vi.advanceTimersByTime(31000);
   expect(fin).toHaveBeenCalledOnce();
 });

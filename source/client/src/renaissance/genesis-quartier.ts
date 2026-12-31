@@ -1,4 +1,4 @@
-import { boule, cercle, tore, regrouperLueurs } from './genesis-chateau';
+import { boule, cercle, filet, tore, regrouperLueurs } from './genesis-chateau';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {coupe} from './genesis-coupe';
 import {dallage} from './genesis-relief';
@@ -119,12 +119,11 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
   for (const rayonRoute of [18, 30, 42]) {
     const boucle = forme(ensemble, new T.RingGeometry(rayonRoute - 1.15, rayonRoute + 1.15, 128), asphalte, 0, 0.024, 0);
     boucle.rotation.x = -Math.PI / 2;
-    cercle(ensemble, plat(0xd8c58d), 0, 0.048, 0, rayonRoute - 1.15, 0.04, 128);
-    cercle(ensemble, plat(0xd8c58d), 0, 0.048, 0, rayonRoute + 1.15, 0.04, 128);
+    filet(ensemble, plat(0xd8c58d), 0.033, rayonRoute - 1.15, 0.04, 128);
+    filet(ensemble, plat(0xd8c58d), 0.033, rayonRoute + 1.15, 0.04, 128);
   }
   for (const r of [RAYON_ROUTE - 0.98, RAYON_ROUTE + 0.98]) {
-    const bordure = cercle(ensemble, plat(0xd8c58d), 0, 0.052, 0, r, 0.035, 96);
-    bordure.scale.y = 1;
+    filet(ensemble, plat(0xd8c58d), 0.037, r, 0.035, 96);
   }
   // Radiales vers chaque bâtiment fonctionnel et vers la tour de l’annonce.
   const destinations = [
@@ -180,6 +179,9 @@ function routesGenesis(parent: Piece, lumiere: T.Texture) {
   const chaussée = mergeGeometries(parties);
   parties.forEach(g => g.dispose());
   if (chaussée) {
+    // Une échelle commune à toutes les routes, raccord continu aux carrefours.
+    const pos = chaussée.getAttribute('position'), uv = chaussée.getAttribute('uv');
+    for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/42,pos.getZ(i)/42);
     sections.forEach(o => { o.removeFromParent(); o.geometry.dispose(); });
     forme(ensemble, chaussée, asphalte).name = 'Chaussée';
   }
@@ -369,11 +371,16 @@ function destructiblesZGenesis(parent: Piece, lumiere: T.Texture) {
   });
 }
 
-export function quartierGenesis(parent: Piece, lumiere: T.Texture) {
+export function quartierGenesis(parent: Piece, lumiere: T.Texture, habiller:(g:T.Group)=>void) {
   const ensemble = groupe(parent);
   routesGenesis(ensemble, lumiere);
   const sites = batimentsGenesis.map((_, i) => batiment(ensemble, i));
+  for(const maison of sites){
+    const corps=maison.children[0];
+    if(corps instanceof T.Group)habiller(corps);
+  }
   const annonce = batimentAnnonceGenesis(ensemble, lumiere);
+  habiller(annonce.node);
   const voiture = voitureGenesis(ensemble, lumiere);
   const destructibles = destructiblesZGenesis(ensemble, lumiere);
 

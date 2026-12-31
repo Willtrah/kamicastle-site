@@ -37,7 +37,7 @@ export function analyseMemo(o: Offre) {
  * En cas de CSP restrictive ou de cache hors ligne incomplet, analyseMemo prend le relais. */
 export async function preparerScores(lot: readonly Offre[], signal: AbortSignal) {
   const restantes = lot.filter((o) => !retrouver(o));
-  if (signal.aborted || restantes.length < 12 || typeof Worker === 'undefined') return;
+  if (signal.aborted || restantes.length < 12) return;
   const offres = restantes.map(champs);
   let worker: Worker | undefined;
   try {
@@ -64,11 +64,24 @@ export async function preparerScores(lot: readonly Offre[], signal: AbortSignal)
         annuler();
       }
     });
-    if (signal.aborted || !scores || scores.length !== offres.length) return;
-    restantes.forEach((o, i) => analyses.set(o.id, { offre: offres[i]!, analyse: scores[i]! }));
+    if (signal.aborted) return;
+    if (scores && scores.length === offres.length) {
+      restantes.forEach((o, i) => analyses.set(o.id, { offre: offres[i]!, analyse: scores[i]! }));
+      return;
+    }
   } catch {
-    // Si le navigateur refuse le démarrage, le calcul synchrone reste disponible.
+    // Les navigateurs sans Worker et les refus de démarrage utilisent le même repli.
   } finally {
     worker?.terminate();
+  }
+  // En mode dégradé, rendre la main entre deux tranches pour les gestes et le rendu.
+  let debut = performance.now();
+  for (const offre of restantes) {
+    if (signal.aborted) return;
+    analyseMemo(offre);
+    if (performance.now() - debut >= 8) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      debut = performance.now();
+    }
   }
 }

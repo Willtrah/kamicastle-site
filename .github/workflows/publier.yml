@@ -10,6 +10,8 @@ concurrency: serveur
 jobs:
   # Construire et tester sur une machine sans aucun secret : c'est la seule où le code du dépôt s'exécute.
   construire:
+    outputs:
+      sha256: ${{ steps.bundle.outputs.sha256 }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -20,14 +22,17 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Construire et tester
+        id: bundle
         working-directory: source
         run: |
+          set -euo pipefail
           npm ci --no-audit --no-fund
           if [[ -f scripts/verifier-qualite-catalogue.php ]]; then php scripts/verifier-qualite-catalogue.php; fi
           php scripts/filtrer-catalogue.php
           npm run build
           npx vitest run
-          npm run check > ../types.txt 2>&1 || echo TYPES_ECHEC >> ../types.txt
+          npm run check 2>&1 | tee ../types.txt
+          python3 -I -B tests/publication_statique.py dist
       - name: "Garde-fou - aucune offre fictive dans le site construit"
         run: |
           if grep -rl "example.invalid\|Démonstration fictive\|\"origine\":\"exemple\"\|\[EXEMPLE\] " source/dist; then echo "OFFRE FICTIVE DETECTEE"; exit 1; fi
@@ -35,13 +40,18 @@ jobs:
         with:
           name: site
           path: |
-            source/dist
+            source/dist/index.html
+            source/dist/assets/
+            source/dist/audio/jardins-aube.mp3
+            source/dist/joanna-v13-mobile.glb
             types.txt
-          include-hidden-files: true
+          if-no-files-found: error
+          include-hidden-files: false
           retention-days: 3
 
   # Mettre en ligne depuis une machine neuve : elle reçoit le site construit et n'exécute rien du dépôt.
   publier:
+    if: github.ref == 'refs/heads/main'
     needs: construire
     runs-on: ubuntu-latest
     permissions:
@@ -51,7 +61,6 @@ jobs:
         with:
           name: site
           path: .
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
       - name: Exiger la porte publique avant tout transfert
         run: |
           cat > "$RUNNER_TEMP/verifier-porte-kami" <<'SH'
@@ -144,21 +153,206 @@ jobs:
               print('KAMI_FTP_UTILISATEUR='+identite,file=f)
               print('KAMI_FTP_MOT_DE_PASSE='+mot,file=f)
           PY
-      - name: Mettre en ligne dans le dossier privé de KAMI
+      - name: Publier le frontal avec restauration automatique
+        env:
+          KAMI_SHA256: ${{ needs.construire.outputs.sha256 }}
         run: |
           set -euo pipefail
-          : "${KAMI_FTP_MOT_DE_PASSE:?Accès FTPS KAMI manquant}"
-          O="set cmd:fail-exit yes; set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate yes; set net:max-retries 2"
-          lftp -u "$KAMI_FTP_UTILISATEUR,$KAMI_FTP_MOT_DE_PASSE" server702.web-hosting.com -e "$O; cd /; cls -1a; bye" > "$RUNNER_TEMP/kami-racine.txt"
-          grep -Eq '(^|/)porte-kami[.]php$' "$RUNNER_TEMP/kami-racine.txt" || { echo 'Chargeur absent du dossier FTPS. Transfert annulé.'; exit 1; }
-          rm -f source/dist/.htaccess source/dist/porte-kami.php source/dist/data/offres.json source/dist/sw.js source/dist/veille/offres.json
-          find source/dist -type f \( -name .htaccess -o -name .user.ini -o -name php.ini \) -delete
-          bash "$RUNNER_TEMP/verifier-porte-kami"
-          lftp -u "$KAMI_FTP_UTILISATEUR,$KAMI_FTP_MOT_DE_PASSE" server702.web-hosting.com -e "$O; mirror -R --no-perms --verbose --exclude-glob veille/offres.json --exclude-glob veille/error_log --exclude-glob .htaccess --exclude-glob */.htaccess --exclude-glob sw.js --exclude-glob porte-kami.php --exclude-glob data/offres.json source/dist /; bye" | tee publication.txt
-          bash "$RUNNER_TEMP/verifier-porte-kami"
+          python3 -I -B -u - <<'PY' | tee publication.txt
+          # DEBUT TRANSACTION KAMI
+          import ftplib, hashlib, io, os, re, secrets, ssl, subprocess
+          from contextlib import contextmanager
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          INDEX = 'index.html'
+          AUDIO = 'audio/jardins-aube.mp3'
+          MOBILE = 'joanna-v13-mobile.glb'
+          ASSET = re.compile(r'assets/[A-Za-z0-9_-]+(?:\.worker)?-[A-Za-z0-9_-]{8,}\.(?:js|css|woff2?|png|webp|avif|jpg|ktx2)')
+          LIMIT = 64 * 1024 * 1024
+
+          def require(test, message):
+              if not test:
+                  raise RuntimeError(message)
+
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.refs = set()
+                  self.root = self.module = False
+
+              def handle_starttag(self, tag, raw):
+                  attrs = dict(raw)
+                  if attrs.get('id') == 'root':
+                      self.root = True
+                  if tag == 'script' or (tag == 'link' and attrs.get('rel') in ('stylesheet', 'modulepreload')):
+                      src = (attrs.get('src' if tag == 'script' else 'href') or '').removeprefix('./').removeprefix('/')
+                      require(ASSET.fullmatch(src), 'Ressource externe ou chemin inattendu')
+                      self.refs.add(src)
+                      if tag == 'script' and attrs.get('type') == 'module' and src.endswith('.js'):
+                          self.module = True
+
+          def package(base):
+              require(not base.is_symlink() and not any((base / name).is_symlink() for name in ('assets', 'audio')), 'Lien local interdit')
+              files = {}
+              total = 0
+              for p in [*sorted((base / 'assets').iterdir()), base / AUDIO, base / MOBILE, base / INDEX]:
+                  name = p.relative_to(base).as_posix()
+                  if name == 'assets/.htaccess':
+                      continue
+                  require(name in (INDEX, AUDIO, MOBILE) or ASSET.fullmatch(name), 'Fichier hors frontal')
+                  require(not p.is_symlink() and p.is_file(), 'Fichier local non regulier')
+                  total += p.stat().st_size
+                  require(total <= LIMIT, 'Volume de publication inattendu')
+                  files[name] = p.read_bytes()
+                  require(files[name], 'Ressource vide')
+              page = Page()
+              page.feed(files[INDEX].decode('utf-8'))
+              page.close()
+              require(page.root and page.module and page.refs <= files.keys(), 'Application incomplete')
+              return files
+
+          def fingerprint(files):
+              digest = hashlib.sha256()
+              for name in sorted(files):
+                  digest.update(name.encode('ascii') + b'\0' + hashlib.sha256(files[name]).digest())
+              return digest.hexdigest()
+
+          def folder(ftp, path):
+              return {path + name: info['type'] for name, info in ftp.mlsd(path.rstrip('/'))}
+
+          def layout(ftp, restoring=False):
+              root = folder(ftp, '')
+              require(root.get('porte-kami.php') == 'file' and root.get('assets') == 'dir'
+                      and root.get('audio') == 'dir', 'Racine FTPS non confirmee')
+              if not restoring:
+                  require(root.get(INDEX) == 'file', 'Index absent ou lien symbolique')
+                  require(root.get('joanna-v13.glb') == 'file', 'Modele Joanna absent')
+              return {**root, **folder(ftp, 'assets/'), **folder(ftp, 'audio/')}
+
+          def read(ftp, name):
+              buf = io.BytesIO()
+              def collect(block):
+                  require(buf.tell() + len(block) <= LIMIT, 'Volume FTPS inattendu')
+                  buf.write(block)
+              ftp.retrbinary('RETR ' + name, collect, blocksize=131072)
+              return buf.getvalue()
+
+          def current(ftp, name, listing=None):
+              if listing is None:
+                  listing = folder(ftp, name.rpartition('/')[0] + ('/' if '/' in name else ''))
+              if name not in listing:
+                  return None
+              require(listing[name] == 'file', 'Lien ou dossier distant refuse')
+              return read(ftp, name)
+
+          def temporary(name):
+              return name.rpartition('/')[0] + ('/' if '/' in name else '') + '.kami-' + secrets.token_hex(18) + '.tmp'
+
+          def stage(ftp, name, data):
+              tmp = temporary(name)
+              ftp.storbinary('STOR ' + tmp, io.BytesIO(data), blocksize=131072)
+              require(read(ftp, tmp) == data, 'Preparation FTPS incomplete')
+              return tmp
+
+          def restore(connect, gate, changed, backup, files):
+              # Nouvelle session, y compris si la reponse RNTO a ete perdue.
+              failures = 0
+              with connect() as ftp:
+                  layout(ftp, restoring=True)
+                  for name in reversed(changed):
+                      try:
+                          now = current(ftp, name)
+                          old = backup.get(name)
+                          if now == old:
+                              continue
+                          require(now is None or now == files[name], 'Ecriture concurrente')
+                          if old is None:
+                              # Retirer le nouveau module sans rien effacer.
+                              ftp.rename(name, temporary(name))
+                          else:
+                              tmp = stage(ftp, name, old)
+                              require(current(ftp, name) == now, 'Ecriture concurrente')
+                              ftp.rename(tmp, name)
+                          require(current(ftp, name) == old, 'Restauration incomplete')
+                      except Exception:
+                          failures += 1
+                          print('::error::Restauration non confirmee pour ' + name)
+                          # Garder les dependances de la page si elle reste potentiellement active.
+                          if name == INDEX:
+                              break
+              gate()
+              require(not failures, 'Retour incomplet')
+
+          def publish(files, connect, gate):
+              changed, backup = [], {}
+              try:
+                  gate()
+                  with connect() as ftp:
+                      listing = layout(ftp)
+                      todo = []
+                      size = 0
+                      # Toute la sauvegarde precede le premier STOR. Aucune donnee privee en artefact.
+                      for name, data in files.items():
+                          old = current(ftp, name, listing)
+                          if old == data:
+                              continue
+                          if old is not None:
+                              size += len(old)
+                              require(size <= LIMIT and old, 'Sauvegarde non valide')
+                              backup[name] = old
+                          todo.append(name)
+                      print('SHA-256 index avant publication :', hashlib.sha256(backup.get(INDEX, files[INDEX])).hexdigest())
+                      print('Sauvegardes en memoire :', len(backup), 'octets :', size, 'transferts :', len(todo))
+                      gate()
+                      for name in sorted(todo, key=lambda n: n == INDEX):
+                          tmp = stage(ftp, name, files[name])
+                          require(current(ftp, name) == backup.get(name), 'Ecriture concurrente')
+                          changed.append(name)
+                          ftp.rename(tmp, name)
+                      after = layout(ftp)
+                      for name, data in files.items():
+                          require(current(ftp, name, after) == data, 'Verification finale incomplete')
+                  gate()
+                  print('Publication controlee, SHA-256 index :', hashlib.sha256(files[INDEX]).hexdigest())
+              except Exception:
+                  if changed:
+                      print('::warning::Echec de publication. Restauration automatique.')
+                      try:
+                          restore(connect, gate, changed, backup, files)
+                      except Exception:
+                          print('::error::Retour non confirme. Verifier immediatement le frontal et la porte.')
+                          raise
+                      print('Ancien frontal restaure et porte confirmee.')
+                  raise
+
+          @contextmanager
+          def connect():
+              with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
+                  ftp.connect('server702.web-hosting.com', 21)
+                  ftp.login(os.environ['KAMI_FTP_UTILISATEUR'], os.environ['KAMI_FTP_MOT_DE_PASSE'])
+                  ftp.prot_p()
+                  ftp.cwd('/')
+                  yield ftp
+
+          def gate():
+              subprocess.run(['bash', str(Path(os.environ['RUNNER_TEMP']) / 'verifier-porte-kami')], check=True)
+
+          if __name__ == '__main__':
+              try:
+                  files = package(Path('source/dist'))
+                  require(fingerprint(files) == os.environ['KAMI_SHA256'], 'Transfert entre jobs incomplet')
+                  publish(files, connect, gate)
+              except Exception as error:
+                  print('::error::Publication interrompue (' + type(error).__name__ + ')')
+                  raise SystemExit(1)
+          # FIN TRANSACTION KAMI
+          PY
       - name: Archiver le journal de publication
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: journal-publication
           path: publication.txt
+          if-no-files-found: ignore
           retention-days: 7

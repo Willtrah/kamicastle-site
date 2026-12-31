@@ -1,6 +1,25 @@
 import type { Offre } from '../../../shared/types';
 import type { PlaneteGenesis } from './genesis-planetes';
-import type { ModeGenesis } from './genesis-voiture';
+import { arretDevantAnnonce, BATIMENT_ANNONCE, type EtatVoiture, type ModeGenesis } from './genesis-voiture';
+
+type PointXZ={x:number; z:number};
+// Le rayon horizontal suit le bâtiment jusqu’au toit. En zone de recouvrement,
+// le plus proche l’emporte. Le même résultat pilote le bouton, E et la manette.
+export function studioAccessible<T extends PointXZ>(p:PointXZ, studios:readonly T[], mode:ModeGenesis, vitesse:number) {
+  if(mode==='voiture' && Math.abs(vitesse)>=.18)return;
+  let meilleur:T|undefined, distance=12;
+  for(const studio of studios){
+    const d=Math.hypot(studio.x-p.x,studio.z-p.z);
+    if(d<distance){meilleur=studio; distance=d;}
+  }
+  return meilleur;
+}
+
+export function annonceAccessible(p:PointXZ,mode:ModeGenesis,auto:EtatVoiture){
+  if(mode==='voiture')return arretDevantAnnonce(auto);
+  if(mode==='pied')return Math.hypot(p.x-BATIMENT_ANNONCE.arretX,p.z-BATIMENT_ANNONCE.arretZ)<1.72;
+  return Math.hypot(p.x-BATIMENT_ANNONCE.x,p.z-BATIMENT_ANNONCE.z)<12;
+}
 
 export const RAYON_INTERACTION_PLANETE = 2.3;
 
@@ -18,6 +37,7 @@ export type EtatRetourGenesis = {
   vol: boolean;
   altitude: number;
   boost: number;
+  propulsion?:boolean;
   nuageX: number;
   nuageY: number;
   nuageZ: number;
@@ -59,6 +79,7 @@ export function lireEtatRetour(brut: string | null): EtatRetourGenesis | null {
       vol: lu.vol,
       altitude: lu.altitude,
       boost: Math.max(0, Math.min(5, Math.trunc(lu.boost))),
+      ...(lu.mode==='z'&&lu.propulsion===true?{propulsion:true}:{}),
       nuageX: lu.nuageX,
       nuageY: lu.nuageY,
       nuageZ: lu.nuageZ,

@@ -401,3 +401,8 @@
     position: static;
   }
 }
+
+.ka-recherche{display:flex;align-items:center;gap:12px;max-width:38rem;margin:10px auto;color:#ffefc7;font-variant-numeric:tabular-nums}
+.ka-recherche input{min-height:44px;background:#101323;color:#fff4d8;border:1px solid #b59757;padding:8px 18px;font:inherit;font-size:16px;border-radius:26px;flex:1;min-width:0}
+.ka-recherche input::placeholder{color:#d8ddeb}
+.ka-tribunes section[data-aura=true] .ka-blason{filter:drop-shadow(0 0 9px #67ffc7)}

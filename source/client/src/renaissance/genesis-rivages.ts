@@ -1,3 +1,4 @@
+import {houle} from './genesis-matieres';
 import {liberer} from './genesis-formes';
 import {planetesGenesis} from './genesis-planetes';
 import {BORD_INTERIEUR,RAYON_MAP_GENESIS} from './genesis-pouvoirs-z';
@@ -18,7 +19,7 @@ export function sousLePlateau(camera:T.Vector3, rayon:number, sommet:number){
   return origine+(rayon-origine)*t<51.8;
 }
 
-export function rivages(scene:T.Object3D) {
+export function rivages(scene:T.Object3D, habiller:(g:T.Group)=>void) {
   const terre=new T.Group();
   scene.add(terre);
   terre.position.y=-24;
@@ -32,7 +33,10 @@ export function rivages(scene:T.Object3D) {
     const o=new T.Mesh(new T.RingGeometry(r,fin,384),m);
     o.rotation.x=-Math.PI/2;o.position.y=y;voirie.add(o);return o;
   }
-  const mer=disque(0,650,new T.MeshStandardMaterial({color:0x19566a,roughness:.32,metalness:.39}),-.4);
+  const vague=houle();
+  const mer=disque(0,650,new T.MeshStandardMaterial({
+    color:0x186078, bumpMap:vague, bumpScale:.084, roughnessMap:vague, metalness:.39
+  }),-.4);
   terre.add(mer);
   disque(BORD_INTERIEUR,RAYON_MAP_GENESIS,new T.MeshStandardMaterial({map:paves,roughness:.58,metalness:.26}),0);
   for(const r of [54,74,93,135,182,221,234]){
@@ -71,6 +75,7 @@ export function rivages(scene:T.Object3D) {
   const halo=new T.CanvasTexture(lumiere);
   const modeles=new T.Group();
   const variantes=Array.from({length:4},(_,i)=>ecrin(modeles,i,[0xffb378,0x88fae3,0xceadff,0xffcb69][i]!));
+  variantes.forEach(habiller);
   // Ombres de contact et reflet des lanternes, une texture partagée.
   const ombre=new T.MeshBasicMaterial({map:halo,color:0x01031b,transparent:true,opacity:.88,depthWrite:false});
   const reflet=new T.MeshBasicMaterial({map:halo,color:0xffae51,transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending});
@@ -210,6 +215,8 @@ export function rivages(scene:T.Object3D) {
   }
   return {installer,briser,ruine,actualiser(p:T.Vector3,camera:T.Vector3){
     reparer(p);mer.position.set(p.x,-.4,p.z);
+    const courant=performance.now()*.000021;
+    vague.offset.set(p.x/16+courant,-p.z/16+courant*.61);
     relief.position.set(p.x,2,p.z);
     voirie.visible=!sousLePlateau(camera,RAYON_MAP_GENESIS+1,-23.9);
     axes.visible=voirie.visible;
@@ -223,7 +230,13 @@ export function rivages(scene:T.Object3D) {
       if(distant)eclairer=true;
       if(distant!==lointain.visible){lointain.visible=distant;bandes(distant);}
       if(d<36&&!secteur.enseigne)secteur.enseigne=secteur.inscrire();
-      if(secteur.enseigne)secteur.enseigne.visible=d<36;
+      if(secteur.enseigne){
+        // L’enseigne est fixée sur la façade. Vue de dos elle dépassait
+        // par les côtés de la tour et laissait un rectangle sans texte.
+        const x=camera.x-centre.position.x,z=camera.z-centre.position.z;
+        const face=x*Math.sin(centre.rotation.y)+z*Math.cos(centre.rotation.y);
+        secteur.enseigne.visible=d<36 && face>Math.max(4.56,.68*Math.hypot(x,z));
+      }
     }
     if(etages)etages.visible=eclairer;
   }};

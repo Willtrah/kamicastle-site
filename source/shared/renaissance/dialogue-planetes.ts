@@ -141,7 +141,10 @@ export function creerFil(planete: Planete, consulter?: (q:string)=>string|undefi
         'demande_ouverture_acces',
         'demande_acces_declare',
       ].includes(ev);
-    if(!controle) {
+    const surLeSite = !memoire && (ev==='demande_ouverture_acces'||ev==='demande_acces_declare')
+      && /offres?|annonces?|vigie|kamicastle|site|château|emplois?/iu.test(message)
+      && !/privé|secret|mot de passe|mes messages|identifiant|mes notes|historique|mon compte|mail|cookie|clé/iu.test(message);
+    if(!controle||surLeSite) {
       const rep = consulter?.(message);
       if(rep) return sortie(rep,'reflexe','pense');
     }

@@ -1,3 +1,4 @@
+import {ecouterSeuil} from './renaissance/genesis-manette';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
@@ -42,3 +43,5 @@ ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><
 // Mode hors-ligne : le site s'installe sur le téléphone et reste consultable sans réseau
 // (dernières annonces reçues comprises). La chambre et les envois restent en ligne uniquement.
 if('serviceWorker' in navigator&&import.meta.env.PROD&&location.hostname!=='127.0.0.1'){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
+
+ecouterSeuil();

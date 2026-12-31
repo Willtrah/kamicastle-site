@@ -27,6 +27,7 @@ export function FicheOffre({
   offre: o,
   statut,
   nouveau,
+  aReverifier,
   afficherScore = false,
   salaireEnAvant = false,
   rang,
@@ -40,6 +41,7 @@ export function FicheOffre({
   offre: OffreAnalysee;
   statut: Statut;
   nouveau: boolean;
+  aReverifier?: boolean;
   afficherScore?: boolean;
   /** Tri par salaire : le montant en tête de fiche, avec son rang. */
   salaireEnAvant?: boolean;
@@ -110,7 +112,7 @@ export function FicheOffre({
         )}
         <p className="fiche-tete">
           <span className="fiche-specialite"><i className={`swatch ${spec ?? ''}`} aria-hidden="true" />{spec ? LIBELLE_SPECIALITE[spec] : 'Studio et pipeline'}</span>
-          {nouveau && <span className="fiche-nouvelle">Nouvelle</span>}
+          {aReverifier ? <span className="fiche-statut">À revérifier</span> : nouveau && <span className="fiche-nouvelle">Nouvelle</span>}
           {statut !== 'nouvelle' && statut !== 'a_regarder' && <span className="fiche-statut">{LIBELLE_STATUT[statut]}</span>}
         </p>
         <h3 id={titreId} className="fiche-titre"><a href={lien}>{nettoyerTitre(o.titre)}</a></h3>

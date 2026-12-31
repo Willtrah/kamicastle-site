@@ -1,5 +1,24 @@
 # JOURNAL DE PASSATION
 
+## 31 décembre 2026 — Astra (Codex, GPT-6) — Chambre, Fusion Nexus et guides
+
+La ceinture tactile remplace le menu Options. Radio démarre ou suspend la lecture, la forme d’onde ouvre les pistes. Les sons suivent les commandes, les jardins et l’intensité du vol. L’ambiance originale de 24 s est raccordée sur une boucle de 21 s. Blood est interprété comme une écoute privée. Le navigateur lit le fichier choisi sans téléversement, sans persistance et sans passer à la radio à la fin.
+
+Les deux salons proposent une recherche locale par employeur. Kami détaille les points communs du profil et Dark Kami compare les limites des offres. Le classement utilise les informations disponibles sur l’appareil. Les offres déjà traitées restent consultables. La sélection Ankama s’appuie sur les noms reconnus dans le champ employeur. Les studios voisins sont choisis parmi les autres entreprises ayant des offres 2D ou layout. Le Nexus reste lisible sans voix. Sa charge entière n’a plus de plafond applicatif. La vitesse visuelle tend vers sept fois la base et la préécoute est bornée.
+
+Le workflow déploie seulement l’interface, le modèle mobile et l’ambiance. Il vérifie la porte, sauvegarde les fichiers remplacés en mémoire et active l’index en dernier. Les contrôles techniques peuvent déclencher un retour arrière. Une perte complète du serveur ou du processus et une régression visuelle ne sont pas couvertes. Le catalogue et les scripts de collecte ne font pas partie du transfert.
+
+| Vérification | Résultat et limites |
+|---|---|
+| Application | 551 tests dans 80 fichiers, types et compilation de production réussis. Avertissements jsdom médias et canevas, blocs Vite de plus de 500 ko. |
+| Publication | 13 contrôles locaux réussis sur le lot de 72 fichiers. Transfert FTPS simulé. |
+| Chrome sur PC | 320 × 640, 360 × 740, 390 × 844 et 740 × 360 simulés. Cibles échantillonnées de la Chambre de 44 px ou plus et centres atteignables. Le titre et le pictogramme de la radio ont été corrigés après inspection. Aucune validation physique. |
+| Écoute | Boucle réelle décodée, air et clic détectés. Radio testée sur témoin silencieux. Écoute physique à confirmer. |
+| Interaction | Fusion au-delà de 60 000 puis zéro, sélection des deux guides, conservation du brouillon et accès à la fiche. Les tests utilisent un lot enregistré. Depuis chaque salon, les valeurs de position et de caméra sont identiques au retour de la fiche. Le bouton Dernière offre passe sous le réglage de qualité pendant le défi en petit écran. Refus et acceptation rejoués après cette correction CSS. Les tests de types et Vitest précèdent cet ajustement de placement. |
+| Poids et confidentialité | 378 880 octets gzip localement pour les dix scripts référencés par le HTML, au-dessus des 200 ko visés. Quatre fichiers woff2 dans les ressources. Aucun ajout de suivi ou de service tiers. |
+| À vérifier | Redmi, iPhone, manette, fluidité, écoute, deux thèmes complets, Lighthouse, CLS, contraste chiffré, relecture typographique et navigation clavier intégrale. Réduction des animations prévue sur la pluie. |
+| Décor retiré | Projection de glyphes devant les commandes de Fusion. |
+
 ## 19 décembre 2026 — Bond — Interaction explicite et corbeau messager
 
 Correction demandée par Nova5 après essai téléphone : suppression de l’escorte des deux planètes pendant le vol sur le nuage ; les planètes restent chez elles. Le contact ou l’approche d’une planète n’ouvre plus jamais le chat et ne bloque pas le déplacement : un bouton « △ Interagir » façon PlayStation apparaît à proximité, et seuls ce bouton, la touche E quand il est proposé ou un toucher explicite sur la planète ouvrent le chat. Avant le départ, position exacte, orientation de Joanna, caméra, mode pied/nuage, altitude, boost et position du nuage sont gardés en session puis restaurés une seule fois au retour, sans réinitialisation de la Chambre. Ajout d’un corbeau en montgolfière qui tourne haut en périphérie avec la dernière trouvaille réelle de l’Agent Ninja (repli catalogue réel si le relevé Ninja est indisponible ou sans nouvelle piste) ; aucun contact forcé, clic explicite sur le messager ou sa carte pour ouvrir le détail. Nuage cliquable, anneaux, bâtiments et bibliothèque préservés. Types OK, 433/433 tests, build OK. Ressenti téléphone physique encore juge.

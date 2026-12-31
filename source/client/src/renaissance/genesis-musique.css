@@ -54,3 +54,5 @@
   background: #071923;
   color: #ffdd9c;
 }
+
+.genesis .gen-son > span { display:block; font-size:12px; line-height:1.1; color:#ffe09b; }

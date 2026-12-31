@@ -17,3 +17,11 @@ describe('qualité nette adaptative Genesis', () => {
     expect(ratioPixelAdapte(1.95, 60, 3, true)).toBe(2);
   });
 });
+
+it('Alléger réduit aussi le vrai tampon sur les écrans 1× et 1,5×',()=>{
+ for(const densite of [1,1.5,2,3]){
+  const reduit=ratioPixelInitial(densite,true,false,true);
+  expect(reduit).toBeLessThan(ratioPixelInitial(densite,true));
+  expect(ratioPixelAdapte(reduit,61,densite,true,false,true)).toBeLessThanOrEqual(reduit);
+ }
+});

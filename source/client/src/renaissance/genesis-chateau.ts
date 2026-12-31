@@ -7,6 +7,13 @@ export function tore(p:Piece,c:Tint,x:number,y:number,z:number,r:number,d:number
   const section=d<=.04?4:d<.1?6:8;
   return forme(p,new T.TorusGeometry(r,d,section,n),c,x,y,z);
 }
+// Filet incrusté au sol. Même largeur et même découpe circulaire que
+// le tore, deux triangles par segment, aucune face sous le dallage.
+export function filet(p:Piece,c:Tint,y:number,r:number,d:number,n:number){
+  const objet=forme(p,new T.RingGeometry(r-d,r+d,n),c,0,y,0);
+  objet.rotation.x=-Math.PI/2;
+  return objet;
+}
 export function cercle(p:Piece,c:Tint,x:number,y:number,z:number,r:number,d:number,n=48){
   const objet=tore(p,c,x,y,z,r,d,n);
   objet.rotation.x=Math.PI/2;
@@ -133,7 +140,29 @@ export function construireChateau(p:Piece){
  bloc(g,calcaire,0,7.64,1.7,5.4,4.08,5.94);
  for(let j=0;j<4;j++)arcade(g,0,0,4.72-j*1.04,1.54,3.88,.43,.32,j%2?marbre:calcaire);
  arcade(g,0,0,5.04,1.53,3.88,.072,.062,or);
+ // Portail de la bibliothèque. Vantaux nervurés et vitrail de l’Éclipse.
  bloc(g,ardoise,0,2.91,.236,3.46,5.82,.33);
+ const emeraude=plat(0x56ecbb);
+ for(const s of [-1,1]){
+   for(let j=0;j<5;j++)bloc(g,j%2?0x084d54:0x155f60,s*(.16+.31*j),2.7,.444,.29,5.4,.068);
+   for(const h of [.45,1.03,3.9])bloc(g,or,s*.78,h,.503,1.47,.062,.047);
+   bloc(g,ambre,s*.036,2.66,.524,.028,5.32,.032);
+   bloc(g,or,s*1.41,2.65,.523,.056,5.3,.055);
+   // Les bannières descendent du linteau entre les fenêtres du château.
+   for(const x of [3.84,7.36]){
+     bloc(g,0x09464b,s*x,4.45,3.03,.82,4.48,.074);
+     for(const bord of [-1,1])bloc(g,or,s*x+.36*bord,4.45,3.08,.04,4.48,.025);
+     bloc(g,ambre,s*x,3.55,3.09,.34,.34,.042).rotation.z=Math.PI/4;
+   }
+ }
+ for(const r of [.88,1.13])tore(g,or,0,2.48,.58,r,.041,32);
+ for(let j=0;j<12;j++){
+   const a=j*tau/12,rayon=groupe(g,0,2.48,.591);
+   rayon.rotation.z=a;
+   bloc(rayon,j%3?emeraude:lueur,0,.652,0,j%3?.079:.132,j%3?.29:.48,.034);
+   bloc(rayon,ambre,0,1.014,0,.116,.116,.048).rotation.z=.785;
+ }
+ forme(g,new T.OctahedronGeometry(.348),emeraude,0,2.48,.68).scale.set(.8,1.38,.66);
  for(let i=-2;i<=2;i++){
    const h=i===0?2.45:2.05;
    bloc(g,ardoise,i*.91,7.46,4.72,.8,2.65,.134);

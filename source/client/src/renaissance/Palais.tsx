@@ -443,15 +443,13 @@ export function Palais({
                   <stop offset=".62" stopColor="#936138"/><stop offset="1" stopColor="#f4da92"/>
                 </linearGradient>
               </defs>
-              <path d="M19 30H119Q139 30 160 4Q181 30 201 30H301L283 45L294 55L251 63H69L26 55L37 45Z" fill="#060d21" stroke="#735236"/>
-              <path d="M11 25H125L160 7L195 25H309L272 42L283 55L246 59H74L37 55L48 42Z" stroke="url(#pc-laiton)" strokeWidth="2" fill="url(#pc-pierre)"/>
-              <path d="M32 29H118L160 14L202 29H288L265 40L272 53L239 55H81L48 53L55 40Z" stroke="#dfa869" opacity=".58"/>
-              <path d="M51 43L63 37L74 43L63 49ZM269 43L257 37L246 43L257 49Z" fill="#163a3d" stroke="#cfac6f"/>
-              <path d="M56 43H68M64 39L68 43L64 47M252 43H264M260 39L264 43L260 47" stroke="#fce0a7"/>
+              <path d="M0 22H104L130 12H190L216 22H320L306 34L316 46H261L240 60H80L59 46H4L14 34Z" fill="url(#pc-pierre)" stroke="url(#pc-laiton)" strokeWidth="2"/>
+              <path d="M20 27H98L130 17H190L222 27H300M16 40H62L84 54H236L258 40H304" stroke="#d6b77c"/>
+              <path d="M31 33H66L80 43H46ZM289 33H254L240 43H274Z" fill="#081526" stroke="#af945d"/>
               <g className="pc-gemme">
-                <path d="M144 18L160 1L176 18L160 32Z" fill="#15242c" stroke="url(#pc-laiton)" strokeWidth="2"/>
-                <path d="M150 17L160 6L170 17L160 28Z" fill="#0b806b" stroke="#ffd491"/>
-                <path d="M150 17L160 6V17L170 17L160 28V17Z" fill="#9cffe0"/>
+                <path d="M136 17L160 1L184 17L160 30Z" fill="#071d2b" stroke="url(#pc-laiton)" strokeWidth="2"/>
+                <path d="M143 17L160 5L177 17L160 27Z" fill="#14987d"/>
+                <path d="M143 17L160 5V17L177 17L160 27V17Z" fill="#a3ffe4"/>
               </g>
             </svg>
             <span>Chambre d’Émeraude</span>

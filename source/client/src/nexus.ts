@@ -1,3 +1,5 @@
+import { ecrireFrequence } from './frequence-nexus';
+
 /**
  * Le Nexus du site : un seul état partagé par toutes les pages (le site, le studio) et tous les onglets ouverts.
  * Il est allumé ou éteint, avec une intensité visuelle indépendante de la simulation du plasma.
@@ -53,6 +55,7 @@ export function ecrireFusion(f: number, garder = true): void {
 
 /** Ramène le décor à son intensité minimale. */
 export function reinitialiserFusionZero(): void {
+  ecrireFrequence(0n);
   ecrireFusion(0, true);
 }
 

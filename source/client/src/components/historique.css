@@ -1,0 +1,56 @@
+.archives-kami {
+  width: min(100%, 860px);
+  margin: 0 auto 30px;
+  padding: clamp(14px, 3vw, 30px);
+  border-radius: 20px;
+  background: linear-gradient(140deg, #102d34, #081624 78%);
+  border: 1px solid #deb97372;
+  color: #fff3d4;
+  overflow-wrap: anywhere;
+}
+.archives-kami :is(p,label,summary,a,small,strong,span,li) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+.archives-kami .text-link, .archives-kami summary, .archives-kami label {
+  color: #ffe3a1;
+  font-weight: 700;
+}
+.archives-kami summary, .archives-kami .text-link {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 10px;
+}
+.archives-kami .text-link {display: inline-block}
+.archives-kami p { margin: 8px 0 16px; }
+.archives-kami .bilanhisto {
+  border-block: 1px solid #8fcdb346;
+  margin-bottom: 20px;
+}
+.archives-kami .bilanhisto ul { padding: 0 0 12px 20px; }
+.archives-kami #champ-archives {
+  display:block;
+  min-height:48px;
+  width:100%;
+  margin-top:6px;
+  padding: 10px 12px;
+  background:#061522;
+  border:1px solid #76c3aa;
+  color:#fffaf0;
+  border-radius:10px;
+  font-size:16px;
+  -webkit-text-fill-color: currentColor;
+}
+.archives-kami #champ-archives::placeholder { color:#bcd3d0; opacity:1; }
+.archives-kami .archives-resultats { padding:0; list-style:none; margin:0 0 16px; }
+.archives-kami .archives-resultats a {
+  display:grid;
+  gap:4px;
+  padding:16px 6px;
+  border-top: 1px solid #8fcdb346;
+  text-decoration:none;
+}
+.archives-kami .archives-resultats a:is(:hover,:focus-visible) { background:#174344; }
+.archives-kami .archives-resultats strong {font-size:18px}
+.archives-kami .archives-resultats small { color:#a0e9d8; font-size:14px; }
+.archives-kami .archives-resultats small:last-child {color:#b4c9d5}

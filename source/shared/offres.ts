@@ -156,11 +156,15 @@ export interface Filtres {
 }
 export const filtresInitiaux: Filtres = { recherche: '', specialites: [], scoreMin: 0, lieu: '', contrat: '', teletravail: '', source: '', statut: '', origine: '', depuis: '', salaire: '' };
 export function filtrer(offres: OffreAnalysee[], f: Filtres, statuts: Record<string, Statut>): OffreAnalysee[] {
+  const termes = f.recherche ? normaliser(f.recherche).split(' ') : null;
+  const lieu = f.lieu ? normaliser(f.lieu) : '';
   return offres.filter(o => {
-    const texte = normaliser(`${o.titre} ${o.entreprise} ${o.description}`);
-    return (!f.recherche || normaliser(f.recherche).split(' ').every(m => texte.includes(m))) &&
-      (!f.specialites.length || f.specialites.some(s => o.analyse.specialites.includes(s))) &&
-      o.analyse.score >= f.scoreMin && (!f.lieu || normaliser(`${o.lieu.ville ?? ''} ${o.lieu.pays ?? ''}`).includes(normaliser(f.lieu))) &&
+    if (termes) {
+      const texte = normaliser(`${o.titre} ${o.entreprise} ${o.description}`);
+      if (!termes.every(m => texte.includes(m))) return false;
+    }
+    return (!f.specialites.length || f.specialites.some(s => o.analyse.specialites.includes(s))) &&
+      o.analyse.score >= f.scoreMin && (!f.lieu || normaliser(`${o.lieu.ville ?? ''} ${o.lieu.pays ?? ''}`).includes(lieu)) &&
       (!f.contrat || o.contrat === f.contrat) && (!f.teletravail || o.teletravail === f.teletravail) &&
       (!f.source || o.sources.some(s => s.sourceId === f.source)) && (!f.statut || (statuts[o.id] ?? 'nouvelle') === f.statut) &&
       (!f.origine || o.origine === f.origine) && (!f.depuis || Boolean(o.datePublication && o.datePublication.slice(0, 10) >= f.depuis)) &&

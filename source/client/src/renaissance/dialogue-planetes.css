@@ -156,3 +156,45 @@
 .portrait-vs .nx-plat span[data-qui=kami]{background:radial-gradient(circle at 30% 16%,white,#ffaac7,#dc628b);color:#441132}
 .dk-local-fil a.piste-guide{display:flex;align-items:center;min-height:44px;border:1px solid #ffe4bb55;background:#08142990;color:#ffe4bb;padding:.6rem .8rem;border-radius:12px;margin-top:.4rem;font-size:.92em;line-height:1.35;text-decoration:none}
 .dk-local-fil a.piste-guide:hover{background:#37475b}
+.salon-planetes .dk-local-fil a.piste-guide {
+  display: grid;
+  align-content: center;
+  gap: .3rem;
+  overflow-wrap: anywhere;
+}
+.salon-planetes .piste-guide small {
+  color: #e0dcef;
+  white-space: pre-line;
+  font-size: .92em;
+  line-height: 1.45;
+}
+.salon-planetes .missions-planetes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .5rem;
+  margin: .4rem 0;
+}
+.salon-planetes .missions-planetes button {
+  color: var(--lune);
+  gap: .5rem;
+  padding: .5rem .7rem;
+  border-color: color-mix(in srgb, var(--lune) 44%, transparent);
+  background: #10122a;
+}
+.salon-planetes .missions-planetes button:first-child {
+  background: linear-gradient(110deg, var(--lune), var(--or));
+  color: #1c1730;
+  font-weight: 780;
+}
+.salon-planetes .missions-planetes button:active { transform: translateY(1px); }
+.salon-planetes .missions-planetes button:hover { box-shadow: 0 0 15px #f7ddff33; }
+.salon-planetes .missions-planetes button:disabled { opacity: .65; cursor: default; }
+@media (max-width: 780px) {
+  .salon-planetes .missions-planetes button { padding: .45rem; font-size: .86rem; }
+  .salon-planetes .dk-local-astre { width: clamp(68px, 13dvh, 118px); }
+}
+@media (max-width: 365px) {
+  .salon-planetes .missions-planetes button span { display: none; }
+}
+
+.salon-planetes .missions-planetes .autres-studios { grid-column:1/-1;min-height:44px }

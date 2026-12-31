@@ -258,10 +258,42 @@
   background: linear-gradient(90deg, transparent 28%, #05111fec);
 }
 .genesis .gen-plan {
-  inset: max(82px, calc(env(safe-area-inset-top) + 65px)) 3vw auto auto;
+  --haut-plan: max(82px, calc(env(safe-area-inset-top) + 70px));
+  inset: var(--haut-plan) 3vw auto auto;
   transform: none;
-  max-height: calc(100dvh - 122px);
+  z-index: 20;
+  max-height: calc(100dvh - var(--haut-plan) - 16px - env(safe-area-inset-bottom));
   gap: 10px;
+  padding: clamp(12px, 3vw, 22px);
+  overflow-wrap: anywhere;
+}
+/* Chaque destination garde la hauteur de son texte. Seul le plan défile. */
+.genesis .gen-plan > * {
+  flex: none;
+}
+.genesis .gen-plan :is(button, a) > span {
+  min-width: 0;
+}
+.genesis .gen-plan b {
+  color: #ffdd9c;
+  white-space: nowrap;
+}
+.genesis .gen-plan summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 13px 10px;
+  color: #ffdd9c;
+}
+.genesis:has(> .gen-plan) > :is(.gen-manette, .gen-quete, .gen-messager, .gen-portes, .gen-outils, .gen-aide) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.genesis:has(> .gen-plan) > header {
+  column-gap: 9px;
+}
+@media (max-width: 350px) {
+  .genesis:has(> .gen-plan) > header .gen-actions { gap: 4px; }
+  .genesis:has(> .gen-plan) > header button:not(.gen-son) { padding-inline: 9px; }
 }
 .genesis .gen-plan button,
 .genesis .gen-plan > a {
@@ -445,9 +477,6 @@
 .genesis .gen-outils button[aria-label^='Monter'],.genesis .gen-outils button[aria-label^='Descendre'] { width:44px; padding:0; }
 @media (max-width:760px) { .gen-aide { width:min(52vw,230px); left:51%; } }
 
-.gen-poster { position:absolute; z-index:2; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:24px; background:radial-gradient(ellipse at 50% 42%, #237367d9, #071e29f2 78%); pointer-events:none; }
-.gen-poster strong { font:italic 400 clamp(28px,7vw,46px)/1.1 'Instrument Serif',serif; }
-.gen-poster span { color:#a6ffe8; }
 .genesis .gen-invite-nuage { animation:gen-invite 1.8s ease-in-out infinite; border-color:#ffe8b5; }
 @keyframes gen-invite { 50% { box-shadow:0 0 0 7px #ffde9e33,0 6px 25px #00111535; } }
 @media (prefers-reduced-motion:reduce) { .genesis .gen-invite-nuage { animation:none; } }

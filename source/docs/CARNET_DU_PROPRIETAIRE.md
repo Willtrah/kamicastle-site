@@ -1,5 +1,9 @@
 # Carnet du propriétaire — idées et consignes à réaliser
 
+## 31 décembre 2026 — Chambre et Nexus
+
+Commandes visibles, radio immédiate, bruitages, charge et remise à zéro, rôles des planètes et recherche par entreprise. Contrôler les gestes, la lisibilité et le son sur téléphone.
+
 Ce carnet garde tout ce que le propriétaire (Sofiene) demande de **noter** pour plus tard. Il fait foi pour la
 phase de finalisation du site (Codex, Antigravity, Claude ou tout autre agent) : lire ce carnet avant de commencer,
 cocher une idée seulement quand elle est livrée, et ne jamais effacer une entrée (barrer ou marquer « fait » avec la date).

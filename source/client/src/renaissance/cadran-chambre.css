@@ -1,0 +1,352 @@
+/* Chambre · instruments de l’éclipse. Le centre reste libre pour la scène. */
+.genesis {
+  --bord: clamp(12px,2.1vw,38px);
+  --haut: max(14px,env(safe-area-inset-top));
+  --bas: max(18px,env(safe-area-inset-bottom));
+  --encre: #071d28;
+  --or: #ffdfa2;
+  --lueur: #8af6d6;
+  --filet: 1px solid #d6ba7b87;
+  --verre: linear-gradient(132deg,#142c35f7,#081921f7 73%);
+  --ombre: inset 0 1px #fff3cc21,0 6px 21px #0210164d;
+}
+.genesis[data-jardin=Sakura]{--lueur:#ffc2d6}
+.genesis[data-jardin=Glace]{--lueur:#a6eaff}
+.genesis[data-jardin=Nexus]{--lueur:#dbbcff}
+.genesis .gen-vignette{background:linear-gradient(#041226a6,transparent 23%,transparent 73%,#02111a82)}
+.genesis header.em-entete{
+  display:flex;inset:var(--haut) var(--bord) auto;gap:12px;align-items:center;
+  text-align:left;justify-content:start;z-index:5;
+}
+.genesis .em-entete>a,.genesis .em-entete .gen-actions button{
+  display:flex;min-width:44px;min-height:44px;gap:7px;line-height:1;
+  background:var(--verre);border:var(--filet);color:#fff3d4;border-radius:14px;
+  padding:0 13px;box-shadow:var(--ombre);font-size:15px;opacity:1;
+}
+.genesis .em-entete>a,.genesis .em-entete .gen-actions .gen-son{padding:0;width:44px}
+.genesis .em-entete>a{border-radius:8px 8px 21px 21px;color:var(--or)}
+.genesis .em-entete .em-titre{display:block;min-width:0}
+.genesis .em-entete small{font-size:10px;line-height:1.15;letter-spacing:.24em}
+.genesis .em-entete h1{font-size:36px;line-height:1;color:#fff4d8}
+.genesis .em-entete .gen-actions{margin-left:auto;display:flex;gap:7px}
+.genesis .em-entete .gen-actions .em-radio{
+  color:#18272a;background:linear-gradient(122deg,#fff1bc,#efc377);
+  border-color:#ffeab9;box-shadow:inset 0 -3px #ab713b30,0 4px 21px #40290d3d;
+  font-weight:800;
+}
+.genesis .em-dimensions{
+  position:absolute;z-index:6;left:50%;top:var(--haut);transform:translateX(-50%);
+}
+.genesis .em-dimensions>div,.genesis .em-trajet,.genesis .em-accessoires{
+  display:flex;align-items:stretch;gap:3px;padding:4px;
+  background:var(--verre);border:var(--filet);box-shadow:var(--ombre);border-radius:19px;
+}
+.genesis :is(.em-dimensions,.em-pilotage) button{
+  flex:1 1 0;gap:7px;min-width:44px;min-height:44px;padding:5px 16px;
+  background:none;color:#fdf4dd;font-weight:650;font-size:15px;line-height:1.12;
+  border:1px solid transparent;box-shadow:none;border-radius:14px;white-space:nowrap;
+}
+.genesis :is(.em-dimensions,.em-pilotage) button svg{width:21px;height:21px;color:var(--lueur);flex:none}
+.genesis .em-dimensions button[aria-pressed=true],.genesis .em-pilotage button:is([aria-pressed=true],[aria-expanded=true]){
+  color:#081c25;background:var(--lueur);border-color:#ffffff6b;
+}
+.genesis :is(.em-dimensions,.em-pilotage) button:is([aria-pressed=true],[aria-expanded=true]) svg{color:inherit}
+.genesis .em-etat{position:absolute;inset:calc(var(--haut) + 66px) var(--bord) auto;display:flex;
+  align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:3}
+.genesis .em-heure,.genesis .em-infos{
+  color:#fff6e2;font-weight:600;display:flex;align-items:center;gap:8px;font-size:14px;
+  border-left:2px solid var(--lueur);padding:5px 14px 5px 9px;
+  background:linear-gradient(100deg,#021620ec,#061a29c7);border-radius:2px 10px 10px 2px;
+}
+.genesis .em-heure svg{color:var(--or);width:18px;height:18px}
+.genesis .em-heure time{font-variant-numeric:tabular-nums}
+.genesis .em-heure span{border-left:1px solid #fafaed52;padding-left:9px;color:#fae3b2}
+.genesis button.em-definition{
+  pointer-events:auto;border-radius:13px;border:var(--filet);padding:7px 12px;
+  background:var(--verre);text-align:left;display:flex;align-items:center;gap:9px;
+  font-size:14px;line-height:1.15;box-shadow:var(--ombre);color:#ffedc7;
+}
+.genesis .em-definition svg{color:var(--lueur);width:19px}
+.genesis .em-definition span span{display:block;margin-top:3px;color:#d4ede9;font-size:12px;font-weight:500}
+.genesis .em-definition[aria-pressed=true]{border-color:var(--lueur);background:#093b37}
+.genesis .em-infos{
+  position:absolute;top:calc(var(--haut) + 104px);left:var(--bord);z-index:2;
+  max-width:min(290px,32vw);flex-wrap:wrap;column-gap:8px;row-gap:2px;pointer-events:none;
+}
+.genesis .em-infos:empty{display:none}
+.genesis .em-infos span+span{color:var(--lueur)}
+.genesis .em-infos em{font-size:14px;line-height:1.3;font-style:normal;width:100%;color:#ffe7c2}
+.genesis .em-infos meter{height:13px;width:85px;accent-color:var(--lueur)}
+.genesis .em-pilotage{
+  position:absolute;bottom:var(--bas);right:var(--bord);left:var(--bord);z-index:6;
+  display:flex;align-items:flex-end;justify-content:center;pointer-events:none;
+}
+.genesis .em-pilotage>div{pointer-events:auto}
+.genesis .em-pilotage .em-rangee{display:contents}
+.genesis .em-pilotage .em-trajet{max-width:100%;gap:3px}
+.genesis .em-trajet button{min-width:88px;padding:8px 17px;font-size:15px;flex:auto}
+.genesis .em-trajet .em-envol,.genesis .em-trajet .em-boost{
+  background:linear-gradient(125deg,#13594e,#0b3e39);
+  color:#fafff0;border-color:#76dbbb80;
+}
+.genesis .em-trajet .em-envol svg{fill:var(--or);color:var(--or)}
+.genesis .em-accessoires .gen-point{display:none}
+.genesis .em-accessoires button b{font-size:21px;line-height:21px}
+.genesis .em-pilotage button:focus-visible,.genesis .em-entete button:focus-visible{outline-offset:1px}
+.genesis .em-pilotage button:hover:not([aria-pressed=true]):not([aria-expanded=true]),.genesis .em-dimensions button:hover:not([aria-pressed=true]){background:#18494a}
+.genesis .gen-manette{bottom:var(--bas);left:var(--bord)}
+.genesis button.gen-messager{left:var(--bord);bottom:calc(var(--bas) + 110px);background:var(--verre);border:var(--filet);box-shadow:var(--ombre);max-width:min(270px,25vw)}
+.genesis[data-jardin] .gen-aide:has(button),.genesis[data-jardin]:has(.em-infos) .gen-aide:has(.gen-studio){
+  top:auto;bottom:calc(var(--bas) + 76px);width:min(380px,calc(100vw - 460px));left:50%;
+  right:auto;transform:translateX(-50%);z-index:5;
+}
+.genesis .gen-aide:not(:has(button)){top:auto;bottom:calc(var(--bas) + 64px);max-width:42vw;pointer-events:none}
+.genesis .gen-aide:not(:has(button)) :is(em,span){display:none}
+.genesis[data-jardin] .invitation-roi{
+  bottom:calc(var(--bas) + 78px);top:auto;left:50%;width:min(350px,94vw);transform:translateX(-50%);
+  background:var(--verre);border:1px solid #d4ae68;padding:12px;white-space:normal;
+}
+.genesis[data-jardin] .invitation-roi strong{font:italic 24px/1.1 'Instrument Serif',serif;color:#ffdfa2}
+.genesis[data-jardin] .invitation-roi button{min-width:106px}
+.genesis:has(.invitation-roi) .gen-aide:not(:has(button)){display:none}
+.genesis[data-jardin]:has(.invitation-roi) .gen-aide:has(button){bottom:calc(var(--bas) + 204px)}
+.genesis:has(>.gen-plan) .em-infos{display:none}
+.genesis[data-portrait=true] :is(.em-infos,.em-trajet,.gen-manette){visibility:hidden}
+.genesis .em-onde rect{transform-origin:center}
+@media (prefers-reduced-motion:no-preference) {
+ .genesis .em-onde[data-joue=true] rect{animation:onde-em .65s ease-in-out infinite alternate}
+ @keyframes onde-em{to{transform:scaleY(.28)}}
+ .genesis .em-accessoires,.genesis .invitation-roi{animation:lever-em .2s ease-out}
+ @keyframes lever-em{from{opacity:0;translate:0 8px}}
+ .genesis :is(.em-entete,.em-pilotage,.em-dimensions) button{transition:scale .16s ease,background-color .2s}
+ .genesis :is(.em-entete,.em-pilotage,.em-dimensions) button:active{scale:.95}
+}
+
+.genesis dialog.gen-radio-player[open]{
+  position:fixed;inset:0;transform:none;margin:auto;display:flex;
+  width:min(390px,94vw);height:min(565px,90dvh);max-height:90dvh;
+  aspect-ratio:auto;background:linear-gradient(145deg,#173b3b,#061a26 55%);
+  color:#fff1cd;border:1px solid #e8c788b5;border-radius:26px;
+  padding:18px;gap:4px;box-shadow:0 10px 56px #0009;
+}
+.genesis dialog.gen-radio-player::backdrop{background:#020d19ad}
+.genesis dialog.gen-radio-player:not([open]){display:none}
+.genesis .gen-radio-player .gen-radio-pochette{
+  height:80px;color:#ffdd98;
+  background:repeating-radial-gradient(ellipse at 50% 140%,#6ab69c3d 1px,transparent 2px 9px),linear-gradient(110deg,#133740,#1b6354,#163039);
+}
+.genesis .gen-radio-pochette svg{width:53px;height:53px}
+.genesis dialog.gen-radio-player .gen-radio-fermer{right:12px;top:12px;padding:0;min-width:44px;background:#08212c;font-size:26px}
+.genesis dialog.gen-radio-player h2{color:#fff4db;font-size:24px;line-height:1.13}
+.genesis dialog.gen-radio-player .gen-radio-liste{min-height:62px;overflow-y:auto;overscroll-behavior:contain}
+.genesis dialog.gen-radio-player .gen-radio-liste button{text-overflow:clip;white-space:normal;line-height:1.2;padding:8px;overflow:visible}
+.genesis dialog.gen-radio-player .gen-radio-couper{background:#301e25;border-color:#e09b86;color:#ffd9c9;font-size:14px}
+
+@media (max-width:1120px) {
+  .genesis .em-dimensions button{font-size:14px;padding-inline:11px;gap:5px}
+  .genesis .em-trajet button{min-width:73px;padding-inline:11px;font-size:14px}
+}
+@media (max-width:975px){
+  .genesis .em-dimensions{top:calc(var(--haut) + 53px);width:min(450px,calc(100vw - 2*var(--bord)))}
+  .genesis .em-etat{top:calc(var(--haut) + 115px)}
+  .genesis .em-infos{top:calc(var(--haut) + 152px);max-width:45vw;font-size:13px}
+  .genesis .em-pilotage{left:auto;width:clamp(210px,54vw,360px);flex-direction:column;align-items:stretch;gap:6px}
+  .genesis .em-trajet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+  .genesis .em-trajet button{line-height:1.05;font-size:14px;min-width:0;padding:4px;white-space:normal;gap:5px}
+  .genesis .em-trajet .em-envol:last-child:nth-child(odd),.genesis .em-trajet>button:only-child{grid-column:1/-1}
+  .genesis .em-trajet:has(.em-turbo) .em-rangee button:last-child{grid-column:1/-1}
+  .genesis .em-trajet .em-envol,.genesis .em-trajet .em-boost{grid-row:1}
+  .genesis .em-pilotage[data-mode=pied] .em-trajet .em-envol{grid-column:1/-1;grid-row:auto}
+  .genesis button.gen-messager{max-width:calc(100vw - clamp(210px,54vw,360px) - 2*var(--bord) - 10px);bottom:calc(var(--bas) + 108px)}
+  .genesis[data-jardin] .gen-aide:has(button),.genesis[data-jardin]:has(.em-infos) .gen-aide:has(.gen-studio),.genesis[data-jardin] .invitation-roi{
+    width:min(380px,100vw - 28px);bottom:calc(var(--bas) + 176px);
+  }
+  .genesis .gen-aide:not(:has(button)){visibility:hidden}
+  .genesis[data-jardin]:has(.invitation-roi) .gen-aide:has(button){bottom:calc(var(--bas) + 292px)}
+}
+@media (max-width:600px){
+  .genesis{--bord:10px;--haut:max(10px,env(safe-area-inset-top));--bas:max(10px,env(safe-area-inset-bottom))}
+  .genesis header.em-entete{gap:7px;inset:var(--haut) var(--bord) auto}
+  .genesis .em-entete .gen-actions{gap:4px}
+  .genesis .em-entete h1{font-size:clamp(22px,6.6vw,32px)}
+  .genesis .em-entete small{letter-spacing:.13em;font-size:9px}
+  .genesis .em-entete .gen-actions button:not(.gen-son){padding-inline:8px;font-size:14px;gap:5px}
+  .genesis .em-entete button[aria-expanded]:not(.em-pistes) svg{display:none}
+  .genesis .em-dimensions button{padding-inline:2px;font-size:13px;gap:4px}
+  .genesis .em-dimensions button svg{width:18px}
+  .genesis .em-pilotage{width:clamp(202px,58vw,264px)}
+  .genesis .em-trajet button{font-size:13px}
+  .genesis .em-trajet button svg{width:18px;height:18px}
+  .genesis .em-heure,.genesis .em-infos{max-width:calc(100vw - 218px);font-size:12px;line-height:1.2;padding:6px;gap:4px;flex-wrap:wrap}
+  .genesis .em-heure span{padding-left:5px;max-width:100%}
+  .genesis .em-infos{top:calc(var(--haut) + 170px);max-width:55vw}
+  .genesis .em-infos em{font-size:12px}
+  .genesis .em-infos[data-mode=pied]:not(:has(em)){display:none}
+  .genesis button.em-definition{font-size:13px;gap:6px;padding:6px 9px}
+  .genesis button.em-definition span span{font-size:11.5px}
+  .genesis button.gen-messager{max-width:calc(100vw - clamp(202px,58vw,264px) - 26px);padding:5px 8px;gap:5px;bottom:calc(var(--bas) + 109px)}
+  .genesis .gen-messager .gen-messager-chevron{display:none}
+  .genesis .gen-manette{width:88px;height:88px;bottom:calc(var(--bas) + 5px)}
+}
+@media (max-width:365px){
+  .genesis{--bord:6px}
+  .genesis header.em-entete{gap:4px}
+  .genesis .em-entete .gen-actions button:not(.gen-son){font-size:13px;padding-inline:6px}
+  .genesis .em-entete .em-radio svg{width:16px}
+  .genesis .em-dimensions button{font-size:12px}
+  .genesis .em-dimensions button svg{width:16px}
+  .genesis .em-heure{max-width:99px}
+  .genesis .em-heure span{border:none;padding-left:0}
+  .genesis .em-infos{max-width:43vw}
+}
+@media (min-width:601px) and (max-width:975px) and (max-height:570px){
+  .genesis{--bord:max(9px,env(safe-area-inset-right));--haut:max(6px,env(safe-area-inset-top));--bas:max(8px,env(safe-area-inset-bottom))}
+  .genesis .em-entete .em-titre{display:none}
+  .genesis .em-entete .gen-actions button:not(.gen-son){padding-inline:8px;font-size:14px}
+  .genesis .em-entete .gen-actions button:not(.em-radio) svg:first-child[viewBox="0 0 24 24"]{max-width:20px}
+  .genesis .em-entete button[aria-expanded]:not(.em-pistes) svg{display:none}
+  .genesis .em-dimensions{top:var(--haut);left:calc(var(--bord) + 54px);width:min(396px,100vw - 2*var(--bord) - 265px);transform:none}
+  .genesis .em-dimensions button{padding:1px;gap:4px;font-size:13px}
+  .genesis .em-dimensions button svg{width:16px}
+  .genesis .em-etat{top:calc(var(--haut) + 60px)}
+  .genesis button.em-definition{min-height:44px;padding:3px 8px;gap:5px;font-size:13px}
+  .genesis button.em-definition span span{font-size:11px}
+  .genesis .em-heure{font-size:12px}
+  .genesis .em-infos{top:calc(var(--haut) + 96px);max-width:29vw;font-size:12px}
+  .genesis .em-infos[data-mode=pied]:not(:has(em)){display:none}
+  .genesis .em-pilotage{width:205px}
+  .genesis .em-trajet button{padding:2px;font-size:12px;gap:4px}
+  .genesis .gen-manette{width:80px;height:80px}
+  .genesis button.gen-messager{max-width:calc(100vw - 2*var(--bord) - 500px);min-width:105px;bottom:calc(var(--bas) + 86px)}
+  .genesis[data-jardin] .gen-aide:has(button),.genesis[data-jardin]:has(.em-infos) .gen-aide:has(.gen-studio),.genesis[data-jardin] .invitation-roi{
+    left:calc(50% - 55px);bottom:calc(var(--bas) + 4px);width:min(325px,100vw - 355px);
+  }
+  .genesis[data-jardin]:has(.invitation-roi) .gen-aide:has(button){bottom:calc(var(--bas) + 117px)}
+}
+@media (max-height:560px){
+  .genesis dialog.gen-radio-player[open]{height:92dvh;max-height:92dvh;overflow-y:auto;width:min(95vw,600px);display:grid;
+    grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto auto auto;gap:3px 12px;padding:10px}
+  .genesis dialog.gen-radio-player .gen-radio-pochette{display:none}
+  .genesis dialog.gen-radio-player .gen-radio-liste{grid-row:1/7;grid-column:2;padding-top:51px;display:flex;flex-direction:column}
+  .genesis dialog.gen-radio-player .gen-radio-liste button{flex:none}
+}
+
+
+.genesis .em-offre-courte{display:none}
+@media (max-width:510px){
+  .genesis .gen-messager strong{display:none}
+  .genesis .gen-messager .em-offre-courte{display:block;font-size:12px;line-height:1.12;white-space:normal}
+}
+
+/* Radio à deux touches et ceinture d'équipement. Le centre du cadre reste libre. */
+.genesis .em-station{display:flex;isolation:isolate;align-items:stretch}
+.genesis .em-entete .em-station .em-radio{
+  border-radius:24px 0 0 24px;padding-inline:16px 13px;
+  color:#112126;background:linear-gradient(140deg,#fff1bf,#efbc69);border-color:#ffe8b1;
+}
+.genesis .em-entete .em-station .em-pistes{
+  border-radius:0 24px 24px 0;padding-inline:11px 16px;
+  background:linear-gradient(150deg,#25444a,#092431);color:var(--or);
+  border-left:0;
+}
+.genesis .em-entete .em-station .em-radio[aria-pressed=true]{
+  background:linear-gradient(145deg,#ceffe7,#63e7cb);border-color:#abffe1;
+}
+.genesis .em-station:has([aria-pressed=true]) .em-onde{color:#86ffde}
+.genesis button.em-echec{
+  position:absolute;z-index:7;right:var(--bord);top:calc(var(--haut) + 60px);
+  background:#481f25;color:#ffe4cb;min-height:44px;
+}
+.genesis .em-pilotage .em-trajet{
+  border-radius:28px;padding:5px;border-color:#deb77d99;
+  background:radial-gradient(ellipse at 80% 130%,#16574b99,transparent 70%),var(--verre);
+  box-shadow:inset 0 1px #ffedc237,0 5px 16px #0113217a;
+}
+.genesis .em-trajet button{border-radius:24px}
+.genesis .em-trajet button:is(.em-envol,.em-boost){
+  background:linear-gradient(130deg,#106859,#0c413d);
+  border-color:#84e6c1a8;box-shadow:inset 0 1px 5px #42e2bc33;
+}
+.genesis .em-trajet .em-boost[aria-pressed=true],.genesis .em-trajet .em-envol[aria-pressed=true]{
+  background:linear-gradient(125deg,#fff4c2,#ffc976);color:#082328;
+}
+.genesis .em-trajet .em-envol[aria-pressed=true] svg{fill:currentColor}
+.genesis .em-accessoires{
+  position:absolute;bottom:0;right:0;display:flex;gap:0;isolation:isolate;
+  border-radius:22px;box-shadow:inset 0 1px #f4d29442,0 5px 16px #03161b70;
+}
+.genesis .em-accessoires button{
+  position:relative;flex-direction:column;gap:3px;flex:auto;
+  padding:4px 10px;font-size:12px;line-height:1.12;min-height:50px;
+}
+.genesis .em-accessoires button+button:before{
+  content:"";position:absolute;left:-1px;height:45%;background:#c9e8d436;width:1px;
+}
+.genesis .em-accessoires button:is([aria-pressed=true],:hover):before,
+.genesis .em-accessoires button:is([aria-pressed=true],:hover)+button:before{display:none}
+.genesis .em-accessoires button[aria-pressed=true]{
+  color:var(--or);background:linear-gradient(0deg,#ad80474d,#ad80470d);border-color:#f6cb795c;
+}
+.genesis .em-accessoires button:last-child svg{color:var(--or)}
+@media(max-width:1290px) {
+  .genesis .em-entete .em-station .em-pistes span{display:none}
+  .genesis .em-entete .em-station .em-pistes{padding-inline:10px 12px}
+  .genesis .em-accessoires button{padding-inline:6px}
+}
+@media(min-width:976px) and (max-width:1220px){
+  .genesis .em-accessoires button span{display:none}
+  .genesis .em-pilotage .em-accessoires button{min-height:44px}
+  .genesis .em-trajet button{padding-inline:10px;min-width:0}
+}
+@media(min-width:976px) and (max-width:1420px){
+  .genesis .em-pilotage:not([data-mode=pied]) .em-accessoires{bottom:76px}
+}
+@media(max-width:975px){
+  .genesis .em-pilotage{bottom:calc(var(--bas) + 65px)}
+  .genesis .em-accessoires{bottom:-65px;width:min(410px,100vw - var(--bord)*2);max-width:none;box-sizing:border-box}
+  .genesis .em-accessoires button{flex:1 1 0;padding-inline:2px;min-height:48px}
+  .genesis .em-pilotage .em-trajet{border-radius:22px}
+  .genesis .em-trajet button{border-radius:17px}
+  .genesis .em-pilotage .em-trajet .em-envol{font-size:14px}
+  .genesis .em-entete .em-station .em-pistes{min-width:44px;padding-inline:7px 10px}
+  .genesis .em-entete .em-station .em-radio{padding-inline:12px 8px;gap:4px}
+}
+@media(max-width:530px){
+  .genesis .gen-manette{bottom:calc(var(--bas) + 68px)}
+  .genesis button.gen-messager{bottom:calc(var(--bas) + 165px)}
+  .genesis[data-jardin]:has(.gen-aide button,.invitation-roi) button.gen-messager{
+    top:calc(var(--haut) + 170px);bottom:auto;left:auto;right:var(--bord);max-width:40vw
+  }
+  .genesis .em-accessoires button{font-size:11.5px}
+  .genesis .em-entete .em-station .em-radio svg{width:13px;height:13px}
+  .genesis .em-entete h1{font-size:clamp(19px,calc(10vw - 19px),29px)}
+}
+@media(max-width:375px){
+  .genesis .em-entete .em-titre{display:none}
+  .genesis .em-accessoires button{font-size:11px}
+  .genesis .em-accessoires:has(button:nth-child(6)) button{font-size:10px}
+}
+@media(min-width:601px) and (max-width:975px) and (max-height:570px){
+  .genesis .em-dimensions{width:min(383px,100vw - 2*var(--bord) - 296px)}
+  .genesis .em-entete .em-station .em-radio{padding-inline:9px}
+  .genesis .em-accessoires{width:auto}
+  .genesis .em-accessoires button span{display:none}
+  .genesis .em-pilotage .em-accessoires button{min-height:44px}
+  .genesis[data-jardin] .gen-aide:has(button),.genesis[data-jardin] .invitation-roi{
+    left:calc(50% - 75px);width:min(310px,100vw - 420px)
+  }
+}
+
+.genesis .em-entete .em-station .em-pistes .em-onde{display:block;width:21px}
+.genesis .gen-radio-player .em-prive{
+  border-color:#ceaf7180;color:var(--or);margin:0 auto;width:100%;min-height:44px;
+  background:#122839;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.genesis .gen-radio-player .em-prive svg{width:18px;height:18px}
+.genesis .gen-radio-player .em-prive:focus-visible{outline:2px solid var(--lueur)}
+@media(max-height:680px){
+  .genesis .gen-radio-player .gen-radio-pochette{height:45px}
+}
+@media(max-height:560px){
+  .genesis dialog.gen-radio-player .gen-radio-liste{grid-row:1/9}
+}

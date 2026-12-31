@@ -107,6 +107,15 @@ function Match({
   const [a, b] = duo;
   const ids = useAura();
   const manches = useMemo(() => confronter(a, b), [a, b]);
+  const [filtre,filtrer]=useState('');
+  const propositions=useMemo(()=>{
+    const norm=(texte:string)=>texte.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const mots=norm(filtre).trim().split(/\s+/);
+    return offres.filter(o=>{
+      const texte=norm([o.titre,o.entreprise,o.lieu.ville,o.lieu.pays,o.teletravail].join(' '));
+      return mots.every(m=>texte.includes(m));
+    });
+  },[filtre,offres]);
   const [tour, avancer] = useState(0);
   const [erreur, signaler] = useState(false);
   const [sansMouvement] = useState(
@@ -153,6 +162,10 @@ function Match({
             {fini ? 'Nouveau duel' : tour ? 'Voir le verdict' : 'Lancer le duel'}
           </button>
         </header>
+        <label className="ka-recherche">
+          <input type="search" aria-label="Filtrer les offres à comparer" value={filtre} onChange={e=>filtrer(e.currentTarget.value)} placeholder="Poste, ville, studio…"/>
+          <span aria-live="polite">{propositions.length} / {offres.length}</span>
+        </label>
         <div className="ka-tribunes">
           {camps.map((i) => {
             const o = duo[i];
@@ -176,7 +189,8 @@ function Match({
                     value={o.id}
                     onChange={(e) => choisir(i ? [a.id, e.target.value] : [e.target.value, b.id])}
                   >
-                    <Liste offres={offres} autre={duo[i === 0 ? 1 : 0].id} />
+                                      {!propositions.includes(o)&&<option value={o.id}>{o.titre} · choix actuel</option>}
+                    <Liste offres={propositions} autre={duo[i === 0 ? 1 : 0].id} />
                   </select>
                   <span>
                     Changer l’offre <span aria-hidden="true">⌄</span>
@@ -244,11 +258,11 @@ function Match({
             type="button"
             key={i}
             aria-pressed={ids.has(duo[i].id)}
-            disabled={(!fini && !ids.has(duo[i].id)) || (!fini && tour > 0)}
-            aria-label={(ids.has(duo[i].id) ? 'Retirer l’aura de ' : 'Donner l’aura à ') + duo[i].titre}
+            disabled={!fini && tour > 0}
+            aria-label={(ids.has(duo[i].id) ? 'Retirer l’aura de ' : 'Garder l’offre avec une aura · ') + duo[i].titre}
             onClick={() => changerAura(duo[i].id)}
           >
-            {ids.has(duo[i].id) ? 'Retirer l’aura' : 'Mon choix'}
+            {ids.has(duo[i].id) ? 'Retirer l’aura' : 'Garder'}
           </button>
         ))}
       </div>
