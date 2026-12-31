@@ -1,0 +1,62 @@
+.genesis[data-atelier] > :not(canvas){visibility:hidden!important}
+.genesis[data-atelier] canvas{pointer-events:none}
+dialog.atelier-vue[open]{
+  position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+  max-width:none;max-height:none;box-sizing:border-box;border:0;margin:0;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  color:#fff5da;background:linear-gradient(180deg,#061522c4,transparent 23%,transparent 62%,#091727a1);
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  font:600 16px/1.3 'Atkinson Next',system-ui,sans-serif;isolation:isolate;
+}
+.atelier-vue::backdrop{background:transparent;backdrop-filter:none}
+.atelier-vue:not([data-etat=ouvert])::backdrop{background:radial-gradient(ellipse at 50% 30%,#236660,#0a1828 80%)}
+.atelier-vue :is(button,a){
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:46px;min-width:46px;padding:0 12px;cursor:pointer;font:inherit;
+  background:#102931f5;border:1px solid #d5bd857d;border-radius:20px;
+  color:#fff2d6;touch-action:manipulation;text-decoration:none;
+}
+.atelier-vue :is(button,a):focus-visible{outline:3px solid #b8ffdf;outline-offset:3px}
+.atelier-vue button:hover{background:#275357}
+.atelier-vue button:active{transform:translateY(2px)}
+.atelier-vue header{display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;align-items:center;text-align:center;gap:6px;max-width:980px;width:100%;margin:auto}
+.atelier-vue header > div{text-shadow:0 2px 6px #000}
+.atelier-vue header button{justify-self:start}
+.atelier-vue header button:last-child{justify-self:end}
+.atelier-vue header button span,.atelier-vue header button:last-child,.atelier-fiche nav button{font:500 27px/1 Georgia,serif}
+.atelier-vue h2,.atelier-vue h3{margin:0;color:inherit;text-wrap:balance;letter-spacing:-.02em;font:italic 600 clamp(23px,3vw,34px)/1.08 Georgia,serif;overflow-wrap:anywhere}
+.atelier-vue h2{max-height:2.2em;overflow:auto}
+.atelier-vue small{font:800 11px/1.25 system-ui,sans-serif;letter-spacing:.15em}
+.atelier-regard{touch-action:none;cursor:grab;display:grid;place-items:center}
+.atelier-regard:active{cursor:grabbing}
+.atelier-vue section{width:min(100%,520px);justify-self:center;max-height:min(48dvh,410px);overflow-y:auto;scrollbar-width:thin}
+.atelier-vues{display:flex;justify-content:center;gap:5px;margin:6px}
+.atelier-vues button{font-size:13px;border-radius:23px;background:#102328ee;min-height:44px}
+.atelier-fiche{background:linear-gradient(125deg,#113d3bfa,#071729fa);border:1px solid #ffe2a8b8;border-radius:18px;padding:14px 16px}
+.atelier-source{display:flex;align-items:center;justify-content:space-between;color:#ffda8b;margin-bottom:4px}
+.atelier-source strong{color:#92f6d2;font-size:17px}
+.atelier-fiche h3{font-size:clamp(21px,2.4vw,27px);line-height:1.13}
+.atelier-fiche p{font-size:14px;margin:6px 0 12px;color:#d9ebe7}
+.atelier-fiche nav{display:flex;gap:8px}
+.atelier-fiche nav a{background:linear-gradient(115deg,#ffecbe,#f8c679);color:#14232e;flex:1;font-weight:800;border-radius:14px}
+.atelier-fiche nav kbd{font:bold 14px/21px system-ui;width:21px;border-radius:50%;background:#102a31;color:#fce4b5;text-align:center}
+.gen-plan .atelier-plan{background:linear-gradient(105deg,#143f3c,#152935);border:1px solid #e7b970}
+.gen-plan .atelier-plan b{color:#ffe6a4}
+@media(max-width:370px){
+  .atelier-vue small{font-size:10px;letter-spacing:.05em}
+  .atelier-vue :is(button,a){padding-inline:8px}
+  .atelier-fiche{padding:10px}
+  .atelier-vues button{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  dialog.atelier-vue[open]{grid-template-columns:1fr minmax(288px,42%);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .atelier-vue header{grid-column:1/-1}
+  .atelier-vue header small{display:none}
+  .atelier-vue section{align-self:end;max-height:100%}
+  .atelier-fiche{padding:8px 12px}
+  .atelier-vues button{font-size:12px;padding:0 8px}
+  .atelier-vue h3{font-size:18px}
+  .atelier-fiche p{margin:3px 0 7px;font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){.atelier-fiche{animation:atelier-ouvrir .35s ease-out both}}
+@keyframes atelier-ouvrir{from{transform:translateY(14px);opacity:0}}

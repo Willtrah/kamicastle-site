@@ -118,6 +118,7 @@ export function mondeGenesis(
   bouleKiManette: ()=>void = ()=>{},
   optionsManette: ()=>void = ()=>{},
   effetsActifs: ()=>boolean = ()=>true,
+  visiteStudio: (nom:string,id:string)=>void = (_,id)=>ouvrirEscale(id),
 ) {
   const debutRendu = performance.now();
   let premiereImage = true;
@@ -686,6 +687,13 @@ export function mondeGenesis(
     if(mode==='voiture'){voiture.vitesse=0;voiture.derive=0;nitro=false;}
     attendreRepos=true;
   }
+  function entrerStudio(id:string) {
+    const lieu=studioProche();
+    if(consulter || !lieu || lieu.id!==id)return;
+    suspendreTrajet();
+    consulter=true;
+    visiteStudio(lieu.studio,id);
+  }
   function lireStudio(id:string){
     if(consulter||studioProche()?.id!==id)return;
     suspendreTrajet();
@@ -974,10 +982,10 @@ export function mondeGenesis(
     if (consommes.delete(e.pointerId)) return;
     if (!cadre && !glisse && e.type === 'pointerup' && interieur === -1) auSol(e.clientX, e.clientY);
   }
-  function interagirCommande() {
+  function interagirCommande(atelier=false) {
     const arretAnnonce = proximiteAnnonce();
     const studio=studioProche();
-    if (studio) lireStudio(studio.id);
+    if (studio) { if(atelier)entrerStudio(studio.id);else lireStudio(studio.id); }
     else if (arretAnnonce) interagirAnnonce();
     else if (planeteProche && mode === 'pied') rencontrer(planeteProche);
     else if (mode === 'pied' && voitureProche(perso.position, voiture)) entrerVoiture();
@@ -1011,7 +1019,12 @@ export function mondeGenesis(
       if(!e.repeat&&e.type==='keydown')basculerBoost();
       clavier.delete(e.code);return;
     }
-    if (e.code === 'KeyX' && !e.repeat && e.type === 'keydown') { basculerZ(); return; }
+    if (e.code === 'KeyX' && !e.repeat && e.type === 'keydown') {
+      const studio=studioProche();
+      if(studio){ e.preventDefault(); entrerStudio(studio.id); }
+      else basculerZ();
+      return;
+    }
     if (e.code === 'KeyV' && !e.repeat && e.type === 'keydown') {
       basculerVoiture();
       return;
@@ -1079,7 +1092,7 @@ export function mondeGenesis(
     if(sortie){animerSortie(dt);return}
     if(pad.connectee && !cadre && interieur===-1){
       if(pad.cameraX||pad.cameraY){interaction=true;yaw-=pad.cameraX*dt*2.1;tilt=limiter(tilt+pad.cameraY*dt*1.4,0.04,1.176);}
-      if(pad.interagir){interaction=true;interagirCommande();if(consulter)return;}
+      if(pad.interagir){interaction=true;interagirCommande(true);if(consulter)return;}
       if(pad.bouleKi && ennemisOffres){interaction=true;bouleKiManette();}
       else if(pad.pouvoirsZ){interaction=true;basculerZ();}
       if(pad.voiture){interaction=true;basculerVoiture();if(sortie)return}
@@ -1117,7 +1130,7 @@ export function mondeGenesis(
             altitude=hauteurArriveeZ;
             cap=undefined; cible=null; repere.visible=false;
             vitesseZ.set(0,0,0); vitesseActuelleZ=0;
-            message='En vol devant '+arrivee.studio+' · Choisis Interagir pour lire son offre.';
+            message='En vol devant '+arrivee.studio+' · X pour entrer, E pour lire l’offre.';
             publier();
           }else desactiverZ();
           return;
@@ -1773,6 +1786,10 @@ export function mondeGenesis(
     boostZ: basculerBoost,
     allerAnnonce,
     interagirAnnonce,
+    entrerStudio,
+    // L'atelier réutilise le contexte WebGL. L'extérieur est figé jusqu'à la sortie.
+    rendererAtelier:()=>moteur,
+    afficherAtelier:()=>{suspendreTrajet();consulter=true;},
     lireStudio,
     suspendreVol:()=>{
       if(!consulter && (mode==='z'||mode==='nuage')){
@@ -1780,7 +1797,7 @@ export function mondeGenesis(
         consulter=true;
       }
     },
-    reprendreApresOffre:()=>{if(consulter){consulter=false;dernier=performance.now();vider();}},
+    reprendreApresOffre:()=>{if(consulter){manette.actualiser();consulter=false;dernier=performance.now();vider();}},
     definirAnnonce: quartier.definirAnnonce,
     atterrir,
     interagir: () => { if (planeteProche && mode === 'pied') rencontrer(planeteProche); },

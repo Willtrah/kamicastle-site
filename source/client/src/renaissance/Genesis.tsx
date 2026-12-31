@@ -1,4 +1,6 @@
 import {equipement,equiper} from './genesis-equipement';
+import {AtelierStudio} from './AtelierStudio';
+import {entreeStudio,estAnkama,type EntreeAtelier} from './atelier-studios';
 import {Orbite} from './Orbite';
 import {saisons,type Saison} from './genesis-saisons';
 import {Glissade} from './Glissade';
@@ -298,7 +300,7 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
   const privee = PISTES_RADIO.length;
   const fichierPrive = useRef<HTMLInputElement>(null);
   const pisteLocale = useRef<string | null>(null);
-  const titreRadio = pisteRadio === privee ? 'Blood · lecture privée'
+  const titreRadio = pisteRadio === privee ? 'Lecture privée'
     : pisteRadio >= 0 ? PISTES_RADIO[pisteRadio]!.titre : 'Radio de Joanna';
   function libererLecteur() {
     const audio = radio.current;
@@ -420,7 +422,10 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
   useEffect(()=>{
     if(exploration.secteur==='Île céleste' && !exploration.pouvoirsZ)figer(null);
   },[exploration.secteur,exploration.pouvoirsZ]);
+  const [atelier,visiterStudio]=useState<EntreeAtelier|null>(null);
+  const ankama=pays.find(e=>estAnkama(e.studio));
   const escale=pays.find(e=>e.id===exploration.escale);
+  const porteAtelier=escale && estAnkama(escale.studio);
   const retourVol=(fiche||messagerOuvert)&&!igloo&&(exploration.pouvoirsZ||exploration.vol);
   useEffect(()=>{if(pret)moteur.current?.installer(pays);},[pays,pret]);
   const choix = useMemo(() => {
@@ -508,6 +513,7 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
         () => lancerKiRef.current(),
         () => montrer(visible => !visible),
         () => !!musique.current,
+        (entreprise,id)=>{montrer(false);visiterStudio(entreeStudio(entreprise,id))},
       );
     } catch {
       echec(true);
@@ -526,7 +532,7 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
     if(ennemisOn) poserEnnemis(fabriquerEnnemis(classement));
     else { poserEnnemis([]); ouvrirEnnemi(null); }
   },[ennemisOn, classement, pret]);
-  const lecture = visite!==-1 || batiment!==-1 || messagerOuvert || !!fiche || igloo;
+  const lecture = !!atelier || visite!==-1 || batiment!==-1 || messagerOuvert || !!fiche || igloo;
   const volPlanete = !!exploration.compagnonVol;
   const action = exploration.alerteKami || exploration.pouvoirsZ || glisse;
   useEffect(() => {
@@ -588,11 +594,12 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
     if (radio.current) radio.current.volume = exploration.voiture ? .3 : .38;
   }, [son, exploration.voiture, exploration.vitesseVoiture, lecture, volumes.effets]);
   useEffect(() => {
+    if(atelier)return;
     const dialog = fenetre.current;
     if (messagerOuvert || fiche) moteur.current?.suspendreVol();
     if (igloo || visite !== -1 || batiment !== -1 || messagerOuvert || fiche) dialog?.showModal();
     else {dialog?.close(); moteur.current?.reprendreApresOffre();}
-  }, [visite, batiment, messagerOuvert,fiche,igloo]);
+  }, [visite, batiment, messagerOuvert,fiche,igloo,atelier]);
   function fermer() {
     abriter(false);
     ouvrirFiche(null);
@@ -634,12 +641,15 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
     <main onClickCapture={e=>{
       const bouton=e.target instanceof Element && e.target.closest('button');
       if(bouton && !bouton.matches(':disabled,.gen-son')) musique.current?.toucher(volumes.effets/100);
-    }} inert={!pret && !erreur} data-jardin={dimension} data-portrait={portrait||undefined} className={cinema&&!erreur?"genesis gen-cinema":"genesis"} aria-label="La Chambre d’Émeraude">
+    }} inert={!pret && !erreur} data-atelier={atelier?true:undefined} data-jardin={dimension} data-portrait={portrait||undefined} className={cinema&&!erreur?"genesis gen-cinema":"genesis"} aria-label="La Chambre d’Émeraude">
       <canvas
         ref={canvas}
         tabIndex={0}
         aria-label="Joanna commence à pied dans la grande Chambre d’Émeraude. Clique sur le sol pour marcher, touche le nuage ou la voiture, ou active les pouvoirs Z pour voler avec une aura. Glisse pour tourner la caméra."
       />
+      {atelier&&<AtelierStudio moteur={moteur.current?.rendererAtelier()} entree={atelier} offres={classement}
+        sortir={()=>{visiterStudio(null);canvas.current?.focus({preventScroll:true})}}
+        sauver={hash=>moteur.current?.sauverRetour(hash)}/>}
       <div className="gen-vignette" />
       {pret && !erreur && !menu && visite===-1 && !portrait && <div className="em-dimensions">
         <div role="group" aria-label="Dimensions de la Chambre">
@@ -737,6 +747,13 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
               </svg>
             </button>
           </div>}
+          <button type="button" className="atelier-plan" onClick={()=>{
+            montrer(false);moteur.current?.afficherAtelier();
+            visiterStudio(entreeStudio('Ankama',ankama?.id??''));
+          }}><span>Ankama<em>Visiter l’atelier 3D et ses offres</em></span><b>Entrer ›</b></button>
+          {ankama&&!erreur&&<button type="button" onClick={()=>{
+            montrer(false);figer(pays);moteur.current?.voyage(ankama);
+          }}><span>Voler jusqu’à Ankama<em>Sur place, X pour entrer dans les locaux</em></span><b>↗</b></button>}
           <details className="gen-etoiles">
             <summary>Le son des étoiles · {son ? 'Actif' : 'Muet'}</summary>
             {([['ambiance','Ambiance'],['effets','Effets'],['voix','Voix']] as const).map(([id,titre])=>(
@@ -759,7 +776,7 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
           </details>
           {!erreur && <details className="gen-escales">
             <summary>Atlas des studios · {new Set(pays.map(e=>e.pays)).size} pays</summary>
-            <p>{exploration.pouvoirsZ ? 'Tu restes en vol devant le studio. Choisis Interagir pour lire son offre.' : 'Les pouvoirs Z te déposent devant le studio, avec ta voiture si tu conduis.'}</p>
+            <p>{exploration.pouvoirsZ ? 'Tu restes en vol devant le studio. X pour entrer, E pour lire directement l’offre.' : 'X pour entrer dans le studio, E pour lire directement l’offre. Les pouvoirs Z te déposent devant le studio.'}</p>
             <button type="button" onClick={()=>{montrer(false);moteur.current?.voyage(null);}}>Retour à l’île céleste</button>
             {pays.map(e=><button type="button" key={e.id} onClick={()=>{montrer(false);figer(pays);moteur.current?.voyage(e);}}>
               <span>{e.pays} · {e.studio} <em>{e.titre}</em></span><b>{e.score} %</b>
@@ -814,7 +831,7 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
             </span>
           </a>
           {!erreur && <>
-            <p>Manette · Triangle / Y pour entrer ou sortir en roulant. Rond / B pour les pouvoirs Z. R1 ou L3 pour basculer le boost en vol. Options ouvre ou ferme le plan. Croix / A pour interagir.</p>
+            <p>Manette · Triangle / Y pour entrer ou sortir en roulant. Rond / B pour les pouvoirs Z. R1 ou L3 pour basculer le boost en vol. Options ouvre ou ferme le plan. Croix / A pour interagir. Devant un studio, X ou Croix ouvre l’atelier. Au clavier, E ouvre la fiche directement.</p>
             <p>Map immense en districts : bibliothèque et pavillons loin du centre, routes en anneaux, voiture, nuage et pouvoirs Z pour traverser. Les tours d’entraînement destructibles sont loin des bâtiments utiles.</p>
           </>}
           <a href="#offres">Toutes les offres</a>
@@ -851,7 +868,7 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
               : exploration.vol
                 ? `Sur le nuage${exploration.boost ? ` · Boost ${exploration.boost}` : ''}`
                 : 'À pied'}</span>
-          {exploration.message && <em>{exploration.message}</em>}
+          {porteAtelier ? <em>X · Entrer dans l’atelier</em> : exploration.message && <em>{exploration.message}</em>}
         </div>
       )}
       {erreurRadio&&!playerRadioOuvert&&<button type="button" className="em-echec" onClick={()=>ouvrirPlayerRadio(true)}>Piste indisponible · Changer</button>}
@@ -879,7 +896,7 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
           <button type="button" className="em-prive" onClick={()=>fichierPrive.current?.click()}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
               <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/>
-            </svg>Blood · Choisir un fichier privé
+            </svg>Choisir un fichier privé
           </button>
           <div className="gen-radio-liste" role="group" aria-label="Pistes de la radio">
             {PISTES_RADIO.map((piste, index) => (
@@ -978,10 +995,10 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
         <div className="gen-aide" role="status">
           {escale || (exploration.annonceArret && trouvaille && !ennemisOn) ? (
             <button className="gen-action gen-interagir gen-studio" type="button"
-              aria-label={escale ? `△ Interagir · ${ennemisOn ? 'Annonce mystérieuse' : escale.studio} · ${escale.score} %` : undefined}
-              onClick={()=>escale ? moteur.current?.lireStudio(escale.id) : moteur.current?.interagirAnnonce()}>
-              <span className="gen-sceau" aria-hidden="true">△</span>
-              <span className="gen-studio-nom"><b>Interagir</b>
+              aria-label={porteAtelier ? "X · Entrer chez Ankama" : escale ? `△ Interagir · ${ennemisOn ? 'Annonce mystérieuse' : escale.studio} · ${escale.score} %` : undefined}
+              onClick={()=>escale ? porteAtelier ? moteur.current?.entrerStudio(escale.id) : moteur.current?.lireStudio(escale.id) : moteur.current?.interagirAnnonce()}>
+              <span className="gen-sceau" aria-hidden="true">{porteAtelier?'X':'△'}</span>
+              <span className="gen-studio-nom"><b>{porteAtelier?'Entrer':'Interagir'}</b>
                 <span>{ennemisOn ? 'Annonce mystérieuse' : escale?.studio ?? trouvaille?.entreprise}</span>
               </span>
               {escale && <span className="gen-studio-score">{escale.score} %</span>}
@@ -1007,7 +1024,7 @@ export default function Genesis({ offres, surOuverture }: { offres: readonly Off
               <span>{exploration.voiture
                 ? 'Joystick : haut accélère, bas freine/recule, côtés tournent · Clic au sol : destination'
                 : exploration.pouvoirsZ ? 'Boost Z · R1, L3 ou Maj · ↑ ↓ altitude' : exploration.vol ? 'Chaque anneau ajoute un boost, puis il décroît · ↑ ↓ pour l’altitude' : 'Glisse pour tourner · Pince pour zoomer · Près d’une planète, Interagir ou monter sur la planète'}</span>
-              <em>Manette : stick gauche déplacer · stick droit caméra · Croix / A interagir · Triangle / Y voiture · Rond / B pouvoirs Z · R1 ou L3 sprint et Boost Z · L1 ki · Options plan · Flèches ou ZQSD · V voiture · N nuage · X pouvoirs Z · E interagir</em>
+              <em>Manette : stick gauche déplacer · stick droit caméra · Croix / A interagir · Triangle / Y voiture · Rond / B pouvoirs Z · R1 ou L3 sprint et Boost Z · L1 ki · Options plan · Flèches ou ZQSD · V voiture · N nuage · X entrer au studio ou pouvoirs Z · E interagir</em>
             </>
           ) : (
             <button className="gen-action" type="button" onClick={() => aller(pres)}>

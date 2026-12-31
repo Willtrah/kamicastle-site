@@ -1,3 +1,4 @@
+import {estAnkama} from './atelier-studios';
 import {houle} from './genesis-matieres';
 import {liberer} from './genesis-formes';
 import {planetesGenesis} from './genesis-planetes';
@@ -119,7 +120,8 @@ export function rivages(scene:T.Object3D, habiller:(g:T.Group)=>void) {
       }
       const centre=new T.Group();lot.add(centre);centre.position.set(e.x,0,e.z);
       centre.rotation.y=-e.angle+(Math.hypot(e.x,e.z)<158?Math.PI:0);
-      const variante=index%4;
+      const atelier=estAnkama(e.studio);
+      const variante=atelier?2:index%4;
       const detail=variantes[variante]!.clone();
       detail.traverse(o=>{o.userData.partage=true;});
       centre.add(detail);
@@ -149,6 +151,23 @@ export function rivages(scene:T.Object3D, habiller:(g:T.Group)=>void) {
       feu.userData.partage=true;feu.rotation.x=-Math.PI/2;feu.position.set(0,.075,4.6);detail.add(feu);
       // Reporter le canevas de 1,16 Mio au premier passage près du studio.
       const inscrire=()=>{
+      if(atelier){
+        // Vitrail de la comète, aligné avec les deux vantaux de l'atelier.
+        const vitre=document.createElement('canvas');vitre.width=256;vitre.height=384;
+        const v=vitre.getContext('2d')!, ciel=v.createLinearGradient(0,0,0,384);
+        ciel.addColorStop(0,'#102e42');ciel.addColorStop(.52,'#ea8765');ciel.addColorStop(.8,'#ffd77c');
+        v.fillStyle=ciel;v.fillRect(0,0,256,384);v.fillStyle='#fff0b0';v.beginPath();v.arc(173,164,50,0,7);v.fill();
+        v.fillStyle='#133742';v.beginPath();v.moveTo(0,293);v.lineTo(58,231);v.lineTo(111,265);v.lineTo(204,207);v.lineTo(256,278);v.lineTo(256,384);v.lineTo(0,384);v.fill();
+        v.fillStyle='#ffcf75';for(let i=0;i<25;i++)v.fillRect((i*71)%256,(i*53)%112,3,3);
+        v.fillStyle='#092d33';for(const x of [0,61,124,187,248])v.fillRect(x,0,8,384);
+        for(const y of [0,70,296,374])v.fillRect(0,y,256,10);
+        v.fillStyle='#ffd685';for(const x of [106,144])v.fillRect(x,205,6,56);
+        v.fillStyle='#0c3036';v.fillRect(0,0,256,69);v.fillStyle='#ffd793';
+        v.font='bold 44px Georgia';v.textAlign='center';v.fillText('ANKAMA',128,51,238);
+        const t=new T.CanvasTexture(vitre);t.colorSpace=T.SRGBColorSpace;
+        const porte=new T.Mesh(new T.PlaneGeometry(1.63,2.69),new T.MeshBasicMaterial({map:t,toneMapped:false}));
+        porte.name='Vitrage';porte.position.set(0,1.735,4.286);detail.add(porte);
+      }
       const panneau=document.createElement('canvas');panneau.width=1024;panneau.height=296;
       const c=panneau.getContext('2d')!;const verre=c.createLinearGradient(0,0,0,296);
       verre.addColorStop(0,'#191933f5');verre.addColorStop(1,'#051426eb');
@@ -158,9 +177,17 @@ export function rivages(scene:T.Object3D, habiller:(g:T.Group)=>void) {
       c.fillText(e.pays.toUpperCase()+'   /   '+e.score+' %',512,78,970);
       c.fillStyle='#fff4da';c.font='bold 68px system-ui';c.fillText(e.studio,512,166,970);
       c.font='47px system-ui';c.fillText(e.titre,512,249,970);
+      if(atelier){
+        c.clearRect(0,0,1024,296);
+        c.fillStyle='#0c3036';c.beginPath();c.roundRect(7,7,1010,282,30);c.fill();
+        c.strokeStyle='#efc181';c.lineWidth=9;c.stroke();
+        c.font='bold 118px Georgia';c.fillStyle='#ffe2a3';c.fillText('ANKAMA',512,151);
+        c.font='bold 49px system-ui';c.fillStyle='#96efd5';c.fillText('A T E L I E R    /    A N I M A T I O N',512,227);
+      }
       const map=new T.CanvasTexture(panneau);map.colorSpace=T.SRGBColorSpace;
       const label=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}));
-      label.scale.set(7.2,2.08,1);label.position.set(0,5.41,4.56);detail.add(label);
+      if(atelier)label.scale.set(4.85,1.4,1);else label.scale.set(7.2,2.08,1);
+      label.position.set(0,atelier?8.51:5.41,atelier?3.14:4.56);detail.add(label);
       return label;
       };
       secteurs.push({centre,detail,lointain,bandes,inscrire,rayon:Math.hypot(e.x,e.z)+14,toit:h+4});

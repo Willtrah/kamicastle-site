@@ -1,5 +1,19 @@
 # JOURNAL DE PASSATION
 
+## 31 décembre 2026 — Astra (Codex, GPT-6) — Studios et offres en 3D
+
+Le Plan ouvre un atelier d’animation imaginaire, identifié comme tel. La visite ne réclame aucun recrutement actif. La façade et la commande de vol exigent une escale issue des offres réelles. Un nom cité dans le corps d’une annonce ne suffit pas. Le groupe comprend Ankama et MadLab. Les autres escales conservent leurs offres.
+
+X près d’un studio entre, puis X ouvre la fiche sélectionnée. E garde l’accès direct depuis la Chambre. Les boutons tactiles et la manette donnent aussi accès à la visite. La flèche de retour et Ctrl Z reviennent sur les vues ou fiches précédentes pendant la visite. Sortir ou reprendre depuis une offre rend la main dans la Chambre. Toute destination automatique est annulée à l’entrée pour éviter un déplacement ou un atterrissage différé. La visite suivante repart sur l’offre de l’escale et la vue centrale. La radio conserve le lecteur privé. Le terme Blood dans l’entrée précédente était une interprétation erronée. L’expérience sur le langage est conservée à part.
+
+| Contrôle | Constat |
+|---|---|
+| Construction et tests | Types, construction et 555 tests réussis dans 81 fichiers. Un délai de 25 secondes a été dépassé lors d’une passe concurrente. Rejeu ciblé 16/16 puis passe complète 555/555. Les limites jsdom audio et canvas et les gros modules Vite restent signalés. Publication simulée sur 73 fichiers, 13 contrôles réussis, dont la restauration. |
+| Vérification visuelle | Chrome sur PC, 320 × 640, 390 × 844, 740 × 360 et 1440 × 900. Cibles de l’atelier au moins 44 × 44 et centre accessible. Contrôle du format portrait en vol puis déplacement de l’enseigne pour éviter que l’aura masque le nom en arrivant. |
+| Retour | Clavier et tactile simulés. Neuf champs comparés à l’identique entre la fiche du studio et la réouverture. Retour vérifié aussi depuis une autre entreprise. X maintenu, navigation et sortie avec une manette simulée. |
+| Budget et confidentialité | Moteur existant, scène importée à la demande, 3,97 ko gzip. Pas de nouvelle bibliothèque ni de requête à un employeur. Dix modules JavaScript déclarés dans l’index, environ 378 ko gzip cumulés. Le budget de 200 ko reste dépassé. |
+| Limites | Données enregistrées et heure simulée. Redmi, iPhone, manette physique, contraste systématique, modes clair et sombre, CLS et Lighthouse restent à vérifier. Les contrôles techniques du retour arrière ne jugent pas l’aspect graphique. |
+
 ## 31 décembre 2026 — Astra (Codex, GPT-6) — Chambre, Fusion Nexus et guides
 
 La ceinture tactile remplace le menu Options. Radio démarre ou suspend la lecture, la forme d’onde ouvre les pistes. Les sons suivent les commandes, les jardins et l’intensité du vol. L’ambiance originale de 24 s est raccordée sur une boucle de 21 s. Blood est interprété comme une écoute privée. Le navigateur lit le fichier choisi sans téléversement, sans persistance et sans passer à la radio à la fin.

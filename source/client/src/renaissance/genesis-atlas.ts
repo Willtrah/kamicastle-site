@@ -1,3 +1,4 @@
+import {estAnkama} from './atelier-studios';
 import {BORD_INTERIEUR,RAYON_MAP_GENESIS} from './genesis-pouvoirs-z';
 export type Escale = {id:string; pays:string; studio:string; titre:string; score:number; x:number; z:number; angle:number; teinte:number};
 type Point = {x:number; z:number};
@@ -18,12 +19,26 @@ export function escales(offres:readonly {id:string;origine:string;lieu:{pays?:st
     groupe.push(o); pays.set(nom,groupe);
   }
   const groupes=[...pays].slice(0,14);
-  return groupes.flatMap(([pays,liste],i)=>liste.map((o,j)=>{
+  const liste = groupes.flatMap(([pays,liste],i)=>liste.map((o,j)=>{
     const angle=i*Math.PI*2/groupes.length+(j-(liste.length-1)/2)*.092;
     const r=j%2 ? 173 : 144;
     return {pays,id:o.id,titre:o.titre,studio:o.entreprise,score:o.analyse.score,
       x:Math.sin(angle)*r,z:-Math.cos(angle)*r,angle,teinte:[0xffaf84,0x88fae3,0xceadff,0xffcb69,0x98caff][i%5]!};
   }));
+  // Le quota par pays ne doit jamais chasser un studio de la sélection.
+  // Chercher une place libre dans la couronne sans déplacer les autres façades.
+  if (!liste.some(e=>estAnkama(e.studio))) {
+    const offre = offres.filter(o=>o.origine==='reelle' && estAnkama(o.entreprise))
+      .sort((a,b)=>b.analyse.score-a.analyse.score)[0];
+    if (offre) for (let i=0;i<64;i++){
+      const angle=Math.PI*2*i/64, x=144*Math.sin(angle), z=-144*Math.cos(angle);
+      if (liste.some(e=>Math.hypot(e.x-x,e.z-z)<25)) continue;
+      liste.push({id:offre.id,studio:offre.entreprise,titre:offre.titre,score:offre.analyse.score,
+        pays:offre.lieu.pays?.trim()||'Lieu à préciser',x,z,angle,teinte:0xffae60});
+      break;
+    }
+  }
+  return liste;
 }
 // Balayage à petits pas, puis glissement sur la tangente. La chute exige un mode aérien.
 export function deplacer(debut:Point,fin:Point,y:number,largeur:number,vol:boolean,solides:readonly Obstacle[],arreter=false,angle?:number) {

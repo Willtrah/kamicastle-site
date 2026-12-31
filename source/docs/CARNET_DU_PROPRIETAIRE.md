@@ -1,5 +1,11 @@
 # Carnet du propriétaire — idées et consignes à réaliser
 
+## 31 décembre 2026 — Deuxième passe, les ateliers
+
+- Entrer dans un atelier 3D depuis la Chambre et consulter les offres du studio. Ankama possède un décor original et un accès direct par le Plan. X ouvre l’atelier puis la fiche choisie. Ctrl Z revient sur les gestes dans la pièce.
+- Correction du carnet précédent. Blood désigne le langage de programmation étudié isolément. La radio garde la lecture privée générique.
+- Vérification en attente sur téléphones et manette physiques. Vérifier également l’accès aux annonces longues, le retour en vol et la netteté des œuvres dans l’atelier.
+
 ## 31 décembre 2026 — Chambre et Nexus
 
 Commandes visibles, radio immédiate, bruitages, charge et remise à zéro, rôles des planètes et recherche par entreprise. Contrôler les gestes, la lisibilité et le son sur téléphone.

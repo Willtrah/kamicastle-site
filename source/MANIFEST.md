@@ -1,5 +1,20 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## 31 décembre 2026 — Astra — Visite des studios
+
+| Fichier | Intervention |
+|---|---|
+| client/src/renaissance/Genesis.tsx | Plan, commandes tactiles, entrée et retour de la Chambre, libellé de lecture privée. |
+| client/src/renaissance/genesis-monde.ts | Arrêt du trajet à la demande, priorité de X à proximité, manette et réutilisation du moteur de rendu. |
+| client/src/renaissance/genesis-atlas.ts | Préservation des escales existantes et façade supplémentaire si nécessaire. |
+| client/src/renaissance/genesis-rivages.ts | Vitrail et enseigne de l’atelier. |
+| client/src/renaissance/AtelierStudio.tsx | Visite, choix de l’offre, commandes, historique des gestes, repli en cas d’indisponibilité 3D. |
+| client/src/renaissance/atelier-scene.ts | Décor 3D original, œuvres animées et ressources libérées à la sortie. |
+| client/src/renaissance/atelier-studio.css | Présentation et adaptation au format. |
+| client/src/renaissance/atelier-studios.ts | Correspondances employeur et dédoublonnage des offres. |
+| client/src/renaissance/atelier-studios.test.ts | Quatre cas de contrôle des correspondances et des escales. |
+| docs/JOURNAL.md, docs/CARNET_DU_PROPRIETAIRE.md, MANIFEST.md | Suivi et vérifications. |
+
 ## 31 décembre 2026 — Astra — Chambre, Nexus et salons
 
 | Fichier | Intervention |
