@@ -286,6 +286,14 @@ dialog.gen-glisse[open]{background:#102848;border:0;padding:0;overflow:hidden;ma
 .invitation-roi strong{display:block;color:#dfc388;font:italic 19px Georgia;margin-bottom:6px}
 .genesis .invitation-roi button{min-height:44px;padding:8px 16px;margin:0 4px;background:#223444;color:#cfdce6;border-radius:22px;border:1px solid #b9c9d666}
 .genesis .invitation-roi button:first-of-type{background:#dfc388;color:#0d1520}
+/* Laisser visibles le salut du Roi et le visage de Joanna au centre. */
+@media(min-width:730px) and (max-width:975px) and (min-height:571px) and (max-height:790px){
+ .genesis[data-jardin=Glace]:not(:has(.gen-aide button)) aside.invitation-roi{top:calc(var(--haut) + 115px);bottom:auto;width:min(330px,100vw - 480px)}
+}
+@media(min-width:601px) and (max-width:975px) and (max-height:570px){
+ .genesis[data-jardin=Glace] aside.invitation-roi{width:min(310px,100vw - 345px);padding:6px}
+ .genesis[data-jardin=Glace] aside.invitation-roi strong{font-size:20px;line-height:1;margin-bottom:4px}
+}
 @media(prefers-reduced-motion:no-preference){.gen-glisse{animation:entree-givre .65s ease-out}@keyframes entree-givre{from{opacity:0}to{opacity:1}}}
 
 @media(max-width:680px){

@@ -1,5 +1,11 @@
 # MANIFEST — projet Kami (veille emploi de Joanna Albert)
 
+## 2 janvier 2027 — Astra (Codex, GPT-6) — Le Roi, la fontaine et la veille
+
+- `genesis-roi.ts`, `genesis-poursuite.test.ts` et `genesis-jardins.css` corrigent le trajet et la présentation du défi.
+- `Glissade.tsx`, `genesis-fleur-glace.ts`, `genesis-fleur-glace.test.ts`, `genesis-monde.ts` et `genesis-quartier.ts` relient la victoire à la fontaine.
+- `client/public/veille/veille.php`, `controle_liens.php`, `tests/suspension_jobvfx.php` et `.github/workflows/suspension-jobvfx.yml` gèrent la suspension et son contrôle indépendant.
+
 ## 31 décembre 2026 — Astra — Visite des studios
 
 | Fichier | Intervention |

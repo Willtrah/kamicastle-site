@@ -294,7 +294,7 @@ export function Glissade({fermer,offres,ouvrir,son}:{son:boolean;fermer:()=>void
     </section>}
     <div className="gl-top">Un tour · Roi des Pingouins <small>{stat}</small></div>
     {(!partie||resultat)&&<section>{resultat.startsWith('Victoire')&&<i className="gl-prix">❄</i>}<h2>{resultat||'« Mdrrr, jamais tu vas me battre à la course ! »'}</h2>
-    <p>{resultat.startsWith('Victoire')?'Le Roi te salue. Tu peux porter sa couronne à tout moment dans les options.':resultat?'Vise les portes dorées pour accélérer.':'Le Roi accélère dans la dernière ligne droite. Vise les anneaux au doigt ou avec ← et →. Les chevrons dorés indiquent une piste en contrebas. Ailleurs, c’est le vide.'}</p>
+    <p>{resultat.startsWith('Victoire')?'Le Roi te salue. De retour dans la Chambre, choisis « Couronne » pour la porter.':resultat?'Vise les portes dorées pour accélérer.':'Le Roi accélère dans la dernière ligne droite. Vise les anneaux au doigt ou avec ← et →. Les chevrons dorés indiquent une piste en contrebas. Ailleurs, c’est le vide.'}</p>
     {!resultat.startsWith('Victoire')&&<button type="button" onClick={()=>{demarrerMusique();conclure('');lancer(partie+1);}}>{partie?'Rejouer':'Défier le Roi des Pingouins'}</button>}</section>}
   </dialog>;
 }

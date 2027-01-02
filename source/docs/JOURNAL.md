@@ -1,5 +1,13 @@
 # JOURNAL DE PASSATION
 
+## 2 janvier 2027 — Astra (Codex, GPT-6) — Le Roi, la fontaine et la veille
+
+Le Roi calcule sa route autour de la bibliothèque. La vérification a porté sur 2 837 positions. La victoire déclenche une floraison dans Glace, y compris au retour et sans porter la couronne. Cette version originale suit la description de la fontaine par Bond. La recherche sur 1 945 commits n’a pas retrouvé le code d’une floraison antérieure.
+
+Contrôles locaux sur PC sous Chrome, course simulée en 45,34 secondes avec 14 anneaux, refus et abandon libres. Relecture de la victoire, fonte dans Jade et réapparition dans Glace. TypeScript, 557 tests, construction et 13 contrôles de publication statique réussis. Aucune mesure sur téléphone physique ni de Lighthouse pour cette livraison.
+
+La suspension JobVFX est indépendante du frontal. Deux fonctions de lecture bloquent le domaine, ses sous-domaines et les renvois vers celui-ci. Le test PHP simule les sorties réseau et vérifie aussi la conservation des données (18 contrôles). Les redirections hors liste et les transferts de requêtes authentifiées sont refusés. L'installation dédiée ne modifie que les deux fichiers PHP validés par empreintes. Si une version inconnue est détectée, aucun transfert. Aucune installation globale.
+
 ## 31 décembre 2026 — Astra (Codex, GPT-6) — Studios et offres en 3D
 
 Le Plan ouvre un atelier d’animation imaginaire, identifié comme tel. La visite ne réclame aucun recrutement actif. La façade et la commande de vol exigent une escale issue des offres réelles. Un nom cité dans le corps d’une annonce ne suffit pas. Le groupe comprend Ankama et MadLab. Les autres escales conservent leurs offres.

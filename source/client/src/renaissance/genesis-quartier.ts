@@ -6,9 +6,11 @@ import * as T from 'three';
 import { anneauxGenesis, batimentsGenesis, eclatsGenesis } from './genesis-exploration';
 import { BATIMENT_ANNONCE, RAYON_ROUTE, VOITURE_DEPART } from './genesis-voiture';
 import { destructiblesGenesis } from './genesis-pouvoirs-z';
+import { fleurDeGlace } from './genesis-fleur-glace';
 import { bloc, forme, groupe, plat, souder, tube, type Piece } from './genesis-formes';
 
 const jade = 0x246463, foret = 0x11383f, or = 0xe7ac56, creme = 0xd8e6cf, ardoise = 0x36536b;
+const hauteurJet = 1.72, echelleBatiment = 1.45;
 
 function maison(p: Piece, teinte: number, hauteur = 2.5, largeur = 1.9) {
   tube(p, foret, 0, 0.16, 0, largeur * 0.72, largeur * 0.82, 0.32, 8);
@@ -30,7 +32,7 @@ function batiment(parent: Piece, indice: number) {
   node.rotation.y = -info.a;
   node.name = info.nom;
   const p = groupe(node);
-  p.scale.setScalar(info.id === 'quai-nuage' ? 0.92 : 1.45);
+  p.scale.setScalar(info.id === 'quai-nuage' ? 0.92 : echelleBatiment);
   if (info.id === 'observatoire') {
     maison(p, info.teinte, 3.1, 1.75);
     const lunette = tube(p, or, 0.25, 4.25, 0.25, 0.22, 0.34, 1.9, 10);
@@ -59,7 +61,7 @@ function batiment(parent: Piece, indice: number) {
     tube(p, jade, 0, 0.28, 0, 1.35, 1.55, 0.56, 18);
     tube(p, plat(0x8fd8ff), 0, 0.58, 0, 1.18, 1.18, 0.08, 18);
     tube(p, creme, 0, 1.0, 0, 0.16, 0.3, 1.15, 8);
-    boule(p, plat(0xbff3ff), 0, 1.72, 0, 0.34, 0.22, 0.34);
+    boule(p, plat(0xbff3ff), 0, hauteurJet, 0, 0.34, 0.22, 0.34);
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
       tube(p, 0x2e7d5b, Math.sin(a) * 1.85, 0.65, Math.cos(a) * 1.85, 0.05, 0.5, 1.3, 7);
@@ -375,6 +377,8 @@ export function quartierGenesis(parent: Piece, lumiere: T.Texture, habiller:(g:T
   const ensemble = groupe(parent);
   routesGenesis(ensemble, lumiere);
   const sites = batimentsGenesis.map((_, i) => batiment(ensemble, i));
+  const fontaine = sites[batimentsGenesis.findIndex(b => b.id === 'jardin-fontaine')]!;
+  const fleurir = fleurDeGlace(fontaine, hauteurJet * echelleBatiment);
   for(const maison of sites){
     const corps=maison.children[0];
     if(corps instanceof T.Group)habiller(corps);
@@ -449,7 +453,7 @@ export function quartierGenesis(parent: Piece, lumiere: T.Texture, habiller:(g:T
   messager.traverse((o) => { o.userData.messagerGenesis = true; });
 
   return {
-    ensemble, sites, nuage, anneaux, eclats, messager, ailesCorbeau,
+    ensemble, sites, fleurir, nuage, anneaux, eclats, messager, ailesCorbeau,
     voiture: voiture.node, rouesVoiture: voiture.roues, volantVoiture: voiture.volant,
     phareVoiture: voiture.phare, faisceauVoiture: voiture.faisceau,
     batimentAnnonce: annonce.node, definirAnnonce: annonce.definirAnnonce, destructibles,

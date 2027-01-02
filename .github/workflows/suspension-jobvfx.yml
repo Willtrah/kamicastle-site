@@ -1,0 +1,228 @@
+name: Suspendre JobVFX
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: serveur
+jobs:
+  suspendre:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # Deux sources PHP traitées comme données. Aucune exécution du dépôt sur ce runner.
+      - uses: actions/checkout@v4
+        with:
+          path: base
+          ref: 6fc52ed8da15a087e4a4bfb76d639a8464dd0e67
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            source/client/public/veille/veille.php
+            source/client/public/veille/controle_liens.php
+      - uses: actions/checkout@v4
+        with:
+          path: revision
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            source/client/public/veille/veille.php
+            source/client/public/veille/controle_liens.php
+      - name: Exiger la porte publique avant tout transfert
+        run: |
+          cat > "$RUNNER_TEMP/verifier-porte-kami" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          for route in index.html data/offres.json veille/veille.php; do
+            entetes=$(mktemp)
+            for essai in 1 2 3; do
+              statut=$(curl --silent --show-error --max-time 20 --proto '=https' -H 'Cache-Control: no-cache' -D "$entetes" -o /dev/null -w '%{http_code}' "https://kamicastle.art/$route?controle=$GITHUB_RUN_ID-$RANDOM") || statut=000
+              porte=absente
+              if grep -Eiq '^x-kami-porte:[[:space:]]*1[[:space:]]*$' "$entetes"; then porte=active; fi
+              echo "$route contrôle $essai HTTP $statut porte $porte"
+              if [[ "$statut" == 401 && "$porte" == active ]]; then break; fi
+              # Aucun transfert sur une réponse publique, une redirection ou une porte absente.
+              if [[ "$essai" == 3 || ! "$statut" =~ ^(000|429|5[0-9][0-9])$ ]]; then
+                echo "Publication suspendue. La porte de KAMI n’a pas été confirmée sur $route."
+                exit 1
+              fi
+              sleep $((essai * 5))
+            done
+            rm -f "$entetes"
+          done
+          SH
+          bash "$RUNNER_TEMP/verifier-porte-kami"
+      - name: Identifier le dossier isolé de KAMI avant tout transfert
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, secrets, urllib.parse, urllib.request
+          from pathlib import PurePosixPath
+
+          class SansRedirection(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          client = urllib.request.build_opener(SansRedirection())
+          domaine = 'kamicastle.art'
+          compte = 'jaunbxbm'
+          def api(methode, **parametres):
+              req = urllib.request.Request('https://server702.web-hosting.com:2083/execute/' + methode,
+                  data=urllib.parse.urlencode(parametres).encode(),
+                  headers={'Authorization':'cpanel ' + compte + ':' + os.environ['CPANEL_TOKEN']})
+              with client.open(req, timeout=25) as rep:
+                  resultat = json.load(rep)
+              if resultat.get('status') != 1:
+                  raise SystemExit('Lecture cPanel refusée pour ' + methode)
+              return resultat['data']
+
+          def chemin(valeur):
+              if not isinstance(valeur, str) or not re.fullmatch(r'/[A-Za-z0-9_./-]+', valeur):
+                  raise SystemExit('Chemin de publication non reconnu.')
+              p = PurePosixPath(valeur)
+              if '..' in p.parts or not p.is_relative_to(PurePosixPath('/home') / compte):
+                  raise SystemExit('Chemin de publication hors du compte.')
+              return p
+
+          domaines = api('DomainInfo/list_domains')
+          if domaine not in domaines['addon_domains']:
+              raise SystemExit('Publication suspendue. KAMI doit avoir son propre rattachement cPanel.')
+          racine = chemin(api('DomainInfo/single_domain_data', domain=domaine)['documentroot'])
+          associe = 'kamicastle-art.jaune.lol'
+          if racine != PurePosixPath('/home/jaunbxbm/kami-chateau-genesis') or chemin(api('DomainInfo/single_domain_data',domain=associe)['documentroot']) != racine:
+              raise SystemExit('Rattachement KAMI différent.')
+          autres = {domaines['main_domain'], *domaines['addon_domains'], *domaines['sub_domains'], *domaines['parked_domains']}
+          for nom in autres - {domaine, 'www.'+domaine, associe, 'www.'+associe}:
+              autre = chemin(api('DomainInfo/single_domain_data',domain=nom)['documentroot'])
+              if racine.is_relative_to(autre) or autre.is_relative_to(racine):
+                  raise SystemExit('Chevauchement de racines. Publication suspendue.')
+          user = 'genesis-publication'
+          identite = user+'@'+domaine
+          def compte_ftp():
+              return [e for e in api('Ftp/list_ftp') if identite in (str(e.get('login','')).lower(),str(e.get('user','')).lower())]
+          existant = compte_ftp()
+          mot = secrets.token_urlsafe(32)+'aA!9'
+          print('::add-mask::'+mot,flush=True)
+          if not existant:
+              api('Ftp/add_ftp',user=user,domain=domaine,homedir=racine.name,**{'pass':mot})
+          comptes = compte_ftp()
+          if len(comptes) != 1:
+              raise SystemExit('Identité du compte de publication non confirmée.')
+          if chemin(comptes[0].get('homedir') or comptes[0].get('dir')) != racine:
+              api('Ftp/set_homedir',user=identite,homedir=racine.name+'/')
+              comptes = compte_ftp()
+          if len(comptes) != 1 or chemin(comptes[0].get('homedir') or comptes[0].get('dir')) != racine:
+              raise SystemExit('Le compte dédié ne pointe pas exactement sur KAMI.')
+          if existant:
+              api('Ftp/passwd',user=user,domain=domaine,**{'pass':mot})
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              print('KAMI_FTP_UTILISATEUR='+identite,file=f)
+              print('KAMI_FTP_MOT_DE_PASSE='+mot,file=f)
+          PY
+      - name: Suspendre JobVFX et vérifier les deux fichiers distants
+        run: |
+          python3 -I -B -u - <<'PY'
+          import hashlib, sys, difflib, subprocess, tempfile
+          from pathlib import Path
+          CIBLES={
+           'veille.php':{
+            '973d983d1c9dd6fdeab4412b447abc4912f9f22ecaf06c4289412a0405592a89':'1e43a03127b59b08de026b9e42c917014ac98f150971588c49ccb0f9cbc6a2c6',
+            'd744740a649d6ceb73b3bdf3c9ecd24f8e845062b9f0270a6a2fe581bc989d64':'d59c0b449e5932523b6cdc431c2de3ab458354431adce43fe33fa34a1c73cf70'},
+           'controle_liens.php':{
+            '5b4bc5060b0f87b843894bceae0c7730914021c21725bdef749b9c0e95186cb4':'cb6761665492ef46daeca2b7f50c320f5ff4fa72f0a690557c9e87127c3e33f4',
+            '3356bc08d22f5c1f0d2e7d99ff217079774c649a194a82daa122a7009df084fb':'2517046cc6df67f39df4a2980ac5d4ca04ed39edb79fc46ab11c0891a45830ac'}
+          }
+          def normal(x):return x.replace(b'\r\n',b'\n')
+          def sha(x):return hashlib.sha256(normal(x)).hexdigest()
+          def exige(test,message):
+              if not test:raise RuntimeError(message)
+          def corrige(n,live,base,cible):
+              p=CIBLES[n]
+              exige((sha(base),sha(cible))==next(iter(p.items())),'Versions de référence inattendues')
+              if sha(live) in p.values():return live
+              exige(sha(live) in p,'Version distante inconnue')
+              # Les ajouts locaux du serveur doivent rester intacts sans être exportés.
+              a,b=normal(base).splitlines(True),normal(cible).splitlines(True)
+              lignes=normal(live).splitlines(True)
+              identiques=difflib.SequenceMatcher(None,a,lignes,autojunk=False).get_matching_blocks()
+              for op,i,k,j,l in reversed(difflib.SequenceMatcher(None,a,b,autojunk=False).get_opcodes()):
+                  if op=='equal':continue
+                  decalages=[m.b-m.a for m in identiques if m.a<=i and k<=m.a+m.size]
+                  exige(decalages,'Contexte incompatible')
+                  d=decalages[-1]
+                  lignes[i+d:k+d]=b[j:l]
+              texte=b''.join(lignes)
+              exige(sha(texte)==p[sha(live)],'Contrôle de la transformation refusé')
+              return texte.replace(b'\n',b'\r\n') if b'\r\n' in live else texte
+          import io,os,ssl,ftplib,secrets
+          from contextlib import contextmanager
+          @contextmanager
+          def connect():
+              with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
+                  ftp.connect('server702.web-hosting.com',21)
+                  ftp.login(os.environ['KAMI_FTP_UTILISATEUR'],os.environ['KAMI_FTP_MOT_DE_PASSE'])
+                  ftp.prot_p()
+                  ftp.cwd('/')
+                  racine=dict(ftp.mlsd())
+                  exige(racine['porte-kami.php']['type']=='file' and racine['veille']['type']=='dir','Racine inattendue')
+                  ftp.cwd('veille')
+                  dossier=dict(ftp.mlsd())
+                  for n in CIBLES:exige(dossier[n]['type']=='file','Type inattendu')
+                  yield ftp
+          def lire(ftp,n):
+              b=io.BytesIO()
+              def ajouter(data):
+                  exige(b.tell()+len(data)<1024**2,'Fichier inattendu')
+                  b.write(data)
+              ftp.retrbinary('RETR '+n,ajouter)
+              return b.getvalue()
+          def ecrire(ftp,n,avant,octets):
+              tmp='.kami-'+secrets.token_hex(18)+'.php'
+              ftp.storbinary('STOR '+tmp,io.BytesIO(octets))
+              exige(lire(ftp,tmp)==octets and lire(ftp,n)==avant,'Transfert interrompu ou écriture concurrente')
+              ftp.rename(tmp,n)
+              exige(lire(ftp,n)==octets,'Échec de relecture')
+          def porte():
+              subprocess.run(['bash',str(Path(os.environ['RUNNER_TEMP'])/'verifier-porte-kami')],check=True)
+          def installer():
+              originaux,resultats,modifies={},{},[]
+              try:
+                  with connect() as ftp:
+                      for n in CIBLES:
+                          chemin=Path('source/client/public/veille')/n
+                          brut=originaux[n]=lire(ftp,n)
+                          print(n,'SHA-256 avant',sha(brut),flush=True)
+                          resultats[n]=corrige(n,brut,(Path('base')/chemin).read_bytes(),(Path('revision')/chemin).read_bytes())
+                      with tempfile.TemporaryDirectory() as dossier:
+                          for n,octets in resultats.items():
+                              f=Path(dossier)/n
+                              f.write_bytes(octets)
+                              exige(subprocess.run(['php','-n','-l',str(f)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0,'Syntaxe PHP incorrecte')
+                      porte()
+                      for n,octets in resultats.items():
+                          if octets==originaux[n]:continue
+                          modifies.append(n)
+                          ecrire(ftp,n,originaux[n],octets)
+                  with connect() as ftp:
+                      for n in CIBLES:
+                          exige(lire(ftp,n)==resultats[n],'Relecture indépendante impossible')
+                          print(n,'SHA-256 après',sha(resultats[n]))
+                  porte()
+                  print('Suspension JobVFX vérifiée par relecture FTPS. Fichiers modifiés',len(modifies))
+              except Exception as exc:
+                  if modifies:
+                      with connect() as ftp:
+                          for n in reversed(modifies):
+                              actuel=lire(ftp,n)
+                              if actuel==originaux[n]:continue
+                              exige(actuel==resultats[n],'Intervention concurrente, restauration suspendue')
+                              ecrire(ftp,n,actuel,originaux[n])
+                      print('Versions d’origine restaurées')
+                  raise exc
+          try:
+              installer()
+          except Exception as exc:
+              print('::error::Transfert interrompu',type(exc).__name__,str(exc) if type(exc)==RuntimeError else '')
+              sys.exit(1)
+          PY

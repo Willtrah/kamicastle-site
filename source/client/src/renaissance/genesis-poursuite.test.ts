@@ -88,6 +88,29 @@ it('peut proposer la course à pied contre une façade sans entrer dans le bâti
   expect(Math.hypot(mur.x - p.x, mur.z - p.z)).toBeGreaterThanOrEqual(mur.r + .51);
 });
 
+it('contourne la bibliothèque si Joanna attend contre le mur arrière', () => {
+  const roi = new QueteRoyale(false);
+  const p = {x: 0, z: -35};
+  const jo = Object.freeze({x: 0, z: -43.541});
+  const murs = [
+    {x: 0, z: -39.5, r: 3.64, sommet: 23},
+    ...[-1, 1].flatMap(c => [
+      {x: 9*c, z: -37.5, r: 1.75, sommet: 13},
+      {x: 5.2*c, z: -41.2, r: 2.1, sommet: 17},
+      {x: 2.52*c, z: -35.34, r: 1.17, sommet: 10},
+      ...[4.2, 5.9, 7.44].map(x => ({x: c*x, z: -39.04, r: 2.29, sommet: 7.6})),
+    ]),
+  ];
+  let marge = Infinity;
+  for (let i = 0; i < 600 && !roi.proche; i++) {
+    roi.avancer(p, jo, 0, .05, murs);
+    for (const m of murs) marge = Math.min(marge, Math.hypot(p.x - m.x, p.z - m.z) - m.r);
+  }
+  expect(marge).toBeGreaterThanOrEqual(.51);
+  expect(roi.peutDefier()).toBe(true);
+  expect(Math.hypot(p.x - jo.x, p.z - jo.z)).toBeLessThanOrEqual(2.6);
+});
+
 it('ne transmet aucun parent de la grille au point de passage ni au personnage', () => {
   const roi = new QueteRoyale(false);
   const p = {x: 66, y: -24, z: 0};

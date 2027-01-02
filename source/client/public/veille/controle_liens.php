@@ -79,7 +79,10 @@ function controler_liens_si_libre(): array
         $aRevoir = [];
         $standard = [];
         $maintenant = time();
+        $suspension = false;
         foreach ($urls as $u => $ts) {
+            // Le gel inclut le cache des retraits et des contrôles en attente.
+            if (kami_jobvfx_suspendu($u)) { $suspension = true; continue; }
             $cle = hash('sha256', $u);
             if (($pages[$cle]['statut'] ?? '') === 'a_confirmer') {
                 if ($maintenant - (int)$ts >= 21600) {
@@ -102,10 +105,20 @@ function controler_liens_si_libre(): array
             foreach ($courantes as $origine=>$url) {
                 $r = $reponses[$url] ?? ['code'=>0, 'url'=>$url];
                 $redir = (string)($r['redirection'] ?? '');
+                if ($r['code'] >= 300 && $r['code'] < 400 && kami_jobvfx_suspendu($redir)) {
+                    // Ni changement de verdict ni nouvelle date pour la page non visitée.
+                    $suspension = true;
+                    unset($resultats[$origine]);
+                    continue;
+                }
                 if ($r['code'] >= 300 && $r['code'] < 400 && $redir !== '' && autoriser_hote_externe($redir)) $suite[$origine] = $redir;
                 $resultats[$origine] = $r;
             }
             $courantes = $suite;
+        }
+        if ($suspension && !$resultats) {
+            // Pas de nouvelle attestation du catalogue sans contrôle effectif.
+            return ['ok'=>true, 'verifies'=>0, 'resultats'=>[], 'raison'=>'lecture_suspendue'];
         }
         $compte = [];
         foreach ($resultats as $u=>$r) {

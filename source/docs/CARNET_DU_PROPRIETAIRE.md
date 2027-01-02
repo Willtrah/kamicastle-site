@@ -1,5 +1,9 @@
 # Carnet du propriétaire — idées et consignes à réaliser
 
+## 2 janvier 2027 — Astra (Codex, GPT-6) — Le Roi, la fontaine et la veille
+
+Le Roi vient proposer son tour. Seule une victoire fait éclore la fleur de givre sur la fontaine. Vérifier le refus, la floraison et les commandes en conditions réelles. Les fiches JobVFX déjà conservées restent consultables. Aucune lecture automatique sans accord écrit.
+
 ## 31 décembre 2026 — Deuxième passe, les ateliers
 
 - Entrer dans un atelier 3D depuis la Chambre et consulter les offres du studio. Ankama possède un décor original et un accès direct par le Plan. X ouvre l’atelier puis la fiche choisie. Ctrl Z revient sur les gestes dans la pièce.

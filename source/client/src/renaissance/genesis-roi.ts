@@ -60,7 +60,10 @@ function chemin(a:Point,cible:Point,murs:readonly Obstacle[]):Point[]{
   const couts=new Map([[cle(0,0),0]]);
   let meilleur=origine,score=d;
   const route:Point[]=[];
-  for(let n=0;n<240&&ouverts.length;n++){
+  // Devant la bibliothèque, le premier détour peut éloigner le Roi sur
+  // toute la largeur de la façade. Prolonger la recherche seulement si
+  // les premières cases le ramèneraient à son point de départ.
+  for(let n=0;ouverts.length&&n<(meilleur===origine?800:240);n++){
     let k=0;
     for(let j=1;j<ouverts.length;j++)if(ouverts[j]!.priorite<ouverts[k]!.priorite)k=j;
     const p=ouverts[k]!;

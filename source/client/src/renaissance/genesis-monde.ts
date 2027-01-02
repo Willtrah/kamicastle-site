@@ -1562,6 +1562,7 @@ export function mondeGenesis(
       suivre(dt);
       cadrer(dt);
       cour.animer(temps);
+      quartier.fleurir(jardin, quete.vaincu, dt, sobre);
       decorSaison?.animer(sobre?0:temps);
       const age=(temps-impact)/.54;
       choc.visible=age<1;

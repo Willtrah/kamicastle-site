@@ -3,7 +3,7 @@
  * La veille de Kami — relit toute seule les vraies annonces d'emploi.
  *
  * Ce que fait ce fichier :
- *  - lit des sources publiques : flux des studios (Ankama, Superprod, Larian, Skydance…), JobVFX, AFJV, Magelis,
+ *  - lit des sources publiques : flux des studios (Ankama, Superprod, Larian, Skydance…), AFJV, Magelis,
  *    et les grands sites d'annonces qui publient leurs offres en accès libre (ArtStation, EURES, Himalayas, Jobicy, Remote OK) ;
  *  - ne garde que ce qui ressemble au métier de Joanna (animation 2D, layout, mapping…) ;
  *  - vérifie que chaque annonce est encore en ligne et pas expirée (lien qui répond, pas de « offre pourvue ») ;
@@ -118,7 +118,7 @@ const FLUX_DISTANCE = [
 const HOTES_OK = [
     'www.stimstudio.com', 'forticheprod.com', 'outfit7.com', 'job-boards.eu.greenhouse.io',
     'entreprise.francetravail.fr', 'api.francetravail.io', 'api.adzuna.com', 'serpapi.com', 'api.dataforseo.com', 'api.theirstack.com', 'search.api.careerjet.net', 'jooble.org', 'www.reed.co.uk', 'www.arbeitnow.com', 'remotive.com', 'rest.arbeitsagentur.de', 'jobsearch.api.jobtechdev.se', 'www.jobs.ch', 'www.workingnomads.com', 'www.themuse.com', 'www.jobindex.dk', 'www.coroflot.com', 'aproductions.co.uk', 'platige.com', 'studio100.com', 'www.toonboom.com', 'animationireland.com', 'www.telegael.com', 'www.skwigly.co.uk', 'www.cartoonbrew.com', 'www.awn.com', 'www.animationmagazine.net',
-    'jobvfx.com', 'recrutement.ankama.com', 'careers.werecruit.io', 'emploi.afjv.com', 'www.magelis.org',
+    'recrutement.ankama.com', 'careers.werecruit.io', 'emploi.afjv.com', 'www.magelis.org',
     'api.lever.co', 'api.eu.lever.co', 'jobs.lever.co', 'jobs.eu.lever.co', 'boards-api.greenhouse.io', 'job-boards.greenhouse.io', 'boards.greenhouse.io',
     'api.ashbyhq.com', 'jobs.ashbyhq.com', 'api.smartrecruiters.com', 'jobs.smartrecruiters.com', 'apply.workable.com',
     'dribbble.com', 'weworkremotely.com',
@@ -321,8 +321,16 @@ function autoriser_hote_externe(string $url): bool
     return true;
 }
 
+// La suspension concerne les requêtes sortantes. Les URL restent consultables dans les fiches.
+function kami_jobvfx_suspendu(string $url): bool
+{
+    $h = rtrim(strtolower(rawurldecode(hote_de($url))), '.');
+    return $h === 'jobvfx.com' || str_ends_with($h, '.jobvfx.com');
+}
+
 function hote_autorise(string $url): bool
 {
+    if (kami_jobvfx_suspendu($url)) return false;
     global $HOTES_DYN;
     $h = hote_de($url);
     if ($h === '' || !preg_match('#^https?://#i', $url)) {
@@ -354,11 +362,11 @@ function hote_autorise(string $url): bool
 
 function options_curl(string $url, int $delai): array
 {
+    if (kami_jobvfx_suspendu($url)) throw new RuntimeException('Lecture JobVFX suspendue.');
     return [
         CURLOPT_URL            => $url,
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_MAXREDIRS      => 4,
+        CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_CONNECTTIMEOUT => 8,
         CURLOPT_TIMEOUT        => $delai,
         CURLOPT_USERAGENT      => AGENT,
@@ -383,26 +391,60 @@ function reponse_curl($ch, int $codeCurl, $corps): array
 
 function http_get(string $url, int $delai = 20): array
 {
-    if (!hote_autorise($url)) {
-        return ['code' => 0, 'url' => $url, 'corps' => '', 'erreur' => 'hôte non autorisé'];
-    }
-    $ch = curl_init();
-    curl_setopt_array($ch, options_curl($url, $delai));
-    $corps = curl_exec($ch);
-    $r = reponse_curl($ch, curl_errno($ch), $corps);
-    unset($ch);
-    return $r;
+    return http_multi([$url], 1, $delai)[$url];
 }
 
-/** Plusieurs pages à la fois (au plus $simultanes en parallèle). Retourne url => réponse. */
+/** GET publics uniquement. cURL résout Location sans le suivre. Chaque saut est
+ * revérifié avant le départ et le résultat reste indexé par l'adresse initiale. */
+function kami_suivre_lectures(array $urls, int $delai, callable $lire): array
+{
+    $fin = microtime(true) + $delai;
+    $courantes = $resultats = [];
+    foreach ($urls as $url) {
+        if (hote_autorise($url)) $courantes[$url] = $url;
+        else $resultats[$url] = ['code'=>0, 'url'=>$url, 'corps'=>'', 'erreur'=>'Hôte non autorisé'];
+    }
+    for ($tour = 0; $courantes; $tour++) {
+        $reste = (int)ceil($fin - microtime(true));
+        $reponses = $reste > 0 ? $lire(array_values(array_unique($courantes)), $reste) : [];
+        $suite = [];
+        foreach ($courantes as $origine => $url) {
+            $r = $reponses[$url] ?? ['code'=>0, 'url'=>$url, 'corps'=>'', 'erreur'=>'Lecture interrompue'];
+            $cible = (string)($r['redirection'] ?? '');
+            if (!in_array($r['code'], [301,302,303,307,308], true) || $cible === '') {
+                $resultats[$origine] = $r;
+                continue;
+            }
+            $p = parse_url($cible);
+            // Aucune extension de la liste des hôtes via une redirection.
+            if ($tour >= 4 || !is_array($p) || strtolower($p['scheme'] ?? '') !== 'https'
+                || isset($p['user']) || isset($p['pass']) || ($p['port'] ?? 443) !== 443
+                || sans_visite('', $cible) || !hote_autorise($cible)) {
+                $resultats[$origine] = ['code'=>0, 'url'=>$origine, 'corps'=>'',
+                    'erreur'=>'Redirection non suivie', 'suspendue'=>kami_jobvfx_suspendu($cible)];
+                continue;
+            }
+            $suite[$origine] = $cible;
+        }
+        $courantes = $suite;
+    }
+    return $resultats;
+}
+
 function http_multi(array $urls, int $simultanes = 5, int $delai = 20, array $entetes = [], bool $suivre = true): array
+{
+    // Ni rejeu de POST ni transfert d'en-têtes personnalisés vers un autre service.
+    if (!$suivre || $entetes) return kami_get_directs($urls, $simultanes, $delai, $entetes);
+    return kami_suivre_lectures($urls, $delai,
+        static fn($lot, $reste) => kami_get_directs($lot, $simultanes, $reste));
+}
+
+function kami_get_directs(array $urls, int $simultanes, int $delai, array $entetes = [], ?string $plage = null): array
 {
     $urls = array_values(array_unique($urls));
     $resultats = [];
     $total = count($urls);
-    if ($total === 0) {
-        return $resultats;
-    }
+    if ($total === 0) return $resultats;
     $mh = curl_multi_init();
     $enCours = [];
     $suivant = 0;
@@ -415,7 +457,7 @@ function http_multi(array $urls, int $simultanes = 5, int $delai = 20, array $en
             }
             $ch = curl_init();
             $o = options_curl($url, $delai);
-            $o[CURLOPT_FOLLOWLOCATION] = $suivre;
+            if ($plage !== null) $o[CURLOPT_RANGE] = $plage;
             if ($entetes !== []) {
                 $o[CURLOPT_HTTPHEADER] = array_merge(['Accept: application/json'], $entetes);
             }
@@ -977,129 +1019,14 @@ function source_animatedjobs(): array
     return ['offres' => $offres, 'etat' => etat_ok($etat, $examinees, count($offres), $examinees . ' fiche(s) d’animation repérée(s) dans le plan du site.')];
 }
 
-// ─── Source : JobVFX (plan du site + fiches) ─────────────────────────────────
+// https://jobvfx.com/terms/ §3 et §4. Aucune requête sans accord écrit.
 function source_jobvfx(): array
 {
-    $src = ['id' => 'jobvfx', 'nom' => 'JobVFX'];
     $etat = nouvel_etat_source('jobvfx', 'JobVFX', 'page_publique', 'Animation, jeu vidéo et effets visuels en Europe');
-    $r = http_get('https://jobvfx.com/sitemaps/jobs-1.xml', 40);
-    if ($r['code'] !== 200 || strpos($r['corps'], '<urlset') === false) {
-        return ['offres' => [], 'etat' => etat_erreur($etat, 'plan du site indisponible ' . $r['code'] . ' ' . $r['erreur'])];
-    }
-    preg_match_all('#<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>#', $r['corps'], $m, PREG_SET_ORDER);
-    $limite = strtotime('-' . AGE_MAX_AGREGATEUR . ' days');
-    $largeRole = '~animat|2d|storyboard|layout|rigg|motion|illustr|character-design|concept|background|clean|colo|mapping|art-director|production-designer|visual-dev|poseur|posing|decor|graphiste~i';
-    $coeurRole = '~animator-2d|2d-animator|cut-?out|harmony|storyboard|layout-(artist|supervisor)(?!-3d)|rigging-artist-2d|poseur|posing|layout-supervisor-2d~i';
-    $candidats = [];
-    foreach ($m as $x) {
-        $url = trim($x[1]);
-        $lm = strtotime($x[2]);
-        if ($lm === false || $lm < $limite) {
-            continue;
-        }
-        $pos = strpos($url, '/jobs/');
-        if ($pos === false) {
-            continue;
-        }
-        $slug = trim(substr($url, $pos + 6), '/');
-        $code = null;
-        foreach (PAYS_SLUG as $mot => $c) {
-            if (strpos($slug, '-' . $mot . '-') !== false) {
-                $code = $c;
-                break;
-            }
-        }
-        if ($code === null) {
-            continue;
-        }
-        $regle = in_array($code, FRANCOPHONE, true) ? $largeRole : $coeurRole;
-        if (!preg_match($regle, $slug)) {
-            continue;
-        }
-        $candidats[] = ['url' => $url, 'lm' => $lm];
-    }
-    usort($candidats, function ($a, $b) {
-        return $b['lm'] <=> $a['lm'];
-    });
-    $examinees = count($candidats);
-    $candidats = array_slice($candidats, 0, 55);
-    $pages = http_multi(array_column($candidats, 'url'), 6, 25);
-    $offres = [];
-    $mortes = 0;
-    foreach ($candidats as $c) {
-        $p = $pages[$c['url']] ?? null;
-        if ($p === null || $p['code'] < 200 || $p['code'] >= 300) {
-            $mortes++;
-            continue;
-        }
-        $ld = trouver_job_posting($p['corps']);
-        if ($ld === null) {
-            continue;
-        }
-        $o = offre_depuis_jsonld($ld, $src, $c['url']);
-        if ($o === null) {
-            continue;
-        }
-        $o['id'] = 'jvfx-' . substr(md5($o['urlOrigine']), 0, 10);
-        $o['_verifie'] = true;
-        // Le bouton « postuler » de la fiche donne soit la page de l'employeur, soit son adresse e-mail.
-        $o['_employeur'] = null;
-        if (preg_match('#<(?:button|a)[^>]*id="slug-apply-btn"[^>]*>#i', $p['corps'], $bm)) {
-            if (preg_match('#data-url="([^"]+)"#', $bm[0], $um)) {
-                $o['_employeur'] = html_entity_decode($um[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            }
-            if (preg_match('#data-email-b64="([^"]+)"#', $bm[0], $em)) {
-                $dec = base64_decode($em[1], true);
-                if (is_string($dec) && filter_var(trim($dec), FILTER_VALIDATE_EMAIL)) {
-                    $mail = strtolower(trim($dec));
-                    $deja = false;
-                    foreach ($o['contacts'] as $ct) {
-                        if ($ct['valeur'] === $mail) {
-                            $deja = true;
-                        }
-                    }
-                    if (!$deja) {
-                        array_unshift($o['contacts'], ['type' => 'email', 'valeur' => $mail, 'libelle' => 'Candidature : adresse indiquée par l’employeur']);
-                    }
-                }
-            }
-        }
-        $offres[] = $o;
-    }
-    $offres = filtrer_offres($offres, 'agregateur');
-
-    // Page de l'employeur : si elle répond et n'est pas « pourvue », c'est elle l'annonce d'origine.
-    $aVerifier = [];
-    foreach ($offres as $i => $o) {
-        if (!empty($o['_employeur']) && autoriser_hote_externe($o['_employeur'])) {
-            $aVerifier[$i] = $o['_employeur'];
-        }
-    }
-    $reponses = http_multi(array_values($aVerifier), 6, 20);
-    $directs = 0;
-    foreach ($aVerifier as $i => $u) {
-        $r = $reponses[$u] ?? null;
-        $verdict = $r === null ? 'inconnu' : verdict_page_employeur($r, $u);
-        if ($verdict === 'mort') {
-            note('annonce retirée par l’employeur, écartée : ' . $offres[$i]['titre'] . ' (' . $offres[$i]['entreprise'] . ')');
-            unset($offres[$i]);
-            $mortes++;
-        } elseif ($verdict === 'ok') {
-            $offres[$i]['urlOrigine'] = $u;
-            $directs++;
-            if (count($offres[$i]['contacts']) === 0) {
-                $offres[$i]['contactsNote'] = 'Candidature via la page de l’employeur (lien « Voir l’annonce »).';
-            }
-        }
-    }
-    $offres = array_values($offres);
-    foreach ($offres as $k => $o) {
-        if (count($o['contacts']) === 0 && empty($o['contactsNote'])) {
-            $offres[$k]['contactsNote'] = 'Candidature via le lien de l’annonce.';
-        }
-    }
-    $detail = ($mortes > 0 ? $mortes . ' annonce(s) disparue(s) écartée(s). ' : '') . $directs . ' lien(s) direct(s) vers l’employeur.';
-    return ['offres' => $offres, 'etat' => etat_ok($etat, $examinees, count($offres), $detail)];
+    $etat['statut'] = 'non_configuree';
+    $etat['message'] = 'Lecture automatique suspendue. Aucune vérification effectuée. Les fiches enregistrées restent consultables.';
+    $etat['prerequis'] = ['Accord écrit de JobVFX pour la collecte automatisée'];
+    return ['offres'=>[], 'etat'=>$etat];
 }
 
 /** 'ok' : la page de l'employeur répond normalement ; 'mort' : supprimée ou pourvue ; 'inconnu' : impossible de savoir. */
@@ -1784,7 +1711,7 @@ function http_multi_post_json(string $url, array $corpsParCle, int $simultanes =
             unset($file[$cle]);
             $ch = curl_init();
             $o = options_curl($url, $delai);
-            $o[CURLOPT_FOLLOWLOCATION] = $suivre;
+            // Un POST n'est jamais rejoué vers une autre cible.
             $o[CURLOPT_POST] = true;
             $o[CURLOPT_POSTFIELDS] = json_encode($corps, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             $o[CURLOPT_HTTPHEADER] = ['Accept: application/json', 'Content-Type: application/json', 'Accept-Language: fr,en;q=0.7'];
@@ -3832,6 +3759,7 @@ const ALERTES_SANS_VISITE = ['linkedin', 'indeed', 'glassdoor'];
 /** Vrai si la veille ne doit pas visiter ce lien : plateforme interdite, ou adresse sur un de ses domaines. */
 function sans_visite(string $plateforme, string $url): bool
 {
+    if (strtolower($plateforme) === 'jobvfx' || kami_jobvfx_suspendu($url)) return true;
     if (in_array($plateforme, ALERTES_SANS_VISITE, true)) {
         return true;
     }
@@ -4110,20 +4038,17 @@ function derouler_lien(string $url): ?string
     if (!autoriser_hote_externe($url)) {
         return null;
     }
-    $ch = curl_init();
-    curl_setopt_array($ch, options_curl($url, 12) + [CURLOPT_NOBODY => false, CURLOPT_RANGE => '0-2000']);
-    curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS | CURLPROTO_HTTP);
-    curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
-    curl_setopt($ch, CURLOPT_MAXREDIRS, 6);
-    $corps = curl_exec($ch);
-    $fin = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-    unset($ch);
+    $r = kami_suivre_lectures([$url], 12,
+        static fn($lot, $reste) => kami_get_directs($lot, 1, $reste, [], '0-2000'))[$url];
+    if (!$r['code']) return null;
+    $corps = $r['corps'];
+    $fin = $r['url'];
     if ($fin !== '' && lien_offre_canonique($fin) !== null) {
         return $fin;
     }
     // Redirection écrite dans la page (meta refresh / JavaScript).
     if (is_string($corps) && preg_match('#(?:url=|location(?:\.href)?\s*=\s*["\'])(https://[^"\'\s>]+)#i', $corps, $m)) {
-        return $m[1];
+        return kami_jobvfx_suspendu($m[1]) ? null : $m[1];
     }
     return null;
 }
@@ -4702,6 +4627,7 @@ function chercher_adresses_publiees(array $offres): array
     }
     if ($aLire) {
         foreach (http_multi(array_keys($aLire), 6, 20) as $u => $r) {
+            if (!empty($r['suspendue'])) continue;
             $ok = ($r['code'] ?? 0) >= 200 && $r['code'] < 300 && hote_de((string)$r['url']) === hote_de($u);
             $memo[$u] = ['t' => time(), 'emails' => $ok ? adresses_dans_page((string)$r['corps']) : []];
         }
@@ -4709,6 +4635,7 @@ function chercher_adresses_publiees(array $offres): array
     }
     $ajouts = 0;
     foreach ($offres as $i => $o) {
+        if (kami_jobvfx_suspendu((string)($o['urlOrigine'] ?? ''))) continue;
         $emails = $memo[(string)($o['urlOrigine'] ?? '')]['emails'] ?? [];
         if (!$emails) continue;
         foreach ($o['contacts'] ?? [] as $c) if (($c['type'] ?? '') === 'email') continue 2;
@@ -4864,7 +4791,6 @@ function relire(): array
     $adaptateurs[] = ['comptes', function () { return source_comptes(); }];
     $adaptateurs[] = ['magelis', function () { return source_magelis(); }];
     $adaptateurs[] = ['afjv', function () { return source_afjv(); }];
-    $adaptateurs[] = ['jobvfx', function () { return source_jobvfx(); }];
     $adaptateurs[] = ['animatedjobs', function () { return source_animatedjobs(); }];
     $adaptateurs[] = ['artstation', function () { return source_artstation(); }];
     $adaptateurs[] = ['france-travail', function () { return source_france_travail(); }];
@@ -4902,7 +4828,8 @@ function relire(): array
     $adaptateurs[] = ['reprise', function () { return source_reprise(); }];
 
     $toutes = [];
-    $etats = [];
+    // État explicite même lorsque la lecture des autres sources arrive à expiration.
+    $etats = [source_jobvfx()['etat']];
     $enPanne = [];
     foreach ($adaptateurs as [$id, $fn]) {
         if (microtime(true) - $debut > DUREE_MAX - 15) {
